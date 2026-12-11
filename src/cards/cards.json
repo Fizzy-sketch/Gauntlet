@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.3.0",
   "notes": "Card data for the holiday threat-actor card game. Balance numbers are starting values for playtesting. Adversary names follow CrowdStrike's naming convention; 'aka' holds other common names. 'turns' > 1 means the damage repeats each turn.",
   "cards": [
     {
@@ -14,7 +14,11 @@
       "cost": 0,
       "damage": 2,
       "turns": 1,
-      "ability": { "id": "copy-paste", "name": "Copy-paste", "text": "+1 damage for each Exploit Kit already played this fight." },
+      "ability": {
+        "id": "copy-paste",
+        "name": "Copy-paste",
+        "text": "+1 damage for each Exploit Kit already played this fight."
+      },
       "flavor": "Point-and-click attacks built from public exploits.",
       "sources": []
     },
@@ -30,7 +34,11 @@
       "cost": 1,
       "damage": 1,
       "turns": 1,
-      "ability": { "id": "recon", "name": "Recon", "text": "Reveal the enemy's weaknesses. Draw 1 card." },
+      "ability": {
+        "id": "recon",
+        "name": "Recon",
+        "text": "Reveal the enemy's weaknesses. Draw 1 card."
+      },
       "flavor": "Every attack starts with recon.",
       "sources": []
     },
@@ -46,78 +54,116 @@
       "cost": 1,
       "damage": 4,
       "turns": 1,
-      "ability": { "id": "infect", "name": "Infect", "text": "+2 damage for each other Flood card played this turn." },
+      "ability": {
+        "id": "infect",
+        "name": "Infect",
+        "text": "+2 damage for each other Flood card played this turn."
+      },
       "flavor": "In 2016, hijacked cameras and routers flooded the DNS provider Dyn and took big websites down with it.",
+      "sources": []
+    },
+    {
+      "id": "bounty-jackal",
+      "name": "BOUNTY JACKAL",
+      "aka": [
+        "NoName057(16)"
+      ],
+      "kind": "adversary",
+      "family": "JACKAL",
+      "rarity": "commodity",
+      "specialty": "swarm",
+      "damageType": "flood",
+      "cost": 1,
+      "damage": 3,
+      "turns": 1,
+      "ability": {
+        "id": "crowdsourced-ddos",
+        "name": "Crowdsourced DDoS",
+        "text": "Hits all enemies. +1 damage for each other Flood card played this turn."
+      },
+      "flavor": "Pro-Russia hacktivists who have claimed thousands of DDoS attacks on Ukraine and Western Europe since 2022.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/bounty-jackal/"
+      ]
+    },
+    {
+      "id": "booter-service",
+      "name": "Booter Service",
+      "aka": [
+        "DDoS-for-hire"
+      ],
+      "kind": "tool",
+      "family": "TOOL",
+      "rarity": "commodity",
+      "specialty": "bruiser",
+      "damageType": "flood",
+      "cost": 1,
+      "damage": 5,
+      "turns": 1,
+      "ability": {
+        "id": "ddos-for-hire",
+        "name": "DDoS-for-hire",
+        "text": "Lose 1 Cover (it's noisy)."
+      },
+      "flavor": "Rent a botnet by the hour.",
       "sources": []
     },
     {
       "id": "mummy-spider",
       "name": "MUMMY SPIDER",
-      "aka": ["Emotet", "TA542"],
+      "aka": [
+        "Emotet",
+        "TA542"
+      ],
       "kind": "adversary",
       "family": "SPIDER",
-      "rarity": "commodity",
+      "rarity": "opportunistic",
       "specialty": "fixer",
       "damageType": "phish",
       "cost": 1,
-      "damage": 3,
+      "damage": 5,
       "turns": 1,
-      "ability": { "id": "loader", "name": "Loader", "text": "Your next card this turn costs 1 less." },
+      "ability": {
+        "id": "loader",
+        "name": "Loader",
+        "text": "Your next card this turn costs 1 less."
+      },
       "flavor": "Ran Emotet, the spam botnet that delivered other gangs' malware. Police disrupted it in 2021.",
-      "sources": ["https://www.crowdstrike.com/en-us/blog/meet-crowdstrikes-adversary-of-the-month-for-february-mummy-spider/"]
+      "sources": [
+        "https://www.crowdstrike.com/en-us/blog/meet-crowdstrikes-adversary-of-the-month-for-february-mummy-spider/"
+      ]
     },
     {
       "id": "renegade-jackal",
       "name": "RENEGADE JACKAL",
-      "aka": ["Arid Viper", "Desert Falcons"],
+      "aka": [
+        "Arid Viper",
+        "Desert Falcons"
+      ],
       "kind": "adversary",
       "family": "JACKAL",
-      "rarity": "commodity",
+      "rarity": "opportunistic",
       "specialty": "swarm",
       "damageType": "phish",
       "cost": 1,
-      "damage": 4,
+      "damage": 5,
       "turns": 1,
-      "ability": { "id": "lure-campaign", "name": "Lure campaign", "text": "Hits all enemies." },
+      "ability": {
+        "id": "lure-campaign",
+        "name": "Lure campaign",
+        "text": "Hits all enemies."
+      },
       "flavor": "Has used Arabic-language lures against Middle East government targets since at least 2015.",
-      "sources": ["https://www.crowdstrike.com/en-us/adversaries/renegade-jackal/"]
-    },
-    {
-      "id": "bounty-jackal",
-      "name": "BOUNTY JACKAL",
-      "aka": ["NoName057(16)"],
-      "kind": "adversary",
-      "family": "JACKAL",
-      "rarity": "commodity",
-      "specialty": "swarm",
-      "damageType": "flood",
-      "cost": 1,
-      "damage": 3,
-      "turns": 1,
-      "ability": { "id": "crowdsourced-ddos", "name": "Crowdsourced DDoS", "text": "Hits all enemies. +1 damage for each other Flood card played this turn." },
-      "flavor": "Pro-Russia hacktivists who have claimed thousands of DDoS attacks on Ukraine and Western Europe since 2022.",
-      "sources": ["https://www.crowdstrike.com/en-us/adversaries/bounty-jackal/"]
-    },
-    {
-      "id": "booter-service",
-      "name": "Booter Service",
-      "aka": ["DDoS-for-hire"],
-      "kind": "tool",
-      "family": "TOOL",
-      "rarity": "opportunistic",
-      "specialty": "bruiser",
-      "damageType": "flood",
-      "cost": 1,
-      "damage": 7,
-      "turns": 1,
-      "ability": { "id": "ddos-for-hire", "name": "DDoS-for-hire", "text": "Lose 1 Cover (it's noisy)." },
-      "flavor": "Rent a botnet by the hour.",
-      "sources": []
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/renegade-jackal/"
+      ]
     },
     {
       "id": "slippy-spider",
       "name": "SLIPPY SPIDER",
-      "aka": ["Lapsus$"],
+      "aka": [
+        "Lapsus$"
+      ],
       "kind": "adversary",
       "family": "SPIDER",
       "rarity": "opportunistic",
@@ -126,41 +172,15 @@
       "cost": 1,
       "damage": 5,
       "turns": 1,
-      "ability": { "id": "leak-channel", "name": "Leak channel", "text": "Draw 2 cards." },
+      "ability": {
+        "id": "leak-channel",
+        "name": "Leak channel",
+        "text": "Draw 2 cards."
+      },
       "flavor": "Stole and leaked data from big tech firms in 2022 without ever using ransomware.",
-      "sources": ["https://crowdstrike.com/adversaries/slippy-spider"]
-    },
-    {
-      "id": "carbon-spider",
-      "name": "CARBON SPIDER",
-      "aka": ["FIN7"],
-      "kind": "adversary",
-      "family": "SPIDER",
-      "rarity": "opportunistic",
-      "specialty": "fixer",
-      "damageType": "phish",
-      "cost": 2,
-      "damage": 7,
-      "turns": 1,
-      "ability": { "id": "cash-out", "name": "Cash out", "text": "+1 Bandwidth next turn." },
-      "flavor": "Went from stealing restaurant and retail card data to running ransomware.",
-      "sources": ["https://mbsd.jp/files/MBSD_RansomwareMap_EN_Rev2.20.pdf"]
-    },
-    {
-      "id": "wizard-spider",
-      "name": "WIZARD SPIDER",
-      "aka": ["Conti", "TrickBot"],
-      "kind": "adversary",
-      "family": "SPIDER",
-      "rarity": "opportunistic",
-      "specialty": "bruiser",
-      "damageType": "exploit",
-      "cost": 2,
-      "damage": 7,
-      "turns": 1,
-      "ability": { "id": "double-extortion", "name": "Double extortion", "text": "+5 damage if the enemy is below half HP." },
-      "flavor": "Ran Conti ransomware until its own chats and playbooks leaked in 2022.",
-      "sources": ["https://www.crowdstrike.com/en-us/adversaries/wandering-spider/"]
+      "sources": [
+        "https://crowdstrike.com/adversaries/slippy-spider"
+      ]
     },
     {
       "id": "rogue-insider",
@@ -174,46 +194,96 @@
       "cost": 2,
       "damage": 7,
       "turns": 1,
-      "ability": { "id": "badge-access", "name": "Badge access", "text": "Ignores resistances." },
+      "ability": {
+        "id": "badge-access",
+        "name": "Badge access",
+        "text": "Ignores resistances."
+      },
       "flavor": "Already inside, with a badge and a login.",
       "sources": []
     },
     {
-      "id": "pioneer-kitten",
-      "name": "PIONEER KITTEN",
-      "aka": ["Fox Kitten", "Lemon Sandstorm", "UNC757"],
+      "id": "carbon-spider",
+      "name": "CARBON SPIDER",
+      "aka": [
+        "FIN7"
+      ],
       "kind": "adversary",
-      "family": "KITTEN",
-      "rarity": "opportunistic",
+      "family": "SPIDER",
+      "rarity": "targeted",
       "specialty": "fixer",
-      "damageType": "exploit",
-      "cost": 1,
-      "damage": 4,
+      "damageType": "phish",
+      "cost": 2,
+      "damage": 8,
       "turns": 1,
-      "ability": { "id": "sell-access", "name": "Sell access", "text": "Your next SPIDER card this turn costs 1 less and deals +2 damage." },
-      "flavor": "Iran-linked. Broke into internet-facing devices, then sold the access to ransomware gangs for a cut of the ransom.",
-      "sources": ["https://www.cisa.gov/news-events/alerts/2024/08/28/cisa-and-partners-release-advisory-iran-based-cyber-actors-enabling-ransomware-attacks-us"]
+      "ability": {
+        "id": "cash-out",
+        "name": "Cash out",
+        "text": "+1 Bandwidth next turn."
+      },
+      "flavor": "Went from stealing restaurant and retail card data to running ransomware.",
+      "sources": [
+        "https://mbsd.jp/files/MBSD_RansomwareMap_EN_Rev2.20.pdf"
+      ]
     },
     {
-      "id": "charming-kitten",
-      "name": "CHARMING KITTEN",
-      "aka": ["APT35"],
+      "id": "wizard-spider",
+      "name": "WIZARD SPIDER",
+      "aka": [
+        "Conti",
+        "TrickBot"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "targeted",
+      "specialty": "bruiser",
+      "damageType": "exploit",
+      "cost": 2,
+      "damage": 8,
+      "turns": 1,
+      "ability": {
+        "id": "double-extortion",
+        "name": "Double extortion",
+        "text": "+5 damage if the enemy is below half HP."
+      },
+      "flavor": "Ran Conti ransomware until its own chats and playbooks leaked in 2022.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/wandering-spider/"
+      ]
+    },
+    {
+      "id": "pioneer-kitten",
+      "name": "PIONEER KITTEN",
+      "aka": [
+        "Fox Kitten",
+        "Lemon Sandstorm",
+        "UNC757"
+      ],
       "kind": "adversary",
       "family": "KITTEN",
       "rarity": "targeted",
-      "specialty": "saboteur",
-      "damageType": "phish",
-      "cost": 2,
-      "damage": 6,
+      "specialty": "fixer",
+      "damageType": "exploit",
+      "cost": 1,
+      "damage": 5,
       "turns": 1,
-      "ability": { "id": "lure", "name": "Lure", "text": "Your next Credential card deals double damage." },
-      "flavor": "Iran-nexus; known for credential phishing of journalists, academics and officials.",
-      "sources": []
+      "ability": {
+        "id": "sell-access",
+        "name": "Sell access",
+        "text": "Your next SPIDER card this turn costs 1 less and deals +2 damage."
+      },
+      "flavor": "Iran-linked. Broke into internet-facing devices, then sold the access to ransomware gangs for a cut of the ransom.",
+      "sources": [
+        "https://www.cisa.gov/news-events/alerts/2024/08/28/cisa-and-partners-release-advisory-iran-based-cyber-actors-enabling-ransomware-attacks-us"
+      ]
     },
     {
       "id": "graceful-spider",
       "name": "GRACEFUL SPIDER",
-      "aka": ["Clop", "TA505"],
+      "aka": [
+        "Clop",
+        "TA505"
+      ],
       "kind": "adversary",
       "family": "SPIDER",
       "rarity": "targeted",
@@ -222,14 +292,22 @@
       "cost": 2,
       "damage": 9,
       "turns": 1,
-      "ability": { "id": "mass-exploit", "name": "Mass exploit", "text": "Hits twice against a WAF." },
+      "ability": {
+        "id": "mass-exploit",
+        "name": "Mass exploit",
+        "text": "Hits twice against a WAF."
+      },
       "flavor": "Steals data at scale through zero-days in file-transfer software, like MOVEit in 2023.",
-      "sources": ["https://crowdstrike.com/wp-content/uploads/2024/09/sector-under-attack-infographic.pdf"]
+      "sources": [
+        "https://crowdstrike.com/wp-content/uploads/2024/09/sector-under-attack-infographic.pdf"
+      ]
     },
     {
       "id": "bitwise-spider",
       "name": "BITWISE SPIDER",
-      "aka": ["LockBit"],
+      "aka": [
+        "LockBit"
+      ],
       "kind": "adversary",
       "family": "SPIDER",
       "rarity": "targeted",
@@ -238,14 +316,23 @@
       "cost": 2,
       "damage": 8,
       "turns": 1,
-      "ability": { "id": "encrypt", "name": "Encrypt", "text": "The enemy skips its next action." },
+      "ability": {
+        "id": "encrypt",
+        "name": "Encrypt",
+        "text": "The enemy skips its next action."
+      },
       "flavor": "The group behind LockBit, the most prolific ransomware until police disrupted it in February 2024.",
-      "sources": ["https://www.crowdstrike.com/en-us/adversaries/bitwise-spider/"]
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/bitwise-spider/"
+      ]
     },
     {
       "id": "scattered-spider",
       "name": "SCATTERED SPIDER",
-      "aka": ["Octo Tempest", "UNC3944"],
+      "aka": [
+        "Octo Tempest",
+        "UNC3944"
+      ],
       "kind": "adversary",
       "family": "SPIDER",
       "rarity": "targeted",
@@ -254,46 +341,67 @@
       "cost": 2,
       "damage": 8,
       "turns": 1,
-      "ability": { "id": "help-desk-call", "name": "Help-desk call", "text": "Bypasses shields. Steal 1 Bandwidth from the enemy (+1 for you next turn)." },
+      "ability": {
+        "id": "help-desk-call",
+        "name": "Help-desk call",
+        "text": "Bypasses shields. Steal 1 Bandwidth from the enemy (+1 for you next turn)."
+      },
       "flavor": "Called the help desk and got the keys: MGM Resorts and Caesars, 2023.",
+      "sources": []
+    },
+    {
+      "id": "charming-kitten",
+      "name": "CHARMING KITTEN",
+      "aka": [
+        "APT35"
+      ],
+      "kind": "adversary",
+      "family": "KITTEN",
+      "rarity": "advanced",
+      "specialty": "saboteur",
+      "damageType": "phish",
+      "cost": 3,
+      "damage": 9,
+      "turns": 1,
+      "ability": {
+        "id": "lure",
+        "name": "Lure",
+        "text": "Your next Credential card deals double damage."
+      },
+      "flavor": "Iran-nexus; known for credential phishing of journalists, academics and officials.",
       "sources": []
     },
     {
       "id": "famous-chollima",
       "name": "FAMOUS CHOLLIMA",
-      "aka": ["North Korean IT workers"],
+      "aka": [
+        "North Korean IT workers"
+      ],
       "kind": "adversary",
       "family": "CHOLLIMA",
-      "rarity": "targeted",
-      "specialty": "infiltrator",
-      "damageType": "phish",
-      "cost": 2,
-      "damage": 4,
-      "turns": 3,
-      "ability": { "id": "remote-hire", "name": "Remote hire", "text": "Bypasses shields. Deals 4 damage each turn for 3 turns and earns 10 Cookies each turn (the paycheck)." },
-      "flavor": "Gets hired as fake remote IT workers. CrowdStrike found them inside 100+ companies, mostly US tech firms (2024).",
-      "sources": ["https://www.crowdstrike.com/en-us/press-releases/2024-crowdstrike-threat-hunting-report-highlights-nation-states-exploits/", "https://www.crowdstrike.com/en-us/resources/videos/famous-chollima-exposing-north-koreas-ai-enabled-insider-threats/"]
-    },
-    {
-      "id": "vanguard-panda",
-      "name": "VANGUARD PANDA",
-      "aka": ["Volt Typhoon"],
-      "kind": "adversary",
-      "family": "PANDA",
       "rarity": "advanced",
       "specialty": "infiltrator",
-      "damageType": "stealth",
+      "damageType": "phish",
       "cost": 3,
       "damage": 5,
       "turns": 3,
-      "ability": { "id": "live-off-the-land", "name": "Live off the land", "text": "Can't be blocked. Deals 5 damage each turn for 3 turns." },
-      "flavor": "Hides in critical infrastructure networks using the admin tools already there.",
-      "sources": ["https://www.crowdstrike.com/en-us/blog/falcon-complete-thwarts-vanguard-panda-tradecraft/", "https://www.cisa.gov/sites/default/files/2024-02/aa24-038a-jcsa-prc-state-sponsored-actors-compromise-us-critical-infrastructure_1.pdf"]
+      "ability": {
+        "id": "remote-hire",
+        "name": "Remote hire",
+        "text": "Bypasses shields. Deals 5 damage each turn for 3 turns and earns 10 Cookies each turn (the paycheck)."
+      },
+      "flavor": "Gets hired as fake remote IT workers. CrowdStrike found them inside 100+ companies, mostly US tech firms (2024).",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/press-releases/2024-crowdstrike-threat-hunting-report-highlights-nation-states-exploits/",
+        "https://www.crowdstrike.com/en-us/resources/videos/famous-chollima-exposing-north-koreas-ai-enabled-insider-threats/"
+      ]
     },
     {
       "id": "operator-panda",
       "name": "OPERATOR PANDA",
-      "aka": ["Salt Typhoon (linked)"],
+      "aka": [
+        "Salt Typhoon (linked)"
+      ],
       "kind": "adversary",
       "family": "PANDA",
       "rarity": "advanced",
@@ -302,14 +410,23 @@
       "cost": 3,
       "damage": 10,
       "turns": 1,
-      "ability": { "id": "log-wipe", "name": "Log wipe", "text": "Permanently remove one of the enemy's resistances." },
+      "ability": {
+        "id": "log-wipe",
+        "name": "Log wipe",
+        "text": "Permanently remove one of the enemy's resistances."
+      },
       "flavor": "Linked to Salt Typhoon's telecom intrusions; known for scrubbing logs on hacked network switches.",
-      "sources": ["https://www.crowdstrike.com/adversaries/operator-panda/", "https://www.cisa.gov/news-events/alerts/2025/08/27/cisa-and-partners-release-joint-advisory-countering-chinese-state-sponsored-actors-compromise"]
+      "sources": [
+        "https://www.crowdstrike.com/adversaries/operator-panda/",
+        "https://www.cisa.gov/news-events/alerts/2025/08/27/cisa-and-partners-release-joint-advisory-countering-chinese-state-sponsored-actors-compromise"
+      ]
     },
     {
       "id": "fancy-bear",
       "name": "FANCY BEAR",
-      "aka": ["APT28"],
+      "aka": [
+        "APT28"
+      ],
       "kind": "adversary",
       "family": "BEAR",
       "rarity": "advanced",
@@ -318,14 +435,46 @@
       "cost": 3,
       "damage": 11,
       "turns": 1,
-      "ability": { "id": "spearphish", "name": "Spearphish", "text": "Draw 1 card. +4 damage against a full-HP enemy." },
+      "ability": {
+        "id": "spearphish",
+        "name": "Spearphish",
+        "text": "Draw 1 card. +4 damage against a full-HP enemy."
+      },
       "flavor": "Russian military intelligence hackers behind the 2016 DNC breach.",
       "sources": []
     },
     {
+      "id": "vanguard-panda",
+      "name": "VANGUARD PANDA",
+      "aka": [
+        "Volt Typhoon"
+      ],
+      "kind": "adversary",
+      "family": "PANDA",
+      "rarity": "persistent",
+      "specialty": "infiltrator",
+      "damageType": "stealth",
+      "cost": 3,
+      "damage": 6,
+      "turns": 3,
+      "ability": {
+        "id": "live-off-the-land",
+        "name": "Live off the land",
+        "text": "Can't be blocked. Deals 6 damage each turn for 3 turns."
+      },
+      "flavor": "Hides in critical infrastructure networks using the admin tools already there.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/blog/falcon-complete-thwarts-vanguard-panda-tradecraft/",
+        "https://www.cisa.gov/sites/default/files/2024-02/aa24-038a-jcsa-prc-state-sponsored-actors-compromise-us-critical-infrastructure_1.pdf"
+      ]
+    },
+    {
       "id": "cozy-bear",
       "name": "COZY BEAR",
-      "aka": ["APT29", "Midnight Blizzard"],
+      "aka": [
+        "APT29",
+        "Midnight Blizzard"
+      ],
       "kind": "adversary",
       "family": "BEAR",
       "rarity": "persistent",
@@ -334,14 +483,20 @@
       "cost": 3,
       "damage": 12,
       "turns": 1,
-      "ability": { "id": "supply-chain", "name": "Supply chain", "text": "All your cards ignore shields this turn." },
+      "ability": {
+        "id": "supply-chain",
+        "name": "Supply chain",
+        "text": "All your cards ignore shields this turn."
+      },
       "flavor": "The SolarWinds supply-chain compromise, 2020.",
       "sources": []
     },
     {
       "id": "voodoo-bear",
       "name": "VOODOO BEAR",
-      "aka": ["Sandworm"],
+      "aka": [
+        "Sandworm"
+      ],
       "kind": "adversary",
       "family": "BEAR",
       "rarity": "persistent",
@@ -350,14 +505,21 @@
       "cost": 3,
       "damage": 16,
       "turns": 1,
-      "ability": { "id": "wiper", "name": "Wiper", "text": "Destroy the enemy's shield. You lose 3 Cover." },
+      "ability": {
+        "id": "wiper",
+        "name": "Wiper",
+        "text": "Destroy the enemy's shield. You lose 3 Cover."
+      },
       "flavor": "NotPetya (2017) and the attacks that cut power in Ukraine (2015 and 2016).",
       "sources": []
     },
     {
       "id": "pressure-chollima",
       "name": "PRESSURE CHOLLIMA",
-      "aka": ["Part of Lazarus Group", "TraderTraitor (overlap)"],
+      "aka": [
+        "Part of Lazarus Group",
+        "TraderTraitor (overlap)"
+      ],
       "kind": "adversary",
       "family": "CHOLLIMA",
       "rarity": "persistent",
@@ -366,14 +528,23 @@
       "cost": 3,
       "damage": 12,
       "turns": 1,
-      "ability": { "id": "heist", "name": "Heist", "text": "Gain Cookies equal to the damage dealt." },
+      "ability": {
+        "id": "heist",
+        "name": "Heist",
+        "text": "Gain Cookies equal to the damage dealt."
+      },
       "flavor": "Split off from Lazarus. Credited with the largest theft ever reported: $1.46 billion in crypto (2025).",
-      "sources": ["https://www.crowdstrike.com/en-us/blog/labyrinth-chollima-evolves-into-three-adversaries/", "https://www.crowdstrike.com/en-us/press-releases/crowdstrike-2026-financial-services-threat-landscape-report/"]
+      "sources": [
+        "https://www.crowdstrike.com/en-us/blog/labyrinth-chollima-evolves-into-three-adversaries/",
+        "https://www.crowdstrike.com/en-us/press-releases/crowdstrike-2026-financial-services-threat-landscape-report/"
+      ]
     },
     {
       "id": "log4shell",
       "name": "Log4Shell",
-      "aka": ["CVE-2021-44228"],
+      "aka": [
+        "CVE-2021-44228"
+      ],
       "kind": "zero-day",
       "family": "ZERO-DAY",
       "rarity": "zero-day",
@@ -382,14 +553,20 @@
       "cost": 2,
       "damage": 15,
       "turns": 1,
-      "ability": { "id": "christmas-zero-day", "name": "Christmas zero-day", "text": "Hits all enemies. Ignores WAF resistance." },
+      "ability": {
+        "id": "christmas-zero-day",
+        "name": "Christmas zero-day",
+        "text": "Hits all enemies. Ignores WAF resistance."
+      },
       "flavor": "Disclosed in December 2021, and nobody in security got a quiet holiday.",
       "sources": []
     },
     {
       "id": "eternalblue",
       "name": "EternalBlue",
-      "aka": ["MS17-010"],
+      "aka": [
+        "MS17-010"
+      ],
       "kind": "zero-day",
       "family": "ZERO-DAY",
       "rarity": "zero-day",
@@ -398,7 +575,11 @@
       "cost": 3,
       "damage": 12,
       "turns": 1,
-      "ability": { "id": "wormable", "name": "Wormable", "text": "Also plays every Exploit card in your hand for free." },
+      "ability": {
+        "id": "wormable",
+        "name": "Wormable",
+        "text": "Also plays every Exploit card in your hand for free."
+      },
       "flavor": "Leaked in 2017; powered both WannaCry and NotPetya.",
       "sources": []
     },
@@ -414,7 +595,11 @@
       "cost": 4,
       "damage": 8,
       "turns": 3,
-      "ability": { "id": "air-gap-jumper", "name": "Air-gap jumper", "text": "Can't be blocked, even by the boss. Deals 8 damage each turn for 3 turns." },
+      "ability": {
+        "id": "air-gap-jumper",
+        "name": "Air-gap jumper",
+        "text": "Can't be blocked, even by the boss. Deals 8 damage each turn for 3 turns."
+      },
       "flavor": "Found in 2010: it crossed an air gap to sabotage centrifuges. Widely attributed to the US and Israel.",
       "sources": []
     }

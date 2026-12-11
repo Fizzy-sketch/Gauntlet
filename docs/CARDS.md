@@ -41,7 +41,18 @@ Adversary cards use CrowdStrike's naming: the animal tells you where the attacke
 Tools, insiders and zero-days keep plain names, because CrowdStrike only names adversary groups.
 
 ## Rarity and specialty
-**Rarity, low to high:** Commodity (grey), Opportunistic (green), Targeted (blue), Advanced (purple), Persistent (orange), Zero-Day (animated gold).
+Rarity follows the real world: the more skilled and the harder to find an attacker is, the rarer the card. A botnet or a rented DDoS is everywhere; a top nation-state team is almost never seen.
+
+| Rarity | Frame | Who is in it |
+|---|---|---|
+| Commodity | Slate | Off-the-shelf tools, botnets and DDoS crews |
+| Opportunistic | Cyan | Common criminals, hacktivists and insiders |
+| Targeted | Azure | Organized eCrime that picks its victims; state-linked access brokers |
+| Advanced | Purple | Nation-state teams |
+| Persistent | Magenta | The top nation-state teams, known for landmark operations |
+| Zero-Day | Animated holographic | Exploits that changed security history |
+
+Rules the tests enforce: every tool is Commodity, and every BEAR, PANDA and CHOLLIMA is Advanced or higher.
 
 **Specialties:**
 - **Bruiser:** big hits
@@ -53,32 +64,32 @@ Tools, insiders and zero-days keep plain names, because CrowdStrike only names a
 ## Cards
 | Card | Also known as | Rarity | Specialty | Type | Cost | Damage | Signature move |
 |---|---|---|---|---|---|---|---|
-| Exploit Kit | | Commodity | Swarm | Exploit | 0 | 2 | Copy-paste: +1 per Exploit Kit already played |
-| Port Scanner | | Commodity | Fixer | Exploit | 1 | 1 | Recon: reveal weaknesses, draw 1 |
-| Mirai Botnet | | Commodity | Swarm | Flood | 1 | 4 | Infect: +2 per other Flood this turn |
-| MUMMY SPIDER | Emotet | Commodity | Fixer | Phish | 1 | 3 | Loader: next card costs 1 less |
-| RENEGADE JACKAL | Arid Viper | Commodity | Swarm | Phish | 1 | 4 | Lure campaign: hits all enemies |
+| Exploit Kit |  | Commodity | Swarm | Exploit | 0 | 2 | Copy-paste: +1 per Exploit Kit already played |
+| Port Scanner |  | Commodity | Fixer | Exploit | 1 | 1 | Recon: reveal weaknesses, draw 1 |
+| Mirai Botnet |  | Commodity | Swarm | Flood | 1 | 4 | Infect: +2 per other Flood this turn |
 | BOUNTY JACKAL | NoName057(16) | Commodity | Swarm | Flood | 1 | 3 | Crowdsourced DDoS: hits all enemies; +1 per other Flood this turn |
-| Booter Service | DDoS-for-hire | Opportunistic | Bruiser | Flood | 1 | 7 | Lose 1 Cover |
+| Booter Service | DDoS-for-hire | Commodity | Bruiser | Flood | 1 | 5 | Lose 1 Cover |
+| MUMMY SPIDER | Emotet | Opportunistic | Fixer | Phish | 1 | 5 | Loader: next card costs 1 less |
+| RENEGADE JACKAL | Arid Viper | Opportunistic | Swarm | Phish | 1 | 5 | Lure campaign: hits all enemies |
 | SLIPPY SPIDER | Lapsus$ | Opportunistic | Fixer | Credential | 1 | 5 | Leak channel: draw 2 |
-| CARBON SPIDER | FIN7 | Opportunistic | Fixer | Phish | 2 | 7 | Cash out: +1 Bandwidth next turn |
-| WIZARD SPIDER | Conti | Opportunistic | Bruiser | Exploit | 2 | 7 | Double extortion: +5 if enemy below half HP |
-| Rogue Insider | | Opportunistic | Infiltrator | Credential | 2 | 7 | Badge access: ignores resistances |
-| PIONEER KITTEN | Fox Kitten | Opportunistic | Fixer | Exploit | 1 | 4 | Sell access: next SPIDER this turn costs 1 less and deals +2 |
-| CHARMING KITTEN | APT35 | Targeted | Saboteur | Phish | 2 | 6 | Lure: next Credential card ×2 |
+| Rogue Insider |  | Opportunistic | Infiltrator | Credential | 2 | 7 | Badge access: ignores resistances |
+| CARBON SPIDER | FIN7 | Targeted | Fixer | Phish | 2 | 8 | Cash out: +1 Bandwidth next turn |
+| WIZARD SPIDER | Conti | Targeted | Bruiser | Exploit | 2 | 8 | Double extortion: +5 if enemy below half HP |
+| PIONEER KITTEN | Fox Kitten | Targeted | Fixer | Exploit | 1 | 5 | Sell access: next SPIDER this turn costs 1 less and deals +2 |
 | GRACEFUL SPIDER | Clop | Targeted | Bruiser | Injection | 2 | 9 | Mass exploit: hits twice vs a WAF |
 | BITWISE SPIDER | LockBit | Targeted | Saboteur | Exploit | 2 | 8 | Encrypt: enemy skips next action |
 | SCATTERED SPIDER | Octo Tempest | Targeted | Infiltrator | Phish | 2 | 8 | Help-desk call: bypasses shields, +1 Bandwidth next turn |
-| FAMOUS CHOLLIMA | North Korean IT workers | Targeted | Infiltrator | Phish | 2 | 4 × 3 turns | Remote hire: bypasses shields; +10 Cookies each turn |
-| VANGUARD PANDA | Volt Typhoon | Advanced | Infiltrator | Stealth | 3 | 5 × 3 turns | Live off the land: can't be blocked |
+| CHARMING KITTEN | APT35 | Advanced | Saboteur | Phish | 3 | 9 | Lure: next Credential card ×2 |
+| FAMOUS CHOLLIMA | North Korean IT workers | Advanced | Infiltrator | Phish | 3 | 5 × 3 turns | Remote hire: bypasses shields; +10 Cookies each turn |
 | OPERATOR PANDA | linked to Salt Typhoon | Advanced | Saboteur | Stealth | 3 | 10 | Log wipe: removes one enemy resistance |
 | FANCY BEAR | APT28 | Advanced | Bruiser | Phish | 3 | 11 | Spearphish: draw 1; +4 vs full-HP enemy |
+| VANGUARD PANDA | Volt Typhoon | Persistent | Infiltrator | Stealth | 3 | 6 × 3 turns | Live off the land: can't be blocked |
 | COZY BEAR | APT29 | Persistent | Infiltrator | Credential | 3 | 12 | Supply chain: all cards ignore shields this turn |
 | VOODOO BEAR | Sandworm | Persistent | Bruiser | Exploit | 3 | 16 | Wiper: destroys shield; you lose 3 Cover |
 | PRESSURE CHOLLIMA | part of Lazarus | Persistent | Fixer | Credential | 3 | 12 | Heist: gain Cookies equal to damage |
 | Log4Shell | CVE-2021-44228 | Zero-Day | Bruiser | Injection | 2 | 15 | Hits all enemies, ignores WAF resistance |
 | EternalBlue | MS17-010 | Zero-Day | Swarm | Exploit | 3 | 12 | Wormable: plays every Exploit card in hand free |
-| Stuxnet | | Zero-Day | Infiltrator | Stealth | 4 | 8 × 3 turns | Air-gap jumper: unblockable, even by the boss |
+| Stuxnet |  | Zero-Day | Infiltrator | Stealth | 4 | 8 × 3 turns | Air-gap jumper: unblockable, even by the boss |
 
 ## Market
 ### Economy

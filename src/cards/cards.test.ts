@@ -41,10 +41,21 @@ describe('cards.json', () => {
     }
   });
 
-  it('builds the starter deck only from real cards', () => {
-    const cardIds = idsOf(cards);
+  it('keeps rarity true to life: tools are Commodity, big nation-state families are Advanced or higher', () => {
+    const rank = new Map(rules.rarities.map((r) => [r.id, r.order]));
+    const advanced = rank.get('advanced') ?? 0;
+    for (const c of cards) {
+      if (c.kind === 'tool') expect(c.rarity, c.id).toBe('commodity');
+      if (['BEAR', 'PANDA', 'CHOLLIMA'].includes(c.family)) {
+        expect(rank.get(c.rarity) ?? 0, `${c.id} is ${c.rarity}`).toBeGreaterThanOrEqual(advanced);
+      }
+    }
+  });
+
+  it('builds the starter deck only from real Commodity cards', () => {
+    const byId = new Map(cards.map((c) => [c.id, c]));
     for (const { id } of rules.starterDeckProposal.cards) {
-      expect(cardIds.has(id), id).toBe(true);
+      expect(byId.get(id)?.rarity, id).toBe('commodity');
     }
   });
 });
