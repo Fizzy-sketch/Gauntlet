@@ -51,4 +51,32 @@ Owner: Cameron (aqua). Numbers are in `src/economy/economy.json` and
   Nightmare Eclipse, which mostly holds Advanced, Persistent and Zero-Day
   cards.
 
-The shop's screen design is still to come.
+### The shop screen
+
+![The shop: market shelf, odds panel, four crates and the player's cards](design/shop.png)
+
+- **Top bar:** the level just beaten and the Cookie count, which counts up
+  and down.
+- **Market (top left):** three face-up cards, each with a BUY button, and a
+  REROLL button.
+- **Detail panel (top right):** point at a crate to see its odds and the pity
+  timer; point at a card to read its ability and story.
+- **Crates (middle):** the four crates, each with an OPEN button.
+- **Your cards (bottom):** everything bought or pulled, rarest first, with
+  stars for duplicates.
+
+![The reel slowing down on a Krampus Crate](design/shop-reel.png)
+
+Opening a crate: it shakes, a reel of cards scrolls and slows for 1.8
+seconds, then the prize pops with a flash in its rarity color. A click skips
+ahead. The reel is honest: every card on it is rolled at the crate's real
+odds.
+
+![A Zero-Day reveal with banner and burst](design/shop-reveal.png)
+
+Persistent and Zero-Day pulls add a screen shake, a burst and a banner for
+the whole room.
+
+To try it, run `npm run dev` and open `/src/shop/preview.html`. The rules
+(rolling, pity, foil, stars, prices) are in `src/shop/shop-logic.ts`, apart
+from the drawing code, with tests.

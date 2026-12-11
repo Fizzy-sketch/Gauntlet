@@ -1,0 +1,162 @@
+// Shop rules: rolling crates, the market shelf, buying, pity, foil and stars. Owner: Cameron (aqua).
+
+import rules from '../cards/card-rules.json';
+import cardsFile from '../cards/cards.json';
+import economy from '../economy/economy.json';
+import shop from './shop.json';
+
+export type Card = (typeof cardsFile.cards)[number];
+export type Crate = (typeof shop.crates)[number];
+export type Rng = () => number;
+
+export function mulberry32(seed: number): Rng {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const ORDER: readonly string[] = [...rules.rarities].sort((a, b) => a.order - b.order).map((r) => r.id);
+const rank = (rarity: string): number => ORDER.indexOf(rarity);
+const CARDS: readonly Card[] = cardsFile.cards;
+
+export function crateById(id: string): Crate {
+  const c = shop.crates.find((x) => x.id === id);
+  if (!c) throw new Error(`Unknown crate ${id}`);
+  return c;
+}
+
+export function pickRarity(odds: Readonly<Record<string, number>>, rng: Rng, atLeast?: string): string {
+  const pool = ORDER.filter((id) => (odds[id] ?? 0) > 0 && (!atLeast || rank(id) >= rank(atLeast)));
+  const total = pool.reduce((sum, id) => sum + (odds[id] ?? 0), 0);
+  let roll = rng() * total;
+  for (const id of pool) {
+    roll -= odds[id] ?? 0;
+    if (roll < 0) return id;
+  }
+  return pool[pool.length - 1] ?? ORDER[0] ?? 'commodity';
+}
+
+export function pickCard(rarity: string, rng: Rng): Card {
+  const pool = CARDS.filter((c) => c.rarity === rarity);
+  const card = pool[Math.floor(rng() * pool.length)];
+  if (!card) throw new Error(`No cards of rarity ${rarity}`);
+  return card;
+}
+
+export interface Owned {
+  count: number;
+  foil: boolean;
+}
+
+export interface ShopState {
+  cookies: number;
+  owned: Record<string, Owned>;
+  pity: number;
+  shelf: (Card | null)[];
+}
+
+export function starsFor(count: number): number {
+  const shards = Math.max(0, count - 1) * shop.unboxing.duplicates.shardsPerDuplicate;
+  let stars = 1;
+  for (const level of shop.unboxing.duplicates.levels) if (shards >= level.totalShardsNeeded) stars = level.stars;
+  return stars;
+}
+
+export interface Gain {
+  card: Card;
+  foil: boolean;
+  isNew: boolean;
+  stars: number;
+  starUp: boolean;
+}
+
+function addCard(state: ShopState, card: Card, foil: boolean): Gain {
+  const had = state.owned[card.id];
+  const before = had ? starsFor(had.count) : 0;
+  const now: Owned = { count: (had?.count ?? 0) + 1, foil: (had?.foil ?? false) || foil };
+  state.owned[card.id] = now;
+  const stars = starsFor(now.count);
+  return { card, foil, isNew: !had, stars, starUp: !!had && stars > before };
+}
+
+export function restock(state: ShopState, rng: Rng): void {
+  const shelf: Card[] = [];
+  while (shelf.length < shop.market.shelfSize) {
+    let card = pickCard(pickRarity(shop.market.shelfOdds, rng), rng);
+    for (let tries = 0; tries < 8 && shelf.some((c) => c.id === card.id); tries++) {
+      card = pickCard(pickRarity(shop.market.shelfOdds, rng), rng);
+    }
+    shelf.push(card);
+  }
+  state.shelf = shelf;
+}
+
+export function newState(rng: Rng): ShopState {
+  const state: ShopState = { cookies: economy.startingAmount, owned: {}, pity: 0, shelf: [] };
+  restock(state, rng);
+  return state;
+}
+
+export function marketPrice(card: Card): number | undefined {
+  const prices: Readonly<Record<string, number>> = shop.market.prices;
+  return prices[card.rarity];
+}
+
+export function buyFromShelf(state: ShopState, slot: number): Gain | null {
+  const card = state.shelf[slot];
+  if (!card) return null;
+  const price = marketPrice(card);
+  if (price === undefined || state.cookies < price) return null;
+  state.cookies -= price;
+  state.shelf[slot] = null;
+  return addCard(state, card, false);
+}
+
+export function reroll(state: ShopState, rng: Rng): boolean {
+  if (state.cookies < shop.market.reroll.cost) return false;
+  state.cookies -= shop.market.reroll.cost;
+  restock(state, rng);
+  return true;
+}
+
+export const REEL_LENGTH = 40;
+export const REEL_WIN = 34;
+
+export interface CrateResult extends Gain {
+  crate: Crate;
+  pity: boolean;
+  reel: Card[];
+}
+
+export function openCrate(state: ShopState, crateId: string, rng: Rng): CrateResult | null {
+  const crate = crateById(crateId);
+  if (state.cookies < crate.price) return null;
+  state.cookies -= crate.price;
+
+  const { opensWithoutHit, guarantee } = shop.unboxing.pity;
+  const pity = state.pity >= opensWithoutHit;
+  const rarity = pickRarity(crate.odds, rng, pity ? guarantee : undefined);
+  state.pity = rank(rarity) >= rank(guarantee) ? 0 : state.pity + 1;
+
+  const card = pickCard(rarity, rng);
+  const foil = rng() < shop.unboxing.foil.chance;
+  const reel: Card[] = [];
+  for (let i = 0; i < REEL_LENGTH; i++) reel.push(pickCard(pickRarity(crate.odds, rng), rng));
+  reel[REEL_WIN] = card;
+  return { ...addCard(state, card, foil), crate, pity, reel };
+}
+
+export function levelReward(round: number, level: number, cardsLeftInHand = 0, unspentBandwidth = 0): number {
+  const { levelWin, bossWin, perCardLeftInHand, perUnspentBandwidth } = economy.rewards;
+  const table = level === economy.run.bossLevel ? bossWin : levelWin;
+  const base = table[Math.min(round, table.length) - 1] ?? 0;
+  return base + cardsLeftInHand * perCardLeftInHand.amount + unspentBandwidth * perUnspentBandwidth.amount;
+}
+
+export function isCrateOnly(rarity: string): boolean {
+  return shop.crateOnlyRarities.includes(rarity);
+}

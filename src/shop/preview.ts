@@ -1,0 +1,19 @@
+// Dev preview of the shop. Owner: Cameron (aqua). Options: ?seed= ?scale= ?cookies= ?open=<crate id>&at=<ms>&show=<card id>
+import { startShop } from './shop-screen';
+
+const screen = document.querySelector<HTMLCanvasElement>('#shop');
+if (!screen) throw new Error('#shop canvas missing');
+
+const query = new URLSearchParams(location.search);
+const number = (key: string): number | undefined => {
+  const value = query.get(key);
+  return value === null || Number.isNaN(Number(value)) ? undefined : Number(value);
+};
+const open = query.get('open');
+
+startShop(screen, {
+  seed: number('seed'),
+  scale: number('scale'),
+  cookies: number('cookies'),
+  demo: open ? { open, at: number('at') ?? 0, show: query.get('show') ?? undefined } : undefined,
+});

@@ -116,7 +116,7 @@
       ]
     },
     "reveal": [
-      "Reel of cards scrolls, slows, and stops on the prize (near-misses on gold cards add tension).",
+      "Reel of cards scrolls, slows, and stops on the prize. Every card on the reel is rolled at the crate's real odds.",
       "Screen flashes the rarity color.",
       "Persistent and Zero-Day: screen shake, gold burst, jingle-bell sound.",
       "Room-wide banner on the projector: 'Player 3 unboxed PRESSURE CHOLLIMA'."

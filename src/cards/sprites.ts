@@ -15,9 +15,9 @@ export interface Sprite {
 }
 
 /** Light, base and shade colors of one material. Light comes from the top-left. */
-type Tone = readonly [string, string, string];
-const tone = (light: string, base: string, shade: string): Tone => [light, base, shade];
-const flat = (c: string): Tone => [c, c, c];
+export type Tone = readonly [string, string, string];
+export const tone = (light: string, base: string, shade: string): Tone => [light, base, shade];
+export const flat = (c: string): Tone => [c, c, c];
 
 // biome-ignore format: compact lookup table
 const INK: Readonly<Record<string, string>> = {
@@ -25,7 +25,7 @@ const INK: Readonly<Record<string, string>> = {
   v: P.violet, n: P.navy, i: P.ice, s: P.steel, d: P.denim, g: P.grape,
 };
 
-class Pen {
+export class Pen {
   readonly px: (string | null)[];
   constructor(
     readonly w = SPRITE_W,

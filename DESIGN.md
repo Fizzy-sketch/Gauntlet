@@ -1041,7 +1041,6 @@ These are not decided. Nobody should build on a guess.
 
 | # | Question | Decides |
 | --- | --- | --- |
-| O-2 | `src/shop/shop.json` asks for near-misses on the reel. Should the reel show cards drawn at the real odds, so what it shows is honest? | Cameron (aqua) |
 | O-3 | Which field does each of the four levels get? | Tony |
 | O-4 | Does an enemy's weak and resisted list start hidden or shown? | Cameron (lead), Tony |
 | O-5 | Rendering: plain canvas, WebGL, or a library? The CRT pass and the field shader need WebGL or an equivalent. | Cameron (lead) |
@@ -1050,6 +1049,9 @@ These are not decided. Nobody should build on a guess.
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-9 | Is the room display a separate screen or part of each player's view? | Tony |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, currency, status, warning) and the seven fields still use Resurrect 64. Which Cyber Punk palette colors replace them? The palette has no red, green or gold. | Tony, Cameron (lead) |
+
+Answered: O-2. The reel is honest: every card on it is rolled at the crate's
+real odds, with no staged near-misses (`src/shop/shop-logic.ts`).
 
 Answered: O-1. `card-rules.json` keeps its rarity colors, and a test in
 `src/cards/design-tokens.test.ts` fails if they differ from the tokens here.
