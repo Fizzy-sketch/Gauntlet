@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "owner": "Cameron (aqua)",
   "notes": "What the shop sells and for how much. The shop opens after every level and has two halves: the market (buy a card you can see) and crates (gamble). Prices are in the currency from src/economy/economy.json.",
   "crateOnlyRarities": [
@@ -66,6 +66,19 @@
         "advanced": 25,
         "persistent": 12,
         "zero-day": 3
+      }
+    },
+    {
+      "id": "nightmare-eclipse",
+      "name": "Nightmare Eclipse",
+      "price": 500,
+      "odds": {
+        "commodity": 0,
+        "opportunistic": 0,
+        "targeted": 20,
+        "advanced": 45,
+        "persistent": 28,
+        "zero-day": 7
       }
     }
   ],

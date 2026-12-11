@@ -897,7 +897,9 @@ Owner: Cameron (aqua).
   buy. Crates are the gamble. Persistent and Zero-Day cards are never on the
   shelf; they come only from crates. Numbers are in `src/shop/shop.json`.
 - **Crates** are 48 dp sprites that get visibly richer by tier: plain,
-  banded, then chained with `wine` trim for the Krampus Crate. A crate's
+  banded, then chained with `wine` trim for the Krampus Crate. The fourth and
+  rarest, the Nightmare Eclipse, is a black crate with a glowing eclipse ring
+  and no holiday dressing. A crate's
   tooltip is its odds table, one row per rarity, in rarity order, with pips.
 - **The reveal** runs in this order and can be skipped at any point:
   1. The crate shakes and opens (`pop`).

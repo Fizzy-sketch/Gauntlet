@@ -126,6 +126,7 @@ The shop has two halves.
 | Stocking Stuffer | 60 | 62% | 24% | 9% | 4% | 0.9% | 0.1% |
 | Holiday Haul | 150 | 30% | 32% | 22% | 11% | 4.5% | 0.5% |
 | Krampus Crate | 320 | — | 25% | 35% | 25% | 12% | 3% |
+| Nightmare Eclipse | 500 | — | — | 20% | 45% | 28% | 7% |
 
 - **Show the odds** on each crate.
 - **Pity timer:** five opens without Targeted or better guarantees one.
