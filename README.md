@@ -1,0 +1,52 @@
+# Gauntlet
+
+A cybersecurity RPG card game in pixel art, in the spirit of Balatro.
+Runs in the browser. Built to be hosted on GitHub Pages.
+
+Status: empty scaffold. Tooling and CI only, no game code or design yet.
+The concept as it stands is in [docs/CONCEPT.md](docs/CONCEPT.md).
+
+## Quick start
+
+Needs Node 22+ (`.nvmrc` pins 24).
+
+```bash
+npm install
+npm run dev        # local dev server
+npm test           # tests (src/**/*.test.ts)
+npm run typecheck  # strict TypeScript
+npm run build      # production build into dist/
+npm run preview    # serve the production build
+```
+
+## Stack
+
+- TypeScript (strict) + Vite
+- Vitest
+- GitHub Actions: CI on every push and PR, manual deploy to Pages
+
+## Layout
+
+```
+index.html     page shell with the game canvas
+src/main.ts    entry point (empty)
+public/        static files copied as-is into the build
+docs/          concept notes
+```
+
+## Deploying
+
+`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages. It
+is manual-trigger until Pages is switched on for the repo:
+
+```bash
+gh api -X POST repos/Fizzy-sketch/Gauntlet/pages -f build_type=workflow
+gh workflow run deploy.yml
+```
+
+Note: a Pages site is public on the internet even when the repo is private, and
+Pages on a private repo needs a paid GitHub plan.
+
+## Contributing
+
+Branch off `main`, open a PR, CI must be green.
