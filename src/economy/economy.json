@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "owner": "Cameron (aqua)",
+  "notes": "What things are worth. Where currency drops in a level is Tony's call; these are the amounts.",
+  "currency": {
+    "name": "Cookies",
+    "realMoney": false
+  },
+  "startingAmount": 150,
+  "rewards": {
+    "levelWin": 100,
+    "perCoverPointLeft": {
+      "amount": 1,
+      "note": "Needs a Cover/HP stat from combat (Cameron (lead)). Drop if combat has none."
+    },
+    "singleCardFinish": {
+      "amount": 25,
+      "text": "Finish an enemy with a single card."
+    }
+  }
+}

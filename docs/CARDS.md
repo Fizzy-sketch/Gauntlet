@@ -1,0 +1,162 @@
+# Cards and market
+
+Owner: **Cameron (aqua)**, who owns card design, the market and economy, and the shop (see [RESPONSIBILITIES.md](RESPONSIBILITIES.md)).
+
+Players attack with threat-actor cards and buy more from loot crates between levels.
+
+| File | What it holds |
+|---|---|
+| `src/cards/cards.json` | All 26 cards |
+| `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, proposed starter deck |
+| `src/economy/economy.json` | Currency, starting amount and reward amounts |
+| `src/shop/shop.json` | Crates, prices, odds, pity timer, foil and duplicate shards |
+| `src/cards/cards.test.ts`, `src/shop/shop.test.ts` | Data checks that run with `npm test` |
+
+All numbers are starting values for playtesting.
+
+## Damage types
+Every card has one damage type. How each type fares against an enemy is decided by combat and level design.
+
+| Type | Meaning |
+|---|---|
+| Flood | Volumetric DDoS, botnets |
+| Exploit | Vulnerabilities and zero-days in network services |
+| Injection | Web app attacks (SQLi, XSS, file-transfer app bugs) |
+| Phish | Social engineering, help-desk tricks |
+| Credential | Stolen or valid accounts |
+| Stealth | Living off the land; damage over time |
+
+## Adversary names
+Adversary cards use CrowdStrike's naming: the animal tells you where the attacker comes from or what drives it.
+
+| Animal | Means | Combo (2+ in one turn) |
+|---|---|---|
+| BEAR | Russia | **Pack hunt:** +3 damage to each BEAR |
+| PANDA | China | **Patience:** damage-over-time lasts 1 extra turn |
+| CHOLLIMA | North Korea | **Revenue:** +25 Cookies on a kill |
+| KITTEN | Iran | **Lure:** Phish cards cost 1 less |
+| SPIDER | eCrime | **Web:** each SPIDER adds +1 damage to the next card |
+| JACKAL | Hacktivist | **Mob:** next card hits all enemies |
+
+Tools, insiders and zero-days keep plain names, because CrowdStrike only names adversary groups.
+
+## Rarity and specialty
+**Rarity, low to high:** Commodity (grey), Opportunistic (green), Targeted (blue), Advanced (purple), Persistent (orange), Zero-Day (animated gold).
+
+**Specialties:**
+- **Bruiser:** big hits
+- **Swarm:** combos
+- **Infiltrator:** bypasses defenses
+- **Saboteur:** weakens the enemy
+- **Fixer:** extra resources, card draw and Cookies
+
+## Cards
+| Card | Also known as | Rarity | Specialty | Type | Cost | Damage | Signature move |
+|---|---|---|---|---|---|---|---|
+| Exploit Kit | | Commodity | Swarm | Exploit | 0 | 2 | Copy-paste: +1 per Exploit Kit already played |
+| Port Scanner | | Commodity | Fixer | Exploit | 1 | 1 | Recon: reveal weaknesses, draw 1 |
+| Mirai Botnet | | Commodity | Swarm | Flood | 1 | 4 | Infect: +2 per other Flood this turn |
+| MUMMY SPIDER | Emotet | Commodity | Fixer | Phish | 1 | 3 | Loader: next card costs 1 less |
+| RENEGADE JACKAL | Arid Viper | Commodity | Swarm | Phish | 1 | 4 | Lure campaign: hits all enemies |
+| BOUNTY JACKAL | NoName057(16) | Commodity | Swarm | Flood | 1 | 3 | Crowdsourced DDoS: hits all enemies; +1 per other Flood this turn |
+| Booter Service | DDoS-for-hire | Opportunistic | Bruiser | Flood | 1 | 7 | Lose 1 Cover |
+| SLIPPY SPIDER | Lapsus$ | Opportunistic | Fixer | Credential | 1 | 5 | Leak channel: draw 2 |
+| CARBON SPIDER | FIN7 | Opportunistic | Fixer | Phish | 2 | 7 | Cash out: +1 Bandwidth next turn |
+| WIZARD SPIDER | Conti | Opportunistic | Bruiser | Exploit | 2 | 7 | Double extortion: +5 if enemy below half HP |
+| Rogue Insider | | Opportunistic | Infiltrator | Credential | 2 | 7 | Badge access: ignores resistances |
+| PIONEER KITTEN | Fox Kitten | Opportunistic | Fixer | Exploit | 1 | 4 | Sell access: next SPIDER this turn costs 1 less and deals +2 |
+| CHARMING KITTEN | APT35 | Targeted | Saboteur | Phish | 2 | 6 | Lure: next Credential card ×2 |
+| GRACEFUL SPIDER | Clop | Targeted | Bruiser | Injection | 2 | 9 | Mass exploit: hits twice vs a WAF |
+| BITWISE SPIDER | LockBit | Targeted | Saboteur | Exploit | 2 | 8 | Encrypt: enemy skips next action |
+| SCATTERED SPIDER | Octo Tempest | Targeted | Infiltrator | Phish | 2 | 8 | Help-desk call: bypasses shields, +1 Bandwidth next turn |
+| FAMOUS CHOLLIMA | North Korean IT workers | Targeted | Infiltrator | Phish | 2 | 4 × 3 turns | Remote hire: bypasses shields; +10 Cookies each turn |
+| VANGUARD PANDA | Volt Typhoon | Advanced | Infiltrator | Stealth | 3 | 5 × 3 turns | Live off the land: can't be blocked |
+| OPERATOR PANDA | linked to Salt Typhoon | Advanced | Saboteur | Stealth | 3 | 10 | Log wipe: removes one enemy resistance |
+| FANCY BEAR | APT28 | Advanced | Bruiser | Phish | 3 | 11 | Spearphish: draw 1; +4 vs full-HP enemy |
+| COZY BEAR | APT29 | Persistent | Infiltrator | Credential | 3 | 12 | Supply chain: all cards ignore shields this turn |
+| VOODOO BEAR | Sandworm | Persistent | Bruiser | Exploit | 3 | 16 | Wiper: destroys shield; you lose 3 Cover |
+| PRESSURE CHOLLIMA | part of Lazarus | Persistent | Fixer | Credential | 3 | 12 | Heist: gain Cookies equal to damage |
+| Log4Shell | CVE-2021-44228 | Zero-Day | Bruiser | Injection | 2 | 15 | Hits all enemies, ignores WAF resistance |
+| EternalBlue | MS17-010 | Zero-Day | Swarm | Exploit | 3 | 12 | Wormable: plays every Exploit card in hand free |
+| Stuxnet | | Zero-Day | Infiltrator | Stealth | 4 | 8 × 3 turns | Air-gap jumper: unblockable, even by the boss |
+
+## Market
+### Economy
+The currency is **Cookies**. It exists only in the game, with no real money.
+
+| Item | Cookies |
+|---|---|
+| Starting amount | 150 |
+| Level won | 100 |
+| Each Cover point left at the end of a level | 1 |
+| Finishing an enemy with a single card | 25 |
+
+Tony decides where in a level the Cookies drop; these are the amounts.
+
+### Shop
+| Crate | Price | Commodity | Opportunistic | Targeted | Advanced | Persistent | Zero-Day |
+|---|---|---|---|---|---|---|---|
+| Stocking Stuffer | 100 | 70% | 22% | 7% | 1% | — | — |
+| Holiday Haul | 250 | 40% | 33% | 18% | 7% | 1.8% | 0.2% |
+| Krampus Crate | 500 | — | 35% | 35% | 20% | 8% | 2% |
+
+- **Show the odds** on each crate.
+- **Pity timer:** five opens without Targeted or better guarantees one.
+- **Festive foil:** 5% chance of a cosmetic Santa-hat variant.
+- **Duplicates** turn into shards: 2 shards for ★2 (+2 damage), 4 shards for ★3 (+4 damage).
+- **Reveal:** a reel of cards scrolls and slows down, then the screen flashes the rarity color. Persistent and Zero-Day pulls get screen shake and a gold burst, plus a room-wide banner. The screen itself is built from Cameron (lead)'s shared UI pieces.
+
+## Open questions (cards and market)
+1. **Starter deck?** Does everyone start with the same 10 cards, or only with what crates give? The proposal is in `src/cards/card-rules.json`.
+2. **Type spread:** Injection has only 2 cards. Consider one more.
+3. **Fixed or rolled rarity?** `CONCEPT.md` says RNG decides each dropped card's rarity and stats. Here each card has a fixed rarity, so collecting a famous group stays special. One way to keep both: rarity stays fixed, and each drop also rolls a small stat bonus (for example, 0 to +2 damage) on top of foil and star levels.
+4. **Specialty passives?** Specialties are labels for now. Each could get its own bonus, for example Bruiser: 20% chance of 1.5× damage; Fixer: +5 Cookies when played.
+
+## Suggestions for the other areas
+These are only suggestions. The owners decide.
+
+**For Cameron (lead), combat:**
+- **Terms in card text:** cards mention **Cover** (player HP), **Bandwidth** (energy), **turns** and **shields**. If combat uses different terms or rules, tell Cameron (aqua) and the card text will be updated to match.
+- **Type multipliers:** one simple model is weak spot ×2, normal ×1, resisted ×0.5.
+- **Turn shape:** a Pokémon-style turn, where the player picks one card and the enemy hits back, also works. In that case, "cost" can mean "playable from turn N", and "2+ in one turn" combos become "same family as the previous card".
+
+**For Tony, levels and bosses:** a first idea for which damage types each level resists or is weak to:
+
+| Level | Defense | Resists | Weak to |
+|---|---|---|---|
+| 1 | Packet-filter firewall | Exploit | Credential, Phish |
+| 2 | WAF | Injection, Flood | Credential, Phish |
+| 3 | Next-gen firewall + IPS | Flood, Exploit | Stealth, Credential |
+| 4 | Firewall + WAF together | As levels 1 and 2 | As levels 1 and 2 |
+| Boss | "Krampus, the Zero Trust Gatekeeper" | Changes by phase (MFA, then EDR, then trained staff) | Changes by phase |
+
+Perimeter tools being weak to Phish and Credential teaches a real lesson: firewalls don't stop people. A Zero Trust boss that closes those gaps forces players to mix card types.
+
+## Accuracy notes
+- **OPERATOR PANDA:** CrowdStrike says its activity *aligns* with Salt Typhoon, so the card says "linked".
+- **PRESSURE CHOLLIMA:** CrowdStrike credits it with a $1.46B supply-chain crypto theft, the largest reported. The FBI attributed the 2025 Bybit theft of about $1.5B to North Korea. The card says "the largest theft ever reported" and doesn't name Bybit.
+- **FAMOUS CHOLLIMA:** uses CrowdStrike's 2024 figure of 100+ companies.
+- **Artwork:** use the team's own art, not CrowdStrike's adversary artwork or logos.
+- **Names can change:** CrowdStrike and Microsoft are aligning adversary names, so re-check the CrowdStrike adversary pages before the final version.
+
+## Sources
+- CrowdStrike, naming adversaries: https://www.crowdstrike.com/en-us/blog/naming-adversaries-and-why-it-matters-to-security-teams/
+- CrowdStrike 2024 Threat Hunting Report (naming table): https://securityweek.com/wp-content/uploads/2024/08/CrowdStrike-2024-Threat-Hunting-Report-.pdf
+- OPERATOR PANDA: https://www.crowdstrike.com/adversaries/operator-panda/
+- CISA joint advisory on Chinese state-sponsored actors (Aug 2025): https://www.cisa.gov/news-events/alerts/2025/08/27/cisa-and-partners-release-joint-advisory-countering-chinese-state-sponsored-actors-compromise
+- LABYRINTH CHOLLIMA split into three: https://www.crowdstrike.com/en-us/blog/labyrinth-chollima-evolves-into-three-adversaries/
+- CrowdStrike 2026 Financial Services Threat Landscape Report: https://www.crowdstrike.com/en-us/press-releases/crowdstrike-2026-financial-services-threat-landscape-report/
+- FBI on Bybit (SecurityWeek): https://www.securityweek.com/fbi-says-north-korea-hacked-bybit-as-details-of-1-5b-heist-emerge/amp/
+- VANGUARD PANDA (Volt Typhoon): https://www.crowdstrike.com/en-us/blog/falcon-complete-thwarts-vanguard-panda-tradecraft/
+- CISA AA24-038A (Volt Typhoon aliases): https://www.cisa.gov/sites/default/files/2024-02/aa24-038a-jcsa-prc-state-sponsored-actors-compromise-us-critical-infrastructure_1.pdf
+- BITWISE SPIDER: https://www.crowdstrike.com/en-us/adversaries/bitwise-spider/
+- SLIPPY SPIDER: https://crowdstrike.com/adversaries/slippy-spider
+- GRACEFUL SPIDER (sector infographic): https://crowdstrike.com/wp-content/uploads/2024/09/sector-under-attack-infographic.pdf
+- CARBON SPIDER / FIN7 (MBSD ransomware map): https://mbsd.jp/files/MBSD_RansomwareMap_EN_Rev2.20.pdf
+- WIZARD SPIDER / Conti (via WANDERING SPIDER profile): https://www.crowdstrike.com/en-us/adversaries/wandering-spider/
+- MUMMY SPIDER: https://www.crowdstrike.com/en-us/blog/meet-crowdstrikes-adversary-of-the-month-for-february-mummy-spider/
+- RENEGADE JACKAL: https://www.crowdstrike.com/en-us/adversaries/renegade-jackal/
+- BOUNTY JACKAL: https://www.crowdstrike.com/en-us/adversaries/bounty-jackal/
+- PIONEER KITTEN (CISA AA24-241A): https://www.cisa.gov/news-events/alerts/2024/08/28/cisa-and-partners-release-advisory-iran-based-cyber-actors-enabling-ransomware-attacks-us
+- FAMOUS CHOLLIMA (2024 Threat Hunting Report): https://www.crowdstrike.com/en-us/press-releases/2024-crowdstrike-threat-hunting-report-highlights-nation-states-exploits/
+- FAMOUS CHOLLIMA (video): https://www.crowdstrike.com/en-us/resources/videos/famous-chollima-exposing-north-koreas-ai-enabled-insider-threats/

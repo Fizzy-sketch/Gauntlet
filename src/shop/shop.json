@@ -1,0 +1,86 @@
+{
+  "version": "0.2.0",
+  "owner": "Cameron (aqua)",
+  "notes": "What the shop sells and for how much. Prices are in the currency from src/economy/economy.json.",
+  "crates": [
+    {
+      "id": "stocking-stuffer",
+      "name": "Stocking Stuffer",
+      "price": 100,
+      "odds": {
+        "commodity": 70,
+        "opportunistic": 22,
+        "targeted": 7,
+        "advanced": 1,
+        "persistent": 0,
+        "zero-day": 0
+      }
+    },
+    {
+      "id": "holiday-haul",
+      "name": "Holiday Haul",
+      "price": 250,
+      "odds": {
+        "commodity": 40,
+        "opportunistic": 33,
+        "targeted": 18,
+        "advanced": 7,
+        "persistent": 1.8,
+        "zero-day": 0.2
+      }
+    },
+    {
+      "id": "krampus-crate",
+      "name": "Krampus Crate",
+      "price": 500,
+      "odds": {
+        "commodity": 0,
+        "opportunistic": 35,
+        "targeted": 35,
+        "advanced": 20,
+        "persistent": 8,
+        "zero-day": 2
+      }
+    }
+  ],
+  "unboxing": {
+    "showOddsOnCrate": true,
+    "pity": {
+      "opensWithoutHit": 5,
+      "guarantee": "targeted",
+      "text": "Five opens in a row without Targeted or better guarantees Targeted or better."
+    },
+    "foil": {
+      "chance": 0.05,
+      "name": "Festive foil",
+      "text": "Cosmetic Santa-hat variant. No stat change."
+    },
+    "duplicates": {
+      "convertTo": "shards",
+      "shardsPerDuplicate": 1,
+      "levels": [
+        {
+          "stars": 1,
+          "totalShardsNeeded": 0,
+          "bonusDamage": 0
+        },
+        {
+          "stars": 2,
+          "totalShardsNeeded": 2,
+          "bonusDamage": 2
+        },
+        {
+          "stars": 3,
+          "totalShardsNeeded": 4,
+          "bonusDamage": 4
+        }
+      ]
+    },
+    "reveal": [
+      "Reel of cards scrolls, slows, and stops on the prize (near-misses on gold cards add tension).",
+      "Screen flashes the rarity color.",
+      "Persistent and Zero-Day: screen shake, gold burst, jingle-bell sound.",
+      "Room-wide banner on the projector: 'Player 3 unboxed PRESSURE CHOLLIMA'."
+    ]
+  }
+}

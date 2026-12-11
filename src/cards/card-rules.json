@@ -1,0 +1,193 @@
+{
+  "version": "0.2.0",
+  "owner": "Cameron (aqua)",
+  "notes": "What cards are: damage types, rarities, specialties and family combos. How damage types interact with enemies, and how playing a card works, belong to combat (Cameron (lead)).",
+  "damageTypes": [
+    {
+      "id": "flood",
+      "name": "Flood",
+      "meaning": "Volumetric DDoS and botnets"
+    },
+    {
+      "id": "exploit",
+      "name": "Exploit",
+      "meaning": "Vulnerabilities and zero-days in network services"
+    },
+    {
+      "id": "injection",
+      "name": "Injection",
+      "meaning": "Web app attacks such as SQL injection, XSS and file-transfer app bugs"
+    },
+    {
+      "id": "phish",
+      "name": "Phish",
+      "meaning": "Social engineering and help-desk tricks"
+    },
+    {
+      "id": "credential",
+      "name": "Credential",
+      "meaning": "Stolen or valid accounts, VPN logins"
+    },
+    {
+      "id": "stealth",
+      "name": "Stealth",
+      "meaning": "Living off the land; damage over time, hard to block"
+    }
+  ],
+  "rarities": [
+    {
+      "id": "commodity",
+      "name": "Commodity",
+      "color": "#9aa3ad",
+      "order": 1
+    },
+    {
+      "id": "opportunistic",
+      "name": "Opportunistic",
+      "color": "#3fae5a",
+      "order": 2
+    },
+    {
+      "id": "targeted",
+      "name": "Targeted",
+      "color": "#2f7de1",
+      "order": 3
+    },
+    {
+      "id": "advanced",
+      "name": "Advanced",
+      "color": "#8b4fd8",
+      "order": 4
+    },
+    {
+      "id": "persistent",
+      "name": "Persistent",
+      "color": "#f07a1a",
+      "order": 5
+    },
+    {
+      "id": "zero-day",
+      "name": "Zero-Day",
+      "color": "#e8b923",
+      "animated": true,
+      "order": 6
+    }
+  ],
+  "specialties": [
+    {
+      "id": "bruiser",
+      "name": "Bruiser",
+      "text": "Big single hits"
+    },
+    {
+      "id": "swarm",
+      "name": "Swarm",
+      "text": "Gets stronger with combos of the same type"
+    },
+    {
+      "id": "infiltrator",
+      "name": "Infiltrator",
+      "text": "Bypasses shields and resistances"
+    },
+    {
+      "id": "saboteur",
+      "name": "Saboteur",
+      "text": "Disables or weakens the defense"
+    },
+    {
+      "id": "fixer",
+      "name": "Fixer",
+      "text": "Economy: Bandwidth, card draw, cost cuts"
+    }
+  ],
+  "families": [
+    {
+      "id": "BEAR",
+      "meaning": "Russia (nation-state)",
+      "combo": {
+        "name": "Pack hunt",
+        "text": "2+ BEARs in one turn: +3 damage to each BEAR."
+      }
+    },
+    {
+      "id": "PANDA",
+      "meaning": "China (nation-state)",
+      "combo": {
+        "name": "Patience",
+        "text": "2+ PANDAs in one turn: damage-over-time lasts 1 extra turn."
+      }
+    },
+    {
+      "id": "CHOLLIMA",
+      "meaning": "North Korea (nation-state)",
+      "combo": {
+        "name": "Revenue",
+        "text": "2+ CHOLLIMAs in one turn: +25 Cookies on a kill."
+      }
+    },
+    {
+      "id": "KITTEN",
+      "meaning": "Iran (nation-state)",
+      "combo": {
+        "name": "Lure",
+        "text": "2+ KITTENs in one turn: Phish cards cost 1 less."
+      }
+    },
+    {
+      "id": "SPIDER",
+      "meaning": "eCrime (money-motivated)",
+      "combo": {
+        "name": "Web",
+        "text": "Each SPIDER played this turn adds +1 damage to the next card."
+      }
+    },
+    {
+      "id": "JACKAL",
+      "meaning": "Hacktivist",
+      "combo": {
+        "name": "Mob",
+        "text": "2+ JACKALs in one turn: the next card hits all enemies."
+      }
+    },
+    {
+      "id": "TOOL",
+      "meaning": "Malware, botnets and services (no CrowdStrike name)",
+      "combo": null
+    },
+    {
+      "id": "WILDCARD",
+      "meaning": "Insiders and other non-group actors",
+      "combo": null
+    },
+    {
+      "id": "ZERO-DAY",
+      "meaning": "Famous exploits; the chase cards",
+      "combo": null
+    }
+  ],
+  "starterDeckProposal": {
+    "status": "open question: starter deck + crates, or crates only",
+    "cards": [
+      {
+        "id": "exploit-kit",
+        "count": 3
+      },
+      {
+        "id": "port-scanner",
+        "count": 1
+      },
+      {
+        "id": "mirai-botnet",
+        "count": 2
+      },
+      {
+        "id": "mummy-spider",
+        "count": 2
+      },
+      {
+        "id": "renegade-jackal",
+        "count": 2
+      }
+    ]
+  }
+}

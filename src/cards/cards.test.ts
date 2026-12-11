@@ -1,0 +1,50 @@
+// Card data checks. Owner: Cameron (aqua).
+import { describe, expect, it } from 'vitest';
+import cardsFile from './cards.json';
+import rules from './card-rules.json';
+
+const { cards } = cardsFile;
+const idsOf = (list: readonly { id: string }[]) => new Set(list.map((x) => x.id));
+
+const damageTypes = idsOf(rules.damageTypes);
+const rarities = idsOf(rules.rarities);
+const specialties = idsOf(rules.specialties);
+const families = idsOf(rules.families);
+
+describe('cards.json', () => {
+  it('has unique card ids', () => {
+    expect(idsOf(cards).size).toBe(cards.length);
+  });
+
+  it('only uses damage types, rarities, specialties and families from card-rules.json', () => {
+    for (const c of cards) {
+      expect(damageTypes.has(c.damageType), `${c.id}: damageType ${c.damageType}`).toBe(true);
+      expect(rarities.has(c.rarity), `${c.id}: rarity ${c.rarity}`).toBe(true);
+      expect(specialties.has(c.specialty), `${c.id}: specialty ${c.specialty}`).toBe(true);
+      expect(families.has(c.family), `${c.id}: family ${c.family}`).toBe(true);
+    }
+  });
+
+  it('has sensible cost, damage and turns', () => {
+    for (const c of cards) {
+      expect(Number.isInteger(c.cost) && c.cost >= 0, `${c.id}: cost`).toBe(true);
+      expect(Number.isInteger(c.damage) && c.damage > 0, `${c.id}: damage`).toBe(true);
+      expect(Number.isInteger(c.turns) && c.turns >= 1, `${c.id}: turns`).toBe(true);
+    }
+  });
+
+  it('has at least two cards in every family with a combo, so each combo can trigger', () => {
+    for (const f of rules.families) {
+      if (!f.combo) continue;
+      const count = cards.filter((c) => c.family === f.id).length;
+      expect(count, `${f.id} has ${count} card(s)`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('builds the starter deck only from real cards', () => {
+    const cardIds = idsOf(cards);
+    for (const { id } of rules.starterDeckProposal.cards) {
+      expect(cardIds.has(id), id).toBe(true);
+    }
+  });
+});
