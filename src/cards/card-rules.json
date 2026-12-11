@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "owner": "Cameron (aqua)",
   "notes": "What cards are: damage types, rarities, specialties and family combos. How damage types interact with enemies, and how playing a card works, belong to combat (Cameron (lead)).",
   "damageTypes": [
@@ -38,38 +38,50 @@
     {
       "id": "commodity",
       "name": "Commodity",
-      "color": "#9aa3ad",
+      "color": "#4a4fb1",
+      "light": "#7185f7",
+      "dark": "#24346e",
       "order": 1
     },
     {
       "id": "opportunistic",
       "name": "Opportunistic",
-      "color": "#3fae5a",
+      "color": "#4ddef8",
+      "light": "#c2f0f9",
+      "dark": "#3472d5",
       "order": 2
     },
     {
       "id": "targeted",
       "name": "Targeted",
-      "color": "#2f7de1",
+      "color": "#3b92ef",
+      "light": "#93bbf8",
+      "dark": "#2b4ea1",
       "order": 3
     },
     {
       "id": "advanced",
       "name": "Advanced",
-      "color": "#8b4fd8",
+      "color": "#9756f2",
+      "light": "#a485f4",
+      "dark": "#4c398b",
       "order": 4
     },
     {
       "id": "persistent",
       "name": "Persistent",
-      "color": "#f07a1a",
+      "color": "#c450f2",
+      "light": "#f1a1f9",
+      "dark": "#6f3ca4",
       "order": 5
     },
     {
       "id": "zero-day",
       "name": "Zero-Day",
-      "color": "#e8b923",
-      "animated": true,
+      "color": "#f1a1f9",
+      "light": "#ebe9f7",
+      "dark": "#784ecc",
+      "holo": true,
       "order": 6
     }
   ],
