@@ -892,6 +892,10 @@ Owner: Cameron (aqua).
 - **Cookies** are always `currency` gold, always with the Cookie icon, and
   always counted up or down, never swapped in one frame.
 - **The shop field is `pine`.** This is where the holiday skin lives.
+- **The shop opens after every level and has two halves.** The market is a
+  shelf of three face-up cards with `price-tag`s: what you see is what you
+  buy. Crates are the gamble. Persistent and Zero-Day cards are never on the
+  shelf; they come only from crates. Numbers are in `src/shop/shop.json`.
 - **Crates** are 48 dp sprites that get visibly richer by tier: plain,
   banded, then chained with `wine` trim for the Krampus Crate. A crate's
   tooltip is its odds table, one row per rarity, in rarity order, with pips.

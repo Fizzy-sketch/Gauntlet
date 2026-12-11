@@ -32,4 +32,20 @@ card list and data are in [CARDS.md](CARDS.md).
   duplicate cards.
 - To see the cards live, run `npm run dev` and open `/src/cards/preview.html`.
 
-The shop design is still to come.
+## Economy and shop
+
+Owner: Cameron (aqua). Numbers are in `src/economy/economy.json` and
+`src/shop/shop.json`; the tables are in [CARDS.md](CARDS.md#market).
+
+- A run is 4 rounds of 5 levels. Level 5 of each round is the round's boss.
+- Every level beaten pays Cookies, and a round boss pays about three times as
+  much. Rewards grow each round.
+- Winning efficiently pays extra: Cookies for each card left in hand and for
+  each unspent Bandwidth.
+- The shop opens after every level. In the market the player buys regular
+  cards from a shelf of three that restocks each level. Crates are the
+  gamble.
+- The rarest cards (Persistent and Zero-Day) are never sold. They come only
+  from crates.
+
+The shop's screen design is still to come.

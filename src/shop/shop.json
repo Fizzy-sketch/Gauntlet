@@ -1,45 +1,71 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "owner": "Cameron (aqua)",
-  "notes": "What the shop sells and for how much. Prices are in the currency from src/economy/economy.json.",
+  "notes": "What the shop sells and for how much. The shop opens after every level and has two halves: the market (buy a card you can see) and crates (gamble). Prices are in the currency from src/economy/economy.json.",
+  "crateOnlyRarities": [
+    "persistent",
+    "zero-day"
+  ],
+  "market": {
+    "text": "A shelf of random cards at fixed prices. It restocks after every level.",
+    "shelfSize": 3,
+    "prices": {
+      "commodity": 30,
+      "opportunistic": 60,
+      "targeted": 110,
+      "advanced": 200
+    },
+    "shelfOdds": {
+      "commodity": 45,
+      "opportunistic": 30,
+      "targeted": 18,
+      "advanced": 7,
+      "persistent": 0,
+      "zero-day": 0
+    },
+    "reroll": {
+      "cost": 15,
+      "text": "Replace the whole shelf with new cards."
+    }
+  },
   "crates": [
     {
       "id": "stocking-stuffer",
       "name": "Stocking Stuffer",
-      "price": 100,
+      "price": 60,
       "odds": {
-        "commodity": 70,
-        "opportunistic": 22,
-        "targeted": 7,
-        "advanced": 1,
-        "persistent": 0,
-        "zero-day": 0
+        "commodity": 62,
+        "opportunistic": 24,
+        "targeted": 9,
+        "advanced": 4,
+        "persistent": 0.9,
+        "zero-day": 0.1
       }
     },
     {
       "id": "holiday-haul",
       "name": "Holiday Haul",
-      "price": 250,
+      "price": 150,
       "odds": {
-        "commodity": 40,
-        "opportunistic": 33,
-        "targeted": 18,
-        "advanced": 7,
-        "persistent": 1.8,
-        "zero-day": 0.2
+        "commodity": 30,
+        "opportunistic": 32,
+        "targeted": 22,
+        "advanced": 11,
+        "persistent": 4.5,
+        "zero-day": 0.5
       }
     },
     {
       "id": "krampus-crate",
       "name": "Krampus Crate",
-      "price": 500,
+      "price": 320,
       "odds": {
         "commodity": 0,
-        "opportunistic": 35,
+        "opportunistic": 25,
         "targeted": 35,
-        "advanced": 20,
-        "persistent": 8,
-        "zero-day": 2
+        "advanced": 25,
+        "persistent": 12,
+        "zero-day": 3
       }
     }
   ],

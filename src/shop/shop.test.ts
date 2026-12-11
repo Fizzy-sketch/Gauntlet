@@ -32,6 +32,41 @@ describe('shop.json', () => {
     expect(economy.startingAmount).toBeGreaterThanOrEqual(Math.min(...prices));
   });
 
+  it('never sells crate-only rarities in the market, and prices every rarity it does sell', () => {
+    const crateOnly = new Set(shop.crateOnlyRarities);
+    const prices: Record<string, number> = shop.market.prices;
+    const odds: Record<string, number> = shop.market.shelfOdds;
+    expect(Object.values(odds).reduce((a, b) => a + b, 0)).toBeCloseTo(100, 6);
+    for (const r of rarities) {
+      if (crateOnly.has(r)) {
+        expect(prices[r], `${r} must not have a market price`).toBeUndefined();
+        expect(odds[r], `${r} must not appear on the shelf`).toBe(0);
+      } else {
+        expect(prices[r], `${r} needs a market price`).toBeGreaterThan(0);
+        expect(odds[r], `${r} needs a shelf chance`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('lets every crate drop every crate-only rarity', () => {
+    for (const crate of shop.crates) {
+      const odds: Record<string, number> = crate.odds;
+      for (const r of shop.crateOnlyRarities) expect(odds[r], `${crate.id}: ${r}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('pays per round, more each round, and more for a boss than a level', () => {
+    const { levelWin, bossWin } = economy.rewards;
+    expect(levelWin.length).toBe(economy.run.rounds);
+    expect(bossWin.length).toBe(economy.run.rounds);
+    levelWin.forEach((pay, i) => {
+      expect(bossWin[i] ?? 0, `round ${i + 1}`).toBeGreaterThan(pay);
+      if (i > 0) expect(pay).toBeGreaterThan(levelWin[i - 1] ?? 0);
+    });
+    const cheapestCard = Math.min(...Object.values(shop.market.prices));
+    expect(levelWin[0] ?? 0, 'a round 1 win should buy the cheapest card').toBeGreaterThanOrEqual(cheapestCard);
+  });
+
   it('has valid pity, foil and duplicate rules', () => {
     const { pity, foil, duplicates } = shop.unboxing;
     expect(rarities.has(pity.guarantee)).toBe(true);

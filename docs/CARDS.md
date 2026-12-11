@@ -8,8 +8,8 @@ Players attack with threat-actor cards and buy more from loot crates between lev
 |---|---|
 | `src/cards/cards.json` | All 26 cards |
 | `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, proposed starter deck |
-| `src/economy/economy.json` | Currency, starting amount and reward amounts |
-| `src/shop/shop.json` | Crates, prices, odds, pity timer, foil and duplicate shards |
+| `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per round |
+| `src/shop/shop.json` | Market shelf and prices, crates and odds, crate-only rarities, pity timer, foil and duplicate shards |
 | `src/cards/cards.test.ts`, `src/shop/shop.test.ts` | Data checks that run with `npm test` |
 
 All numbers are starting values for playtesting.
@@ -92,30 +92,46 @@ Rules the tests enforce: every tool is Commodity, and every BEAR, PANDA and CHOL
 | Stuxnet |  | Zero-Day | Infiltrator | Stealth | 4 | 8 × 3 turns | Air-gap jumper: unblockable, even by the boss |
 
 ## Market
-### Economy
-The currency is **Cookies**. It exists only in the game, with no real money.
+### How a run pays out
+A run is 4 rounds of 5 levels. Level 5 of each round is that round's boss. The shop opens after every level.
 
-| Item | Cookies |
-|---|---|
-| Starting amount | 150 |
-| Level won | 100 |
-| Each Cover point left at the end of a level | 1 |
-| Finishing an enemy with a single card | 25 |
+The currency is **Cookies**. It exists only in the game, with no real money. Everyone starts with 100.
 
-Tony decides where in a level the Cookies drop; these are the amounts.
+| Reward | Round 1 | Round 2 | Round 3 | Round 4 |
+|---|---|---|---|---|
+| Level won | 40 | 50 | 60 | 70 |
+| Round boss beaten | 120 | 150 | 180 | 210 |
 
-### Shop
+On top of that, every win pays **5 Cookies per card left in your hand** and **5 per unspent Bandwidth**, which rewards winning efficiently.
+
+A full run pays about 1,900 Cookies. Tony decides where in a level the Cookies drop; these are the amounts.
+
+### The shop
+The shop has two halves.
+
+**Market: buy what you can see.** A shelf of 3 random cards at fixed prices, restocked after every level. A reroll costs 15 Cookies.
+
+| Rarity | Price | Chance per shelf slot |
+|---|---|---|
+| Commodity | 30 | 45% |
+| Opportunistic | 60 | 30% |
+| Targeted | 110 | 18% |
+| Advanced | 200 | 7% |
+| Persistent, Zero-Day | Not sold | Crates only |
+
+**Crates: gamble.** The rarest cards (Persistent and Zero-Day) come only from crates, and every crate has a chance at them.
+
 | Crate | Price | Commodity | Opportunistic | Targeted | Advanced | Persistent | Zero-Day |
 |---|---|---|---|---|---|---|---|
-| Stocking Stuffer | 100 | 70% | 22% | 7% | 1% | — | — |
-| Holiday Haul | 250 | 40% | 33% | 18% | 7% | 1.8% | 0.2% |
-| Krampus Crate | 500 | — | 35% | 35% | 20% | 8% | 2% |
+| Stocking Stuffer | 60 | 62% | 24% | 9% | 4% | 0.9% | 0.1% |
+| Holiday Haul | 150 | 30% | 32% | 22% | 11% | 4.5% | 0.5% |
+| Krampus Crate | 320 | — | 25% | 35% | 25% | 12% | 3% |
 
 - **Show the odds** on each crate.
 - **Pity timer:** five opens without Targeted or better guarantees one.
 - **Festive foil:** 5% chance of a cosmetic Santa-hat variant.
 - **Duplicates** turn into shards: 2 shards for ★2 (+2 damage), 4 shards for ★3 (+4 damage).
-- **Reveal:** a reel of cards scrolls and slows down, then the screen flashes the rarity color. Persistent and Zero-Day pulls get screen shake and a gold burst, plus a room-wide banner. The screen itself is built from Cameron (lead)'s shared UI pieces.
+- **Reveal:** a reel of cards scrolls and slows down, then the screen flashes the rarity color. Persistent and Zero-Day pulls get screen shake and a burst, plus a room-wide banner. The screen itself is built from Cameron (lead)'s shared UI pieces.
 
 ## Open questions (cards and market)
 1. **Starter deck?** Does everyone start with the same 10 cards, or only with what crates give? The proposal is in `src/cards/card-rules.json`.
