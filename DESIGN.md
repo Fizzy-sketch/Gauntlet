@@ -42,19 +42,24 @@ colors:
     base: "#fb6b1d"
     light: "#fbb954"
   rarity:
-    commodity: "#9babb2"
-    opportunistic: "#1ebc73"
-    targeted: "#4d9be6"
-    advanced: "#a884f3"
-    persistent: "#fb6b1d"
-    zero-day: "#f9c22b"
+    commodity: "#4a4fb1"
+    opportunistic: "#4ddef8"
+    targeted: "#3b92ef"
+    advanced: "#9756f2"
+    persistent: "#c450f2"
+    zero-day: "#f1a1f9"
   type:
-    flood: "#4d9be6"
-    exploit: "#e83b3b"
-    injection: "#91db69"
-    phish: "#f79617"
-    credential: "#f04f78"
-    stealth: "#a884f3"
+    flood: "#6be9f7"
+    exploit: "#3472d5"
+    injection: "#7560f2"
+    phish: "#d97af5"
+    credential: "#c2f0f9"
+    stealth: "#4c398b"
+  card:
+    face: "#171936"
+    plate: "#0b121e"
+    text: "#ebe9f7"
+    ink: "#040711"
   field:
     indigo-dark: "#323353"
     indigo-light: "#484a77"
@@ -224,51 +229,50 @@ components:
   telegraph-lip:
     backgroundColor: "{colors.warning.deep}"
   card-face:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    width: 72px
-    height: 100px
+    backgroundColor: "{colors.card.face}"
+    textColor: "{colors.card.text}"
+    width: 100px
+    height: 124px
   card-face-shade:
-    backgroundColor: "{colors.paper-shade}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.card.plate}"
+    textColor: "{colors.card.text}"
   card-nameplate:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.text-strong}"
-    typography: "{typography.body}"
+    backgroundColor: "{colors.card.plate}"
+    textColor: "{colors.card.text}"
   rarity-commodity:
     backgroundColor: "{colors.rarity.commodity}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.text}"
   rarity-opportunistic:
     backgroundColor: "{colors.rarity.opportunistic}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.ink}"
   rarity-targeted:
     backgroundColor: "{colors.rarity.targeted}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.ink}"
   rarity-advanced:
     backgroundColor: "{colors.rarity.advanced}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.ink}"
   rarity-persistent:
     backgroundColor: "{colors.rarity.persistent}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.ink}"
   rarity-zero-day:
     backgroundColor: "{colors.rarity.zero-day}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.ink}"
   type-flood:
     backgroundColor: "{colors.type.flood}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.ink}"
   type-exploit:
     backgroundColor: "{colors.type.exploit}"
   type-injection:
     backgroundColor: "{colors.type.injection}"
-    textColor: "{colors.ink}"
   type-phish:
     backgroundColor: "{colors.type.phish}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.ink}"
   type-credential:
     backgroundColor: "{colors.type.credential}"
+    textColor: "{colors.card.ink}"
   type-stealth:
     backgroundColor: "{colors.type.stealth}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.card.text}"
   field-indigo:
     backgroundColor: "{colors.field.indigo-dark}"
     textColor: "{colors.text}"
@@ -316,10 +320,10 @@ gauntlet:
     margin: 8
     min-scale: 2
   card:
-    width: 72
-    height: 100
-    art-width: 64
-    art-height: 44
+    width: 100
+    height: 124
+    art-width: 88
+    art-height: 42
     name-lines: 2
     name-chars-per-line: 9
     hover-lift: 4
@@ -434,9 +438,9 @@ Three things are Gauntlet's own, and are where we leave Balatro behind:
   organic and asymmetric: a bear, a spider, a paper dossier. Enemies are cool,
   geometric and symmetric: firewalls, gateways, machines. The player should
   feel like the living thing getting into the building.
-- **The dossier.** A card is a threat-intel file: warm paper, a mugshot
-  window, a stamped name. The rest of the screen is the cold glow of a SOC at
-  3am.
+- **The dossier.** A card is a threat-intel file: a mugshot window on a neon
+  grid, a stamped name, a rarity frame. The rest of the screen is the cold
+  glow of a SOC at 3am.
 - **Glitch means harm.** Glitch and corruption effects are a reserved
   language. They appear when the player takes damage and when the boss acts.
   They are never used as decoration, so they keep their meaning.
@@ -454,6 +458,14 @@ color token below is one of those 64. A color that is not in the palette does
 not go in a sprite or a UI element. The only exception is blending done by
 shaders and post-processing (glow, CRT, fades), which runs on top of
 palette-clean art.
+
+**Card palette (D-22).** The game's palette is moving to the Cyber Punk swatch
+set chosen by Cameron (aqua): 30 swatches of cyan, blue, violet and pink, plus
+four darks, in `design/palette/gauntlet-cyber.hex`. Cards, rarity colors and
+damage type colors use it now. Surfaces, stat roles and fields still hold
+their Resurrect 64 values until their owners move them (see O-10). Until then
+a color token may come from either file, and `node design/build.mjs` accepts
+both. Card art uses only the card palette.
 
 There is no pure black. The darkest color is `ink` (#2e222f), a plum-black. It
 is the outline, the shadow and the deepest surface.
@@ -493,26 +505,31 @@ to this file.
 
 | Rarity | Hex | Pips |
 | --- | --- | --- |
-| Commodity | #9babb2 | 1 |
-| Opportunistic | #1ebc73 | 2 |
-| Targeted | #4d9be6 | 3 |
-| Advanced | #a884f3 | 4 |
-| Persistent | #fb6b1d | 5 |
-| Zero-Day | #f9c22b, animated | 6 |
+| Commodity | #4a4fb1 | 1 |
+| Opportunistic | #4ddef8 | 2 |
+| Targeted | #3b92ef | 3 |
+| Advanced | #9756f2 | 4 |
+| Persistent | #c450f2 | 5 |
+| Zero-Day | #f1a1f9, animated | 6 |
 
-Zero-Day trim cycles through `currency.deep`, `currency.base`,
-`currency.light` and `text-strong`.
+Each rarity also has a light and a dark stop for the frame's bevel. They are
+in `src/cards/card-rules.json`. Zero-Day trim cycles through pink, lilac, ice,
+aqua, orchid and lavender (the holographic set in `src/cards/palette.ts`).
+
+Rarity follows the real world: the harder an attacker is to find, the rarer
+the card. Tools are Commodity; BEAR, PANDA and CHOLLIMA are Advanced or
+higher.
 
 **Damage types**
 
 | Type | Hex | Icon idea |
 | --- | --- | --- |
-| Flood | #4d9be6 | Wave |
-| Exploit | #e83b3b | Cracked shield |
-| Injection | #91db69 | Syringe |
-| Phish | #f79617 | Hook |
-| Credential | #f04f78 | Keycard |
-| Stealth | #a884f3 | Eye, half closed |
+| Flood | #6be9f7 | Wave |
+| Exploit | #3472d5 | Cracked shield |
+| Injection | #7560f2 | Syringe |
+| Phish | #d97af5 | Hook |
+| Credential | #c2f0f9 | Keycard |
+| Stealth | #4c398b | Eye, half closed |
 
 **Fields.** A field is a background pair, dark and light, that the swirl
 shader blends. Seven are defined: `indigo`, `teal`, `moss`, `plum`, `rust`,
@@ -759,8 +776,10 @@ Colors, sizes and type for each component are in the block at the top.
 
 ## Pixel Art
 
-- **Palette:** only the 64 master colors. Import `design/palette/` into your
-  editor before drawing.
+- **Palette:** only palette colors. Card art uses the card palette
+  (`design/palette/gauntlet-cyber.hex`). Other art uses the 64 master colors
+  until O-10 is settled. Import `design/palette/` into your editor before
+  drawing.
 - **No partial transparency.** A pixel is fully opaque or fully clear.
   Soft edges, glows and fades are done by the engine.
 - **No antialiasing, no gradients, no blur, no filters.** Shade with flat
@@ -785,42 +804,59 @@ Colors, sizes and type for each component are in the block at the top.
 
 ## Cards
 
-Owner: Cameron (aqua). The face layout below is proposed.
+Owner: Cameron (aqua). The face layout below is set (D-16). The renderer is
+`src/cards/card-art.ts`; `npm run dev` then `/src/cards/preview.html` shows
+every card, and `docs/design/cards.png` is a still of it.
 
-A card is 72×100. Inside the 4 dp frame there is a 64×92 face:
+A card is 100×124. Inside the 3 dp rarity frame:
 
 ```
-+------------------------------+
-| [2]                  [~] 11  |  14  cost pip, type badge + damage
-| +--------------------------+ |
-| |                          | |
-| |       ART 64 x 44        | |  44
-| |                          | |
-| +--------------------------+ |
-|  FANCY                       |  26  nameplate, two lines
-|  BEAR                        |
-|  * * .                ::::   |   8  stars, rarity pips
-+------------------------------+
++--------------------------------------+
+| <2>      FANCY                 <11>  |  19  cost gem, name, damage gem
+|          BEAR                        |
+| +----------------------------------+ |
+| |                            BEAR  | |
+| |        ART 88 x 42               | |  42  character, family tag
+| | [PHISH]                    [x3]  | |      type chip, turns chip
+| +----------------------------------+ |
+|             [BRUISER]                |   9  specialty chip
+|            SPEARPHISH                |  18  ability name, one or two lines
+|              ADVANCED                |  12  rarity name
++--------------------------------------+
 ```
 
-- **The face carries art and at most three numbers:** cost, damage, and
-  turns when a card lasts more than one (`4×3`). Rules text, family,
-  specialty, also-known-as and flavor live in the tooltip. This is what
-  keeps a 72 dp card readable.
-- **Name:** two lines, nine characters each, `body` type, on the `ink`
-  nameplate. Adversary names break between the two words. All 26 current
-  names fit. A new card name must fit too.
-- **Frame:** rarity is the 2 dp trim plus the pips. Zero-Day trim is
-  animated.
-- **Art window:** one subject, centered, on a flat field color. Adversary
-  families are their animal (bear, panda, chollima, kitten, spider, jackal)
-  holding or wearing something that shows their tradecraft. Tools are
-  objects. Wildcards are a faceless figure. Zero-days are an artifact, not a
-  creature.
-- **Stars** (duplicate level, 1 to 3) are 5 dp sprites at the bottom left.
-- **Foil** is a layer over the art, with a slow diagonal shimmer done by the
-  engine. The festive foil adds its hat to the art layer and changes
-  nothing else.
+- **The face carries the character, three numbers and five labels.** Numbers:
+  cost (cyan gem, top left), damage (pink gem, top right) and turns when a
+  card lasts more than one (`×3` chip). Labels: name, family, damage type,
+  specialty, and the ability's name. The ability's rules text, also-known-as
+  and flavor live in the tooltip. Rules text never goes on the face.
+- **Name:** two lines of up to nine characters, centred between the gems.
+  Adversary names break between the two words. All 26 current names fit. A
+  new card name must fit too.
+- **Type on cards** is the built-in 5×7 pixel font in
+  `src/cards/pixel-font.ts`, drawn at whole-pixel positions (D-23). Cards do
+  not use Departure Mono or Jersey 15.
+- **Frame:** rarity is the 3 dp frame with a lit top-left edge and a shaded
+  bottom-right edge, plus the rarity name on the bottom bar. Zero-Day frames
+  are animated.
+- **Art window:** one character on a neon perspective grid tinted with the
+  card's damage type color, under faint scanlines. **Every card has its own
+  character**, 40×33, built from shaded shapes in `src/cards/sprites.ts`.
+  Adversary families are their animal (bear, panda, chollima, kitten, spider,
+  jackal) wearing or holding something that shows that group's tradecraft:
+  FANCY BEAR has a top hat, monocle and a sealed letter; WIZARD SPIDER has a
+  hat and wand; OPERATOR PANDA wears a telephone headset. Tools are objects.
+  The insider is a hooded, faceless figure. Zero-days are an artifact, not a
+  creature. Characters are our own designs. Do not copy a vendor's adversary
+  artwork.
+- **Stars** (duplicate level 2 and 3) are 5 dp sprites at the top left of the
+  art window.
+- **Foil** is a layer over the card, with a slow diagonal shimmer done by the
+  engine. The festive foil adds its hat to the character and changes nothing
+  else.
+- **Mini card** (28×38) is used on the crate reel and anywhere a full card
+  does not fit. It shows the frame, the character at half size and the
+  damage. It carries no other text.
 - **Card back:** one design for the whole game: `ink` with the Gauntlet mark
   in `line`.
 
@@ -983,12 +1019,15 @@ wait for them.
 | D-13 | Default combat screen: 144 dp rail, enemies, table, hand | Cameron (lead) | Proposed |
 | D-14 | Combat readability rules in [Combat](#combat) | Cameron (lead) | Proposed |
 | D-15 | Shared UI components as listed in [Components](#components) | Cameron (lead) | Proposed |
-| D-16 | Card is 72×100 with art, name and at most three numbers on its face | Cameron (aqua) | Proposed |
-| D-17 | Rarity colors snapped to the master palette | Cameron (aqua) | Proposed |
-| D-18 | Damage type colors and icon ideas | Cameron (aqua) | Proposed |
+| D-16 | Card is 100×124: character, three numbers and five labels on its face, as drawn in [Cards](#cards) | Cameron (aqua) | Set |
+| D-17 | Rarity colors come from the card palette; rarity follows real-world rarity | Cameron (aqua) | Set |
+| D-18 | Damage type colors from the card palette; icon ideas | Cameron (aqua) | Set |
 | D-19 | Crate reveal order and intensity by rarity | Cameron (aqua) | Proposed |
 | D-20 | One field per level; `wine` reserved for the boss | Tony | Proposed |
 | D-21 | Enemy and boss sprite sizes and required states | Tony | Proposed |
+| D-22 | The game's palette is the Cyber Punk swatch set (`gauntlet-cyber.hex`). Cards use it now; other areas move to it under O-10. Amends D-03 | Cameron (aqua) | Set for cards, proposed elsewhere |
+| D-23 | Cards use the built-in 5×7 pixel font. Amends D-06 for cards only | Cameron (aqua) | Set |
+| D-24 | Every card has its own character, drawn from shaded shapes in code | Cameron (aqua) | Set |
 
 ## Open Decisions
 
@@ -996,7 +1035,6 @@ These are not decided. Nobody should build on a guess.
 
 | # | Question | Decides |
 | --- | --- | --- |
-| O-1 | `src/cards/card-rules.json` has its own rarity hex values. Should they change to the palette values in D-17, or should that file drop colors and read them from the tokens? | Cameron (aqua) |
 | O-2 | `src/shop/shop.json` asks for near-misses on the reel. Should the reel show cards drawn at the real odds, so what it shows is honest? | Cameron (aqua) |
 | O-3 | Which field does each of the four levels get? | Tony |
 | O-4 | Does an enemy's weak and resisted list start hidden or shown? | Cameron (lead), Tony |
@@ -1005,6 +1043,10 @@ These are not decided. Nobody should build on a guess.
 | O-7 | Should the canvas mirror key events as text for screen readers? | Cameron (lead) |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-9 | Is the room display a separate screen or part of each player's view? | Tony |
+| O-10 | Surfaces, stat roles (damage, health, shield, energy, currency, status, warning) and the seven fields still use Resurrect 64. Which Cyber Punk palette colors replace them? The palette has no red, green or gold. | Tony, Cameron (lead) |
+
+Answered: O-1. `card-rules.json` keeps its rarity colors, and a test in
+`src/cards/design-tokens.test.ts` fails if they differ from the tokens here.
 
 ## Changing This Document
 

@@ -101,8 +101,15 @@ if (palette.length !== 64 || new Set(palette).size !== 64) {
   fail(`palette must hold 64 different colors, found ${palette.length}`);
 }
 
+// The card palette (D-22). A color token may come from either file until O-10 is settled.
+const cyber = readFileSync(join(here, 'palette/gauntlet-cyber.hex'), 'utf8')
+  .split('\n')
+  .map((l) => l.trim().toLowerCase())
+  .filter(Boolean)
+  .map((h) => `#${h}`);
+
 for (const [path, hex] of flatten(src.colors)) {
-  if (!palette.includes(String(hex).toLowerCase())) {
+  if (!palette.includes(String(hex).toLowerCase()) && !cyber.includes(String(hex).toLowerCase())) {
     fail(`colors.${path.join('.')} = ${hex} is not in the master palette`);
   }
 }

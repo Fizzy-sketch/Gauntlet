@@ -9,6 +9,7 @@ there. Nothing in this folder adds a rule.
 | `tokens.json` | All values from DESIGN.md as JSON. Sizes in design pixels, times in milliseconds. Import this in game code. | No, generated |
 | `tokens.css` | The same values as CSS custom properties (`--g-color-ink`, `--g-card-width`, `--g-palette-01`). | No, generated |
 | `palette/gauntlet-64.hex` | The 64-color master palette (Resurrect 64). | Only with a DESIGN.md amendment |
+| `palette/gauntlet-cyber.hex` | The card palette (Cyber Punk swatch set, 30 swatches and 4 darks). See D-22. | Only with a DESIGN.md amendment |
 | `palette/gauntlet-64.png` | The palette as an 8×8 image, for loading into Aseprite or Piskel. | No |
 | `palette/gauntlet-64.gpl` | The palette in GIMP format. | No, generated |
 | `fonts/` | Departure Mono and Jersey 15, with their licenses. | No |
@@ -26,7 +27,7 @@ npx -y @google/design.md lint DESIGN.md   # optional second opinion on the file 
 
 `build.mjs` checks that:
 
-- every color token is one of the 64 palette colors
+- every color token is in the master palette or the card palette
 - every text and background pairing in the components block has enough contrast
 - every font size is a whole multiple of the font's native size
 - every card name in `src/cards/cards.json` fits the card's nameplate
