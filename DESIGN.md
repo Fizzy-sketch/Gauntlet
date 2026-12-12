@@ -900,8 +900,8 @@ Owner: Cameron (aqua).
   Stuffer is a Christmas stocking stuffed with a candy cane and a present.
   The Holiday Haul is a ribboned gift box. The Krampus Crate is a horned
   monster chest with angry eyes, teeth and a tongue. The fourth and rarest,
-  the Nightmare Eclipse, is a black crate with a glowing eclipse ring and no
-  holiday dressing. A crate's
+  the Nightmare Eclipse, is a black bomb crate: a lit fuse, a pull-pin and a
+  glowing eclipse ring for its core, with no holiday dressing. A crate's
   tooltip is its odds table, one row per rarity, in rarity order, with pips.
 - **The reveal** runs in this order and can be skipped at any point:
   1. The crate shakes and opens (`pop`).

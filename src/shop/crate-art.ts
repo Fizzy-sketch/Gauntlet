@@ -90,23 +90,22 @@ function krampusCrate(): Sprite {
 function nightmareEclipse(): Sprite {
   const p = new Pen(SIZE, SIZE);
   box(p, P.deep, P.dusk, P.night);
-  for (const [x, y] of [
-    [8, 21],
-    [38, 21],
-    [8, 38],
-    [38, 38],
-  ] as const) {
-    p.box(x, y, 2, 2, P.lilac);
-  }
-  p.ell(24, 29, 8, 8, flat(P.void));
+  p.box(4, 19, 40, 3, P.void);
+  p.box(21, 9, 6, 5, P.slate);
+  p.ell(24, 30, 8, 8, flat(P.void));
   p.outline(P.plum);
-  p.ring(24, 29, 9, 9, P.pink);
-  p.ring(24, 29, 10, 10, P.magenta);
-  p.ring(24, 29, 11, 11, P.grape);
-  p.box(31, 22, 2, 2, P.mist);
-  p.set(12, 8, P.lilac);
-  p.set(36, 6, P.pink);
-  p.set(22, 4, P.mist);
+  p.ring(24, 30, 9, 9, P.pink);
+  p.ring(24, 30, 10, 10, P.magenta);
+  p.ring(24, 30, 11, 11, P.grape);
+  p.box(31, 23, 2, 2, P.mist);
+  p.line(26, 9, 30, 5, P.lilac);
+  p.line(30, 5, 35, 4, P.lilac);
+  p.rows(34, 0, ['.p.p.', '..w..', 'pwwwp', '..w..', '.p.p.']);
+  p.box(8, 20, 5, 1, P.cyan);
+  p.ring(9, 26, 3, 3, P.cyan);
+  p.box(9, 21, 1, 3, P.cyan);
+  p.set(14, 6, P.lilac);
+  p.set(42, 9, P.pink);
   return p.done();
 }
 
