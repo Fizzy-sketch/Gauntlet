@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "owner": "Cameron (aqua)",
   "notes": "What the shop sells and for how much. The shop opens after every level and has two halves: the market (buy a card you can see) and crates (gamble). Prices are in the currency from src/economy/economy.json.",
   "crateOnlyRarities": [
@@ -120,6 +120,10 @@
       "Screen flashes the rarity color.",
       "Persistent and Zero-Day: screen shake, gold burst, jingle-bell sound.",
       "Room-wide banner on the projector: 'Player 3 unboxed PRESSURE CHOLLIMA'."
-    ]
+    ],
+    "jackpot": {
+      "bonusCookies": 100,
+      "text": "A festive foil Zero-Day is the jackpot: it pays bonus Cookies and gets its own reveal."
+    }
   }
 }

@@ -1,4 +1,4 @@
-// Dev preview of the shop. Owner: Cameron (aqua). Options: ?seed= ?scale= ?cookies= ?tab= ?inspect=<card id> ?open=<crate id>&at=<ms>&show=<card id>
+// Dev preview of the shop. Owner: Cameron (aqua). Options: ?seed= ?scale= ?cookies= ?tab= ?inspect=<card id> ?open=<crate id>&at=<ms>&show=<card id>&foil
 import { startShop } from './shop-screen';
 
 const screen = document.querySelector<HTMLCanvasElement>('#shop');
@@ -17,5 +17,7 @@ startShop(screen, {
   cookies: number('cookies'),
   tab: query.get('tab') ?? undefined,
   inspect: query.get('inspect') ?? undefined,
-  demo: open ? { open, at: number('at') ?? 0, show: query.get('show') ?? undefined } : undefined,
+  demo: open
+    ? { open, at: number('at') ?? 0, show: query.get('show') ?? undefined, foil: query.has('foil') }
+    : undefined,
 });

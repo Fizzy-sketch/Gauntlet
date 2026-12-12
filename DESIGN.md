@@ -912,6 +912,14 @@ Owner: Cameron (aqua).
   4. One flash in the rarity color, inside the flash limits.
   5. Persistent and Zero-Day add a large shake and a gold burst, then the
      room banner.
+  6. **The jackpot.** A festive foil Zero-Day is the rarest pull in the game
+     and gets its own sequence: a 700 ms hold on a blank card ("NO WAY..."),
+     then one flash, a long large shake, the card slamming in, spinning rays,
+     fireworks, confetti, a cycling holographic border, a bouncing "JACKPOT!"
+     and a bonus of Cookies that counts up. It still obeys the flash limits:
+     the excitement comes from motion and color that build, never from
+     strobing. Reduced motion keeps the rays, border and text and drops the
+     rest.
 - **Reveal intensity follows rarity,** using the juice stack: Commodity is
   routine, Zero-Day is peak. A common pull must feel fast.
 - **Duplicates and shards** show the card's star filling in, not a separate

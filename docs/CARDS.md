@@ -141,6 +141,7 @@ The shop has two halves.
 - **Show the odds** on each crate.
 - **Pity timer:** five opens without Targeted or better guarantees one.
 - **Festive foil:** 5% chance of a cosmetic Santa-hat variant.
+- **Jackpot:** a festive foil Zero-Day pays 100 bonus Cookies and gets its own over-the-top reveal. From a Nightmare Eclipse that is about 1 pull in 286.
 - **Duplicates** turn into shards: 2 shards for ★2 (+2 damage), 4 shards for ★3 (+4 damage).
 - **Reveal:** a reel of cards scrolls and slows down, then the screen flashes the rarity color. Persistent and Zero-Day pulls get screen shake and a burst, plus a room-wide banner. The screen itself is built from Cameron (lead)'s shared UI pieces.
 

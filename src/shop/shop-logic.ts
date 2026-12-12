@@ -129,6 +129,8 @@ export const REEL_WIN = 34;
 export interface CrateResult extends Gain {
   crate: Crate;
   pity: boolean;
+  jackpot: boolean;
+  bonus: number;
   reel: Card[];
 }
 
@@ -147,7 +149,10 @@ export function openCrate(state: ShopState, crateId: string, rng: Rng): CrateRes
   const reel: Card[] = [];
   for (let i = 0; i < REEL_LENGTH; i++) reel.push(pickCard(pickRarity(crate.odds, rng), rng));
   reel[REEL_WIN] = card;
-  return { ...addCard(state, card, foil), crate, pity, reel };
+  const jackpot = isJackpot(card, foil);
+  const bonus = jackpot ? shop.unboxing.jackpot.bonusCookies : 0;
+  state.cookies += bonus;
+  return { ...addCard(state, card, foil), crate, pity, jackpot, bonus, reel };
 }
 
 export function levelReward(round: number, level: number, cardsLeftInHand = 0, unspentBandwidth = 0): number {
@@ -155,6 +160,16 @@ export function levelReward(round: number, level: number, cardsLeftInHand = 0, u
   const table = level === economy.run.bossLevel ? bossWin : levelWin;
   const base = table[Math.min(round, table.length) - 1] ?? 0;
   return base + cardsLeftInHand * perCardLeftInHand.amount + unspentBandwidth * perUnspentBandwidth.amount;
+}
+
+export function isJackpot(card: Card, foil: boolean): boolean {
+  return foil && card.rarity === 'zero-day';
+}
+
+export function jackpotOneIn(crate: Crate): number {
+  const odds: Readonly<Record<string, number>> = crate.odds;
+  const chance = ((odds['zero-day'] ?? 0) / 100) * shop.unboxing.foil.chance;
+  return chance > 0 ? Math.round(1 / chance) : 0;
 }
 
 export function isCrateOnly(rarity: string): boolean {

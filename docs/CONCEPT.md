@@ -85,6 +85,12 @@ odds.
 Persistent and Zero-Day pulls add a screen shake, a burst and a banner for
 the whole room.
 
+![The jackpot reveal for a foil Zero-Day](design/shop-jackpot.png)
+
+The jackpot is a festive foil Zero-Day. It holds on a blank card for a beat,
+then slams the card in with spinning rays, fireworks, confetti, a rainbow
+border, a bouncing "JACKPOT!" and 100 bonus Cookies.
+
 To try it, run `npm run dev` and open `/src/shop/preview.html`. The rules
 (rolling, pity, foil, stars, prices) are in `src/shop/shop-logic.ts`, apart
 from the drawing code, with tests.

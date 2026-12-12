@@ -11,7 +11,7 @@ import {
   rarityOf,
 } from '../cards/card-art';
 import rules from '../cards/card-rules.json';
-import { P } from '../cards/palette';
+import { HOLO, P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font';
 import { COOKIE, drawSprite } from '../cards/sprites';
 import { CRATE_SPRITES } from './crate-art';
@@ -20,6 +20,8 @@ import {
   buyFromShelf,
   type CrateResult,
   isCrateOnly,
+  isJackpot,
+  jackpotOneIn,
   levelReward,
   marketPrice,
   mulberry32,
@@ -41,7 +43,10 @@ const PAGE_SIZE = 30;
 const SHAKE_MS = 400;
 const REEL_MS = 1800;
 const POP_MS = 200;
-const FLASH_MS = 150;
+// DESIGN.md, Motion: a full-screen flash is at most 40% opacity for 120 ms.
+const FLASH_MS = 120;
+const FLASH_ALPHA = 0.4;
+const JACKPOT_HOLD_MS = 700;
 const BIG_SHAKE_MS = 400;
 const REEL_STEP = (MINI_W + 4) * BIG;
 
@@ -62,7 +67,7 @@ export interface ShopOptions {
   scale?: number;
   cookies?: number;
   tab?: string;
-  demo?: { open: string; at: number; show?: string };
+  demo?: { open: string; at: number; show?: string; foil?: boolean };
   inspect?: string;
 }
 
@@ -108,6 +113,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   let level = 1;
   let page = 0;
   let now = 0;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const rect = (x: number, y: number, w: number, h: number, c: string) => {
     ctx.fillStyle = c;
@@ -172,6 +178,9 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     if (staged) {
       result.card = staged;
       result.reel[REEL_WIN] = staged;
+      result.foil = options.demo?.foil ?? result.foil;
+      result.jackpot = isJackpot(staged, result.foil);
+      result.bonus = result.jackpot ? shop.unboxing.jackpot.bonusCookies : 0;
     }
     reveal = { result, start: now };
   }
@@ -415,7 +424,116 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     }
   }
 
+  function holo(i: number): string {
+    return HOLO[((i % HOLO.length) + HOLO.length) % HOLO.length] ?? P.pink;
+  }
+
+  function drawRays(t: number): void {
+    const spin = calm ? 0 : t / 2600;
+    ctx.globalAlpha = 0.5;
+    for (let i = 0; i < 16; i++) {
+      const from = spin + (i / 16) * Math.PI * 2;
+      ctx.fillStyle = i % 2 ? P.plum : P.grape;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 178);
+      ctx.arc(W / 2, 178, 420, from, from + Math.PI / 16);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawConfetti(t: number): void {
+    for (let i = 0; i < 70; i++) {
+      const speed = 50 + ((i * 31) % 70);
+      const y = (((t / 1000) * speed + i * 53) % (H + 20)) - 10;
+      const x = ((i * 97) % W) + Math.round(Math.sin(t / 300 + i) * 6);
+      rect(x, Math.round(y), i % 3 ? 3 : 2, i % 3 ? 3 : 5, holo(i));
+    }
+  }
+
+  function drawFireworks(t: number): void {
+    for (const offset of [0, 350]) {
+      const k = Math.floor((t + offset) / 700);
+      const age = ((t + offset) % 700) / 700;
+      const cx = 70 + ((k * 211 + offset) % 500);
+      const cy = 50 + ((k * 127 + offset) % 150);
+      const size = age < 0.6 ? 4 : 2;
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 16) * Math.PI * 2;
+        const reach = 8 + age * 62;
+        const x = Math.round(cx + Math.cos(angle) * reach);
+        const y = Math.round(cy + Math.sin(angle) * reach + age * age * 14);
+        rect(x, y, size, size, i % 2 ? holo(k) : P.mist);
+      }
+    }
+  }
+
+  function drawHoloBorder(t: number): void {
+    const step = Math.floor(t / 160);
+    for (let x = 0; x < W; x += 16) {
+      rect(x, 0, 16, 4, holo(step + x / 16));
+      rect(x, H - 4, 16, 4, holo(step - x / 16));
+    }
+    for (let y = 0; y < H; y += 16) {
+      rect(0, y, 4, 16, holo(step - y / 16));
+      rect(W - 4, y, 4, 16, holo(step + y / 16));
+    }
+  }
+
+  function drawBouncingTitle(title: string, y: number, t: number): void {
+    const size = 4;
+    const left = Math.round(W / 2 - textWidth(title, size) / 2);
+    [...title].forEach((letter, i) => {
+      const hop = calm ? 0 : Math.round(Math.sin(t / 180 + i * 0.7) * 4);
+      drawText(ctx, letter, left + i * 6 * size, y + hop, holo(i + Math.floor(t / 200)), size, P.void);
+    });
+  }
+
+  function drawJackpot(result: CrateResult, t: number): void {
+    if (t < JACKPOT_HOLD_MS) {
+      const pulse = calm ? 0 : Math.round(Math.sin(t / 60) * 2);
+      const w = CARD_W * BIG + pulse * 2;
+      const h = CARD_H * BIG + pulse * 2;
+      rect(W / 2 - w / 2 - 2, 178 - h / 2 - 2, w + 4, h + 4, holo(Math.floor(t / 100)));
+      rect(W / 2 - w / 2, 178 - h / 2, w, h, P.void);
+      drawTextCentered(ctx, '?', W / 2, 150, P.mist, 8, P.plum);
+      centered('NO WAY...', W / 2, 20, P.mist);
+      return;
+    }
+    const since = t - JACKPOT_HOLD_MS;
+    drawRays(since);
+    if (!calm) {
+      drawFireworks(since);
+      drawConfetti(since);
+    }
+    drawHoloBorder(since);
+    const land = Math.min(1, since / 300);
+    const pop = BIG * (1 + 0.35 * (1 - land) ** 2);
+    ctx.save();
+    ctx.translate(W / 2, 178);
+    ctx.scale(pop, pop);
+    drawCard(ctx, result.card, -CARD_W / 2, -CARD_H / 2, { t: now, foil: true, stars: result.stars });
+    ctx.restore();
+    drawBouncingTitle('JACKPOT!', 8, since);
+    centered(`FOIL ZERO-DAY: ${result.card.name.toUpperCase()}`, W / 2, 40, P.mist);
+    const paid = Math.min(result.bonus, Math.floor(since / 12));
+    centered(`BONUS +${paid} COOKIES`, W / 2, 306, P.pink);
+    const oneIn = jackpotOneIn(result.crate);
+    if (oneIn) centered(`ABOUT 1 IN ${oneIn} FROM THIS CRATE`, W / 2, 322, P.aqua);
+    centered('CLICK TO CONTINUE', W / 2, 338, P.steel);
+    if (since < FLASH_MS) {
+      ctx.globalAlpha = FLASH_ALPHA * (1 - since / FLASH_MS);
+      rect(0, 0, W, H, P.mist);
+      ctx.globalAlpha = 1;
+    }
+  }
+
   function drawResult(result: CrateResult, t: number): void {
+    if (result.jackpot) {
+      drawJackpot(result, t);
+      return;
+    }
     const r = rarityOf(result.card);
     const big = isCrateOnly(result.card.rarity);
     if (big) drawBurst(t, r.light);
@@ -439,7 +557,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     centered(line, W / 2, 308, P.mist);
     centered('CLICK TO CONTINUE', W / 2, 328, P.steel);
     if (t < FLASH_MS) {
-      ctx.globalAlpha = 0.6 * (1 - t / FLASH_MS);
+      ctx.globalAlpha = FLASH_ALPHA * (1 - t / FLASH_MS);
       rect(0, 0, W, H, r.color);
       ctx.globalAlpha = 1;
     }
@@ -454,7 +572,9 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     rect(0, 0, W, H, P.void);
     ctx.globalAlpha = 1;
     ctx.save();
-    const bigShake = isCrateOnly(result.card.rarity) && t >= resultAt && t < resultAt + BIG_SHAKE_MS;
+    const shakeFrom = resultAt + (result.jackpot ? JACKPOT_HOLD_MS : 0);
+    const shakeFor = result.jackpot ? BIG_SHAKE_MS * 2 : BIG_SHAKE_MS;
+    const bigShake = !calm && isCrateOnly(result.card.rarity) && t >= shakeFrom && t < shakeFrom + shakeFor;
     if (bigShake) ctx.translate(Math.round(Math.random() * 8 - 4), Math.round(Math.random() * 8 - 4));
     if (t < resultAt) {
       const sprite = CRATE_SPRITES[result.crate.id];

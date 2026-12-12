@@ -4,6 +4,7 @@ import shop from './shop.json';
 import {
   buyFromShelf,
   crateById,
+  jackpotOneIn,
   levelReward,
   mulberry32,
   newState,
@@ -67,6 +68,23 @@ describe('shop logic', () => {
       expect(good.has(pull?.card.rarity ?? ''), `seed ${seed}: ${pull?.card.rarity}`).toBe(true);
       expect(state.pity).toBe(0);
     }
+  });
+
+  it('pays the jackpot bonus only for a foil Zero-Day', () => {
+    let jackpots = 0;
+    for (let seed = 1; seed <= 3000; seed++) {
+      const rng = mulberry32(seed);
+      const state = newState(rng);
+      state.cookies = 500;
+      const pull = openCrate(state, 'nightmare-eclipse', rng);
+      if (!pull) throw new Error('crate did not open');
+      const expected = pull.foil && pull.card.rarity === 'zero-day';
+      expect(pull.jackpot, `seed ${seed}`).toBe(expected);
+      expect(state.cookies, `seed ${seed}`).toBe(expected ? shop.unboxing.jackpot.bonusCookies : 0);
+      if (pull.jackpot) jackpots += 1;
+    }
+    expect(jackpots).toBeGreaterThan(0);
+    expect(jackpotOneIn(crateById('nightmare-eclipse'))).toBe(286);
   });
 
   it('turns duplicates into stars', () => {
