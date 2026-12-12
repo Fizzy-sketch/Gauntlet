@@ -112,6 +112,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   let inspect: { card: Card; slot?: number } | null = null;
   let level = 1;
   let page = 0;
+  let stagedOnce = false;
   let now = 0;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -174,7 +175,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
       say('NOT ENOUGH COOKIES');
       return;
     }
-    const staged = ALL_CARDS.find((c) => c.id === options.demo?.show);
+    const staged = stagedOnce ? undefined : ALL_CARDS.find((c) => c.id === options.demo?.show);
+    stagedOnce = true;
     if (staged) {
       result.card = staged;
       result.reel[REEL_WIN] = staged;
