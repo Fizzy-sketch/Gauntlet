@@ -1,11 +1,13 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "owner": "Tony",
-  "notes": "The world boss, the last fight of a run (DESIGN.md, Bosses). Its place in the run and its field are set. Its name is a placeholder until Tony designs the boss.",
+  "notes": "The world boss, the last fight of a run (DESIGN.md, Bosses, D-41). Its place in the run, its field and where it is on the map are set. Its name is a placeholder until Tony designs the boss. The map hides the name until the player reaches the boss.",
   "boss": {
     "id": "world-boss",
     "placeholder": true,
     "name": "Placeholder World Boss",
+    "place": "CCC Security Center",
+    "nameHiddenUntilReached": true,
     "field": "wine"
   }
 }

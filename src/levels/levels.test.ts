@@ -44,11 +44,29 @@ describe('levels.json', () => {
     expect(new Set(levels.map((level) => level.theme)).size).toBe(levels.length);
   });
 
-  it('says in every name of a placeholder level that it is a placeholder', () => {
-    for (const level of levels.filter((entry) => entry.placeholder)) {
-      for (const name of [level.name, ...level.battles.map((battle) => battle.name)]) {
-        expect(name, level.id).toContain('Placeholder');
+  it('says in the name of every placeholder battle that it is a placeholder', () => {
+    for (const level of levels) {
+      for (const battle of level.battles.filter((entry) => entry.placeholder)) {
+        expect(battle.name, battle.id).toContain('Placeholder');
       }
     }
+  });
+
+  it('gives every level a name and a theme', () => {
+    for (const level of levels) {
+      expect(level.name.trim(), level.id).not.toBe('');
+      expect(level.theme.trim(), level.id).not.toBe('');
+      expect(level.name, level.id).not.toContain('Placeholder');
+    }
+  });
+
+  it('has a Proxy Marsh and a firewall level, as Tony set', () => {
+    const names = levels.map((level) => level.name);
+    expect(names).toContain('Proxy Marsh');
+    expect(names.some((name) => name.includes('Firewall'))).toBe(true);
+  });
+
+  it('keeps indigo for the sea, so no level uses it', () => {
+    expect(levels.map((level) => level.field)).not.toContain('indigo');
   });
 });

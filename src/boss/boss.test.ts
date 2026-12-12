@@ -18,6 +18,11 @@ describe('boss.json', () => {
     expect(fields[`${BOSS.field}-light`]).toBeDefined();
   });
 
+  it('puts the boss at a named place and hides its name until the player reaches it', () => {
+    expect(BOSS.place.trim()).not.toBe('');
+    expect(BOSS.nameHiddenUntilReached).toBe(true);
+  });
+
   it('says in its name that a placeholder boss is a placeholder', () => {
     if (BOSS.placeholder) expect(BOSS.name).toContain('Placeholder');
   });

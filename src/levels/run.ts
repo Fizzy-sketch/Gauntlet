@@ -30,7 +30,7 @@ export function runPath(): readonly Stop[] {
         kind: battleKind(battle.kind, battle.id),
         name: battle.name,
         field: level.field,
-        placeholder: level.placeholder,
+        placeholder: battle.placeholder,
         level: levelIndex + 1,
         battle: battleIndex + 1,
       }),
