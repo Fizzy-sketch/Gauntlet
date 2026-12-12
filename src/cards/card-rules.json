@@ -38,9 +38,9 @@
     {
       "id": "commodity",
       "name": "Commodity",
-      "color": "#4a4fb1",
-      "light": "#7185f7",
-      "dark": "#24346e",
+      "color": "#8b93a1",
+      "light": "#c9ced6",
+      "dark": "#4d5462",
       "order": 1,
       "meaning": "Everywhere: off-the-shelf tools, botnets and DDoS crews anyone can run or rent."
     },

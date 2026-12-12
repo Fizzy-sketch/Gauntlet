@@ -42,7 +42,7 @@ colors:
     base: "#fb6b1d"
     light: "#fbb954"
   rarity:
-    commodity: "#4a4fb1"
+    commodity: "#8b93a1"
     opportunistic: "#4fe08a"
     targeted: "#4ddef8"
     advanced: "#9756f2"
@@ -241,7 +241,7 @@ components:
     textColor: "{colors.card.text}"
   rarity-commodity:
     backgroundColor: "{colors.rarity.commodity}"
-    textColor: "{colors.card.text}"
+    textColor: "{colors.card.ink}"
   rarity-opportunistic:
     backgroundColor: "{colors.rarity.opportunistic}"
     textColor: "{colors.card.ink}"
@@ -464,7 +464,8 @@ palette-clean art.
 **Card palette (D-22).** The game's palette is moving to the Cyber Punk swatch
 set chosen by Cameron (aqua): 30 swatches of cyan, blue, violet and pink, plus
 four darks, in `design/palette/gauntlet-cyber.hex`. Twelve neon accents (red,
-orange, gold and green, three stops each) were added so cards, rarities and
+orange, gold and green, three stops each) and three greys for Commodity
+frames were added so cards, rarities and
 damage types do not all look alike. Cards, rarity colors and
 damage type colors use it now. Surfaces, stat roles and fields still hold
 their Resurrect 64 values until their owners move them (see O-10). Until then
@@ -509,7 +510,7 @@ to this file.
 
 | Rarity | Hex | Pips |
 | --- | --- | --- |
-| Commodity | #4a4fb1 | 1 |
+| Commodity | #8b93a1 | 1 |
 | Opportunistic | #4fe08a | 2 |
 | Targeted | #4ddef8 | 3 |
 | Advanced | #9756f2 | 4 |

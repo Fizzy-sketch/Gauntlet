@@ -15,6 +15,7 @@ export const ACCENTS = [
   '#ffb37a', '#ff8a3d', '#b5522a',
   '#fff27a', '#ffd23f', '#c98a1b',
   '#b6ff8a', '#4fe08a', '#1b8f6a',
+  '#c9ced6', '#8b93a1', '#4d5462',
 ] as const;
 
 /** Every value is a swatch, a sheet dark or an accent. Darks first, then the sheet rows, then accents. */
@@ -69,6 +70,9 @@ export const P = {
   lime: '#b6ff8a',
   green: '#4fe08a',
   forest: '#1b8f6a',
+  silver: '#c9ced6',
+  grey: '#8b93a1',
+  graphite: '#4d5462',
 } as const;
 
 export type Color = (typeof P)[keyof typeof P];

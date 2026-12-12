@@ -45,7 +45,7 @@ Rarity follows the real world: the more skilled and the harder to find an attack
 
 | Rarity | Frame | Who is in it |
 |---|---|---|
-| Commodity | Indigo | Off-the-shelf tools, botnets and DDoS crews |
+| Commodity | Grey | Off-the-shelf tools, botnets and DDoS crews |
 | Opportunistic | Green | Common criminals, hacktivists and insiders |
 | Targeted | Cyan | Organized eCrime that picks its victims; state-linked access brokers |
 | Advanced | Purple | Nation-state teams |
