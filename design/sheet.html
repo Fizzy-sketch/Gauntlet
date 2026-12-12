@@ -41,12 +41,12 @@ code { color: var(--g-color-energy-light); }
 
 /* Palette */
 #palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--dp); max-width: calc(var(--dp) * 400); }
-#palette div { height: calc(var(--dp) * 24); font: 11px/14px "Departure Mono"; padding: 2px 4px; display: flex; align-items: flex-end; outline: var(--dp) solid var(--g-color-ink); }
-.sw { width: calc(var(--dp) * 44); }
+#palette div { height: calc(var(--dp) * 24); font: 22px/28px "Departure Mono"; padding: 2px 6px; display: flex; align-items: flex-end; outline: var(--dp) solid var(--g-color-ink); }
+.sw { width: calc(var(--dp) * 64); }
 .sw i { display: block; height: calc(var(--dp) * 16); outline: var(--dp) solid var(--g-color-ink); }
-.sw b { display: block; font: 11px/14px "Departure Mono"; font-weight: normal; margin-top: calc(var(--dp) * 2); }
+.sw b { display: block; font: 22px/28px "Departure Mono"; font-weight: normal; margin-top: calc(var(--dp) * 2); }
 .ramp { display: flex; }
-.ramp .sw { width: calc(var(--dp) * 28); }
+.ramp .sw { width: calc(var(--dp) * 22); }
 
 /* Buttons */
 button.btn { all: unset; cursor: pointer; display: inline-block; filter: drop-shadow(0 calc(var(--dp) * 2) 0 var(--g-color-ink)); transition: transform var(--g-motion-snap-duration) var(--g-motion-snap-ease); }
@@ -75,7 +75,7 @@ button.btn:focus-visible { outline: var(--dp) solid var(--g-color-text-strong); 
 .pip { width: calc(var(--dp) * 12); height: calc(var(--dp) * 12); background: var(--g-color-energy-base); outline: var(--dp) solid var(--g-color-ink); outline-offset: calc(var(--dp) * -1); display: grid; place-items: center; }
 .chip { width: calc(var(--dp) * 12); height: calc(var(--dp) * 12); background: var(--ty); outline: var(--dp) solid var(--g-color-ink); outline-offset: calc(var(--dp) * -1); display: inline-grid; place-items: center; font: 33px/33px "Departure Mono"; color: var(--g-color-ink); vertical-align: middle; }
 .dmg { display: flex; gap: calc(var(--dp) * 2); align-items: center; }
-.card .art { height: calc(var(--dp) * var(--g-card-art-height)); background: var(--fld); border-block: var(--dp) solid var(--g-color-ink); display: grid; place-items: center; font: 11px/14px "Departure Mono"; color: var(--g-color-text); position: relative; overflow: hidden; }
+.card .art { height: calc(var(--dp) * var(--g-card-art-height)); background: var(--fld); border-block: var(--dp) solid var(--g-color-ink); display: grid; place-items: center; font: 22px/28px "Departure Mono"; color: var(--g-color-text); position: relative; overflow: hidden; }
 .card .art::before { content: ""; position: absolute; left: 50%; bottom: 0; width: calc(var(--dp) * 28); height: calc(var(--dp) * 30); transform: translateX(-50%); background: var(--g-color-ink);
   clip-path: polygon(14% 100%, 14% 43%, 0 43%, 0 13%, 21% 13%, 21% 0, 36% 0, 36% 13%, 64% 13%, 64% 0, 79% 0, 79% 13%, 100% 13%, 100% 43%, 86% 43%, 86% 100%); opacity: .55; }
 .card .art span { position: relative; }
@@ -144,13 +144,18 @@ input[type=checkbox] { accent-color: var(--g-color-energy-base); width: 22px; he
 
 <h2>Type</h2>
 <div class="slab"><div class="face">
-  <div style="font:54px/54px 'Jersey 15';color:var(--g-color-text-strong)">display-lg 54 · KRAMPUS 1,350</div>
-  <div style="font:54px/60px 'Jersey 15';zoom:.5;color:var(--g-color-text-strong)">display 27 · PACK HUNT +3 ×2</div>
-  <div style="font:22px/28px 'Departure Mono';color:var(--g-color-text-strong)">heading 22 · Cover 40 Bandwidth 3</div>
-  <div style="font:11px/14px 'Departure Mono'">body 11 · Spearphish: draw 1; +4 vs full-HP enemy. 0123456789</div>
-  <div style="font:11px/14px 'Departure Mono';letter-spacing:1px;text-transform:uppercase" class="muted">label 11 · end turn · open crate</div>
+  <div style="font:162px/162px 'Jersey 15';color:var(--g-color-text-strong)">KRAMPUS 1,350</div>
+  <div class="muted">display-lg · Jersey 15 · 54</div>
+  <div style="font:81px/96px 'Jersey 15';color:var(--g-color-text-strong)">PACK HUNT +3 ×2</div>
+  <div class="muted">display · Jersey 15 · 27</div>
+  <div style="font:66px/84px 'Departure Mono';color:var(--g-color-text-strong)">Cover 40 Bandwidth 3</div>
+  <div class="muted">heading · Departure Mono · 22</div>
+  <div style="font:33px/42px 'Departure Mono'">Spearphish: draw 1; +4 vs full-HP enemy. 0123456789</div>
+  <div class="muted">body · Departure Mono · 11, line 14</div>
+  <div style="font:33px/42px 'Departure Mono';letter-spacing:3px;text-transform:uppercase">end turn · open crate</div>
+  <div class="muted">label · Departure Mono · 11, caps, +1 spacing</div>
 </div></div>
-<p class="muted" style="margin-top:calc(var(--dp)*4)">Shown at true size (scale 1). In the game the whole frame is scaled up, so body text is 33 px tall on a 1080p screen.</p>
+<p class="muted" style="margin-top:calc(var(--dp)*4)">Shown at scale 3, as on a 1080p screen. Sizes in the captions are design pixels.</p>
 
 <h2>Components</h2>
 <div class="row">
@@ -225,13 +230,13 @@ for (let i = 1; i <= 64; i++) {
 const sw = (token, label) => `<div class="sw"><i style="background:var(--g-color-${token})"></i><b>${label ?? token}<br><span class="muted">${v('--g-color-' + token)}</span></b></div>`;
 ['ink', 'surface', 'surface-raised', 'line', 'text-muted', 'text', 'text-strong', 'paper', 'paper-shade', 'primary'].forEach((t) => $('surfaces').append(el(sw(t))));
 ['damage', 'health', 'shield', 'energy', 'currency', 'status', 'warning'].forEach((r) =>
-  $('stats').append(el(`<div><div class="ramp">${['deep', 'base', 'light'].map((s) => `<div class="sw"><i style="background:var(--g-color-${r}-${s})"></i></div>`).join('')}</div><b style="font:11px/14px 'Departure Mono';font-weight:normal">${r}<br><span class="muted">${v(`--g-color-${r}-base`)}</span></b></div>`)));
+  $('stats').append(el(`<div><div class="ramp">${['deep', 'base', 'light'].map((s) => `<div class="sw"><i style="background:var(--g-color-${r}-${s})"></i></div>`).join('')}</div><b style="display:block;font:22px/28px 'Departure Mono';font-weight:normal;margin-top:calc(var(--dp)*2)">${r}<br><span class="muted">${v(`--g-color-${r}-base`)}</span></b></div>`)));
 const RAR = ['commodity', 'opportunistic', 'targeted', 'advanced', 'persistent', 'zero-day'];
 RAR.forEach((r, i) => $('rarity').append(el(`<div class="sw"><i style="background:var(--g-color-rarity-${r})"></i><b>${r}<br><span class="pips" style="--rar:var(--g-color-rarity-${r});margin-top:6px">${'<i></i>'.repeat(i + 1)}</span></b></div>`)));
 const TYPES = ['flood', 'exploit', 'injection', 'phish', 'credential', 'stealth'];
 TYPES.forEach((t) => $('types').append(el(`<div class="sw"><span class="chip" style="--ty:var(--g-color-type-${t})">${t[0].toUpperCase()}</span><b>${t}<br><span class="muted">${v('--g-color-type-' + t)}</span></b></div>`)));
 ['indigo', 'teal', 'moss', 'plum', 'rust', 'pine', 'wine'].forEach((f) =>
-  $('fields').append(el(`<div class="sw" style="width:calc(var(--dp)*52)"><i style="background:linear-gradient(135deg,var(--g-color-field-${f}-dark) 50%,var(--g-color-field-${f}-light) 50%)"></i><b>${f}</b></div>`)));
+  $('fields').append(el(`<div class="sw"><i style="background:linear-gradient(135deg,var(--g-color-field-${f}-dark) 50%,var(--g-color-field-${f}-light) 50%)"></i><b>${f}</b></div>`)));
 
 // Cards. Data is a sample of src/cards/cards.json, for display only.
 const SAMPLE = [
