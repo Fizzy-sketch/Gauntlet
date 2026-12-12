@@ -53,17 +53,25 @@ Owner: Cameron (aqua). Numbers are in `src/economy/economy.json` and
 
 ### The shop screen
 
-![The shop: market shelf, odds panel, four crates and the player's cards](design/shop.png)
+All shop text and cards are drawn at double size so they read from across a
+room. The shop has three tabs.
 
-- **Top bar:** the level just beaten and the Cookie count, which counts up
+![The Market tab: three cards with BUY buttons](design/shop.png)
+
+- **Top bar:** the level just cleared and the Cookie count, which counts up
   and down.
-- **Market (top left):** three face-up cards, each with a BUY button, and a
-  REROLL button.
-- **Detail panel (top right):** point at a crate to see its odds and the pity
-  timer; point at a card to read its ability and story.
-- **Crates (middle):** the four crates, each with an OPEN button.
-- **Your cards (bottom):** everything bought or pulled, rarest first, with
-  stars for duplicates.
+- **Market:** three face-up cards, each with a BUY button, and REROLL.
+- **Crates:** the four crates with their chance of a rare (crate-only) card
+  and an OPEN button. Pointing at a crate shows its full odds and the pity
+  timer.
+- **My Cards:** everything bought or pulled, rarest first, with stars for
+  duplicates.
+- **Inspect:** clicking any card opens a large view with its ability and its
+  real-world story.
+
+![The Crates tab with the odds panel](design/shop-crates.png)
+
+![Inspecting a card](design/shop-inspect.png)
 
 ![The reel slowing down on a Krampus Crate](design/shop-reel.png)
 

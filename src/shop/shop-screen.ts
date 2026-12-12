@@ -1,5 +1,15 @@
-// The shop screen: market shelf, crates, odds and the crate reveal. Owner: Cameron (aqua).
-import { ALL_CARDS, CARD_H, CARD_W, type Card, drawCard, drawMiniCard, MINI_W, rarityOf } from '../cards/card-art';
+// The shop screen: Market, Crates and My Cards tabs, card inspect and the crate reveal. Owner: Cameron (aqua).
+import {
+  ALL_CARDS,
+  CARD_H,
+  CARD_W,
+  type Card,
+  drawCard,
+  drawMiniCard,
+  MINI_H,
+  MINI_W,
+  rarityOf,
+} from '../cards/card-art';
 import rules from '../cards/card-rules.json';
 import { P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font';
@@ -21,16 +31,21 @@ import {
   starsFor,
 } from './shop-logic';
 
+// DESIGN.md, Layout: the 640x360 design grid.
 const W = 640;
 const H = 360;
+// All shop text and cards are drawn at double size so they read from across a room.
+const BIG = 2;
+const LINE = 16;
 const SHAKE_MS = 400;
 const REEL_MS = 1800;
 const POP_MS = 200;
 const FLASH_MS = 150;
 const BIG_SHAKE_MS = 400;
-const REEL_STEP = MINI_W + 4;
+const REEL_STEP = (MINI_W + 4) * BIG;
 
-type Hover = { kind: 'card'; card: Card } | { kind: 'crate'; id: string };
+type Tab = 'market' | 'crates' | 'cards';
+type Crate = (typeof shop.crates)[number];
 
 interface Zone {
   x: number;
@@ -38,18 +53,25 @@ interface Zone {
   w: number;
   h: number;
   click?: () => void;
-  hover?: Hover;
+  crate?: string;
 }
 
 export interface ShopOptions {
   seed?: number;
   scale?: number;
   cookies?: number;
+  tab?: string;
   demo?: { open: string; at: number; show?: string };
+  inspect?: string;
 }
 
 const ORDERED = [...rules.rarities].sort((a, b) => a.order - b.order);
 const rankOf = new Map(ORDERED.map((r) => [r.id, r.order]));
+const TABS: readonly { id: Tab; label: string }[] = [
+  { id: 'market', label: 'MARKET' },
+  { id: 'crates', label: 'CRATES' },
+  { id: 'cards', label: 'MY CARDS' },
+];
 
 export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}): void {
   const art = document.createElement('canvas');
@@ -74,12 +96,14 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   const state = newState(rng);
   if (options.cookies !== undefined) state.cookies = options.cookies;
 
+  let tab: Tab = TABS.find((t) => t.id === options.tab)?.id ?? 'market';
   let shown = state.cookies;
   let zones: Zone[] = [];
   let mouse = { x: -1, y: -1 };
-  let hover: Hover = { kind: 'crate', id: shop.crates[0]?.id ?? '' };
+  let selectedCrate = shop.crates[0]?.id ?? '';
   let toast = { text: '', until: 0 };
   let reveal: { result: CrateResult; start: number } | null = null;
+  let inspect: { card: Card; slot?: number } | null = null;
   let level = 1;
   let now = 0;
 
@@ -92,45 +116,48 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     rect(x, y, w, h, P.deep);
     rect(x, y, w, 1, P.dusk);
   };
-  const say = (text: string) => {
-    toast = { text, until: now + 1600 };
+  const text = (s: string, x: number, y: number, c: string) => drawText(ctx, s, x, y, c, BIG, P.void);
+  const centered = (s: string, cx: number, y: number, c: string) => drawTextCentered(ctx, s, cx, y, c, BIG, P.void);
+  const width = (s: string) => textWidth(s, BIG);
+  const over = (x: number, y: number, w: number, h: number) =>
+    mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
+  const doubled = (x: number, y: number, draw: () => void) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(BIG, BIG);
+    draw();
+    ctx.restore();
+  };
+  const say = (s: string) => {
+    toast = { text: s, until: now + 1800 };
   };
 
   function button(
     x: number,
     y: number,
     w: number,
-    h: number,
     label: string,
     enabled: boolean,
     click: () => void,
     price?: number,
   ): void {
-    const over = enabled && mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
+    const h = 20;
+    const lit = enabled && over(x, y, w, h);
     rect(x - 1, y - 1, w + 2, h + 4, P.void);
-    rect(x, y, w, h, enabled ? (over ? P.aqua : P.cyan) : P.navy);
+    rect(x, y, w, h, enabled ? (lit ? P.aqua : P.cyan) : P.navy);
     rect(x, y + h, w, 2, enabled ? P.cobalt : P.deep);
-    const ink = enabled ? P.void : P.slate;
-    const ty = y + Math.floor((h - 7) / 2);
+    const ink = enabled ? P.void : P.steel;
     if (price === undefined) {
-      drawTextCentered(ctx, label, x + w / 2, ty, ink);
+      drawTextCentered(ctx, label, x + w / 2, y + 3, ink, BIG);
     } else {
-      const text = `${label} ${price}`;
-      const left = Math.round(x + (w - textWidth(text) - 11) / 2);
-      drawText(ctx, text, left, ty, ink);
-      drawSprite(ctx, COOKIE, left + textWidth(text) + 3, ty - 1);
+      const s = `${label} ${price}`;
+      const left = Math.round(x + (w - width(s) - 20) / 2);
+      drawText(ctx, s, left, y + 3, ink, BIG);
+      drawSprite(ctx, COOKIE, left + width(s) + 4, y + 2, BIG);
     }
     const short = price === undefined ? 0 : price - state.cookies;
     const refuse = () => say(short > 0 ? `YOU NEED ${short} MORE COOKIES` : 'NOT ENOUGH COOKIES');
     zones.push({ x, y, w, h, click: enabled ? click : refuse });
-  }
-
-  function section(x: number, y: number, w: number, h: number, title: string, note: string, color: string): void {
-    panel(x, y, w, h);
-    rect(x, y, w, 18, P.night);
-    rect(x, y + 18, w, 1, color);
-    drawText(ctx, title, x + 6, y + 2, color, 2, P.void);
-    drawText(ctx, note, x + 14 + textWidth(title, 2), y + 6, P.steel);
   }
 
   function open(crateId: string): void {
@@ -147,184 +174,235 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     reveal = { result, start: now };
   }
 
+  function buy(slot: number): void {
+    const gain = buyFromShelf(state, slot);
+    if (!gain) return;
+    inspect = null;
+    say(gain.starUp ? `${gain.card.name} STAR UP!` : `BOUGHT ${gain.card.name}`);
+  }
+
   function drawTopBar(): void {
     rect(0, 0, W, 26, P.void);
     rect(0, 26, W, 1, P.plum);
-    drawText(ctx, 'SHOP', 10, 6, P.pink, 2, P.plum);
-    drawText(ctx, `YOU BEAT LEVEL ${level}`, 72, 10, P.steel);
-    button(232, 6, 140, 14, 'DEV: WIN A LEVEL', true, () => {
+    drawText(ctx, 'SHOP', 10, 6, P.pink, BIG, P.plum);
+    text(`LEVEL ${level} CLEARED`, 70, 6, P.steel);
+    const amount = `${shown}`;
+    const left = W - 10 - width(amount);
+    text(amount, left, 6, P.mist);
+    drawSprite(ctx, COOKIE, left - 22, 5, BIG);
+  }
+
+  function drawTabs(): void {
+    TABS.forEach((t, i) => {
+      const x = 10 + i * 140;
+      const active = tab === t.id;
+      const total = Object.values(state.owned).reduce((sum, o) => sum + o.count, 0);
+      const label = t.id === 'cards' ? `${t.label} ${total}` : t.label;
+      rect(x - 1, 30, 134, 22, P.void);
+      rect(x, 31, 132, 20, active ? P.pink : over(x, 31, 132, 20) ? P.dusk : P.deep);
+      drawTextCentered(ctx, label, x + 66, 34, active ? P.void : P.lilac, BIG);
+      zones.push({
+        x,
+        y: 31,
+        w: 132,
+        h: 20,
+        click: () => {
+          tab = t.id;
+        },
+      });
+    });
+    button(458, 31, 172, 'DEV: WIN LEVEL', true, () => {
       state.cookies += levelReward(1, 1, 1, 1);
       level += 1;
       restock(state, rng);
     });
-    const amount = `${shown}`;
-    const left = W - 10 - textWidth(amount, 2);
-    drawText(ctx, amount, left, 6, P.mist, 2, P.plum);
-    drawSprite(ctx, COOKIE, left - 22, 5, 2);
-    drawText(ctx, 'COOKIES', left - 28 - textWidth('COOKIES'), 10, P.steel);
+    rect(0, 54, W, 1, P.pink);
   }
 
   function drawMarket(): void {
-    section(8, 31, 328, 172, 'MARKET', 'BUY A CARD YOU CAN SEE', P.aqua);
-    const cost = shop.market.reroll.cost;
-    button(248, 33, 84, 12, 'REROLL', state.cookies >= cost, () => reroll(state, rng), cost);
     state.shelf.forEach((card, i) => {
-      const x = 14 + i * (CARD_W + 8);
-      const y = 53;
+      const x = 10 + i * 210;
+      const y = 58;
+      const w = CARD_W * BIG;
+      const h = CARD_H * BIG;
       if (!card) {
-        rect(x, y, CARD_W, CARD_H, P.night);
-        drawTextCentered(ctx, 'SOLD', x + CARD_W / 2, y + 54, P.slate, 2);
+        rect(x, y, w, h, P.deep);
+        centered('SOLD', x + w / 2, y + 116, P.steel);
         return;
       }
-      const over = mouse.x >= x && mouse.x < x + CARD_W && mouse.y >= y && mouse.y < y + CARD_H;
-      drawCard(ctx, card, x, over ? y - 2 : y, { t: now });
-      zones.push({ x, y, w: CARD_W, h: CARD_H, hover: { kind: 'card', card } });
+      doubled(x, over(x, y, w, h) ? y - 2 : y, () => drawCard(ctx, card, 0, 0, { t: now }));
+      zones.push({
+        x,
+        y,
+        w,
+        h,
+        click: () => {
+          inspect = { card, slot: i };
+        },
+      });
       const price = marketPrice(card) ?? 0;
-      const buy = () => {
-        const gain = buyFromShelf(state, i);
-        if (gain) say(gain.starUp ? `${gain.card.name} STAR UP!` : `BOUGHT ${gain.card.name}`);
-      };
-      button(x + 8, y + CARD_H + 4, CARD_W - 16, 15, 'BUY', state.cookies >= price, buy, price);
+      button(x + 20, y + h + 4, w - 40, 'BUY', state.cookies >= price, () => buy(i), price);
     });
+    text('CLICK A CARD TO READ IT', 10, 341, P.steel);
+    const cost = shop.market.reroll.cost;
+    button(458, 337, 172, 'REROLL', state.cookies >= cost, () => reroll(state, rng), cost);
   }
 
-  function rareChance(crate: (typeof shop.crates)[number]): number {
+  function rareChance(crate: Crate): number {
     const odds: Readonly<Record<string, number>> = crate.odds;
     const total = shop.crateOnlyRarities.reduce((sum, r) => sum + (odds[r] ?? 0), 0);
     return Math.round(total * 10) / 10;
   }
 
+  function drawOdds(crate: Crate): void {
+    const odds: Readonly<Record<string, number>> = crate.odds;
+    panel(10, 258, 620, 98);
+    text(`${crate.name.toUpperCase()} ODDS`, 18, 262, P.pink);
+    ORDERED.forEach((r, i) => {
+      const x = 18 + Math.floor(i / 3) * 310;
+      const y = 282 + (i % 3) * LINE;
+      const pct = odds[r.id] ?? 0;
+      rect(x, y + 2, 10, 10, pct > 0 ? r.color : P.navy);
+      text(r.name.toUpperCase(), x + 16, y, pct > 0 ? r.light : P.steel);
+      const label = pct > 0 ? `${pct}%` : '-';
+      text(label, x + 290 - width(label), y, pct > 0 ? P.mist : P.steel);
+    });
+    const left = Math.max(0, shop.unboxing.pity.opensWithoutHit - state.pity);
+    const pity = left === 0 ? 'PITY READY: NEXT IS TARGETED OR BETTER' : `PITY: TARGETED OR BETTER IN ${left} OPENS`;
+    text(pity, 18, 336, left === 0 ? P.pink : P.steel);
+  }
+
   function drawCrates(): void {
-    section(8, 208, 624, 100, 'CRATES', 'GAMBLE: THE RAREST CARDS ARE ONLY IN CRATES', P.pink);
     shop.crates.forEach((crate, i) => {
-      const x = 14 + i * 154;
-      const y = 230;
-      const selected = hover.kind === 'crate' && hover.id === crate.id;
-      rect(x, y, 148, 74, selected ? P.dusk : P.night);
-      if (selected) rect(x, y, 148, 1, P.pink);
+      const x = 10 + i * 157;
+      const y = 60;
+      const selected = selectedCrate === crate.id;
+      panel(x, y, 150, 192);
+      if (selected) rect(x, y, 150, 2, P.pink);
       const sprite = CRATE_SPRITES[crate.id];
       const bob = Math.round(Math.sin(now / 400 + i));
-      if (sprite) drawSprite(ctx, sprite, x + 3, y + 6 + bob);
-      wrap(crate.name.toUpperCase(), 90).forEach((line, n) => {
-        drawText(ctx, line, x + 54, y + 5 + n * 9, P.mist);
+      if (sprite) drawSprite(ctx, sprite, x + 27, y + 4 + bob, BIG);
+      wrap(crate.name.toUpperCase(), 146, BIG).forEach((line, n) => {
+        centered(line, x + 75, y + 104 + n * LINE, P.mist);
       });
-      drawText(ctx, `RARE CARDS ${rareChance(crate)}%`, x + 54, y + 28, P.pink);
-      drawText(ctx, 'POINT FOR ODDS', x + 54, y + 39, P.slate);
-      zones.push({ x, y, w: 148, h: 74, hover: { kind: 'crate', id: crate.id } });
-      button(x + 54, y + 54, 90, 14, 'OPEN', state.cookies >= crate.price, () => open(crate.id), crate.price);
+      centered(`RARE ${rareChance(crate)}%`, x + 75, y + 142, P.pink);
+      zones.push({ x, y, w: 150, h: 192, crate: crate.id });
+      button(x + 8, y + 166, 134, 'OPEN', state.cookies >= crate.price, () => open(crate.id), crate.price);
     });
+    const crate = shop.crates.find((c) => c.id === selectedCrate);
+    if (crate) drawOdds(crate);
   }
 
-  function drawOdds(x: number, y: number, crateId: string): void {
-    const crate = shop.crates.find((c) => c.id === crateId);
-    if (!crate) return;
-    const odds: Readonly<Record<string, number>> = crate.odds;
-    drawText(ctx, crate.name.toUpperCase(), x, y, P.pink);
-    drawText(ctx, `${crate.price} COOKIES`, x + 276 - textWidth(`${crate.price} COOKIES`), y, P.mist);
-    drawText(ctx, 'ODDS', x, y + 14, P.slate);
-    ORDERED.forEach((r, i) => {
-      const ry = y + 28 + i * 12;
-      const pct = odds[r.id] ?? 0;
-      rect(x, ry, 7, 7, pct > 0 ? r.color : P.navy);
-      drawText(ctx, r.name.toUpperCase(), x + 12, ry, pct > 0 ? r.light : P.slate);
-      const label = pct > 0 ? `${pct}%` : '-';
-      drawText(ctx, label, x + 276 - textWidth(label), ry, pct > 0 ? P.mist : P.slate);
-      rect(x + 104, ry + 2, Math.round(pct * 1.1), 3, r.color);
-    });
-    const { opensWithoutHit } = shop.unboxing.pity;
-    const left = Math.max(0, opensWithoutHit - state.pity);
-    const pity =
-      left === 0 ? 'PITY READY: NEXT PULL IS TARGETED OR BETTER' : `PITY: TARGETED OR BETTER IN ${left} OPENS`;
-    drawText(ctx, pity, x, y + 106, left === 0 ? P.pink : P.steel);
-  }
-
-  function drawCardDetail(x: number, y: number, card: Card): void {
-    const r = rarityOf(card);
-    drawText(ctx, card.name.toUpperCase(), x, y, P.mist);
-    const aka = card.aka[0];
-    if (aka) drawText(ctx, `AKA ${aka.toUpperCase()}`.slice(0, 46), x, y + 11, P.slate);
-    drawText(ctx, `${r.name} ${card.family} - ${card.damageType}`.toUpperCase(), x, y + 24, r.light);
-    drawText(ctx, card.ability.name.toUpperCase(), x, y + 38, P.pink);
-    let line = y + 49;
-    for (const text of wrap(card.ability.text.toUpperCase(), 276).slice(0, 4)) {
-      drawText(ctx, text, x, line, P.ice);
-      line += 10;
-    }
-    line += 4;
-    for (const text of wrap(card.flavor.toUpperCase(), 276)) {
-      if (line > y + 134) break;
-      drawText(ctx, text, x, line, P.steel);
-      line += 10;
-    }
-  }
-
-  function drawDetail(): void {
-    const note = 'POINT AT A CARD OR CRATE';
-    if (hover.kind === 'card') {
-      section(344, 31, 288, 172, 'CARD INFO', note, P.lilac);
-      drawCardDetail(350, 56, hover.card);
-    } else {
-      section(344, 31, 288, 172, 'CRATE ODDS', note, P.pink);
-      drawOdds(350, 56, hover.id);
-    }
-  }
-
-  function drawCollection(): void {
+  function drawMyCards(): void {
     const owned = ALL_CARDS.filter((c) => state.owned[c.id]).sort(
       (a, b) => (rankOf.get(b.rarity) ?? 0) - (rankOf.get(a.rarity) ?? 0),
     );
-    const total = Object.values(state.owned).reduce((sum, o) => sum + o.count, 0);
-    drawText(ctx, 'YOUR', 10, 316, P.aqua);
-    drawText(ctx, 'CARDS', 10, 326, P.aqua);
-    drawText(ctx, `${total}`, 10, 338, P.mist, 2, P.plum);
-    owned.slice(0, 18).forEach((card, i) => {
-      const x = 56 + i * (MINI_W + 4);
+    if (!owned.length) {
+      centered('NO CARDS YET', W / 2, 150, P.mist);
+      centered('BUY ONE IN THE MARKET OR OPEN A CRATE', W / 2, 176, P.steel);
+      return;
+    }
+    owned.forEach((card, i) => {
+      const x = 12 + (i % 10) * 62;
+      const y = 62 + Math.floor(i / 10) * 98;
       const have = state.owned[card.id];
-      drawMiniCard(ctx, card, x, 314, { t: now, foil: have?.foil ?? false });
-      const stars = starsFor(have?.count ?? 1);
-      if (stars > 1) drawTextCentered(ctx, '*'.repeat(stars), x + MINI_W / 2, 352, P.pink);
-      zones.push({ x, y: 314, w: MINI_W, h: 38, hover: { kind: 'card', card } });
+      const count = have?.count ?? 1;
+      doubled(x, y, () => drawMiniCard(ctx, card, 0, 0, { t: now, foil: have?.foil ?? false }));
+      const stars = starsFor(count);
+      const note = stars > 1 ? '*'.repeat(stars) : count > 1 ? `x${count}` : '';
+      if (note) centered(note, x + MINI_W, y + MINI_H * BIG + 2, P.pink);
+      zones.push({
+        x,
+        y,
+        w: MINI_W * BIG,
+        h: MINI_H * BIG,
+        click: () => {
+          inspect = { card };
+        },
+      });
     });
-    if (!owned.length) drawText(ctx, 'NOTHING YET. BUY A CARD OR OPEN A CRATE.', 56, 330, P.slate);
+    text(`${owned.length} OF ${ALL_CARDS.length} FOUND. CLICK A CARD TO READ IT`, 12, 342, P.steel);
+  }
+
+  function drawInspect(): void {
+    if (!inspect) return;
+    const { card, slot } = inspect;
+    const r = rarityOf(card);
+    ctx.globalAlpha = 0.92;
+    rect(0, 0, W, H, P.void);
+    ctx.globalAlpha = 1;
+    zones = [
+      {
+        x: 0,
+        y: 0,
+        w: W,
+        h: H,
+        click: () => {
+          inspect = null;
+        },
+      },
+    ];
+    doubled(14, 20, () => drawCard(ctx, card, 0, 0, { t: now, foil: state.owned[card.id]?.foil ?? false }));
+    const x = 228;
+    let y = 22;
+    const lines = (s: string, color: string, max: number) => {
+      for (const line of wrap(s.toUpperCase(), W - x - 10, BIG).slice(0, max)) {
+        text(line, x, y, color);
+        y += LINE;
+      }
+    };
+    lines(card.name, P.mist, 2);
+    const aka = card.aka[0];
+    if (aka) lines(`AKA ${aka}`, P.steel, 1);
+    lines(`${r.name} ${card.family}`, r.light, 1);
+    const turns = card.turns > 1 ? `x${card.turns}` : '';
+    lines(`${card.damageType} - COST ${card.cost} - DAMAGE ${card.damage}${turns}`, P.aqua, 2);
+    y += 8;
+    lines(card.ability.name, P.pink, 1);
+    lines(card.ability.text, P.ice, 6);
+    y += 8;
+    lines(card.flavor, P.steel, Math.max(0, Math.floor((300 - y) / LINE)));
+    if (slot !== undefined && state.shelf[slot]) {
+      const price = marketPrice(card) ?? 0;
+      button(x, 330, 180, 'BUY', state.cookies >= price, () => buy(slot), price);
+      text('OR CLICK TO CLOSE', x + 196, 334, P.steel);
+    } else {
+      text('CLICK TO CLOSE', x, 334, P.steel);
+    }
   }
 
   function drawToast(): void {
     if (now > toast.until) return;
-    const w = textWidth(toast.text) + 16;
-    rect(W / 2 - w / 2 - 1, 170, w + 2, 17, P.void);
-    rect(W / 2 - w / 2, 171, w, 15, P.magenta);
-    drawTextCentered(ctx, toast.text, W / 2, 175, P.void);
+    const w = width(toast.text) + 24;
+    rect(W / 2 - w / 2 - 1, 163, w + 2, 28, P.void);
+    rect(W / 2 - w / 2, 164, w, 26, P.magenta);
+    drawTextCentered(ctx, toast.text, W / 2, 170, P.void, BIG);
   }
 
   function drawReel(result: CrateResult, t: number): void {
     const p = Math.min(1, Math.max(0, t / REEL_MS));
-    const eased = 1 - (1 - p) ** 4;
-    const position = eased * REEL_WIN * REEL_STEP;
-    panel(120, 152, 400, 50);
+    const position = (1 - (1 - p) ** 4) * REEL_WIN * REEL_STEP;
+    panel(30, 168, 580, 92);
     ctx.save();
     ctx.beginPath();
-    ctx.rect(120, 152, 400, 50);
+    ctx.rect(30, 168, 580, 92);
     ctx.clip();
     result.reel.forEach((card, i) => {
-      const x = Math.round(W / 2 - MINI_W / 2 + i * REEL_STEP - position);
-      if (x > 90 && x < 530) drawMiniCard(ctx, card, x, 158, { t: now });
+      const x = Math.round(W / 2 - MINI_W + i * REEL_STEP - position);
+      if (x > -40 && x < 640) doubled(x, 176, () => drawMiniCard(ctx, card, 0, 0, { t: now }));
     });
     ctx.restore();
-    rect(W / 2 - 1, 148, 2, 58, P.pink);
+    rect(W / 2 - 1, 162, 3, 104, P.pink);
   }
 
   function drawBurst(t: number, color: string): void {
     for (let i = 0; i < 28; i++) {
       const angle = (i / 28) * Math.PI * 2;
-      const reach = 30 + (t / 4) * (0.6 + (i % 3) * 0.3);
-      if (reach > 330) continue;
-      rect(
-        Math.round(W / 2 + Math.cos(angle) * reach),
-        Math.round(170 + Math.sin(angle) * reach * 0.6),
-        3,
-        3,
-        i % 2 ? color : P.mist,
-      );
+      const reach = 40 + (t / 4) * (0.6 + (i % 3) * 0.3);
+      if (reach > 340) continue;
+      const x = Math.round(W / 2 + Math.cos(angle) * reach);
+      const y = Math.round(180 + Math.sin(angle) * reach * 0.6);
+      rect(x, y, 4, 4, i % 2 ? color : P.mist);
     }
   }
 
@@ -332,26 +410,25 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const r = rarityOf(result.card);
     const big = isCrateOnly(result.card.rarity);
     if (big) drawBurst(t, r.light);
-    const pop = t < POP_MS ? 1.15 - 0.15 * (t / POP_MS) : 1;
+    const pop = BIG * (t < POP_MS ? 1.15 - 0.15 * (t / POP_MS) : 1);
     ctx.save();
-    ctx.translate(W / 2, 170);
+    ctx.translate(W / 2, 178);
     ctx.scale(pop, pop);
     drawCard(ctx, result.card, -CARD_W / 2, -CARD_H / 2, { t: now, foil: result.foil, stars: result.stars });
     ctx.restore();
-    drawTextCentered(ctx, r.name.toUpperCase(), W / 2, 78, r.light, 2, P.void);
+    if (big) {
+      rect(0, 2, W, 30, P.void);
+      rect(0, 4, W, 26, r.color);
+      drawTextCentered(ctx, `PLAYER 1 UNBOXED ${result.card.name.toUpperCase()}!`, W / 2, 10, P.void, BIG);
+    }
+    centered(r.name.toUpperCase(), W / 2, 36, r.light);
     let line = 'NEW CARD!';
     if (result.starUp) line = `DUPLICATE: STAR LEVEL ${result.stars}!`;
     else if (!result.isNew) line = 'DUPLICATE: +1 SHARD';
     if (result.foil) line = `FESTIVE FOIL! ${line}`;
-    drawTextCentered(ctx, line, W / 2, 242, P.mist);
-    if (result.pity) drawTextCentered(ctx, 'PITY TIMER PAID OUT', W / 2, 254, P.pink);
-    drawTextCentered(ctx, 'CLICK TO CONTINUE', W / 2, 270, P.slate);
-    if (big) {
-      const banner = `PLAYER 1 UNBOXED ${result.card.name.toUpperCase()}!`;
-      rect(0, 30, W, 26, P.void);
-      rect(0, 32, W, 22, r.color);
-      drawTextCentered(ctx, banner, W / 2, 36, P.void, 2);
-    }
+    if (result.pity) line = `PITY PAID OUT. ${line}`;
+    centered(line, W / 2, 308, P.mist);
+    centered('CLICK TO CONTINUE', W / 2, 328, P.steel);
     if (t < FLASH_MS) {
       ctx.globalAlpha = 0.6 * (1 - t / FLASH_MS);
       rect(0, 0, W, H, r.color);
@@ -364,7 +441,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const { result } = reveal;
     const t = now - reveal.start;
     const resultAt = SHAKE_MS + REEL_MS;
-    ctx.globalAlpha = 0.86;
+    ctx.globalAlpha = 0.92;
     rect(0, 0, W, H, P.void);
     ctx.globalAlpha = 1;
     ctx.save();
@@ -372,11 +449,11 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     if (bigShake) ctx.translate(Math.round(Math.random() * 8 - 4), Math.round(Math.random() * 8 - 4));
     if (t < resultAt) {
       const sprite = CRATE_SPRITES[result.crate.id];
-      const shake = t < SHAKE_MS ? Math.round(Math.sin(t / 18) * 2) : 0;
-      if (sprite) drawSprite(ctx, sprite, W / 2 - 48 + shake, 44, 2);
-      drawTextCentered(ctx, result.crate.name.toUpperCase(), W / 2, 30, P.mist);
+      const shake = t < SHAKE_MS ? Math.round(Math.sin(t / 18) * 3) : 0;
+      centered(result.crate.name.toUpperCase(), W / 2, 22, P.mist);
+      if (sprite) drawSprite(ctx, sprite, W / 2 - 48 + shake, 48, BIG);
       if (t >= SHAKE_MS) drawReel(result, t - SHAKE_MS);
-      drawTextCentered(ctx, 'CLICK TO SKIP', W / 2, 216, P.slate);
+      centered('CLICK TO SKIP', W / 2, 290, P.steel);
     } else {
       drawResult(result, t - resultAt);
     }
@@ -403,19 +480,17 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));
 
     rect(0, 0, W, H, P.night);
-    for (let y = 28; y < H; y += 4) rect(0, y, W, 1, P.void);
     drawTopBar();
-    drawMarket();
-    drawDetail();
-    drawCrates();
-    drawCollection();
+    drawTabs();
+    if (tab === 'market') drawMarket();
+    else if (tab === 'crates') drawCrates();
+    else drawMyCards();
+    drawInspect();
     drawToast();
     drawReveal();
 
-    const under = [...zones]
-      .reverse()
-      .find((z) => z.hover && mouse.x >= z.x && mouse.x < z.x + z.w && mouse.y >= z.y && mouse.y < z.y + z.h);
-    if (under?.hover) hover = under.hover;
+    const pointed = [...zones].reverse().find((z) => z.crate && over(z.x, z.y, z.w, z.h));
+    if (pointed?.crate) selectedCrate = pointed.crate;
 
     out.imageSmoothingEnabled = false;
     out.drawImage(art, 0, 0, W * scale, H * scale);
@@ -430,10 +505,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     mouse = toArt(e);
   });
   screen.addEventListener('click', (e) => {
-    const at = toArt(e);
-    const hit = [...zones]
-      .reverse()
-      .find((z) => z.click && at.x >= z.x && at.x < z.x + z.w && at.y >= z.y && at.y < z.y + z.h);
+    mouse = toArt(e);
+    const hit = [...zones].reverse().find((z) => z.click && over(z.x, z.y, z.w, z.h));
     hit?.click?.();
   });
 
@@ -442,5 +515,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     shown = state.cookies;
     open(options.demo.open);
   }
+  const preset = ALL_CARDS.find((c) => c.id === options.inspect);
+  if (preset) inspect = { card: preset };
   requestAnimationFrame(frame);
 }
