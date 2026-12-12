@@ -31,7 +31,7 @@ npm run preview    # serve the production build
 index.html     page shell with the game canvas
 src/main.ts    entry point (empty)
 public/        static files copied as-is into the build
-docs/          concept notes
+docs/          concept notes, team responsibilities
 ```
 
 ## Deploying
@@ -49,4 +49,8 @@ Pages on a private repo needs a paid GitHub plan.
 
 ## Contributing
 
-Branch off `main`, open a PR, CI must be green.
+Everyone commits straight to `main`: no branches, no pull requests. Who owns
+what, and the rules for sharing one branch, are in
+[docs/RESPONSIBILITIES.md](docs/RESPONSIBILITIES.md). The short version:
+`git pull --rebase`, run `npm run typecheck && npm test && npm run build`, then
+push. Never force-push.
