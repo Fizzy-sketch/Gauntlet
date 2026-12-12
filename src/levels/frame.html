@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gauntlet levels in the game frame</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+      canvas { outline: none; }
+    </style>
+  </head>
+  <body>
+    <!-- The game frame for the levels area, with the CRT. Owner: Tony. Open with npm run dev at /src/levels/frame.html?screen=art&biome=marsh. Instructions: docs/LEVEL_ART.md -->
+    <canvas id="game" tabindex="0" role="img" aria-label="Gauntlet game screen"></canvas>
+    <script type="module" src="./frame.ts"></script>
+  </body>
+</html>

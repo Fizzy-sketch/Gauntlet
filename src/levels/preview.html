@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauntlet levels workbench</title>
+    <link rel="stylesheet" href="../../design/tokens.css" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: var(--g-color-ink); color: var(--g-color-text); font: 15px/1.5 system-ui, sans-serif; }
+      header { position: sticky; top: 0; z-index: 1; padding: 10px 16px; background: var(--g-color-surface); border-bottom: 2px solid var(--g-color-ink); }
+      h1 { margin: 0 0 8px; font-size: 20px; color: var(--g-color-text-strong); }
+      h1 small { font-size: 14px; font-weight: normal; color: var(--g-color-text-muted); margin-left: 8px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+      .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+      label { display: inline-flex; gap: 6px; align-items: center; color: var(--g-color-text-muted); }
+      select, button { font: inherit; color: var(--g-color-text-strong); background: var(--g-color-surface-raised); border: 1px solid var(--g-color-ink); border-bottom-width: 3px; padding: 4px 10px; }
+      button { cursor: pointer; }
+      button[aria-selected="true"], button[aria-pressed="true"] { background: var(--g-color-primary); color: var(--g-color-ink); border-color: var(--g-color-shield-deep); }
+      :focus-visible { outline: 2px solid var(--g-color-text-strong); outline-offset: 2px; }
+      #summary { margin-left: auto; color: var(--g-color-text-muted); }
+      #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; padding: 16px; }
+      article { background: var(--g-color-surface); border: 1px solid var(--g-color-ink); border-bottom-width: 4px; padding: 12px; min-width: 0; }
+      article h2 { margin: 0; font-size: 16px; color: var(--g-color-text-strong); overflow-wrap: anywhere; }
+      article p { margin: 2px 0 10px; color: var(--g-color-text-muted); font-size: 13px; }
+      .views { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+      figure { margin: 0; }
+      figcaption { font-size: 12px; color: var(--g-color-text-muted); margin-top: 3px; }
+      canvas { display: block; image-rendering: pixelated; max-width: 100%; }
+      .strip { margin-top: 10px; overflow-x: auto; }
+      .check { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+      .check li { padding-left: 18px; position: relative; }
+      .check li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 8px; height: 8px; background: var(--g-color-health-base); }
+      .check.bad li { color: var(--g-color-damage-light); }
+      .check.bad li::before { background: var(--g-color-damage-base); transform: rotate(45deg); }
+      .notes { margin: 8px 0 0; font-size: 13px; color: var(--g-color-text); }
+      #stage { display: block; width: 100%; height: calc(100vh - 150px); min-height: 380px; border: 0; background: #000; }
+      #controls[hidden], #panel-assets[hidden], #panel-frame[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <!-- Levels workbench: every art asset of the levels area. Owner: Tony. Open with npm run dev at /src/levels/preview.html. Instructions: docs/LEVEL_ART.md -->
+    <header>
+      <h1>Levels workbench <small>the art of the levels, as the player sees it</small></h1>
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-assets" aria-controls="panel-assets" aria-selected="true">Assets</button>
+        <button type="button" role="tab" id="tab-frame" aria-controls="panel-frame" aria-selected="false" tabindex="-1">In the game frame</button>
+      </div>
+      <div class="row" id="controls">
+        <label>Biome <select id="biome"></select></label>
+        <label>Kind <select id="kind"></select></label>
+        <label>Behind <select id="backdrop"></select></label>
+        <label>Zoom <select id="zoom"></select></label>
+        <button type="button" id="play" aria-pressed="true">Playing</button>
+        <button type="button" id="anchor" aria-pressed="false">Anchor</button>
+        <span id="summary" role="status"></span>
+      </div>
+    </header>
+    <main id="panel-assets" role="tabpanel" aria-labelledby="tab-assets">
+      <div id="cards"></div>
+    </main>
+    <section id="panel-frame" role="tabpanel" aria-labelledby="tab-frame" hidden>
+      <iframe id="stage" title="The art placed in the game frame"></iframe>
+    </section>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>
