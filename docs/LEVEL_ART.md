@@ -110,6 +110,10 @@ of one frame. `manifest.json` has one entry for each sheet:
 | `marker` | A sign on the world map: a stop, the marker of the player. Its frames can be states and not an animation |
 | `backdrop` | One whole picture behind a screen. It has no clear pixels |
 
+The sheets whose id ends in `-small` are the landmarks at the size of the world
+map: about two thirds of the size of the big ones. Use them on the world map,
+where a stop is 13x13 pixels. The big ones are for a battle.
+
 ## Add or change an asset
 
 1. Draw the sheet. Use only the colors in `design/palette/gauntlet-64.hex`.
