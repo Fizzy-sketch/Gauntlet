@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "owner": "Tony",
+  "notes": "The world boss, the last fight of a run (DESIGN.md, Bosses). Its place in the run and its field are set. Its name is a placeholder until Tony designs the boss.",
+  "boss": {
+    "id": "world-boss",
+    "placeholder": true,
+    "name": "Placeholder World Boss",
+    "field": "wine"
+  }
+}
