@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "owner": "Cameron (aqua)",
   "notes": "What cards are: damage types, rarities, specialties and family combos. How damage types interact with enemies, and how playing a card works, belong to combat (Cameron (lead)).",
   "damageTypes": [
@@ -47,18 +47,18 @@
     {
       "id": "opportunistic",
       "name": "Opportunistic",
-      "color": "#4ddef8",
-      "light": "#c2f0f9",
-      "dark": "#3472d5",
+      "color": "#4fe08a",
+      "light": "#b6ff8a",
+      "dark": "#1b8f6a",
       "order": 2,
       "meaning": "Common: criminals and hacktivists who take whatever is easy."
     },
     {
       "id": "targeted",
       "name": "Targeted",
-      "color": "#3b92ef",
-      "light": "#93bbf8",
-      "dark": "#2b4ea1",
+      "color": "#4ddef8",
+      "light": "#c2f0f9",
+      "dark": "#3472d5",
       "order": 3,
       "meaning": "Uncommon: organized crime that picks its victims, plus state-linked access brokers."
     },
@@ -74,18 +74,18 @@
     {
       "id": "persistent",
       "name": "Persistent",
-      "color": "#c450f2",
-      "light": "#f1a1f9",
-      "dark": "#6f3ca4",
+      "color": "#ff8a3d",
+      "light": "#ffb37a",
+      "dark": "#b5522a",
       "order": 5,
       "meaning": "Very rare: the top nation-state teams, known for landmark operations and for staying hidden."
     },
     {
       "id": "zero-day",
       "name": "Zero-Day",
-      "color": "#f1a1f9",
-      "light": "#ebe9f7",
-      "dark": "#784ecc",
+      "color": "#ffd23f",
+      "light": "#fff27a",
+      "dark": "#c98a1b",
       "holo": true,
       "order": 6,
       "meaning": "Almost never seen: exploits that changed security history."

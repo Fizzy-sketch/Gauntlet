@@ -45,12 +45,12 @@ Rarity follows the real world: the more skilled and the harder to find an attack
 
 | Rarity | Frame | Who is in it |
 |---|---|---|
-| Commodity | Slate | Off-the-shelf tools, botnets and DDoS crews |
-| Opportunistic | Cyan | Common criminals, hacktivists and insiders |
-| Targeted | Azure | Organized eCrime that picks its victims; state-linked access brokers |
+| Commodity | Indigo | Off-the-shelf tools, botnets and DDoS crews |
+| Opportunistic | Green | Common criminals, hacktivists and insiders |
+| Targeted | Cyan | Organized eCrime that picks its victims; state-linked access brokers |
 | Advanced | Purple | Nation-state teams |
-| Persistent | Magenta | The top nation-state teams, known for landmark operations |
-| Zero-Day | Animated holographic | Exploits that changed security history |
+| Persistent | Orange | The top nation-state teams, known for landmark operations |
+| Zero-Day | Gold, animated holographic | Exploits that changed security history |
 
 Rules the tests enforce: every tool is Commodity, and every BEAR, PANDA and CHOLLIMA is Advanced or higher.
 

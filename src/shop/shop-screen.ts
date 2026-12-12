@@ -137,8 +137,10 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const h = 20;
     const lit = enabled && over(x, y, w, h);
     rect(x - 1, y - 1, w + 2, h + 4, P.void);
-    rect(x, y, w, h, enabled ? (lit ? P.aqua : P.cyan) : P.navy);
-    rect(x, y + h, w, 2, enabled ? P.cobalt : P.deep);
+    const priced = price !== undefined;
+    const face = priced ? (lit ? P.lemon : P.gold) : lit ? P.aqua : P.cyan;
+    rect(x, y, w, h, enabled ? face : P.navy);
+    rect(x, y + h, w, 2, enabled ? (priced ? P.amber : P.cobalt) : P.deep);
     const ink = enabled ? P.void : P.steel;
     if (price === undefined) {
       drawTextCentered(ctx, label, x + w / 2, y + 3, ink, BIG);

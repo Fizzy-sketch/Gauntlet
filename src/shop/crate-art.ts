@@ -14,24 +14,24 @@ function box(p: Pen, body: string, lid: string, shade: string): void {
 
 function stockingStuffer(): Sprite {
   const p = new Pen(SIZE, SIZE);
-  const knit = tone(P.pink, P.magenta, P.mauve);
+  const knit = tone(P.rose, P.red, P.crimson);
   const trim = tone(P.mist, P.lilac, P.lavender);
   p.box(15, 2, 2, 10, P.mist);
   p.box(15, 1, 6, 2, P.mist);
   p.box(20, 2, 2, 4, P.mist);
-  for (const y of [4, 7, 10]) p.box(15, y, 2, 1, P.magenta);
-  p.box(18, 1, 1, 2, P.magenta);
-  p.box(23, 5, 8, 8, P.cyan);
+  for (const y of [4, 7, 10]) p.box(15, y, 2, 1, P.red);
+  p.box(18, 1, 1, 2, P.red);
+  p.box(23, 5, 8, 8, P.green);
   p.box(26, 5, 2, 8, P.mist);
   p.box(23, 8, 8, 2, P.mist);
   p.ell(27, 38, 13, 7, knit);
-  p.box(13, 16, 17, 22, P.magenta);
-  p.box(13, 16, 3, 22, P.pink);
-  p.box(26, 16, 4, 18, P.mauve);
+  p.box(13, 16, 17, 22, P.red);
+  p.box(13, 16, 3, 22, P.rose);
+  p.box(26, 16, 4, 18, P.crimson);
   p.ell(37, 39, 4, 5, trim);
   p.ell(15, 40, 3, 4, trim);
   p.box(13, 24, 17, 2, P.mist);
-  p.box(13, 28, 17, 1, P.lilac);
+  p.box(13, 28, 17, 1, P.green);
   p.box(11, 11, 21, 6, P.mist);
   p.box(11, 16, 21, 1, P.lilac);
   p.outline();
@@ -44,10 +44,10 @@ function stockingStuffer(): Sprite {
 
 function holidayHaul(): Sprite {
   const p = new Pen(SIZE, SIZE);
-  const bow = tone(P.pink, P.magenta, P.mauve);
-  box(p, P.violet, P.lavender, P.iris);
-  p.box(21, 13, 6, 29, P.pink);
-  p.box(6, 27, 36, 4, P.pink);
+  const bow = tone(P.rose, P.red, P.crimson);
+  box(p, P.green, P.lime, P.forest);
+  p.box(21, 13, 6, 29, P.red);
+  p.box(6, 27, 36, 4, P.red);
   p.tri(24, 13, 11, 4, 14, 13, bow);
   p.tri(24, 13, 37, 4, 34, 13, bow);
   p.box(22, 10, 4, 4, P.mist);
@@ -72,10 +72,10 @@ function krampusCrate(): Sprite {
     p.tri(x, 22, x + 4, 22, x + 2, 25, flat(P.mist));
     p.tri(x + 3, 28, x + 7, 28, x + 5, 25, flat(P.lilac));
   }
-  p.box(21, 24, 7, 9, P.magenta);
-  p.ell(24, 33, 3.5, 2.5, tone(P.pink, P.magenta, P.mauve));
-  p.box(12, 15, 7, 4, P.pink);
-  p.box(29, 15, 7, 4, P.pink);
+  p.box(21, 24, 7, 9, P.red);
+  p.ell(24, 33, 3.5, 2.5, tone(P.rose, P.red, P.crimson));
+  p.box(12, 15, 7, 4, P.gold);
+  p.box(29, 15, 7, 4, P.gold);
   p.box(15, 15, 2, 4, P.void);
   p.box(32, 15, 2, 4, P.void);
   p.outline();
@@ -96,8 +96,8 @@ function nightmareEclipse(): Sprite {
   p.ring(24, 20, 17, 17, P.pink);
   p.ell(24, 45, 15, 10, dark);
   for (let x = 12; x <= 33; x += 5) {
-    p.box(x, 39, 4, 9, P.magenta);
-    p.box(x, 39, 1, 9, P.pink);
+    p.box(x, 39, 4, 9, P.red);
+    p.box(x, 39, 1, 9, P.rose);
     p.box(x + 1, 36, 1, 3, P.mist);
   }
   p.box(21, 28, 6, 4, P.lilac);
@@ -109,7 +109,7 @@ function nightmareEclipse(): Sprite {
   p.box(22, 6, 4, 3, P.slate);
   p.outline(P.plum);
   p.line(25, 6, 29, 3, P.lilac);
-  p.rows(28, 0, ['.p.p.', '..w..', 'pwwwp', '..w..', '.p.p.']);
+  p.rows(28, 0, ['.y.y.', '..w..', 'ywwwy', '..w..', '.y.y.']);
   p.box(24, 32, 1, 2, P.cyan);
   p.ring(24, 36, 2, 2, P.cyan);
   p.set(6, 40, P.pink);

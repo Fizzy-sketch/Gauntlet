@@ -18,7 +18,9 @@ card list and data are in [CARDS.md](CARDS.md).
 ![All 36 cards, plus a foil and a three-star example](design/cards.png)
 
 - Pixel art in the spirit of Balatro, in a cyberpunk palette of cyan, blue,
-  violet and pink (`design/palette/gauntlet-cyber.hex`).
+  violet and pink with neon red, orange, gold and green accents
+  (`design/palette/gauntlet-cyber.hex`). Each rarity, damage type and
+  character has its own color so cards are easy to tell apart.
 - Each card is a threat-intel file: a rarity frame, cost and damage gems, the
   adversary's name, a character in a neon art window, its damage type,
   specialty, ability name and rarity.

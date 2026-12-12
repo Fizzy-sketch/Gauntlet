@@ -23,6 +23,7 @@ export const flat = (c: string): Tone => [c, c, c];
 const INK: Readonly<Record<string, string>> = {
   o: P.void, w: P.mist, p: P.pink, m: P.magenta, c: P.cyan, a: P.aqua, l: P.lilac,
   v: P.violet, n: P.navy, i: P.ice, s: P.steel, d: P.denim, g: P.grape,
+  r: P.red, x: P.crimson, y: P.gold, h: P.lemon, A: P.amber, G: P.green, O: P.orange,
 };
 
 export class Pen {
@@ -108,21 +109,21 @@ export class Pen {
 }
 
 // ---------- Props (drawn on the right side of the sprite) ----------
-const HEART = ['.pp.pp.', 'ppppppp', 'ppppppp', '.mmmmm.', '..mmm..', '...m...'];
-const KEY = ['.ccc.', 'c...c', 'c...c', '.ccc.', '..c..', '..c..', '..cc.', '..c..', '..cc.'];
-const COIN = ['.pppp.', 'ppwppm', 'ppwppm', 'ppwppm', 'pppppm', '.mmmm.'];
+const HEART = ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.xxxxx.', '..xxx..', '...x...'];
+const KEY = ['.yyy.', 'y...y', 'y...y', '.yyy.', '..y..', '..y..', '..yy.', '..y..', '..yy.'];
+const COIN = ['.yyyy.', 'yyhyyA', 'yyhyyA', 'yyhyyA', 'yyyyyA', '.AAAA.'];
 const PAY_CARD = ['iiiiiiiii', 'nnnnnnnnn', 'iiiiiiiii', 'iwwwiiipi', 'iiiiiiiii'];
 const STAR = ['.w.', 'www', '.w.'];
 const PHONE = ['ddddd', 'dcccd', 'dcacd', 'dcccd', 'dcccd', 'dcccd', 'ddwdd'];
 const PADLOCK = ['..www..', '.w...w.', '.w...w.', 'ccccccc', 'ccccccc', 'cccoccc', 'cccoccc', 'ccccccc'];
-const BADGE = ['..w..', '.www.', 'wwwww', '.www.', 'w...w'];
-const BOLT = ['...pp', '..pp.', '.pp..', 'ppppp', '..pp.', '.pp..', 'pp...', 'p....'];
+const BADGE = ['..y..', '.yyy.', 'yyyyy', '.yyy.', 'y...y'];
+const BOLT = ['...yy', '..yy.', '.yy..', 'yyyyy', '..yy.', '.yy..', 'yy...', 'y....'];
 const MUG = ['.wwww..', '.wwwwww', '.wwww.w', '.wwwwww', '.llll..'];
 const LAPTOP = ['.ddddddd.', '.dcccccd.', '.dcaccad.', '.dcccccd.', 'lllllllll'];
 const LETTER = ['wwwwwwwww', 'wlwwwwwlw', 'wwlwwwlww', 'wwwlmlwww', 'wwwwmwwww', 'wwwwwwwww'];
 const PYLON = ['..c..', '.ccc.', '..c..', '.c.c.', 'ccccc', '.c.c.', 'c...c', 'ccccc', 'c...c'];
 const DROP = ['.i.', 'iai', 'iai', '.i.'];
-const HORN = ['m....', 'mm..w', 'mmmmw', 'mmmmw', 'mm..w', 'm....'];
+const HORN = ['r....', 'rr..w', 'rrrrw', 'rrrrw', 'rr..w', 'r....'];
 const BABY = ['l.l', '.v.', 'l.l'];
 const SKULL_MARK = ['wwwww', 'wowow', 'wwwww', '.www.', '.w.w.'];
 
@@ -275,23 +276,27 @@ function skull(p: Pen, bone: Tone, glow: string): void {
 const PURPLE_FUR = tone(P.lavender, P.amethyst, P.plum);
 const CREAM = tone(P.mist, P.lilac, P.lavender);
 const PINK_T = tone(P.pink, P.orchid, P.mauve);
-const HOT = tone(P.pink, P.magenta, P.mauve);
+const RED = tone(P.rose, P.red, P.crimson);
+const EMBER = tone(P.peach, P.orange, P.rust);
+const SAND = tone(P.lemon, P.gold, P.amber);
+const LEAF = tone(P.lime, P.green, P.forest);
+const FIRE = tone(P.gold, P.orange, P.red);
 
 const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   // BEARs
   'fancy-bear': (p) => {
     // Top hat, monocle and bow tie; carries a sealed spearphishing letter.
     shoulders(p, tone(P.iris, P.navy, P.deep));
-    bear(p, PURPLE_FUR, CREAM);
+    bear(p, EMBER, CREAM);
     dotEyes(p, 15);
     p.box(9, 0, 14, 7, P.navy);
     p.box(9, 0, 2, 7, P.iris);
-    p.box(9, 5, 14, 1, P.magenta);
+    p.box(9, 5, 14, 1, P.red);
     p.box(6, 7, 20, 2, P.navy);
     p.box(6, 7, 20, 1, P.iris);
-    p.tri(11, 26, 11, 31, 15, 28, HOT);
-    p.tri(20, 26, 20, 31, 16, 28, HOT);
-    p.box(15, 28, 2, 2, P.pink);
+    p.tri(11, 26, 11, 31, 15, 28, RED);
+    p.tri(20, 26, 20, 31, 16, 28, RED);
+    p.box(15, 28, 2, 2, P.rose);
     p.rows(30, 20, LETTER);
     p.outline();
     p.ring(19.5, 15.5, 2.8, 2.8, P.cyan);
@@ -301,15 +306,15 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   'cozy-bear': (p) => {
     // Beanie, scarf, sleepy eyes and a warm mug: quiet and patient.
     shoulders(p, tone(P.cornflower, P.azure, P.cobalt));
-    bear(p, tone(P.lilac, P.lavender, P.amethyst), CREAM);
+    bear(p, SAND, CREAM);
     p.box(11, 16, 2, 1, P.void);
     p.box(19, 16, 2, 1, P.void);
-    p.ell(15.5, 9, 9.5, 5, PINK_T);
+    p.ell(15.5, 9, 9.5, 5, LEAF);
     p.box(6, 11, 20, 2, P.mist);
     p.ell(15.5, 3, 2, 2, flat(P.mist));
-    p.box(8, 26, 16, 3, P.pink);
-    for (let x = 9; x < 24; x += 3) p.box(x, 26, 1, 3, P.magenta);
-    p.box(19, 28, 4, 5, P.pink);
+    p.box(8, 26, 16, 3, P.red);
+    for (let x = 9; x < 24; x += 3) p.box(x, 26, 1, 3, P.mist);
+    p.box(19, 28, 4, 5, P.red);
     p.rows(31, 22, MUG);
     p.outline();
     p.set(33, 19, P.ice);
@@ -323,8 +328,8 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     bear(p, tone(P.amethyst, P.grape, P.plum), tone(P.mist, P.mist, P.lilac));
     p.ell(11.5, 15.5, 2.6, 2.6, flat(P.void));
     p.ell(19.5, 15.5, 2.6, 2.6, flat(P.void));
-    p.box(11, 15, 2, 2, P.magenta);
-    p.box(19, 15, 2, 2, P.magenta);
+    p.box(11, 15, 2, 2, P.red);
+    p.box(19, 15, 2, 2, P.red);
     for (let x = 13; x <= 18; x += 2) p.set(x, 10, P.mist);
     for (let x = 8; x <= 22; x += 3) p.box(x, 28, 2, 1, P.mist);
     p.rows(33, 10, BOLT);
@@ -338,10 +343,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   // PANDAs
   'vanguard-panda': (p) => {
     // Utility hard hat with a headlamp, beside a power pylon: critical infrastructure.
-    shoulders(p, tone(P.denim, P.cobalt, P.sapphire));
+    shoulders(p, EMBER);
     panda(p);
-    p.ell(15.5, 8, 10, 5, tone(P.aqua, P.cyan, P.cobalt));
-    p.box(4, 12, 23, 1, P.cobalt);
+    p.ell(15.5, 8, 10, 5, SAND);
+    p.box(4, 12, 23, 1, P.amber);
     p.box(14, 6, 4, 3, P.mist);
     p.rows(33, 14, PYLON);
     p.outline();
@@ -349,7 +354,7 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   'operator-panda': (p) => {
     // Telephone operator headset: telecom intrusions.
-    shoulders(p, PURPLE_FUR);
+    shoulders(p, LEAF);
     panda(p);
     p.ring(15.5, 14, 11, 11, P.magenta, 0, Math.PI, Math.PI * 2);
     p.ring(15.5, 14, 12, 12, P.magenta, 0, Math.PI, Math.PI * 2);
@@ -369,10 +374,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     kitten(p, PINK_T, P.orchid);
     p.box(10, 16, 3, 3, P.orchid);
     p.box(19, 16, 3, 3, P.orchid);
-    p.rows(10, 16, ['m.m', 'mmm', '.m.']);
-    p.rows(19, 16, ['m.m', 'mmm', '.m.']);
-    p.tri(2, 2, 2, 8, 6, 5, HOT);
-    p.tri(10, 2, 10, 8, 6, 5, HOT);
+    p.rows(10, 16, ['r.r', 'rrr', '.r.']);
+    p.rows(19, 16, ['r.r', 'rrr', '.r.']);
+    p.tri(2, 2, 2, 8, 6, 5, RED);
+    p.tri(10, 2, 10, 8, 6, 5, RED);
     p.box(5, 4, 2, 2, P.mist);
     p.rows(32, 12, HEART);
     p.outline();
@@ -381,11 +386,11 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   'pioneer-kitten': (p) => {
     // Explorer hat and a key: breaks trail, then sells the access.
-    shoulders(p, tone(P.steel, P.denim, P.sapphire));
-    kitten(p, tone(P.lilac, P.lavender, P.amethyst), P.cyan);
+    shoulders(p, LEAF);
+    kitten(p, SAND, P.green);
     p.ell(15.5, 6, 9, 4.5, tone(P.ice, P.steel, P.denim));
     p.box(4, 9, 24, 2, P.steel);
-    p.box(8, 8, 16, 1, P.magenta);
+    p.box(8, 8, 16, 1, P.red);
     p.rows(33, 13, KEY);
     p.outline();
     whiskers(p);
@@ -394,10 +399,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   // CHOLLIMAs
   'famous-chollima': (p) => {
     // Sunglasses, collar and a laptop: the remote hire who is not who they say.
-    chollima(p, tone(P.aqua, P.cyan, P.cobalt), HOT);
+    chollima(p, tone(P.aqua, P.cyan, P.cobalt), SAND);
     p.box(10, 10, 7, 3, P.void);
     p.box(15, 29, 9, 2, P.mist);
-    p.tri(18, 30, 21, 30, 19, 33, HOT);
+    p.tri(18, 30, 21, 30, 19, 33, RED);
     p.rows(31, 26, LAPTOP);
     p.outline();
     p.set(11, 10, P.mist);
@@ -407,12 +412,12 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   'pressure-chollima': (p) => {
     // Coin chain and a stack of coins: the record-setting crypto thief.
-    chollima(p, tone(P.lilac, P.lavender, P.violet), tone(P.aqua, P.cyan, P.azure));
+    chollima(p, tone(P.mist, P.lilac, P.lavender), RED);
     p.rows(33, 9, COIN);
     p.rows(31, 17, COIN);
     p.rows(34, 24, COIN);
     p.outline();
-    for (let i = 0; i < 6; i++) p.set(14 + i * 2, 28 + (i % 2), P.pink);
+    for (let i = 0; i < 6; i++) p.set(14 + i * 2, 28 + (i % 2), P.gold);
     feathers(p);
     return p.done({ x: 6, y: -2 });
   },
@@ -420,9 +425,9 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   'renegade-jackal': (p) => {
     // Bandana mask, scar and a megaphone.
     shoulders(p, tone(P.iris, P.navy, P.deep));
-    jackal(p, tone(P.steel, P.sky, P.royal));
-    p.box(11, 19, 10, 6, P.magenta);
-    p.box(11, 23, 10, 2, P.mauve);
+    jackal(p, SAND);
+    p.box(11, 19, 10, 6, P.red);
+    p.box(11, 23, 10, 2, P.crimson);
     p.set(13, 21, P.mist);
     p.set(17, 20, P.mist);
     p.set(19, 22, P.mist);
@@ -434,10 +439,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   'bounty-jackal': (p) => {
     // Bounty-hunter hat and badge.
     shoulders(p, PURPLE_FUR);
-    jackal(p, tone(P.aqua, P.cyan, P.cobalt));
+    jackal(p, EMBER);
     p.box(10, 1, 12, 6, P.amethyst);
     p.box(10, 1, 2, 5, P.lavender);
-    p.box(10, 5, 12, 1, P.pink);
+    p.box(10, 5, 12, 1, P.gold);
     p.ell(15.5, 7.5, 12.5, 2.2, PURPLE_FUR);
     p.rows(33, 16, BADGE);
     p.outline();
@@ -457,9 +462,9 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   'slippy-spider': (p) => {
     // Backwards cap and drips: young, slick and hard to hold.
     spider(p, tone(P.aqua, P.turquoise, P.sky), tone(P.turquoise, P.cyan, P.azure), P.aqua, P.void);
-    p.box(10, 5, 12, 3, P.magenta);
-    p.box(10, 5, 12, 1, P.pink);
-    p.box(20, 8, 5, 1, P.magenta);
+    p.box(10, 5, 12, 3, P.red);
+    p.box(10, 5, 12, 1, P.rose);
+    p.box(20, 8, 5, 1, P.red);
     p.rows(33, 10, DROP);
     p.rows(36, 18, DROP);
     p.rows(32, 25, DROP);
@@ -482,10 +487,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     p.line(33, 30, 37, 15, P.lilac);
     p.rows(36, 11, STAR);
     p.outline();
-    p.set(14, 5, P.pink);
+    p.set(14, 5, P.gold);
     p.set(17, 3, P.mist);
     p.set(16, 6, P.cyan);
-    p.set(33, 12, P.pink);
+    p.set(33, 12, P.gold);
     p.set(39, 16, P.cyan);
     return p.done({ x: 8, y: -1 });
   },
@@ -510,7 +515,7 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   'scattered-spider': (p) => {
     // Call-centre headset and phone, with smaller spiders scattered around.
-    spider(p, tone(P.lavender, P.violet, P.iris), tone(P.violet, P.iris, P.slate), P.periwinkle);
+    spider(p, EMBER, tone(P.orange, P.rust, P.plum), P.peach, P.void);
     p.ring(15.5, 12, 7.5, 7.5, P.magenta, 0, Math.PI, Math.PI * 2);
     p.box(7, 10, 2, 4, P.magenta);
     p.box(23, 10, 2, 4, P.magenta);
@@ -544,10 +549,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     p.box(12, 7, 8, 2, P.steel);
     p.box(12, 7, 2, 5, P.steel);
     p.box(18, 7, 2, 5, P.steel);
-    p.box(4, 12, 24, 15, P.denim);
-    p.box(4, 12, 24, 4, P.cornflower);
-    p.box(4, 24, 24, 3, P.sapphire);
-    p.box(4, 16, 24, 1, P.sapphire);
+    p.box(4, 12, 24, 15, P.orange);
+    p.box(4, 12, 24, 4, P.peach);
+    p.box(4, 24, 24, 3, P.rust);
+    p.box(4, 16, 24, 1, P.rust);
     p.box(15, 14, 2, 4, P.mist);
     p.rows(13, 19, SKULL_MARK);
     p.outline();
@@ -557,27 +562,27 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     // Radar sweep with two blips.
     p.ell(15.5, 17, 12, 12, tone(P.indigo, P.navy, P.deep));
     p.outline();
-    p.ring(15.5, 17, 8, 8, P.cobalt);
-    p.ring(15.5, 17, 4, 4, P.cobalt);
-    p.line(4, 17, 27, 17, P.cobalt);
-    p.line(15.5, 6, 15.5, 28, P.cobalt);
-    p.line(15.5, 17, 23, 8, P.cyan);
-    p.line(15.5, 17, 25, 10, P.turquoise);
-    p.box(9, 12, 2, 2, P.pink);
-    p.box(20, 22, 2, 2, P.pink);
+    p.ring(15.5, 17, 8, 8, P.forest);
+    p.ring(15.5, 17, 4, 4, P.forest);
+    p.line(4, 17, 27, 17, P.forest);
+    p.line(15.5, 6, 15.5, 28, P.forest);
+    p.line(15.5, 17, 23, 8, P.green);
+    p.line(15.5, 17, 25, 10, P.lime);
+    p.box(9, 12, 2, 2, P.red);
+    p.box(20, 22, 2, 2, P.red);
     return p.done({ x: 8, y: 2 });
   },
   'mirai-botnet': (p) => {
     // Angry home router leading smaller infected devices.
     p.box(7, 5, 2, 13, P.steel);
     p.box(23, 5, 2, 13, P.steel);
-    p.box(6, 3, 4, 3, P.pink);
-    p.box(22, 3, 4, 3, P.pink);
+    p.box(6, 3, 4, 3, P.red);
+    p.box(22, 3, 4, 3, P.red);
     p.box(4, 18, 24, 9, P.denim);
     p.box(4, 18, 24, 2, P.cornflower);
     p.box(4, 25, 24, 2, P.sapphire);
-    p.box(9, 21, 4, 2, P.pink);
-    p.box(19, 21, 4, 2, P.pink);
+    p.box(9, 21, 4, 2, P.red);
+    p.box(19, 21, 4, 2, P.red);
     p.box(14, 24, 4, 1, P.void);
     for (const [x, y] of [
       [32, 12],
@@ -585,8 +590,8 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     ] as const) {
       p.box(x + 2, y - 3, 1, 3, P.steel);
       p.box(x, y, 6, 4, P.denim);
-      p.set(x + 1, y + 1, P.pink);
-      p.set(x + 4, y + 1, P.pink);
+      p.set(x + 1, y + 1, P.red);
+      p.set(x + 4, y + 1, P.red);
     }
     p.outline();
     p.line(9, 20, 12, 21, P.void);
@@ -595,11 +600,11 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   'booter-service': (p) => {
     // A boot mid-kick with a lightning bolt.
-    p.box(10, 6, 9, 15, P.violet);
-    p.box(10, 6, 2, 15, P.lavender);
-    p.box(9, 5, 11, 3, P.lilac);
-    p.ell(18, 24, 10, 5, tone(P.lavender, P.violet, P.iris));
-    p.box(8, 27, 21, 2, P.plum);
+    p.box(10, 6, 9, 15, P.orange);
+    p.box(10, 6, 2, 15, P.peach);
+    p.box(9, 5, 11, 3, P.lemon);
+    p.ell(18, 24, 10, 5, EMBER);
+    p.box(8, 27, 21, 2, P.rust);
     for (const y of [11, 14, 17]) p.box(14, y, 4, 1, P.mist);
     p.rows(33, 9, BOLT);
     p.outline();
@@ -611,9 +616,9 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   // Zero-days
   log4shell: (p) => {
     // A burning coffee cup: the Java logging bug.
-    p.tri(8, 13, 15, 13, 11, 4, HOT);
-    p.tri(13, 13, 22, 13, 17, 1, HOT);
-    p.tri(15, 13, 19, 13, 17, 7, flat(P.lilac));
+    p.tri(8, 13, 15, 13, 11, 4, FIRE);
+    p.tri(13, 13, 22, 13, 17, 1, FIRE);
+    p.tri(15, 13, 19, 13, 17, 7, flat(P.lemon));
     p.box(8, 14, 14, 14, P.mist);
     p.box(19, 14, 3, 14, P.lilac);
     p.box(9, 14, 12, 2, P.plum);
@@ -636,7 +641,7 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   stuxnet: (p) => {
     // An atom: the worm that broke centrifuges.
-    p.ell(15.5, 17, 4, 4, HOT);
+    p.ell(15.5, 17, 4, 4, LEAF);
     p.outline();
     for (const rot of [0, Math.PI / 3, (Math.PI * 2) / 3]) p.ring(15.5, 17, 13, 5, P.cyan, rot);
     p.box(28, 16, 2, 2, P.mist);
@@ -649,8 +654,8 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     shoulders(p, hood);
     p.ell(15.5, 15, 9.5, 10, hood);
     p.ell(15.5, 16, 6, 7, tone(P.deep, P.night, P.void));
-    p.box(12, 15, 2, 2, P.pink);
-    p.box(18, 15, 2, 2, P.pink);
+    p.box(12, 15, 2, 2, P.gold);
+    p.box(18, 15, 2, 2, P.gold);
     p.rows(32, 22, SACK);
     p.rows(33, 9, STAR);
     p.rows(36, 15, STAR);
@@ -660,7 +665,7 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     return p.done({ x: 8, y: 3 });
   },
   'prophet-spider': (p) => {
-    spider(p, tone(P.steel, P.denim, P.sapphire), tone(P.denim, P.royal, P.navy), P.steel, P.cyan);
+    spider(p, LEAF, tone(P.green, P.forest, P.navy), P.lime, P.gold);
     p.box(31, 27, 8, 2, P.amethyst);
     p.ell(35, 21, 4.5, 4.5, tone(P.ice, P.cyan, P.azure));
     p.outline();
@@ -670,7 +675,7 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   'gekko-jackal': (p) => {
     shoulders(p, tone(P.iris, P.navy, P.deep));
-    jackal(p, tone(P.aqua, P.turquoise, P.azure));
+    jackal(p, LEAF);
     p.box(9, 12, 14, 1, P.void);
     p.rows(30, 18, GAMEPAD);
     p.outline();
@@ -688,7 +693,7 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     return p.done({ x: 8, y: 3 });
   },
   'indrik-spider': (p) => {
-    spider(p, tone(P.orchid, P.mauve, P.grape), tone(P.mauve, P.grape, P.plum), P.orchid, P.cyan);
+    spider(p, RED, tone(P.red, P.crimson, P.plum), P.rose, P.gold);
     p.tri(14, 7, 17, 7, 15.5, -1, tone(P.mist, P.ice, P.steel));
     p.box(15, 17, 2, 6, P.mist);
     p.rows(32, 20, CASE);
@@ -700,8 +705,8 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     spider(p, fur, fur, P.iris, P.cyan);
     p.tri(10, 9, 11, 2, 14, 7, fur);
     p.tri(21, 9, 20, 2, 17, 7, fur);
-    p.box(12, 11, 2, 2, P.cyan);
-    p.box(18, 11, 2, 2, P.cyan);
+    p.box(12, 11, 2, 2, P.gold);
+    p.box(18, 11, 2, 2, P.gold);
     p.outline(P.iris);
     p.line(8, 13, 11, 14, P.mist);
     p.line(23, 13, 20, 14, P.mist);
@@ -709,8 +714,8 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     return p.done({ x: 8, y: 1 });
   },
   'pinchy-spider': (p) => {
-    const shell = tone(P.pink, P.magenta, P.mauve);
-    spider(p, shell, tone(P.magenta, P.mauve, P.grape), P.orchid, P.void);
+    const shell = RED;
+    spider(p, shell, tone(P.red, P.crimson, P.plum), P.rose, P.void);
     p.ell(3, 7, 3.5, 3, shell);
     p.ell(28, 7, 3.5, 3, shell);
     p.outline();
@@ -727,10 +732,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     return p.done();
   },
   'wicked-panda': (p) => {
-    shoulders(p, tone(P.magenta, P.mauve, P.grape));
+    shoulders(p, RED);
     panda(p);
-    p.tri(9, 6, 6, -1, 13, 5, HOT);
-    p.tri(22, 6, 25, -1, 18, 5, HOT);
+    p.tri(9, 6, 6, -1, 13, 5, RED);
+    p.tri(22, 6, 25, -1, 18, 5, RED);
     p.box(10, 13, 4, 1, P.void);
     p.box(18, 13, 4, 1, P.void);
     p.rows(33, 10, COIN);
@@ -790,13 +795,13 @@ export const SANTA_HAT: Sprite = small(
     '...ommmmmmmmmmo.',
     '....oooooooooo..',
   ],
-  { o: P.void, h: P.magenta, H: P.grape, m: P.mist },
+  { o: P.void, h: P.red, H: P.crimson, m: P.mist },
 );
 
 /** The Cookie currency icon (8x8). */
 export const COOKIE: Sprite = small(
   ['..oooo..', '.oaacao.', 'oakaaaao', 'oaaaakao', 'oakaaaao', 'oaaakaao', '.oaaaao.', '..oooo..'],
-  { o: P.void, a: P.lavender, c: P.lilac, k: P.plum },
+  { o: P.void, a: P.orange, c: P.peach, k: P.rust },
 );
 
 /** Draws a sprite with its top-left at (x, y), each sprite pixel `scale` units wide. */

@@ -1,6 +1,6 @@
 // Gauntlet palette. Owner: Cameron (aqua).
 // The 30 swatches were sampled from a "Cyber Punk" Procreate swatch sheet.
-// The four darks come from that sheet's own background.
+// The four darks come from that sheet's own background. The accents were added for contrast between cards.
 
 // biome-ignore format: all 30 swatches in sheet order, 3 rows of 10
 export const SWATCHES = [
@@ -9,7 +9,15 @@ export const SWATCHES = [
   '#ebe9f7', '#4c398b', '#a485f4', '#784ecc', '#9756f2', '#6f3ca4', '#c450f2', '#a847cc', '#d97af5', '#f1a1f9',
 ] as const;
 
-/** Every value is a swatch or a sheet dark. Darks first, then the three sheet rows. */
+// biome-ignore format: accent ramps, light-base-shade per row
+export const ACCENTS = [
+  '#ff8fa0', '#ff4d6d', '#b3204f',
+  '#ffb37a', '#ff8a3d', '#b5522a',
+  '#fff27a', '#ffd23f', '#c98a1b',
+  '#b6ff8a', '#4fe08a', '#1b8f6a',
+] as const;
+
+/** Every value is a swatch, a sheet dark or an accent. Darks first, then the sheet rows, then accents. */
 export const P = {
   void: '#040711',
   night: '#0b121e',
@@ -48,18 +56,31 @@ export const P = {
   mauve: '#a847cc',
   orchid: '#d97af5',
   pink: '#f1a1f9',
+
+  rose: '#ff8fa0',
+  red: '#ff4d6d',
+  crimson: '#b3204f',
+  peach: '#ffb37a',
+  orange: '#ff8a3d',
+  rust: '#b5522a',
+  lemon: '#fff27a',
+  gold: '#ffd23f',
+  amber: '#c98a1b',
+  lime: '#b6ff8a',
+  green: '#4fe08a',
+  forest: '#1b8f6a',
 } as const;
 
 export type Color = (typeof P)[keyof typeof P];
 
 /** The holographic cycle used for Zero-Day frames. */
-export const HOLO: readonly Color[] = [P.pink, P.lilac, P.ice, P.aqua, P.orchid, P.lavender];
+export const HOLO: readonly Color[] = [P.gold, P.lemon, P.pink, P.aqua, P.lime, P.lavender];
 
 export const TYPE_COLORS: Record<string, { fill: Color; text: Color }> = {
   flood: { fill: P.turquoise, text: P.void },
-  exploit: { fill: P.cobalt, text: P.mist },
-  injection: { fill: P.violet, text: P.mist },
-  phish: { fill: P.orchid, text: P.void },
-  credential: { fill: P.ice, text: P.void },
-  stealth: { fill: P.plum, text: P.mist },
+  exploit: { fill: P.red, text: P.void },
+  injection: { fill: P.green, text: P.void },
+  phish: { fill: P.orange, text: P.void },
+  credential: { fill: P.gold, text: P.void },
+  stealth: { fill: P.purple, text: P.void },
 };

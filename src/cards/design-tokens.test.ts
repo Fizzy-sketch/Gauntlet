@@ -4,7 +4,7 @@ import cyberHex from '../../design/palette/gauntlet-cyber.hex?raw';
 import tokens from '../../design/tokens.json';
 import { CARD_H, CARD_W } from './card-art';
 import rules from './card-rules.json';
-import { P, SWATCHES, TYPE_COLORS } from './palette';
+import { ACCENTS, P, SWATCHES, TYPE_COLORS } from './palette';
 
 describe('design tokens', () => {
   it('uses the same rarity colors as DESIGN.md', () => {
@@ -26,6 +26,6 @@ describe('design tokens', () => {
       .split('\n')
       .filter(Boolean)
       .map((h) => `#${h.trim()}`);
-    expect(file).toEqual([...SWATCHES, P.void, P.night, P.deep, P.dusk]);
+    expect(file).toEqual([...SWATCHES, P.void, P.night, P.deep, P.dusk, ...ACCENTS]);
   });
 });

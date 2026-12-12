@@ -43,18 +43,18 @@ colors:
     light: "#fbb954"
   rarity:
     commodity: "#4a4fb1"
-    opportunistic: "#4ddef8"
-    targeted: "#3b92ef"
+    opportunistic: "#4fe08a"
+    targeted: "#4ddef8"
     advanced: "#9756f2"
-    persistent: "#c450f2"
-    zero-day: "#f1a1f9"
+    persistent: "#ff8a3d"
+    zero-day: "#ffd23f"
   type:
     flood: "#6be9f7"
-    exploit: "#3472d5"
-    injection: "#7560f2"
-    phish: "#d97af5"
-    credential: "#c2f0f9"
-    stealth: "#4c398b"
+    exploit: "#ff4d6d"
+    injection: "#4fe08a"
+    phish: "#ff8a3d"
+    credential: "#ffd23f"
+    stealth: "#9756f2"
   card:
     face: "#171936"
     plate: "#0b121e"
@@ -262,8 +262,10 @@ components:
     textColor: "{colors.card.ink}"
   type-exploit:
     backgroundColor: "{colors.type.exploit}"
+    textColor: "{colors.card.ink}"
   type-injection:
     backgroundColor: "{colors.type.injection}"
+    textColor: "{colors.card.ink}"
   type-phish:
     backgroundColor: "{colors.type.phish}"
     textColor: "{colors.card.ink}"
@@ -272,7 +274,7 @@ components:
     textColor: "{colors.card.ink}"
   type-stealth:
     backgroundColor: "{colors.type.stealth}"
-    textColor: "{colors.card.text}"
+    textColor: "{colors.card.ink}"
   field-indigo:
     backgroundColor: "{colors.field.indigo-dark}"
     textColor: "{colors.text}"
@@ -461,7 +463,9 @@ palette-clean art.
 
 **Card palette (D-22).** The game's palette is moving to the Cyber Punk swatch
 set chosen by Cameron (aqua): 30 swatches of cyan, blue, violet and pink, plus
-four darks, in `design/palette/gauntlet-cyber.hex`. Cards, rarity colors and
+four darks, in `design/palette/gauntlet-cyber.hex`. Twelve neon accents (red,
+orange, gold and green, three stops each) were added so cards, rarities and
+damage types do not all look alike. Cards, rarity colors and
 damage type colors use it now. Surfaces, stat roles and fields still hold
 their Resurrect 64 values until their owners move them (see O-10). Until then
 a color token may come from either file, and `node design/build.mjs` accepts
@@ -506,15 +510,15 @@ to this file.
 | Rarity | Hex | Pips |
 | --- | --- | --- |
 | Commodity | #4a4fb1 | 1 |
-| Opportunistic | #4ddef8 | 2 |
-| Targeted | #3b92ef | 3 |
+| Opportunistic | #4fe08a | 2 |
+| Targeted | #4ddef8 | 3 |
 | Advanced | #9756f2 | 4 |
-| Persistent | #c450f2 | 5 |
-| Zero-Day | #f1a1f9, animated | 6 |
+| Persistent | #ff8a3d | 5 |
+| Zero-Day | #ffd23f, animated | 6 |
 
 Each rarity also has a light and a dark stop for the frame's bevel. They are
-in `src/cards/card-rules.json`. Zero-Day trim cycles through pink, lilac, ice,
-aqua, orchid and lavender (the holographic set in `src/cards/palette.ts`).
+in `src/cards/card-rules.json`. Zero-Day trim cycles through gold, lemon, pink,
+aqua, lime and lavender (the holographic set in `src/cards/palette.ts`).
 
 Rarity follows the real world: the harder an attacker is to find, the rarer
 the card. Tools are Commodity; BEAR, PANDA and CHOLLIMA are Advanced or
@@ -525,11 +529,11 @@ higher.
 | Type | Hex | Icon idea |
 | --- | --- | --- |
 | Flood | #6be9f7 | Wave |
-| Exploit | #3472d5 | Cracked shield |
-| Injection | #7560f2 | Syringe |
-| Phish | #d97af5 | Hook |
-| Credential | #c2f0f9 | Keycard |
-| Stealth | #4c398b | Eye, half closed |
+| Exploit | #ff4d6d | Cracked shield |
+| Injection | #4fe08a | Syringe |
+| Phish | #ff8a3d | Hook |
+| Credential | #ffd23f | Keycard |
+| Stealth | #9756f2 | Eye, half closed |
 
 **Fields.** A field is a background pair, dark and light, that the swirl
 shader blends. Seven are defined: `indigo`, `teal`, `moss`, `plum`, `rust`,
