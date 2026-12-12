@@ -33,6 +33,7 @@ The address can pick the screen and set options.
 | --- | --- | --- |
 | `/` or `/?screen=run` | The run: the world map, and a stand-in fight for each stop | Tony |
 | `/?screen=levels-art` | The art of one biome in the game frame | Tony |
+| `/?screen=shop` | The shop: Market, Crates and My Cards, with the crate reveal | Cameron (aqua) |
 
 - Press F2 to go to the next screen in the list.
 - Add `&crt=0` to turn the CRT off. A number from 0 to 1 sets its strength.
@@ -83,7 +84,7 @@ owner.
 | A fight | The rules are real ([COMBAT.md](COMBAT.md)). The screen is primitive, with stand-in enemies and plain card faces, and shows on `/src/ui/preview.html` only. The run still uses the stand-in screen with "Win the fight" and "Back to the map" | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |
 | Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |
-| Shop after a fight | Not connected. The shop has its own page | Cameron (aqua) |
+| Shop | Real, and in the screen list (`/?screen=shop`). It keeps its own Cookies and cards for now, and its "DEV: WIN LEVEL" button stands in for winning a battle. The run does not open it after a fight yet: where it sits in the run is O-14 | Cameron (aqua) |
 
 ## See one part alone
 

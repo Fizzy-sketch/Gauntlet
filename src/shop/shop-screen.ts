@@ -1,10 +1,12 @@
 // The shop screen: Market, Crates and My Cards tabs, card inspect and the crate reveal. Owner: Cameron (aqua).
+// It is a Screen for the UI shell (docs/RUNNING.md): the shell gives it the frame context and the input.
 import { ALL_CARDS, CARD_H, CARD_W, type Card, type CardLook, MINI_H, MINI_W, rarityOf } from '../cards/card-art';
 import { drawCardAt, drawMiniCardAt, drawSpriteAt } from '../cards/card-cache';
 import rules from '../cards/card-rules.json';
 import { HOLO, P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font';
 import { COOKIE, drawSprite, type Sprite } from '../cards/sprites';
+import type { Screen } from '../ui';
 import { CRATE_SPRITES } from './crate-art';
 import shop from './shop.json';
 import {
@@ -31,6 +33,8 @@ const H = 360;
 const BIG = 2;
 const LINE = 16;
 const PAGE_SIZE = 30;
+// Leaves room for the stand-in Menu button of index.html in the top left corner.
+const MENU_GAP = 46;
 const SHAKE_MS = 400;
 const REEL_MS = 1800;
 const POP_MS = 200;
@@ -55,7 +59,6 @@ interface Zone {
 
 export interface ShopOptions {
   seed?: number;
-  scale?: number;
   cookies?: number;
   tab?: string;
   demo?: { open: string; at?: number; show?: string; foil?: boolean };
@@ -70,19 +73,11 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: 'cards', label: 'MY CARDS' },
 ];
 
-export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}): void {
-  const found = screen.getContext('2d');
-  if (!found) throw new Error('2D canvas unavailable');
-  const ctx: CanvasRenderingContext2D = found;
-
+export function createShopScreen(options: ShopOptions = {}): Screen {
+  const scratch = document.createElement('canvas').getContext('2d');
+  if (!scratch) throw new Error('2D canvas unavailable');
+  let ctx: CanvasRenderingContext2D = scratch;
   let scale = 1;
-  const resize = () => {
-    scale = options.scale ?? Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
-    screen.width = W * scale;
-    screen.height = H * scale;
-  };
-  resize();
-  window.addEventListener('resize', resize);
 
   const rng = mulberry32(options.seed ?? Date.now());
   const state = newState(rng);
@@ -183,8 +178,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   function drawTopBar(): void {
     rect(0, 0, W, 26, P.void);
     rect(0, 26, W, 1, P.plum);
-    drawText(ctx, 'SHOP', 10, 6, P.pink, BIG, P.plum);
-    text(`LEVEL ${level} CLEARED`, 70, 6, P.steel);
+    drawText(ctx, 'SHOP', MENU_GAP, 6, P.pink, BIG, P.plum);
+    text(`LEVEL ${level} CLEARED`, MENU_GAP + 60, 6, P.steel);
     const amount = `${shown}`;
     const left = W - 10 - width(amount);
     text(amount, left, 6, P.gold);
@@ -594,50 +589,59 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     ];
   }
 
-  function frame(time: number): void {
-    const frozen = options.demo?.at;
-    now = frozen !== undefined && reveal ? reveal.start + frozen : time;
-    zones = [];
-    const step = Math.max(1, Math.ceil(Math.abs(state.cookies - shown) / 8));
-    shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));
-
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.imageSmoothingEnabled = false;
-    rect(0, 0, W, H, P.night);
-    drawTopBar();
-    drawTabs();
-    if (tab === 'market') drawMarket();
-    else if (tab === 'crates') drawCrates();
-    else drawMyCards();
-    drawInspect();
-    drawToast();
-    drawReveal();
-
-    const pointed = [...zones].reverse().find((z) => z.crate && over(z.x, z.y, z.w, z.h));
-    if (pointed?.crate) selectedCrate = pointed.crate;
-
-    requestAnimationFrame(frame);
-  }
-
-  const toArt = (e: MouseEvent) => {
-    const box = screen.getBoundingClientRect();
-    return { x: ((e.clientX - box.left) / box.width) * W, y: ((e.clientY - box.top) / box.height) * H };
-  };
-  screen.addEventListener('mousemove', (e) => {
-    mouse = toArt(e);
-  });
-  screen.addEventListener('click', (e) => {
-    mouse = toArt(e);
+  function click(): void {
     const hit = [...zones].reverse().find((z) => z.click && over(z.x, z.y, z.w, z.h));
     hit?.click?.();
-  });
-
-  if (options.demo) {
-    state.cookies = Math.max(state.cookies, 5000);
-    shown = state.cookies;
-    open(options.demo.open);
   }
-  const preset = ALL_CARDS.find((c) => c.id === options.inspect);
-  if (preset) inspect = { card: preset };
-  requestAnimationFrame(frame);
+
+  let pending = true;
+  function firstFrame(): void {
+    pending = false;
+    if (options.demo) {
+      state.cookies = Math.max(state.cookies, 5000);
+      shown = state.cookies;
+      open(options.demo.open);
+    }
+    const preset = ALL_CARDS.find((c) => c.id === options.inspect);
+    if (preset) inspect = { card: preset };
+  }
+
+  return {
+    draw(target, timeMs) {
+      ctx = target;
+      scale = target.getTransform().a;
+      now = timeMs;
+      if (pending) firstFrame();
+      const frozen = options.demo?.at;
+      if (frozen !== undefined && reveal) now = reveal.start + frozen;
+      zones = [];
+      const step = Math.max(1, Math.ceil(Math.abs(state.cookies - shown) / 8));
+      shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));
+
+      ctx.imageSmoothingEnabled = false;
+      rect(0, 0, W, H, P.night);
+      drawTopBar();
+      drawTabs();
+      if (tab === 'market') drawMarket();
+      else if (tab === 'crates') drawCrates();
+      else drawMyCards();
+      drawInspect();
+      drawToast();
+      drawReveal();
+
+      const pointed = [...zones].reverse().find((z) => z.crate && over(z.x, z.y, z.w, z.h));
+      if (pointed?.crate) selectedCrate = pointed.crate;
+    },
+    pointer(input) {
+      mouse = input.kind === 'leave' ? { x: -1, y: -1 } : { x: input.x, y: input.y };
+      if (input.kind === 'down') click();
+    },
+    key(key) {
+      const overlay = reveal !== null || inspect !== null;
+      if (!overlay || !['Enter', ' ', 'Escape'].includes(key)) return false;
+      mouse = { x: 0, y: 0 };
+      click();
+      return true;
+    },
+  };
 }

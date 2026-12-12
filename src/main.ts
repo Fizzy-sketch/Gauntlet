@@ -2,6 +2,7 @@
 // The game has no start screen yet. Until it has one, the menu or the address picks the screen.
 // Options: ?screen=<id> ?at=<stop number> ?biome=<folder> ?crt=<0 to 1>. F2 shows the next screen. To add a screen, read docs/RUNNING.md.
 import { createArtStage, createRunScreens } from './levels';
+import { createShopScreen } from './shop';
 import { type Announcer, type Screen, startShell } from './ui';
 
 interface ScreenEntry {
@@ -17,6 +18,7 @@ const SCREENS: Readonly<Record<string, ScreenEntry>> = {
     make: (announcer) => createRunScreens({ announcer, startAt: Number(query.get('at') ?? '0') || 0 }),
   },
   'levels-art': { label: 'Level art', make: () => createArtStage(query.get('biome') ?? 'marsh') },
+  shop: { label: 'Shop', make: () => createShopScreen() },
 };
 
 const PART_PAGES = import.meta.env.DEV ? Object.keys(import.meta.glob('./*/preview.html')) : [];
