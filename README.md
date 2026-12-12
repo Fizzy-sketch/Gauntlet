@@ -17,12 +17,14 @@ git pull --rebase
 npm run dev
 ```
 
-`npm run dev` prints an address, for example `http://localhost:5173/`. Open
-it in a browser. The page reloads when you save a file. Stop the server with
-Ctrl+C.
+`npm run dev` prints an address, for example `http://localhost:5173/`. Add
+`dev.html` to it and open it in a browser: `http://localhost:5173/dev.html`.
+That page has a button for every screen and every part. The page loads again
+when you save a file. Stop the server with Ctrl+C.
 
 | Open | To see |
 | --- | --- |
+| `/dev.html` | The dev hub: buttons to everything below |
 | `/` | The game frame with one screen. `?screen=<id>` picks the screen, F2 goes to the next one |
 | `/src/cards/preview.html` | All cards |
 | `/src/shop/preview.html` | The shop |
@@ -60,7 +62,9 @@ npm run check      # lint, tests, type check and build (what CI runs)
 
 ```
 index.html     page shell with the game canvas
+dev.html       the dev hub, for the dev server only
 src/main.ts    entry point: starts the UI shell and shows a screen
+src/screens.ts the list of screens that the game and the dev hub show
 src/<area>/    one folder for each area, see docs/RESPONSIBILITIES.md
 public/        static files copied as-is into the build
 docs/          how to run the game, concept, responsibilities, coding standards

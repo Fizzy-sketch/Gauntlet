@@ -11,14 +11,33 @@ git pull --rebase
 npm run dev
 ```
 
-The command prints an address, for example `http://localhost:5173/`. Open it
-in a browser. You see the game frame with one screen in it. The page reloads
-when you save a file.
+The command prints an address, for example `http://localhost:5173/`. Add
+`dev.html` to it and open it in a browser:
+
+```
+http://localhost:5173/dev.html
+```
+
+This is the dev hub. It has a button for each screen of the game and a button
+for each part. The page you pick shows below the buttons. The page loads
+again when you save a file.
+
+| In the dev hub | What it does |
+| --- | --- |
+| The buttons after "Game" | Show one screen of the game |
+| The buttons after "Parts alone" | Show the preview page of one area |
+| Fights won | Starts the run with that number of fights won. Only for the Run screen |
+| CRT | Turns the CRT on and off. Only for the game |
+| Reload | Loads the page below again |
+| Open alone | Opens the page below in a new tab, without the hub |
+
+The address without `dev.html` is the game as a player gets it, with no
+buttons. The dev hub is for the dev server only. It is not in the build.
 
 If port 5173 is in use, Vite uses the next free port and prints it. To choose
 a port, run `npx vite --port 5180`.
 
-## Pick a screen
+## Pick a screen without the hub
 
 The game has no start screen yet. Until it has one, the address picks the
 screen.
@@ -45,12 +64,20 @@ A screen is an object with a `draw` function, and optional `pointer` and
 1. In your area, write a function that makes your screen. Example:
    `createArtStage` in `src/levels/art-stage.ts`.
 2. Export the function from the `index.ts` of your area.
-3. `src/main.ts` is a shared file. Tell the other two people before you
+3. `src/screens.ts` is a shared file. Tell the other two people before you
    change it ([RESPONSIBILITIES.md](RESPONSIBILITIES.md)).
-4. Add one line to `SCREENS` in `src/main.ts`:
-   `'shop': () => createShopScreen(),`
+4. Add one entry to `SCREENS` in `src/screens.ts`:
+
+   ```ts
+   shop: { label: 'Shop', owner: 'Cameron (aqua)', make: () => createShopScreen() },
+   ```
+
 5. Add a row to the table in this file.
 6. Run `npm run check`, then push.
+
+The game and the dev hub read the same list, so your screen gets a button in
+the hub with no more work. A preview page gets a button by its name: the hub
+shows each `src/<area>/preview.html`.
 
 `SCREENS` is a list for development. It is not the order of the game. The
 order of the screens in the game belongs to Cameron (lead).
