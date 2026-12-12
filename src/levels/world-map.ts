@@ -47,6 +47,7 @@ const HIDDEN_NAME = 'UNIDENTIFIED';
 const GLITCH = '#%&$@?!<>/=+*';
 const GLITCH_SHARE = 45;
 const BOSS_NAME_AT = { x: 590, y: 134 };
+const SKETCH_NOTE = 'ROUGH SKETCH';
 const BUTTON: Rect = { x: GRID_W - S.md - 152, y: AREA.y + AREA.h + 12, w: 152, h: BUTTON_H };
 const DETAILS: Rect = { x: S.md, y: AREA.y + AREA.h + 8, w: BUTTON.x - 2 * S.md, h: 32 };
 const SPRITE_OF: Readonly<Record<Stop['kind'], string>> = {
@@ -250,6 +251,17 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     if (keyboard && selected === here()) drawFocusRing(ctx, BUTTON);
   }
 
+  function drawSketchNote(ctx: CanvasRenderingContext2D): void {
+    const plate = {
+      x: S.md,
+      y: AREA.y + S.sm,
+      w: textWidth(SKETCH_NOTE, 'body') + 2 * S.sm,
+      h: tokens.typography.body.lineHeight,
+    };
+    fillRect(ctx, plate, C.ink);
+    drawText(ctx, SKETCH_NOTE, plate.x + S.sm, plate.y, 'body', C.paper);
+  }
+
   function drawPin(ctx: CanvasRenderingContext2D, timeMs: number, at: { x: number; y: number }, top: number): void {
     const pin = sprites.get('world-pin');
     if (!pin) return;
@@ -299,6 +311,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       drawStops(ctx, timeMs);
       drawBossName(ctx, timeMs);
       drawPin(ctx, timeMs, at, at.y - lift);
+      drawSketchNote(ctx);
       drawBars(ctx);
       if (banner) {
         banner.until ??= timeMs + BANNER_MS;
