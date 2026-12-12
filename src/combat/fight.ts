@@ -1,0 +1,450 @@
+// The rules of one fight. It draws nothing, and every change is reported as an event (DESIGN.md, D-33). Owner: Cameron (lead).
+import rules from '../cards/card-rules.json';
+import cardsFile from '../cards/cards.json';
+import { ABILITIES, type Ability, type Pending } from './abilities';
+import combat from './combat.json';
+
+export type Card = (typeof cardsFile.cards)[number];
+export type Matchup = 'weak' | 'resist' | 'normal';
+export type Rng = () => number;
+
+export interface EnemyMove {
+  readonly kind: string;
+  readonly amount: number;
+  readonly name: string;
+}
+
+export interface EnemyDef {
+  readonly id: string;
+  readonly placeholder: boolean;
+  readonly name: string;
+  readonly hp: number;
+  readonly tags: readonly string[];
+  readonly weak: readonly string[];
+  readonly resist: readonly string[];
+  readonly moves: readonly EnemyMove[];
+}
+
+export interface Bonus {
+  readonly label: string;
+  readonly amount: number;
+  readonly combo: boolean;
+}
+
+export type FightEvent =
+  | { readonly kind: 'played'; readonly card: Card; readonly cost: number }
+  | {
+      readonly kind: 'hit';
+      readonly card: Card;
+      readonly bonuses: readonly Bonus[];
+      readonly doubled: boolean;
+      readonly matchup: Matchup;
+      readonly blocked: number;
+      readonly total: number;
+    }
+  | { readonly kind: 'intel'; readonly damageType: string; readonly matchup: Matchup }
+  | { readonly kind: 'combo'; readonly name: string }
+  | { readonly kind: 'cover'; readonly amount: number; readonly source: string }
+  | { readonly kind: 'shield'; readonly amount: number; readonly source: string }
+  | { readonly kind: 'cookies'; readonly amount: number; readonly source: string }
+  | { readonly kind: 'note'; readonly text: string }
+  | { readonly kind: 'turn'; readonly turn: number; readonly gained: number; readonly drew: number }
+  | { readonly kind: 'won' }
+  | { readonly kind: 'lost' };
+
+interface Dot {
+  readonly card: Card;
+  readonly bypass: boolean;
+  readonly cookies: number;
+  turnsLeft: number;
+}
+
+export interface Fight {
+  readonly enemy: EnemyDef;
+  readonly known: Set<string>;
+  readonly rng: Rng;
+  hp: number;
+  shield: number;
+  moveIndex: number;
+  skips: number;
+  resists: string[];
+  cover: number;
+  bandwidth: number;
+  turn: number;
+  drawPile: Card[];
+  hand: Card[];
+  discard: Card[];
+  playedThisTurn: Card[];
+  playedThisFight: Card[];
+  pending: Pending[];
+  doubleType: string | null;
+  shieldsOff: boolean;
+  bonusBandwidth: number;
+  rebranded: boolean;
+  recycledThisTurn: number;
+  dots: Dot[];
+  cookies: number;
+  outcome: 'playing' | 'won' | 'lost';
+}
+
+export interface FightOptions {
+  readonly deck: readonly Card[];
+  readonly enemy: EnemyDef;
+  readonly rng?: Rng;
+  readonly intel?: Set<string>;
+}
+
+export interface FightResult {
+  readonly won: boolean;
+  readonly turns: number;
+  readonly coverLeft: number;
+  readonly cardsLeftInHand: number;
+  readonly unspentBandwidth: number;
+  readonly cookiesFromCards: number;
+}
+
+export const PLAYER = combat.player;
+export const ENEMIES: readonly EnemyDef[] = combat.enemies;
+export const DAMAGE_TYPES: readonly string[] = rules.damageTypes.map((type) => type.id);
+
+const CHOLLIMA_KILL_COOKIES = 25;
+const BEAR_BONUS = 3;
+const comboNames = new Map(rules.families.map((family) => [family.id, family.combo?.name ?? family.id]));
+
+export function enemyById(id: string): EnemyDef {
+  const enemy = ENEMIES.find((entry) => entry.id === id);
+  if (!enemy) throw new Error(`Unknown enemy ${id}`);
+  return enemy;
+}
+
+export function cardById(id: string): Card {
+  const card = cardsFile.cards.find((entry) => entry.id === id);
+  if (!card) throw new Error(`Unknown card ${id}`);
+  return card;
+}
+
+function abilityOf(card: Card): Ability {
+  const ability = ABILITIES[card.ability.id];
+  if (!ability) throw new Error(`Card ${card.id} has the unknown ability ${card.ability.id}`);
+  return ability;
+}
+
+function shuffled(cards: readonly Card[], rng: Rng): Card[] {
+  const pile = [...cards];
+  for (let i = pile.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const a = pile[i];
+    const b = pile[j];
+    if (a && b) {
+      pile[i] = b;
+      pile[j] = a;
+    }
+  }
+  return pile;
+}
+
+function familyCount(fight: Fight, family: string): number {
+  return fight.playedThisTurn.filter((card) => card.family === family).length;
+}
+
+function applies(pending: Pending, card: Card): boolean {
+  return pending.family === null || pending.family === card.family;
+}
+
+export function createFight(options: FightOptions): Fight {
+  const rng = options.rng ?? Math.random;
+  const fight: Fight = {
+    enemy: options.enemy,
+    known: options.intel ?? new Set(),
+    rng,
+    hp: options.enemy.hp,
+    shield: 0,
+    moveIndex: 0,
+    skips: 0,
+    resists: [...options.enemy.resist],
+    cover: PLAYER.cover,
+    bandwidth: PLAYER.bandwidthStart,
+    turn: 1,
+    drawPile: shuffled(options.deck, rng),
+    hand: [],
+    discard: [],
+    playedThisTurn: [],
+    playedThisFight: [],
+    pending: [],
+    doubleType: null,
+    shieldsOff: false,
+    bonusBandwidth: 0,
+    rebranded: false,
+    recycledThisTurn: 0,
+    dots: [],
+    cookies: 0,
+    outcome: 'playing',
+  };
+  draw(fight, PLAYER.openingHand);
+  return fight;
+}
+
+export function matchupOf(fight: Fight, damageType: string): Matchup {
+  if (fight.enemy.weak.includes(damageType)) return 'weak';
+  return fight.resists.includes(damageType) ? 'resist' : 'normal';
+}
+
+export function knownMatchup(fight: Fight, damageType: string): Matchup | null {
+  return fight.known.has(damageType) ? matchupOf(fight, damageType) : null;
+}
+
+export function costOf(fight: Fight, card: Card): number {
+  const cuts = fight.pending.filter((p) => applies(p, card)).reduce((sum, p) => sum + p.discount, 0);
+  const lure = card.damageType === 'phish' && familyCount(fight, 'KITTEN') >= 2 ? 1 : 0;
+  return Math.max(0, card.cost - cuts - lure);
+}
+
+export function canPlay(fight: Fight, index: number): boolean {
+  const card = fight.hand[index];
+  return fight.outcome === 'playing' && card !== undefined && costOf(fight, card) <= fight.bandwidth;
+}
+
+export function nextMove(fight: Fight): EnemyMove | null {
+  if (fight.skips > 0) return null;
+  return fight.enemy.moves[fight.moveIndex % fight.enemy.moves.length] ?? null;
+}
+
+export function fightResult(fight: Fight): FightResult {
+  return {
+    won: fight.outcome === 'won',
+    turns: fight.turn,
+    coverLeft: fight.cover,
+    cardsLeftInHand: fight.hand.length,
+    unspentBandwidth: fight.bandwidth,
+    cookiesFromCards: fight.cookies,
+  };
+}
+
+function draw(fight: Fight, count: number): number {
+  let drew = 0;
+  while (drew < count && fight.hand.length < PLAYER.handLimit) {
+    if (fight.drawPile.length === 0) {
+      if (fight.discard.length === 0) break;
+      fight.drawPile = shuffled(fight.discard, fight.rng);
+      fight.discard = [];
+    }
+    const card = fight.drawPile.pop();
+    if (!card) break;
+    fight.hand.push(card);
+    drew += 1;
+  }
+  return drew;
+}
+
+function reveal(fight: Fight, damageType: string, events: FightEvent[]): void {
+  if (fight.known.has(damageType)) return;
+  fight.known.add(damageType);
+  events.push({ kind: 'intel', damageType, matchup: matchupOf(fight, damageType) });
+}
+
+function earn(fight: Fight, amount: number, source: string, events: FightEvent[]): void {
+  if (amount <= 0) return;
+  fight.cookies += amount;
+  events.push({ kind: 'cookies', amount, source });
+}
+
+function loseCover(fight: Fight, amount: number, source: string, events: FightEvent[]): void {
+  fight.cover = Math.max(0, fight.cover - amount);
+  events.push({ kind: 'cover', amount, source });
+  if (fight.cover === 0 && fight.outcome === 'playing') {
+    fight.outcome = 'lost';
+    events.push({ kind: 'lost' });
+  }
+}
+
+interface Strike {
+  readonly amount: number;
+  readonly bonuses: readonly Bonus[];
+  readonly doubled: boolean;
+  readonly bypass: boolean;
+  readonly ignoreResist: boolean;
+}
+
+function strike(fight: Fight, card: Card, hit: Strike, events: FightEvent[]): number {
+  const real = matchupOf(fight, card.damageType);
+  const ignored = real === 'resist' && hit.ignoreResist;
+  const matchup = ignored ? 'normal' : real;
+  const factor = matchup === 'weak' ? combat.matchup.weak : matchup === 'resist' ? combat.matchup.resist : 1;
+  const total = Math.ceil(hit.amount * (hit.doubled ? 2 : 1) * factor);
+  const blocked = hit.bypass || fight.shieldsOff ? 0 : Math.min(fight.shield, total);
+  fight.shield -= blocked;
+  fight.hp = Math.max(0, fight.hp - (total - blocked));
+  events.push({ kind: 'hit', card, bonuses: hit.bonuses, doubled: hit.doubled, matchup, blocked, total });
+  if (!ignored) reveal(fight, card.damageType, events);
+  return total;
+}
+
+function win(fight: Fight, events: FightEvent[]): void {
+  if (familyCount(fight, 'CHOLLIMA') >= 2) earn(fight, CHOLLIMA_KILL_COOKIES, 'Revenue', events);
+  fight.outcome = 'won';
+  events.push({ kind: 'won' });
+}
+
+function bonusesFor(fight: Fight, card: Card, ability: Ability, setup: readonly Pending[]): Bonus[] {
+  const bonuses: Bonus[] = [];
+  const add = (label: string, amount: number, combo = false) => {
+    if (amount > 0) bonuses.push({ label, amount, combo });
+  };
+  const setupBonus = setup.reduce((sum, p) => sum + p.bonus, 0);
+  add(card.ability.name, ability.bonus?.(fight) ?? 0);
+  add('Setup', setupBonus);
+  add(comboNames.get('SPIDER') ?? 'Web', familyCount(fight, 'SPIDER'), true);
+  if (card.family === 'BEAR' && familyCount(fight, 'BEAR') >= 1)
+    add(comboNames.get('BEAR') ?? 'Pack hunt', BEAR_BONUS, true);
+  return bonuses;
+}
+
+function resolve(fight: Fight, card: Card, cost: number, events: FightEvent[]): void {
+  const ability = abilityOf(card);
+  const setup = fight.pending.filter((p) => applies(p, card));
+  fight.pending = fight.pending.filter((p) => !setup.includes(p));
+  const bonuses = bonusesFor(fight, card, ability, setup);
+  const doubled = fight.doubleType === card.damageType;
+  if (doubled) fight.doubleType = null;
+  events.push({ kind: 'played', card, cost });
+  for (const bonus of bonuses) if (bonus.combo) events.push({ kind: 'combo', name: bonus.label });
+
+  if (ability.shieldsOff) fight.shieldsOff = true;
+  if (ability.destroyShield && fight.shield > 0) {
+    fight.shield = 0;
+    events.push({ kind: 'note', text: `${card.name} destroys the shield.` });
+  }
+  const hit: Strike = {
+    amount: card.damage + bonuses.reduce((sum, b) => sum + b.amount, 0),
+    bonuses,
+    doubled,
+    bypass: ability.bypass === true,
+    ignoreResist: ability.ignoreResist === 'always' || fight.enemy.tags.includes(ability.ignoreResist ?? ''),
+  };
+  const hits = ability.twiceVs && fight.enemy.tags.includes(ability.twiceVs) ? 2 : 1;
+  let dealt = 0;
+  for (let i = 0; i < hits && fight.hp > 0; i += 1) dealt += strike(fight, card, hit, events);
+  earn(fight, (ability.cookies ?? 0) + (ability.cookiesPerTick ?? 0), card.ability.name, events);
+  earn(fight, Math.floor(dealt * (ability.cookieShare ?? 0)), card.ability.name, events);
+
+  const secondPanda = card.family === 'PANDA' && familyCount(fight, 'PANDA') === 1;
+  fight.playedThisTurn.push(card);
+  fight.playedThisFight.push(card);
+  if (card.turns > 1) {
+    const dot = { card, bypass: hit.bypass, cookies: ability.cookiesPerTick ?? 0, turnsLeft: card.turns - 1 };
+    fight.dots.push(dot);
+  }
+  if (secondPanda) {
+    for (const dot of fight.dots) if (dot.card.family === 'PANDA') dot.turnsLeft += 1;
+    events.push({ kind: 'combo', name: comboNames.get('PANDA') ?? 'Patience' });
+  }
+  if (ability.returnOnce && !fight.rebranded) {
+    fight.rebranded = true;
+    fight.hand.push(card);
+  } else {
+    fight.discard.push(card);
+  }
+  if (fight.hp === 0) {
+    win(fight, events);
+    return;
+  }
+  after(fight, card, ability, events);
+}
+
+function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[]): void {
+  if (ability.next) fight.pending.push(ability.next);
+  if (ability.doubleNext) fight.doubleType = ability.doubleNext;
+  if (ability.bandwidthNext) fight.bonusBandwidth += ability.bandwidthNext;
+  if (ability.skipEnemy) {
+    fight.skips += 1;
+    events.push({ kind: 'note', text: `${fight.enemy.name} will skip its next move.` });
+  }
+  const dropped = ability.removeResist ? fight.resists.shift() : undefined;
+  if (dropped) events.push({ kind: 'note', text: `${fight.enemy.name} no longer resists ${dropped}.` });
+  if (ability.reveal) for (const damageType of fight.enemy.weak) reveal(fight, damageType, events);
+  if (ability.loseCover) loseCover(fight, ability.loseCover, card.name, events);
+  if (fight.outcome !== 'playing') return;
+  if (ability.draw) draw(fight, ability.draw);
+  if (!ability.freeType) return;
+  for (const free of fight.hand.filter((held) => held.damageType === ability.freeType)) {
+    if (fight.outcome !== 'playing') return;
+    fight.hand.splice(fight.hand.indexOf(free), 1);
+    resolve(fight, free, 0, events);
+  }
+}
+
+export function playCard(fight: Fight, index: number): FightEvent[] {
+  const card = fight.hand[index];
+  if (!card || !canPlay(fight, index)) return [];
+  const cost = costOf(fight, card);
+  const events: FightEvent[] = [];
+  fight.bandwidth -= cost;
+  fight.hand.splice(index, 1);
+  resolve(fight, card, cost, events);
+  return events;
+}
+
+export function canRecycle(fight: Fight): boolean {
+  const cardsToDraw = fight.drawPile.length + fight.discard.length;
+  return fight.outcome === 'playing' && fight.recycledThisTurn < PLAYER.recyclePerTurn && cardsToDraw > 0;
+}
+
+export function recycleCard(fight: Fight, index: number): FightEvent[] {
+  const card = fight.hand[index];
+  if (!card || !canRecycle(fight)) return [];
+  fight.hand.splice(index, 1);
+  draw(fight, 1);
+  fight.discard.push(card);
+  fight.recycledThisTurn += 1;
+  return [{ kind: 'note', text: `You recycle ${card.name} and draw a new card.` }];
+}
+
+function enemyActs(fight: Fight, events: FightEvent[]): void {
+  const move = nextMove(fight);
+  if (!move) {
+    fight.skips -= 1;
+    events.push({ kind: 'note', text: `${fight.enemy.name} skips its move.` });
+    return;
+  }
+  fight.moveIndex += 1;
+  if (move.kind === 'detect') {
+    loseCover(fight, move.amount, move.name, events);
+  } else if (move.kind === 'shield') {
+    fight.shield += move.amount;
+    events.push({ kind: 'shield', amount: move.amount, source: move.name });
+  } else {
+    throw new Error(`Unknown enemy move kind ${move.kind}`);
+  }
+}
+
+function tickDots(fight: Fight, events: FightEvent[]): void {
+  for (const dot of fight.dots) {
+    if (fight.hp === 0) break;
+    const hit = { amount: dot.card.damage, bonuses: [], doubled: false, bypass: dot.bypass, ignoreResist: false };
+    strike(fight, dot.card, hit, events);
+    earn(fight, dot.cookies, dot.card.ability.name, events);
+    dot.turnsLeft -= 1;
+  }
+  fight.dots = fight.dots.filter((dot) => dot.turnsLeft > 0);
+}
+
+export function endTurn(fight: Fight): FightEvent[] {
+  if (fight.outcome !== 'playing') return [];
+  const events: FightEvent[] = [];
+  enemyActs(fight, events);
+  if (fight.outcome !== 'playing') return events;
+
+  fight.turn += 1;
+  fight.playedThisTurn = [];
+  fight.pending = [];
+  fight.shieldsOff = false;
+  fight.recycledThisTurn = 0;
+  const before = fight.bandwidth;
+  fight.bandwidth = Math.min(PLAYER.bandwidthMax, before + PLAYER.bandwidthPerTurn + fight.bonusBandwidth);
+  fight.bonusBandwidth = 0;
+  const drew = draw(fight, PLAYER.drawPerTurn);
+  events.push({ kind: 'turn', turn: fight.turn, gained: fight.bandwidth - before, drew });
+  tickDots(fight, events);
+  if (fight.hp === 0) win(fight, events);
+  return events;
+}

@@ -1,0 +1,50 @@
+{
+  "version": "0.1.0",
+  "owner": "Cameron (lead)",
+  "notes": "The numbers of a fight. All values are starting values for playtesting. The enemies here are stand-ins so combat can run; real enemies belong to Tony. An entry with placeholder true will change.",
+  "player": {
+    "cover": 30,
+    "bandwidthStart": 3,
+    "bandwidthPerTurn": 2,
+    "bandwidthMax": 8,
+    "openingHand": 5,
+    "drawPerTurn": 2,
+    "handLimit": 8,
+    "recyclePerTurn": 1
+  },
+  "matchup": {
+    "weak": 2,
+    "resist": 0.5
+  },
+  "moveKinds": ["detect", "shield"],
+  "enemies": [
+    {
+      "id": "stand-in-packet-filter",
+      "placeholder": true,
+      "name": "Packet Filter",
+      "hp": 45,
+      "tags": ["firewall"],
+      "weak": ["phish", "credential"],
+      "resist": ["exploit"],
+      "moves": [
+        { "kind": "detect", "amount": 5, "name": "Log the connection" },
+        { "kind": "shield", "amount": 6, "name": "Add a block rule" },
+        { "kind": "detect", "amount": 8, "name": "Alert the SOC" }
+      ]
+    },
+    {
+      "id": "stand-in-waf",
+      "placeholder": true,
+      "name": "Web App Firewall",
+      "hp": 60,
+      "tags": ["waf"],
+      "weak": ["credential", "phish"],
+      "resist": ["injection", "flood"],
+      "moves": [
+        { "kind": "shield", "amount": 8, "name": "Update the rule set" },
+        { "kind": "detect", "amount": 6, "name": "Flag the request" },
+        { "kind": "detect", "amount": 9, "name": "Block the source" }
+      ]
+    }
+  ]
+}
