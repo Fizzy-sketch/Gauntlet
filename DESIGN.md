@@ -1098,6 +1098,11 @@ separate sprites look like one picture.
 | Noise | 0.03 |
 
 - There is one implementation, in one place. No screen adds its own filter.
+- **How the frame is drawn** (D-37). Every screen draws with the 2D canvas
+  API onto one frame canvas, at a whole-number scale of the design grid. One
+  WebGL pass then draws that frame to the screen: it fits the frame to the
+  window and adds the CRT. The game uses no rendering library. If WebGL is
+  not available, the frame is shown without the CRT.
 - The player can turn its strength from 0 to 100%. At 0 the game must still
   look finished.
 - Flicker is off by default.
@@ -1179,6 +1184,7 @@ wait for them.
 | D-34 | A run is four levels, then one boss fight. Each level is five battles, and battle 5 is a mini boss. Answers O-11 | Tony | Set |
 | D-35 | The map is a world map with one winding path and no branches. Each level is a biome with its own theme. The path ends at the world boss, and the player moves along it after each battle won | Tony | Set |
 | D-36 | A mini boss uses the elite size (64 dp), keeps the field of its level and does not touch the interface | Tony | Proposed |
+| D-37 | Screens draw with the 2D canvas API onto one frame canvas; one WebGL pass fits it to the window and adds the CRT. No rendering library. Answers O-5 | Cameron (lead) | Set |
 
 ## Open Decisions
 
@@ -1187,7 +1193,6 @@ These are not decided. Nobody should build on a guess.
 | # | Question | Decides |
 | --- | --- | --- |
 | O-3 | Which biome, theme and field does each of the four levels get? | Tony |
-| O-5 | Rendering: plain canvas, WebGL, or a library? The CRT pass and the field shader need WebGL or an equivalent. | Cameron (lead) |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-9 | Is the room display a separate screen or part of each player's view? | Tony |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
@@ -1196,7 +1201,7 @@ These are not decided. Nobody should build on a guess.
 | O-14 | Is the world map a full screen between battles, and where does the shop sit on it? | Tony, Cameron (lead) |
 | O-15 | The economy data, the shop and their docs say "round", "level" and "round boss" where this document says "level", "battle" and "mini boss". Which words does the code use? The reward tables have no amount for the boss. | Cameron (aqua), Tony |
 
-Answered: O-4 by D-30, O-6 by D-32, O-7 by D-33.
+Answered: O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33.
 
 Answered: O-11 by D-34. A run is four levels, then one boss fight. Each
 level is five battles, and battle 5 is a mini boss.
