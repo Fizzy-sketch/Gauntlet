@@ -1,19 +1,10 @@
 // The shop screen: Market, Crates and My Cards tabs, card inspect and the crate reveal. Owner: Cameron (aqua).
-import {
-  ALL_CARDS,
-  CARD_H,
-  CARD_W,
-  type Card,
-  drawCard,
-  drawMiniCard,
-  MINI_H,
-  MINI_W,
-  rarityOf,
-} from '../cards/card-art';
+import { ALL_CARDS, CARD_H, CARD_W, type Card, type CardLook, MINI_H, MINI_W, rarityOf } from '../cards/card-art';
+import { drawCardAt, drawMiniCardAt, drawSpriteAt } from '../cards/card-cache';
 import rules from '../cards/card-rules.json';
 import { HOLO, P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font';
-import { COOKIE, drawSprite } from '../cards/sprites';
+import { COOKIE, drawSprite, type Sprite } from '../cards/sprites';
 import { CRATE_SPRITES } from './crate-art';
 import shop from './shop.json';
 import {
@@ -80,14 +71,9 @@ const TABS: readonly { id: Tab; label: string }[] = [
 ];
 
 export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}): void {
-  const art = document.createElement('canvas');
-  art.width = W;
-  art.height = H;
-  const found = art.getContext('2d');
-  const foundOut = screen.getContext('2d');
-  if (!found || !foundOut) throw new Error('2D canvas unavailable');
+  const found = screen.getContext('2d');
+  if (!found) throw new Error('2D canvas unavailable');
   const ctx: CanvasRenderingContext2D = found;
-  const out: CanvasRenderingContext2D = foundOut;
 
   let scale = 1;
   const resize = () => {
@@ -130,13 +116,11 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   const width = (s: string) => textWidth(s, BIG);
   const over = (x: number, y: number, w: number, h: number) =>
     mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
-  const doubled = (x: number, y: number, draw: () => void) => {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(BIG, BIG);
-    draw();
-    ctx.restore();
-  };
+  const bigCard = (card: Card, x: number, y: number, look: CardLook) =>
+    drawCardAt(ctx, card, x, y, BIG, BIG * scale, look);
+  const bigMini = (card: Card, x: number, y: number, look: CardLook) =>
+    drawMiniCardAt(ctx, card, x, y, BIG, BIG * scale, look);
+  const bigSprite = (sprite: Sprite, x: number, y: number) => drawSpriteAt(ctx, sprite, x, y, BIG, BIG * scale);
   const say = (s: string) => {
     toast = { text: s, until: now + 1800 };
   };
@@ -243,7 +227,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
         centered('SOLD', x + w / 2, y + 116, P.steel);
         return;
       }
-      doubled(x, over(x, y, w, h) ? y - 2 : y, () => drawCard(ctx, card, 0, 0, { t: now }));
+      bigCard(card, x, over(x, y, w, h) ? y - 2 : y, { t: now });
       zones.push({
         x,
         y,
@@ -293,8 +277,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
       panel(x, y, 150, 192);
       if (selected) rect(x, y, 150, 2, P.pink);
       const sprite = CRATE_SPRITES[crate.id];
-      const bob = Math.round(Math.sin(now / 400 + i));
-      if (sprite) drawSprite(ctx, sprite, x + 27, y + 4 + bob, BIG);
+      const bob = calm ? 0 : Math.sin(now / 400 + i);
+      if (sprite) bigSprite(sprite, x + 27, y + 4 + bob);
       wrap(crate.name.toUpperCase(), 146, BIG).forEach((line, n) => {
         centered(line, x + 75, y + 104 + n * LINE, P.mist);
       });
@@ -322,7 +306,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
       const y = 62 + Math.floor(i / 10) * 98;
       const have = state.owned[card.id];
       const count = have?.count ?? 1;
-      doubled(x, y, () => drawMiniCard(ctx, card, 0, 0, { t: now, foil: have?.foil ?? false }));
+      bigMini(card, x, y, { t: now, foil: have?.foil ?? false });
       const stars = starsFor(count);
       const note = stars > 1 ? '*'.repeat(stars) : count > 1 ? `x${count}` : '';
       if (note) centered(note, x + MINI_W, y + MINI_H * BIG + 2, P.pink);
@@ -362,7 +346,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
         },
       },
     ];
-    doubled(14, 20, () => drawCard(ctx, card, 0, 0, { t: now, foil: state.owned[card.id]?.foil ?? false }));
+    bigCard(card, 14, 20, { t: now, foil: state.owned[card.id]?.foil ?? false });
     const x = 228;
     let y = 22;
     const lines = (s: string, color: string, max: number) => {
@@ -408,8 +392,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     ctx.rect(30, 168, 580, 92);
     ctx.clip();
     result.reel.forEach((card, i) => {
-      const x = Math.round(W / 2 - MINI_W + i * REEL_STEP - position);
-      if (x > -40 && x < 640) doubled(x, 176, () => drawMiniCard(ctx, card, 0, 0, { t: now }));
+      const x = W / 2 - MINI_W + i * REEL_STEP - position;
+      if (x > -40 && x < 640) bigMini(card, x, 176, { t: now });
     });
     ctx.restore();
     rect(W / 2 - 1, 162, 3, 104, P.pink);
@@ -449,8 +433,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     for (let i = 0; i < 70; i++) {
       const speed = 50 + ((i * 31) % 70);
       const y = (((t / 1000) * speed + i * 53) % (H + 20)) - 10;
-      const x = ((i * 97) % W) + Math.round(Math.sin(t / 300 + i) * 6);
-      rect(x, Math.round(y), i % 3 ? 3 : 2, i % 3 ? 3 : 5, holo(i));
+      const x = ((i * 97) % W) + Math.sin(t / 300 + i) * 6;
+      rect(x, y, i % 3 ? 3 : 2, i % 3 ? 3 : 5, holo(i));
     }
   }
 
@@ -487,7 +471,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const size = 4;
     const left = Math.round(W / 2 - textWidth(title, size) / 2);
     [...title].forEach((letter, i) => {
-      const hop = calm ? 0 : Math.round(Math.sin(t / 180 + i * 0.7) * 4);
+      const hop = calm ? 0 : Math.sin(t / 180 + i * 0.7) * 4;
       drawText(ctx, letter, left + i * 6 * size, y + hop, holo(i + Math.floor(t / 200)), size, P.void);
     });
   }
@@ -514,8 +498,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const pop = BIG * (1 + 0.35 * (1 - land) ** 2);
     ctx.save();
     ctx.translate(W / 2, 178);
-    ctx.scale(pop, pop);
-    drawCard(ctx, result.card, -CARD_W / 2, -CARD_H / 2, { t: now, foil: true, stars: result.stars });
+    ctx.scale(pop / BIG, pop / BIG);
+    bigCard(result.card, (-CARD_W * BIG) / 2, (-CARD_H * BIG) / 2, { t: now, foil: true, stars: result.stars });
     ctx.restore();
     drawBouncingTitle('JACKPOT!', 8, since);
     centered(`FOIL ZERO-DAY: ${result.card.name.toUpperCase()}`, W / 2, 40, P.mist);
@@ -542,8 +526,12 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const pop = BIG * (t < POP_MS ? 1.15 - 0.15 * (t / POP_MS) : 1);
     ctx.save();
     ctx.translate(W / 2, 178);
-    ctx.scale(pop, pop);
-    drawCard(ctx, result.card, -CARD_W / 2, -CARD_H / 2, { t: now, foil: result.foil, stars: result.stars });
+    ctx.scale(pop / BIG, pop / BIG);
+    bigCard(result.card, (-CARD_W * BIG) / 2, (-CARD_H * BIG) / 2, {
+      t: now,
+      foil: result.foil,
+      stars: result.stars,
+    });
     ctx.restore();
     if (big) {
       rect(0, 2, W, 30, P.void);
@@ -580,9 +568,9 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     if (bigShake) ctx.translate(Math.round(Math.random() * 8 - 4), Math.round(Math.random() * 8 - 4));
     if (t < resultAt) {
       const sprite = CRATE_SPRITES[result.crate.id];
-      const shake = t < SHAKE_MS ? Math.round(Math.sin(t / 18) * 3) : 0;
+      const shake = t < SHAKE_MS && !calm ? Math.sin(t / 18) * 3 : 0;
       centered(result.crate.name.toUpperCase(), W / 2, 22, P.mist);
-      if (sprite) drawSprite(ctx, sprite, W / 2 - 48 + shake, 48, BIG);
+      if (sprite) bigSprite(sprite, W / 2 - 48 + shake, 48);
       if (t >= SHAKE_MS) drawReel(result, t - SHAKE_MS);
       centered('CLICK TO SKIP', W / 2, 290, P.steel);
     } else {
@@ -611,6 +599,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const step = Math.max(1, Math.ceil(Math.abs(state.cookies - shown) / 8));
     shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));
 
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.imageSmoothingEnabled = false;
     rect(0, 0, W, H, P.night);
     drawTopBar();
     drawTabs();
@@ -624,8 +614,6 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     const pointed = [...zones].reverse().find((z) => z.crate && over(z.x, z.y, z.w, z.h));
     if (pointed?.crate) selectedCrate = pointed.crate;
 
-    out.imageSmoothingEnabled = false;
-    out.drawImage(art, 0, 0, W * scale, H * scale);
     requestAnimationFrame(frame);
   }
 
