@@ -963,7 +963,8 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
 - **Cookies** are gold with the Cookie icon, top right, and always count up
   or down, never swapped in one frame.
 - **Three tabs** under the top bar: Market, Crates, My Cards. The shop opens
-  after every level.
+  from the world map (D-58). The market shelf gets new cards each time the
+  player wins a battle, not each time the shop opens.
 - **Market.** A shelf of three face-up cards. Under each is a gold BUY
   button with its price and the Cookie icon. REROLL replaces the shelf.
   Persistent and Zero-Day cards are never on the shelf; they come only from
@@ -1035,8 +1036,7 @@ Use these words: a **level** is one of the four stages, a **battle** is one
 fight in a level, a **mini boss** is battle 5 of a level, and the **boss** is
 the last fight of the run. On the map the boss is the world boss.
 A **wave** is one group of enemies in a battle (D-57).
-`src/economy/economy.json` and the shop still say "round" for a level,
-"level" for a battle and "round boss" for a mini boss (O-15).
+`src/economy/economy.json` and the shop use these words too (D-62).
 
 **The levels** (D-39). The four names are set. The order is proposed.
 
@@ -1329,6 +1329,7 @@ wait for them.
 | D-59 | Cookies drop after each wave that the player wins, with an amount that is rolled, and again when the battle is won. The amounts, the range of the roll and what a battle pays when the player wins it again are for Cameron (aqua) | Tony | Set for where the Cookies drop |
 | D-60 | The table of resisted and weak damage types for each level and the boss idea "Krampus, the Zero Trust Gatekeeper" in `docs/CARDS.md` wait. Tony decides them after the map sections are complete, when he designs the enemies and the bosses. Work on the placeholder enemies can start now | Tony | Set |
 | D-61 | A level can have creatures among its enemies: animals that live in the place of the level. This changes D-09 and the rule "enemies never look like an animal". A creature keeps the cool or neutral colors of an enemy, so it is not taken for a card. A mini boss and the boss are still defenses. Null Route Wastes has scavengers that live in the ruins and things that the pit has changed. The creatures of the other levels are open | Tony | Set; the look of the creatures is open |
+| D-62 | The economy and the shop use level, battle, wave, mini boss and boss. Each wave won drops a rolled amount by level; a battle, a mini boss and the boss pay on the win; a wave or a win that was already paid pays a quarter. The shelf of the market gets new cards after each battle won. Amounts are in `src/economy/economy.json`. Answers O-15 and the shelf question of D-58 | Cameron (aqua) | Set |
 
 ## Open Decisions
 
@@ -1340,7 +1341,6 @@ These are not decided. Nobody should build on a guess.
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
 | O-12 | Cards are 100 wide, so four fit the hand area without overlap, not six. What is the hand size, and does combat show cards at 1× or 2×? | Cameron (lead) |
 | O-16 | The vendors of level 4 (proposed: Microsoft, CrowdStrike, Cisco) and the outside-in order of D-46 are open for the team's thoughts. Which vendors, and which products for the battles? | Tony, with input from all |
-| O-15 | The words are answered by D-57. Still open: the economy data, the shop and their docs must change "round" to "level", "level" to "battle" and "round boss" to "mini boss". The reward tables have no amount for the boss, for a wave, or for a battle that the player wins again (D-59). | Cameron (aqua) |
 | O-17 | The illusion of the honeypot. Tony proposes: the mini boss of level 1 is a fake way through, an open gateway across the path. Until the player beats it, the map shows only Null Route Wastes, at 2× and in the center of the screen, as an island in the sea. The win breaks the illusion: the gateway goes, the real way up to the ridge shows, and the map zooms out to the whole world. The magma at the north edge is real. It shows through the illusion because the honeypot is misconfigured. Questions: (1) The player does not see the world at the start. Is that good? (2) A map at 2× is against "one pixel density" in Layout. Is the map of level 1 an exception, or is there a different way to show only the wastes? (3) What is in the 130 dp on each side of the wastes: sea, or a panel? (4) Can the player see a sign that the map lies, before the fight? | Tony, with input from all |
 | O-18 | A leaderboard, and a way to watch the run of a different player. Tony wants the two. The leaderboard is first: a run sends one result at its end. The game is a static site, so each of them needs a server. Combat reports each change as an event (`src/combat/fight.ts`), so a view for a watcher can replay the events. Who owns this, and when is it built? No work waits for it. | Not assigned |
 | O-19 | A hardcore mode that the player can choose: a lost boss fight ends the run. The normal game has no such rule (D-54). This is an idea of Tony, not a decision. Does it apply to the mini bosses, to the boss, or to all of them? | Tony |
@@ -1355,7 +1355,8 @@ Answered: O-9 by D-56, with the input of Cameron (lead): each player runs a
 separate session on a static site, so there is no shared screen. The
 leaderboard and the view for a watcher are O-18.
 
-Answered: O-13 by D-52. O-14 by D-58. The words of O-15 by D-57.
+Answered: O-13 by D-52. O-14 by D-58. O-15 by D-57 for the words and D-62
+for the renaming and the reward amounts.
 
 Answered: O-2. The reel is honest: every card on it is rolled at the crate's
 real odds, with no staged near-misses (`src/shop/shop-logic.ts`).

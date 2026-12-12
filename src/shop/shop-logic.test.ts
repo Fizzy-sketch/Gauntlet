@@ -1,20 +1,23 @@
 // Shop rule checks. Owner: Cameron (aqua).
 import { describe, expect, it } from 'vitest';
+import economy from '../economy/economy.json';
 import shop from './shop.json';
 import {
   buyFromShelf,
   crateById,
   deckOf,
   jackpotOneIn,
-  levelReward,
   mulberry32,
   newState,
   openCrate,
   pickRarity,
   REEL_LENGTH,
   REEL_WIN,
+  repeatPay,
   reroll,
+  rollWaveDrop,
   starsFor,
+  winReward,
 } from './shop-logic';
 
 describe('shop logic', () => {
@@ -105,10 +108,29 @@ describe('shop logic', () => {
     expect([1, 2, 3, 4, 5, 9].map(starsFor)).toEqual([1, 1, 2, 2, 3, 3]);
   });
 
-  it('pays more for a boss and adds the efficiency bonuses', () => {
-    expect(levelReward(1, 1)).toBe(40);
-    expect(levelReward(1, 5)).toBe(120);
-    expect(levelReward(4, 5)).toBe(210);
-    expect(levelReward(2, 3, 2, 1)).toBe(50 + 10 + 5);
+  it('pays a battle, a mini boss and the boss by level, plus the bonuses', () => {
+    expect(winReward('battle', 1)).toBe(20);
+    expect(winReward('battle', 4)).toBe(35);
+    expect(winReward('mini-boss', 1)).toBe(110);
+    expect(winReward('mini-boss', 4)).toBe(195);
+    expect(winReward('boss', 4)).toBe(400);
+    expect(winReward('battle', 2, 2, 1)).toBe(25 + 10 + 5);
+  });
+
+  it('rolls every wave drop inside the range of its level and reaches both ends', () => {
+    const rng = mulberry32(5);
+    for (const level of [1, 2, 3, 4]) {
+      const seen = new Set<number>();
+      for (let i = 0; i < 400; i++) seen.add(rollWaveDrop(level, rng));
+      const low = economy.rewards.waveDrop.min[level - 1] ?? 0;
+      const high = economy.rewards.waveDrop.max[level - 1] ?? 0;
+      expect(Math.min(...seen), `level ${level}`).toBe(low);
+      expect(Math.max(...seen), `level ${level}`).toBe(high);
+    }
+  });
+
+  it('pays a quarter for a wave or a win that was already paid', () => {
+    expect(repeatPay(40)).toBe(10);
+    expect(repeatPay(7)).toBe(1);
   });
 });

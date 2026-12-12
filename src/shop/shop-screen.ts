@@ -6,6 +6,7 @@ import rules from '../cards/card-rules.json';
 import { HOLO, P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font';
 import { COOKIE, drawSprite, type Sprite } from '../cards/sprites';
+import economy from '../economy/economy.json';
 import type { Screen } from '../ui';
 import { CRATE_SPRITES } from './crate-art';
 import shop from './shop.json';
@@ -15,7 +16,6 @@ import {
   isCrateOnly,
   isJackpot,
   jackpotOneIn,
-  levelReward,
   marketPrice,
   mulberry32,
   newState,
@@ -23,8 +23,10 @@ import {
   REEL_WIN,
   reroll,
   restock,
+  rollWaveDrop,
   type ShopState,
   starsFor,
+  winReward,
 } from './shop-logic';
 
 // DESIGN.md, Layout: the 640x360 design grid.
@@ -67,6 +69,8 @@ export interface ShopOptions {
   title?: string;
   // Called by the "BACK TO MAP" button. Without it the shop shows its dev button.
   onLeave?: () => void;
+  // Put new cards on the shelf when the shop opens. The run sets it after a battle is won (shop.json, market.restock).
+  restock?: boolean;
   tab?: string;
   demo?: { open: string; at?: number; show?: string; foil?: boolean };
   inspect?: string;
@@ -88,7 +92,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
 
   const rng = mulberry32(options.seed ?? Date.now());
   const state = options.state ?? newState(rng);
-  if (options.state) restock(state, rng);
+  if (options.state && options.restock) restock(state, rng);
   if (options.cookies !== undefined) state.cookies = options.cookies;
 
   let tab: Tab = TABS.find((t) => t.id === options.tab)?.id ?? 'market';
@@ -99,7 +103,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let toast = { text: '', until: 0 };
   let reveal: { result: CrateResult; start: number } | null = null;
   let inspect: { card: Card; slot?: number } | null = null;
-  let level = 1;
+  let battle = 1;
   let page = 0;
   let stagedOnce = false;
   let now = 0;
@@ -187,7 +191,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     rect(0, 0, W, 26, P.void);
     rect(0, 26, W, 1, P.plum);
     drawText(ctx, 'SHOP', MENU_GAP, 6, P.pink, BIG, P.plum);
-    text(options.title ?? `LEVEL ${level} CLEARED`, MENU_GAP + 60, 6, P.steel);
+    text(options.title ?? `BATTLE ${battle} WON`, MENU_GAP + 60, 6, P.steel);
     const amount = `${shown}`;
     const left = W - 10 - width(amount);
     text(amount, left, 6, P.gold);
@@ -217,9 +221,10 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     if (leave) {
       button(458, 31, 172, 'BACK TO MAP', true, leave);
     } else {
-      button(458, 31, 172, 'DEV: WIN LEVEL', true, () => {
-        state.cookies += levelReward(1, 1, 1, 1);
-        level += 1;
+      button(458, 31, 172, 'DEV: WIN BATTLE', true, () => {
+        for (let wave = 0; wave < economy.run.wavesPerBattle; wave++) state.cookies += rollWaveDrop(1, rng);
+        state.cookies += winReward('battle', 1, 1, 1);
+        battle += 1;
         restock(state, rng);
       });
     }

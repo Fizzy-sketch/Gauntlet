@@ -58,16 +58,25 @@ describe('shop.json', () => {
     }
   });
 
-  it('pays per round, more each round, and more for a boss than a level', () => {
-    const { levelWin, bossWin } = economy.rewards;
-    expect(levelWin.length).toBe(economy.run.rounds);
-    expect(bossWin.length).toBe(economy.run.rounds);
-    levelWin.forEach((pay, i) => {
-      expect(bossWin[i] ?? 0, `round ${i + 1}`).toBeGreaterThan(pay);
-      if (i > 0) expect(pay).toBeGreaterThan(levelWin[i - 1] ?? 0);
+  it('pays per level, more each level, and more for a mini boss and the boss', () => {
+    const { battleWin, miniBossWin, bossWin, waveDrop } = economy.rewards;
+    const { levels, wavesPerBattle } = economy.run;
+    for (const table of [battleWin, miniBossWin, waveDrop.min, waveDrop.max]) expect(table.length).toBe(levels);
+    battleWin.forEach((win, i) => {
+      const low = waveDrop.min[i] ?? 0;
+      const high = waveDrop.max[i] ?? 0;
+      expect(high, `level ${i + 1} wave range`).toBeGreaterThanOrEqual(low);
+      const best = wavesPerBattle * high + win;
+      expect(miniBossWin[i] ?? 0, `level ${i + 1} mini boss`).toBeGreaterThan(best);
+      if (i > 0) expect(win).toBeGreaterThan(battleWin[i - 1] ?? 0);
     });
+    expect(bossWin).toBeGreaterThan(Math.max(...miniBossWin));
+    const worstFirstBattle = wavesPerBattle * (waveDrop.min[0] ?? 0) + (battleWin[0] ?? 0);
     const cheapestCard = Math.min(...Object.values(shop.market.prices));
-    expect(levelWin[0] ?? 0, 'a round 1 win should buy the cheapest card').toBeGreaterThanOrEqual(cheapestCard);
+    expect(worstFirstBattle, 'the first battle should buy the cheapest card').toBeGreaterThanOrEqual(cheapestCard);
+    const { share } = economy.rewards.repeatShare;
+    expect(share).toBeGreaterThan(0);
+    expect(share).toBeLessThan(1);
   });
 
   it('has valid pity, foil and duplicate rules', () => {

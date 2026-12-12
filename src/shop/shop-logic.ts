@@ -160,11 +160,27 @@ export function openCrate(state: ShopState, crateId: string, rng: Rng): CrateRes
   return { ...addCard(state, card, foil), crate, pity, jackpot, bonus, reel };
 }
 
-export function levelReward(round: number, level: number, cardsLeftInHand = 0, unspentBandwidth = 0): number {
-  const { levelWin, bossWin, perCardLeftInHand, perUnspentBandwidth } = economy.rewards;
-  const table = level === economy.run.bossLevel ? bossWin : levelWin;
-  const base = table[Math.min(round, table.length) - 1] ?? 0;
-  return base + cardsLeftInHand * perCardLeftInHand.amount + unspentBandwidth * perUnspentBandwidth.amount;
+export type FightKind = 'battle' | 'mini-boss' | 'boss';
+
+function perLevel(table: readonly number[], level: number): number {
+  return table[Math.min(Math.max(level, 1), table.length) - 1] ?? 0;
+}
+
+export function winReward(kind: FightKind, level: number, cardsLeftInHand = 0, unspentBandwidth = 0): number {
+  const { battleWin, miniBossWin, bossWin, perCardLeftInHand, perUnspentBandwidth } = economy.rewards;
+  const win = kind === 'boss' ? bossWin : perLevel(kind === 'mini-boss' ? miniBossWin : battleWin, level);
+  return win + cardsLeftInHand * perCardLeftInHand.amount + unspentBandwidth * perUnspentBandwidth.amount;
+}
+
+export function rollWaveDrop(level: number, rng: Rng): number {
+  const { min, max } = economy.rewards.waveDrop;
+  const low = perLevel(min, level);
+  const high = perLevel(max, level);
+  return low + Math.floor(rng() * (high - low + 1));
+}
+
+export function repeatPay(amount: number): number {
+  return Math.floor(amount * economy.rewards.repeatShare.share);
 }
 
 export function isJackpot(card: Card, foil: boolean): boolean {

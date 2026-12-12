@@ -1,13 +1,14 @@
 {
   "version": "0.5.0",
   "owner": "Cameron (aqua)",
-  "notes": "What the shop sells and for how much. The shop opens after every level and has two halves: the market (buy a card you can see) and crates (gamble). Prices are in the currency from src/economy/economy.json.",
+  "notes": "What the shop sells and for how much. The shop opens from the world map (DESIGN.md, D-58) and has two halves: the market (buy a card you can see) and crates (gamble). Prices are in the currency from src/economy/economy.json.",
   "crateOnlyRarities": [
     "persistent",
     "zero-day"
   ],
   "market": {
-    "text": "A shelf of random cards at fixed prices. It restocks after every level.",
+    "text": "A shelf of random cards at fixed prices.",
+    "restock": "The shelf gets new cards each time the player wins a battle, and when the player pays for a reroll. Opening the shop again from the map shows the same shelf.",
     "shelfSize": 3,
     "prices": {
       "commodity": 30,

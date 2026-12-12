@@ -1,25 +1,35 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "owner": "Cameron (aqua)",
-  "notes": "What things are worth. All numbers are starting values for playtesting. Arrays have one value per round, round 1 first.",
+  "notes": "What things are worth. All numbers are starting values for playtesting. Arrays have one value per level, level 1 first. The words are those of DESIGN.md (D-57): level, battle, wave, mini boss, boss.",
   "currency": {
     "name": "Cookies",
     "realMoney": false
   },
   "startingAmount": 100,
   "run": {
-    "note": "Run structure as the team described it on 2026-12-11. Levels and bosses belong to Tony; it is mirrored here only so rewards can be balanced.",
-    "rounds": 4,
-    "levelsPerRound": 5,
-    "bossLevel": 5,
-    "shopAfterEveryLevel": true
+    "note": "The run as DESIGN.md sets it (D-34, D-53). Levels and bosses belong to Tony; it is mirrored here only so rewards can be balanced.",
+    "levels": 4,
+    "battlesPerLevel": 5,
+    "miniBossBattle": 5,
+    "wavesPerBattle": 3
   },
   "rewards": {
-    "levelWin": [40, 50, 60, 70],
-    "bossWin": [120, 150, 180, 210],
+    "waveDrop": {
+      "min": [6, 8, 10, 12],
+      "max": [10, 12, 14, 16],
+      "text": "Rolled and paid after each wave the player wins (D-59). A mini boss and the boss are one wave."
+    },
+    "battleWin": [20, 25, 30, 35],
+    "miniBossWin": [110, 140, 165, 195],
+    "bossWin": 400,
+    "repeatShare": {
+      "share": 0.25,
+      "text": "A wave or a win the player was already paid for pays this share, rounded down. It covers a battle won again and waves fought again after a loss (D-54), so Cookies cannot be farmed."
+    },
     "perCardLeftInHand": {
       "amount": 5,
-      "text": "Paid for each card still in your hand when the level ends."
+      "text": "Paid for each card still in your hand when the battle is won."
     },
     "perUnspentBandwidth": {
       "amount": 5,

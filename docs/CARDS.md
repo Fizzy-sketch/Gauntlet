@@ -8,7 +8,7 @@ Players attack with threat-actor cards and buy more from loot crates between lev
 |---|---|
 | `src/cards/cards.json` | All 36 cards |
 | `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, starter deck |
-| `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per round |
+| `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per level |
 | `src/shop/shop.json` | Market shelf and prices, crates and odds, crate-only rarities, pity timer, foil and duplicate shards |
 | `src/cards/cards.test.ts`, `src/shop/shop.test.ts` | Data checks that run with `npm test` |
 
@@ -103,23 +103,28 @@ Rules the tests enforce: every tool is Commodity, and every BEAR, PANDA and CHOL
 
 ## Market
 ### How a run pays out
-A run is 4 rounds of 5 levels. Level 5 of each round is that round's boss. The shop opens after every level.
+A run is four levels, then the boss. Each level is five battles, and battle 5 is a mini boss. A regular battle is three waves; a mini boss and the boss are one long wave. The words are the team's (DESIGN.md, D-57).
 
 The currency is **Cookies**. It exists only in the game, with no real money. Everyone starts with 100.
 
-| Reward | Round 1 | Round 2 | Round 3 | Round 4 |
+| Reward | Level 1 | Level 2 | Level 3 | Level 4 |
 |---|---|---|---|---|
-| Level won | 40 | 50 | 60 | 70 |
-| Round boss beaten | 120 | 150 | 180 | 210 |
+| Each wave won (rolled) | 6 to 10 | 8 to 12 | 10 to 14 | 12 to 16 |
+| Battle won | 20 | 25 | 30 | 35 |
+| A whole battle, on average | 44 | 55 | 66 | 77 |
+| Mini boss beaten | 110 | 140 | 165 | 195 |
 
-On top of that, every win pays **5 Cookies per card left in your hand** and **5 per unspent Bandwidth**, which rewards winning efficiently.
+- **The boss pays 400.** The run ends there, so it counts for the final score, not for shopping.
+- **Wave drops are rolled** (D-59): each wave won pays a random amount in its level's range, and the battle pays again when it is won.
+- **Paid once.** A wave or a win the player was already paid for pays a quarter, rounded down. That covers winning a battle again and fighting waves again after a loss (D-54), so Cookies cannot be farmed.
+- On top of that, every win pays **5 Cookies per card left in your hand** and **5 per unspent Bandwidth**. This bonus can be farmed by stalling and is under review with the team.
 
-A full run pays about 1,900 Cookies. Tony decides where in a level the Cookies drop; these are the amounts.
+A full run pays about 1,700 Cookies to spend before those bonuses. Tony decides where in a battle the Cookies drop; these are the amounts.
 
 ### The shop
 The shop has two halves.
 
-**Market: buy what you can see.** A shelf of 3 random cards at fixed prices, restocked after every level. A reroll costs 15 Cookies.
+**Market: buy what you can see.** A shelf of 3 random cards at fixed prices. The shelf gets new cards each time the player wins a battle; opening the shop again from the map shows the same shelf. A reroll costs 15 Cookies.
 
 | Rarity | Price | Chance per shelf slot |
 |---|---|---|
