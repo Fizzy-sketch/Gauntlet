@@ -20,6 +20,7 @@ const START_ZOOM = 6;
 const PLAYER_SCALES = [1, 2];
 const STRIP_SCALE = 3;
 const MARGIN = 3;
+const MAX_VIEW = 640;
 const ALL = 'all';
 
 type Backdrop = 'ground' | 'ground-tile' | 'water-tile' | 'ink' | 'paper';
@@ -117,15 +118,16 @@ function view(
     const sprite = sprites.get(asset.id);
     paintBehind(ctx, asset, scale, timeMs);
     if (sprite) drawFrame(ctx, sprite, frameAt(asset, timeMs), margin * scale, margin * scale, scale);
-    if (state.anchor && scale >= state.zoom) paintAnchor(ctx, asset, scale, margin);
+    if (state.anchor && margin === MARGIN) paintAnchor(ctx, asset, scale, margin);
   };
   return { figure, paint };
 }
 
 function strip(asset: Asset): { figure: HTMLElement; paint: (timeMs: number) => void } {
   const canvas = make('canvas');
-  canvas.width = (asset.frameW + 1) * asset.frames * STRIP_SCALE;
-  canvas.height = asset.frameH * STRIP_SCALE;
+  const scale = Math.max(1, Math.min(STRIP_SCALE, Math.floor(MAX_VIEW / asset.frameW)));
+  canvas.width = (asset.frameW + 1) * asset.frames * scale;
+  canvas.height = asset.frameH * scale;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `All ${asset.frames} frames of ${asset.id}`);
   const ctx = context(canvas);
@@ -133,10 +135,10 @@ function strip(asset: Asset): { figure: HTMLElement; paint: (timeMs: number) => 
   figure.append(canvas, make('figcaption', asset.frames > 1 ? `all ${asset.frames} frames` : '1 frame, no animation'));
   const paint = (timeMs: number): void => {
     const sprite = sprites.get(asset.id);
-    paintBehind(ctx, asset, STRIP_SCALE, timeMs);
+    paintBehind(ctx, asset, scale, timeMs);
     if (!sprite) return;
     for (let frame = 0; frame < asset.frames; frame++)
-      drawFrame(ctx, sprite, frame, frame * (asset.frameW + 1) * STRIP_SCALE, 0, STRIP_SCALE);
+      drawFrame(ctx, sprite, frame, frame * (asset.frameW + 1) * scale, 0, scale);
   };
   return { figure, paint };
 }
@@ -153,10 +155,9 @@ function card(asset: Asset): { root: HTMLElement; paint: (timeMs: number) => voi
   const timing = asset.frames > 1 ? `${asset.frames} frames at ${asset.fps} a second` : 'still';
   root.append(make('h2', asset.id), make('p', `${asset.kind}, ${asset.frameW}x${asset.frameH}, ${timing}`));
   const views = make('div', '', 'views');
-  const parts = [
-    view(asset, state.zoom, MARGIN, `${state.zoom}x`),
-    ...PLAYER_SCALES.map((scale) => view(asset, scale, 1, `${scale}x`)),
-  ];
+  const zoom = Math.max(1, Math.min(state.zoom, Math.floor(MAX_VIEW / asset.frameW)));
+  const small = PLAYER_SCALES.filter((scale) => scale < zoom);
+  const parts = [view(asset, zoom, MARGIN, `${zoom}x`), ...small.map((scale) => view(asset, scale, 1, `${scale}x`))];
   views.append(...parts.map((part) => part.figure));
   const frames = strip(asset);
   const result = make('ul', '', 'check');

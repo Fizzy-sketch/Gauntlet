@@ -22,8 +22,9 @@ http://localhost:5173/src/levels/preview.html
 If port 5173 is in use, Vite uses the next free port and prints it. To choose
 a port, run `npx vite --port 5180`.
 
-The page reloads when you save a file. If you change a PNG and the page does
-not change, reload the page.
+The page loads again when a file changes: code, a manifest, a PNG, or a new
+PNG with its manifest entry. You do not copy or build anything. The rules for
+the dev server are in [RUNNING.md](RUNNING.md#the-dev-server-and-changed-files).
 
 ## The Assets tab
 
@@ -74,7 +75,14 @@ src/levels/assets/
     manifest.json
     marsh-hut-idle-28x30.png
     ...
+  world/
+    manifest.json
+    world-map-sketch-640x360.png
+    ...
 ```
+
+The folder `world` has the art of the whole map: the map picture, the stops
+and the marker of the player.
 
 A sheet is a PNG with all frames in one row. The file name ends with the size
 of one frame. `manifest.json` has one entry for each sheet:
@@ -83,7 +91,7 @@ of one frame. `manifest.json` has one entry for each sheet:
 | --- | --- |
 | `id` | The name that code uses. Lowercase, with hyphens |
 | `file` | The file name of the sheet |
-| `kind` | `landmark`, `ground-tile`, `water-tile`, `stamp` or `overlay` |
+| `kind` | `landmark`, `ground-tile`, `water-tile`, `stamp`, `overlay`, `marker` or `backdrop` |
 | `frameW`, `frameH` | The size of one frame in pixels |
 | `frames` | The number of frames in the row |
 | `fps` | 8 for a loop, 12 for an action |
@@ -99,6 +107,8 @@ of one frame. `manifest.json` has one entry for each sheet:
 | `water-tile` | A square of water that repeats. It has no clear pixels |
 | `overlay` | A flat thing that lies on the ground or the water: a pond, lily pads |
 | `stamp` | A small piece that is drawn many times along a line: a plank, shore foam |
+| `marker` | A sign on the world map: a stop, the marker of the player. Its frames can be states and not an animation |
+| `backdrop` | One whole picture behind a screen. It has no clear pixels |
 
 ## Add or change an asset
 

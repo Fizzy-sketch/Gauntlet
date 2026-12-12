@@ -8,6 +8,7 @@ const FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*-(\d+)x(\d+)\.png$/;
 // DESIGN.md, Pixel Art: 8 frames a second for loops, 12 for actions.
 const FRAME_RATES = [8, 12];
 const OPAQUE = 255;
+const SOLID_KINDS = ['ground-tile', 'water-tile', 'backdrop'];
 const SHOWN = 4;
 
 const pack = (r: number, g: number, b: number): number => (r << 16) | (g << 8) | b;
@@ -65,6 +66,7 @@ export function checkPixels(asset: AssetEntry, bitmap: Bitmap): string[] {
     const some = [...strays].slice(0, SHOWN).map(toHex).join(', ');
     problems.push(`${strays.size} colors are not in the master palette, for example ${some}.`);
   }
-  if (asset.kind.endsWith('tile') && clear) problems.push(`A tile has no clear pixels. This one has ${clear}.`);
+  if (SOLID_KINDS.includes(asset.kind) && clear)
+    problems.push(`A tile or a backdrop has no clear pixels. This one has ${clear}.`);
   return problems;
 }

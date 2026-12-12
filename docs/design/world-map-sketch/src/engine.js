@@ -796,6 +796,8 @@
     b.fillStyle = K.ink;
     b.fillRect(0, 0, W, H);
     CONCEPT.paint(b, api);
+    // The game takes its map picture and its path from here (src/levels/assets/world, src/levels/world-map.json).
+    window.MAP_SKETCH = { backdrop: bg, path: PATH };
     fitFrame();
     announce();
     if (query.get('banner') === '1' || pos >= BOSS_AT) arrive();

@@ -1,6 +1,6 @@
 // The list of art assets in the levels area. Every folder here is one biome, with its sheets and a manifest. Owner: Tony.
 
-export const KINDS = ['landmark', 'ground-tile', 'water-tile', 'stamp', 'overlay'] as const;
+export const KINDS = ['landmark', 'ground-tile', 'water-tile', 'stamp', 'overlay', 'marker', 'backdrop'] as const;
 export type AssetKind = (typeof KINDS)[number];
 
 export interface AssetEntry {
