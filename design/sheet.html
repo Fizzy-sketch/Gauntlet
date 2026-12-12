@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gauntlet design sheet</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Every color, size and timing below comes from tokens.css. --s is the frame
+   scale: one design pixel is drawn as --s screen pixels. */
+@font-face { font-family: "Departure Mono"; src: url("fonts/DepartureMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Jersey 15"; src: url("fonts/Jersey15-Regular.ttf") format("truetype"); }
+:root { --s: 3; --dp: calc(var(--s) * 1px); }
+* { box-sizing: border-box; }
+html { background: var(--g-color-field-indigo-dark); }
+body {
+  margin: 0; padding: calc(var(--dp) * 16) calc(var(--dp) * 16) calc(var(--dp) * 40);
+  color: var(--g-color-text);
+  font: 22px/28px "Departure Mono", monospace;
+  -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
+  background:
+    radial-gradient(120% 80% at 20% 0%, var(--g-color-field-indigo-light), transparent 60%),
+    var(--g-color-field-indigo-dark);
+  background-attachment: fixed;
+}
+h1 { font: 81px/81px "Jersey 15"; color: var(--g-color-text-strong); margin: 0; text-shadow: 0 var(--dp) 0 var(--g-color-ink); }
+h2 { font: 54px/54px "Jersey 15"; color: var(--g-color-text-strong); margin: calc(var(--dp) * 24) 0 calc(var(--dp) * 8); text-shadow: 0 var(--dp) 0 var(--g-color-ink); }
+h3 { font: 22px/28px "Departure Mono"; text-transform: uppercase; letter-spacing: 2px; color: var(--g-color-text-muted); margin: calc(var(--dp) * 8) 0 calc(var(--dp) * 4); }
+p { max-width: 62ch; margin: 0 0 calc(var(--dp) * 4); }
+code { color: var(--g-color-energy-light); }
+.row { display: flex; flex-wrap: wrap; gap: calc(var(--dp) * 8); align-items: flex-start; }
+.muted { color: var(--g-color-text-muted); }
+
+/* Slab: 1 dp ink outline, stepped corners, 2 dp lip. */
+.slab { position: relative; background: var(--g-color-ink); padding: var(--dp) var(--dp) calc(var(--dp) * 3);
+  clip-path: polygon(calc(var(--dp)*2) 0, calc(100% - var(--dp)*2) 0, calc(100% - var(--dp)*2) var(--dp), calc(100% - var(--dp)) var(--dp), calc(100% - var(--dp)) calc(var(--dp)*2), 100% calc(var(--dp)*2), 100% calc(100% - var(--dp)*2), calc(100% - var(--dp)) calc(100% - var(--dp)*2), calc(100% - var(--dp)) calc(100% - var(--dp)), calc(100% - var(--dp)*2) calc(100% - var(--dp)), calc(100% - var(--dp)*2) 100%, calc(var(--dp)*2) 100%, calc(var(--dp)*2) calc(100% - var(--dp)), var(--dp) calc(100% - var(--dp)), var(--dp) calc(100% - var(--dp)*2), 0 calc(100% - var(--dp)*2), 0 calc(var(--dp)*2), var(--dp) calc(var(--dp)*2), var(--dp) var(--dp), calc(var(--dp)*2) var(--dp)); }
+.slab::before { content: ""; position: absolute; inset: var(--dp); background: var(--lip, var(--g-color-ink)); }
+.slab > .face { position: relative; background: var(--fill, var(--g-color-surface)); color: var(--ink-text, var(--g-color-text)); padding: calc(var(--dp) * 8); }
+.well { background: var(--g-color-ink); padding: calc(var(--dp) * 2) calc(var(--dp) * 4); display: inline-flex; gap: calc(var(--dp) * 4); align-items: center; font: 44px/56px "Departure Mono"; }
+.label { text-transform: uppercase; letter-spacing: var(--dp); }
+
+/* Palette */
+#palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--dp); max-width: calc(var(--dp) * 400); }
+#palette div { height: calc(var(--dp) * 24); font: 11px/14px "Departure Mono"; padding: 2px 4px; display: flex; align-items: flex-end; outline: var(--dp) solid var(--g-color-ink); }
+.sw { width: calc(var(--dp) * 44); }
+.sw i { display: block; height: calc(var(--dp) * 16); outline: var(--dp) solid var(--g-color-ink); }
+.sw b { display: block; font: 11px/14px "Departure Mono"; font-weight: normal; margin-top: calc(var(--dp) * 2); }
+.ramp { display: flex; }
+.ramp .sw { width: calc(var(--dp) * 28); }
+
+/* Buttons */
+button.btn { all: unset; cursor: pointer; display: inline-block; filter: drop-shadow(0 calc(var(--dp) * 2) 0 var(--g-color-ink)); transition: transform var(--g-motion-snap-duration) var(--g-motion-snap-ease); }
+button.btn .face { padding: 0 calc(var(--dp) * 8); height: calc(var(--dp) * 20); display: flex; align-items: center; font: 33px/33px "Departure Mono"; text-transform: uppercase; letter-spacing: var(--dp); }
+button.btn:active { transform: translateY(calc(var(--dp) * 2)); filter: none; }
+button.btn:active .slab { padding-bottom: var(--dp); }
+button.btn:focus-visible { outline: var(--dp) solid var(--g-color-text-strong); outline-offset: var(--dp); }
+.b-primary { --fill: var(--g-color-primary); --lip: var(--g-color-shield-deep); --ink-text: var(--g-color-ink); }
+.b-confirm { --fill: var(--g-color-health-base); --lip: var(--g-color-health-deep); --ink-text: var(--g-color-ink); }
+.b-buy { --fill: var(--g-color-currency-base); --lip: var(--g-color-currency-deep); --ink-text: var(--g-color-ink); }
+.b-danger { --fill: var(--g-color-damage-deep); --lip: var(--g-color-ink); --ink-text: var(--g-color-text-strong); }
+.b-neutral { --fill: var(--g-color-surface-raised); --lip: var(--g-color-ink); --ink-text: var(--g-color-text-strong); }
+
+/* Card: 72 x 100 dp */
+.lift { display: inline-block; filter: drop-shadow(0 calc(var(--dp) * var(--h, 2)) 0 var(--g-color-ink)); transition: transform var(--g-motion-quick-duration) var(--g-motion-quick-ease), filter var(--g-motion-quick-duration); animation: bob calc(1s / var(--g-idle-bob-hz)) ease-in-out infinite; animation-delay: var(--phase, 0s); will-change: transform; }
+.lift:hover, .lift:focus-visible { --h: var(--g-shadow-hover); transform: translateY(calc(var(--dp) * var(--g-card-hover-lift) * -1)) scale(var(--g-card-hover-scale)) rotate(var(--tilt, 0deg)); animation: none; outline: none; }
+.lift.selected { transform: translateY(calc(var(--dp) * var(--g-card-select-lift) * -1)); animation: none; }
+.lift.pop { animation: pop var(--g-motion-pop-duration) var(--g-motion-pop-ease); }
+@keyframes bob { 50% { transform: translateY(calc(var(--dp) * var(--g-idle-bob) * -1)); } }
+@keyframes pop { 40% { transform: scale(var(--g-card-trigger-scale)) rotate(-3deg); } 70% { transform: scale(1.05) rotate(2deg); } }
+.card { width: calc(var(--dp) * var(--g-card-width)); height: calc(var(--dp) * var(--g-card-height)); background: var(--g-color-ink); padding: var(--dp); cursor: pointer; }
+.card .trim { height: 100%; background: var(--rar); padding: calc(var(--dp) * 2); }
+.card .in { height: 100%; background: var(--g-color-ink); padding: var(--dp); }
+.card .paper { height: 100%; background: var(--g-color-paper); color: var(--g-color-ink); display: flex; flex-direction: column; }
+.card .head { height: calc(var(--dp) * 14); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--dp); font: 33px/33px "Departure Mono"; }
+.pip { width: calc(var(--dp) * 12); height: calc(var(--dp) * 12); background: var(--g-color-energy-base); outline: var(--dp) solid var(--g-color-ink); outline-offset: calc(var(--dp) * -1); display: grid; place-items: center; }
+.chip { width: calc(var(--dp) * 12); height: calc(var(--dp) * 12); background: var(--ty); outline: var(--dp) solid var(--g-color-ink); outline-offset: calc(var(--dp) * -1); display: inline-grid; place-items: center; font: 33px/33px "Departure Mono"; color: var(--g-color-ink); vertical-align: middle; }
+.dmg { display: flex; gap: calc(var(--dp) * 2); align-items: center; }
+.card .art { height: calc(var(--dp) * var(--g-card-art-height)); background: var(--fld); border-block: var(--dp) solid var(--g-color-ink); display: grid; place-items: center; font: 11px/14px "Departure Mono"; color: var(--g-color-text); position: relative; overflow: hidden; }
+.card .art::before { content: ""; position: absolute; left: 50%; bottom: 0; width: calc(var(--dp) * 28); height: calc(var(--dp) * 30); transform: translateX(-50%); background: var(--g-color-ink);
+  clip-path: polygon(14% 100%, 14% 43%, 0 43%, 0 13%, 21% 13%, 21% 0, 36% 0, 36% 13%, 64% 13%, 64% 0, 79% 0, 79% 13%, 100% 13%, 100% 43%, 86% 43%, 86% 100%); opacity: .55; }
+.card .art span { position: relative; }
+.card .name { height: calc(var(--dp) * 26); background: var(--g-color-ink); color: var(--g-color-text-strong); font: 33px/39px "Departure Mono"; padding: 0 calc(var(--dp) * 2); }
+.card .foot { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--dp) * 2); background: var(--g-color-paper-shade); }
+.stars, .pips { display: flex; gap: var(--dp); }
+.stars i { width: calc(var(--dp) * 5); height: calc(var(--dp) * 5); background: var(--g-color-ink); clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 100%, 60% 100%, 60% 80%, 40% 80%, 40% 100%, 20% 100%, 20% 60%, 0 60%, 0 40%, 40% 40%); }
+.stars i.off { opacity: .25; }
+.pips i { width: calc(var(--dp) * 3); height: calc(var(--dp) * 3); background: var(--rar); outline: var(--dp) solid var(--g-color-ink); }
+.zero .trim { animation: foil 1.2s steps(4) infinite; }
+@keyframes foil { 0% { background: var(--g-color-currency-deep); } 25% { background: var(--g-color-currency-base); } 50% { background: var(--g-color-currency-light); } 75% { background: var(--g-color-text-strong); } }
+
+/* Tooltip, price tag, banner */
+.tip { width: calc(var(--dp) * 208); background: var(--g-color-ink); outline: var(--dp) solid var(--g-color-line); padding: calc(var(--dp) * 8); font: 33px/42px "Departure Mono"; }
+.tip .t { color: var(--g-color-text-strong); }
+.tip .tags { display: flex; flex-wrap: wrap; gap: calc(var(--dp) * 4) calc(var(--dp) * 8); margin: calc(var(--dp) * 4) 0; align-items: center; }
+.tip .tags span { display: inline-flex; gap: calc(var(--dp) * 3); align-items: center; }
+.tag { display: inline-block; background: var(--g-color-currency-base); color: var(--g-color-ink); padding: 0 calc(var(--dp) * 4); font: 33px/42px "Departure Mono"; outline: var(--dp) solid var(--g-color-ink); }
+.banner { background: var(--g-color-ink); text-align: center; font: 81px/96px "Jersey 15"; color: var(--g-color-text-strong); margin: calc(var(--dp) * 4) calc(var(--dp) * -16); }
+
+/* Stage for shake and flash */
+#stage { position: relative; padding: calc(var(--dp) * 12) calc(var(--dp) * 8); background: var(--g-color-field-teal-dark); outline: var(--dp) solid var(--g-color-ink); overflow: hidden; }
+#stage.wine { background: var(--g-color-field-wine-dark); }
+#hand { display: flex; gap: calc(var(--dp) * 8); }
+#num { font: 81px/81px "Jersey 15"; color: var(--g-color-type-phish); -webkit-text-stroke: calc(var(--dp) * 2) var(--g-color-ink); paint-order: stroke fill; position: absolute; right: calc(var(--dp) * 16); top: calc(var(--dp) * 8); opacity: 0; }
+#num.go { animation: numpop var(--g-motion-dramatic-duration) var(--g-motion-pop-ease); }
+@keyframes numpop { 0% { opacity: 1; transform: scale(.4); } 30% { transform: scale(1.2); } 80% { opacity: 1; transform: scale(1) translateY(0); } 100% { opacity: 0; transform: translateY(calc(var(--dp) * -8)); } }
+#flash { position: absolute; inset: 0; background: var(--g-color-damage-base); opacity: 0; pointer-events: none; }
+#flash.go { animation: flash var(--g-motion-quick-duration) linear; }
+@keyframes flash { 0% { opacity: .4; } 100% { opacity: 0; } }
+
+/* CRT pass: one layer over everything */
+#crt { position: fixed; inset: 0; pointer-events: none; z-index: var(--g-layer-post-fx); opacity: var(--crt, 1);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--dp) - 1px), rgb(from var(--g-color-ink) r g b / calc(var(--g-crt-scanline) * 3)) calc(var(--dp) - 1px) var(--dp)),
+    radial-gradient(ellipse at center, transparent 55%, rgb(from var(--g-color-ink) r g b / calc(var(--g-crt-vignette) * 2.4)) 100%); }
+#controls { position: fixed; right: calc(var(--dp) * 4); bottom: calc(var(--dp) * 4); z-index: 200; font: 22px/28px "Departure Mono"; }
+#controls .face { display: flex; gap: calc(var(--dp) * 6); align-items: center; padding: calc(var(--dp) * 3) calc(var(--dp) * 6); }
+input[type=range] { accent-color: var(--g-color-energy-base); width: calc(var(--dp) * 40); }
+input[type=checkbox] { accent-color: var(--g-color-energy-base); width: 22px; height: 22px; }
+.calm .lift, .calm .zero .trim { animation: none !important; }
+.calm .lift:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) { .lift, .zero .trim { animation: none !important; } }
+@media (max-width: 1100px) { :root { --s: 2; } }
+</style>
+</head>
+<body>
+<h1>GAUNTLET</h1>
+<p>The design contract, drawn. The rules are in <code>DESIGN.md</code>. This page only shows them. Drawn at 3 screen pixels per design pixel. Icons and card art here are placeholders, not final art.</p>
+
+<h2>Master palette</h2>
+<p class="muted">Resurrect 64 by Kerrie Lake. Nothing outside these 64 goes in a sprite or a UI element.</p>
+<div id="palette"></div>
+
+<h2>Color roles</h2>
+<h3>Surfaces and text</h3>
+<div class="row" id="surfaces"></div>
+<h3>Stat roles: deep, base, light</h3>
+<div class="row" id="stats"></div>
+<h3>Rarity, with pips</h3>
+<div class="row" id="rarity"></div>
+<h3>Damage types</h3>
+<div class="row" id="types"></div>
+<h3>Fields: one per level, wine for the boss, pine for the shop</h3>
+<div class="row" id="fields"></div>
+
+<h2>Type</h2>
+<div class="slab"><div class="face">
+  <div style="font:54px/54px 'Jersey 15';color:var(--g-color-text-strong)">display-lg 54 · KRAMPUS 1,350</div>
+  <div style="font:54px/60px 'Jersey 15';zoom:.5;color:var(--g-color-text-strong)">display 27 · PACK HUNT +3 ×2</div>
+  <div style="font:22px/28px 'Departure Mono';color:var(--g-color-text-strong)">heading 22 · Cover 40 Bandwidth 3</div>
+  <div style="font:11px/14px 'Departure Mono'">body 11 · Spearphish: draw 1; +4 vs full-HP enemy. 0123456789</div>
+  <div style="font:11px/14px 'Departure Mono';letter-spacing:1px;text-transform:uppercase" class="muted">label 11 · end turn · open crate</div>
+</div></div>
+<p class="muted" style="margin-top:calc(var(--dp)*4)">Shown at true size (scale 1). In the game the whole frame is scaled up, so body text is 33 px tall on a 1080p screen.</p>
+
+<h2>Components</h2>
+<div class="row">
+  <button class="btn b-primary"><div class="slab"><div class="face">Play</div></div></button>
+  <button class="btn b-confirm"><div class="slab"><div class="face">End turn</div></div></button>
+  <button class="btn b-buy"><div class="slab"><div class="face">Buy 250</div></div></button>
+  <button class="btn b-danger"><div class="slab"><div class="face">Abandon run</div></div></button>
+  <button class="btn b-neutral"><div class="slab"><div class="face">Deck</div></div></button>
+</div>
+<div class="row" style="margin-top:calc(var(--dp)*8)">
+  <div class="slab"><div class="face">
+    <div class="label muted" style="font-size:33px;line-height:42px">Run</div>
+    <div class="well" style="color:var(--g-color-health-light)">+ 40</div>
+    <div class="well" style="color:var(--g-color-energy-light)">~ 3</div>
+    <div class="well" style="color:var(--g-color-currency-light)">o 150</div>
+    <div class="well" style="color:var(--g-color-shield-light)"># 12</div>
+    <div class="well" style="color:var(--g-color-damage-light)">- 7</div>
+  </div></div>
+  <div class="tip">
+    <div class="t">FANCY BEAR</div>
+    <div class="tags">
+      <span><span class="pips" style="--rar:var(--g-color-rarity-advanced)"><i></i><i></i><i></i><i></i></span> Advanced</span>
+      <span><span class="chip" style="--ty:var(--g-color-type-phish)">P</span> Phish</span>
+      <span class="muted">BEAR · Bruiser</span>
+    </div>
+    <div><span class="t">Spearphish:</span> draw 1; <span style="color:var(--g-color-damage-light)">+4</span> vs full-HP enemy.</div>
+    <div class="muted" style="margin-top:calc(var(--dp)*4)">Also known as APT28.</div>
+  </div>
+  <div><span class="tag">o 250</span><p class="muted" style="margin-top:calc(var(--dp)*4)">price tag</p></div>
+</div>
+<div class="banner">PACK HUNT</div>
+
+<h2>Card</h2>
+<p class="muted">72 × 100. Art, name, and at most three numbers. Everything else is in the tooltip. Hover one. Click to select.</p>
+<div class="row" id="cards"></div>
+
+<h2>Motion</h2>
+<p class="muted">Low-res art, high-res motion. A reaction is sized to its event.</p>
+<div id="stage">
+  <div id="hand"></div>
+  <div id="num">+11</div>
+  <div id="flash"></div>
+</div>
+<div class="row" style="margin-top:calc(var(--dp)*8)">
+  <button class="btn b-primary" data-act="seq"><div class="slab"><div class="face">Resolve in order</div></div></button>
+  <button class="btn b-neutral" data-act="small"><div class="slab"><div class="face">Small hit</div></div></button>
+  <button class="btn b-neutral" data-act="medium"><div class="slab"><div class="face">Weak spot</div></div></button>
+  <button class="btn b-neutral" data-act="large"><div class="slab"><div class="face">Kill</div></div></button>
+  <button class="btn b-danger" data-act="boss"><div class="slab"><div class="face">Boss field</div></div></button>
+</div>
+
+<div id="crt" aria-hidden="true"></div>
+<div id="controls" class="slab"><div class="face">
+  <label>CRT <input id="crtRange" type="range" min="0" max="100" value="100"></label>
+  <label><input id="calm" type="checkbox"> Reduced motion</label>
+</div></div>
+
+<script>
+const css = getComputedStyle(document.documentElement);
+const v = (n) => css.getPropertyValue(n).trim();
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+const $ = (id) => document.getElementById(id);
+
+// Palette
+for (let i = 1; i <= 64; i++) {
+  const name = `--g-palette-${String(i).padStart(2, '0')}`;
+  const hex = v(name);
+  const dark = i <= 4 || [6, 11, 12, 15, 20, 21, 25, 26, 30, 31, 35, 36, 40, 41, 45, 46, 47, 50, 51, 52, 55, 56, 59, 60].includes(i);
+  $('palette').append(el(`<div style="background:var(${name});color:var(${dark ? '--g-color-text-strong' : '--g-color-ink'})">${hex.slice(1)}</div>`));
+}
+
+const sw = (token, label) => `<div class="sw"><i style="background:var(--g-color-${token})"></i><b>${label ?? token}<br><span class="muted">${v('--g-color-' + token)}</span></b></div>`;
+['ink', 'surface', 'surface-raised', 'line', 'text-muted', 'text', 'text-strong', 'paper', 'paper-shade', 'primary'].forEach((t) => $('surfaces').append(el(sw(t))));
+['damage', 'health', 'shield', 'energy', 'currency', 'status', 'warning'].forEach((r) =>
+  $('stats').append(el(`<div><div class="ramp">${['deep', 'base', 'light'].map((s) => `<div class="sw"><i style="background:var(--g-color-${r}-${s})"></i></div>`).join('')}</div><b style="font:11px/14px 'Departure Mono';font-weight:normal">${r}<br><span class="muted">${v(`--g-color-${r}-base`)}</span></b></div>`)));
+const RAR = ['commodity', 'opportunistic', 'targeted', 'advanced', 'persistent', 'zero-day'];
+RAR.forEach((r, i) => $('rarity').append(el(`<div class="sw"><i style="background:var(--g-color-rarity-${r})"></i><b>${r}<br><span class="pips" style="--rar:var(--g-color-rarity-${r});margin-top:6px">${'<i></i>'.repeat(i + 1)}</span></b></div>`)));
+const TYPES = ['flood', 'exploit', 'injection', 'phish', 'credential', 'stealth'];
+TYPES.forEach((t) => $('types').append(el(`<div class="sw"><span class="chip" style="--ty:var(--g-color-type-${t})">${t[0].toUpperCase()}</span><b>${t}<br><span class="muted">${v('--g-color-type-' + t)}</span></b></div>`)));
+['indigo', 'teal', 'moss', 'plum', 'rust', 'pine', 'wine'].forEach((f) =>
+  $('fields').append(el(`<div class="sw" style="width:calc(var(--dp)*52)"><i style="background:linear-gradient(135deg,var(--g-color-field-${f}-dark) 50%,var(--g-color-field-${f}-light) 50%)"></i><b>${f}</b></div>`)));
+
+// Cards. Data is a sample of src/cards/cards.json, for display only.
+const SAMPLE = [
+  { name: ['MIRAI', 'BOTNET'], rar: 0, type: 'flood', cost: 1, dmg: '4', field: 'moss', stars: 1 },
+  { name: ['SLIPPY', 'SPIDER'], rar: 1, type: 'credential', cost: 1, dmg: '5', field: 'wine', stars: 2 },
+  { name: ['FAMOUS', 'CHOLLIMA'], rar: 2, type: 'phish', cost: 2, dmg: '4×3', field: 'indigo', stars: 1 },
+  { name: ['FANCY', 'BEAR'], rar: 3, type: 'phish', cost: 3, dmg: '11', field: 'plum', stars: 3 },
+  { name: ['VOODOO', 'BEAR'], rar: 4, type: 'exploit', cost: 3, dmg: '16', field: 'plum', stars: 1 },
+  { name: ['Stuxnet', ''], rar: 5, type: 'stealth', cost: 4, dmg: '8×3', field: 'teal', stars: 1 },
+];
+const card = (c, i) => el(`
+  <div class="lift" tabindex="0" style="--phase:${-i * 0.37}s">
+    <div class="card ${c.rar === 5 ? 'zero' : ''}" style="--rar:var(--g-color-rarity-${RAR[c.rar]});--fld:var(--g-color-field-${c.field}-dark)">
+      <div class="trim"><div class="in"><div class="paper">
+        <div class="head"><span class="pip">${c.cost}</span><span class="dmg"><span class="chip" style="--ty:var(--g-color-type-${c.type})">${c.type[0].toUpperCase()}</span>${c.dmg}</span></div>
+        <div class="art"><span>ART 64×44</span></div>
+        <div class="name">${c.name[0]}<br>${c.name[1]}</div>
+        <div class="foot"><span class="stars">${[1, 2, 3].map((n) => `<i class="${n > c.stars ? 'off' : ''}"></i>`).join('')}</span><span class="pips">${'<i></i>'.repeat(c.rar + 1)}</span></div>
+      </div></div></div>
+    </div>
+  </div>`);
+SAMPLE.forEach((c, i) => $('cards').append(card(c, i)));
+SAMPLE.slice(1, 5).forEach((c, i) => $('hand').append(card(c, i)));
+
+const calm = () => $('calm').checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.lift').forEach((n) => {
+  const max = Number(v('--g-card-hover-tilt-deg'));
+  n.addEventListener('pointermove', (e) => {
+    const r = n.getBoundingClientRect();
+    n.style.setProperty('--tilt', `${(((e.clientX - r.left) / r.width) * 2 - 1) * max}deg`);
+  });
+  n.addEventListener('pointerleave', () => n.style.removeProperty('--tilt'));
+  n.addEventListener('click', () => n.classList.toggle('selected'));
+});
+
+// Motion demos, timed from the tokens
+const ms = (n) => parseFloat(v(n));
+const again = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
+function shake(size) {
+  if (calm()) return;
+  const amp = ms(`--g-shake-${size}`) * ms('--s'), dur = ms(`--g-shake-${size}-ms`), t0 = performance.now();
+  (function step(t) {
+    const k = 1 - (t - t0) / dur;
+    $('hand').style.transform = k > 0 ? `translate(${(Math.random() * 2 - 1) * amp * k}px, ${(Math.random() * 2 - 1) * amp * k}px)` : '';
+    if (k > 0) requestAnimationFrame(step);
+  })(t0);
+}
+function hit(size, text, type) {
+  $('num').textContent = text;
+  $('num').style.color = `var(--g-color-type-${type})`;
+  $('num').style.fontSize = size === 'small' ? '54px' : size === 'medium' ? '81px' : '108px';
+  again($('num'), 'go');
+  if (size !== 'small') shake(size);
+  if (size === 'large' && !calm()) again($('flash'), 'go');
+}
+const acts = {
+  seq() { [...$('hand').children].forEach((n, i) => setTimeout(() => { again(n, 'pop'); if (i === 3) hit('medium', '+31', 'phish'); }, i * (ms('--g-motion-pop-duration') + ms('--g-timing-stagger')))); },
+  small() { hit('small', '4', 'flood'); },
+  medium() { hit('medium', 'WEAK 22', 'phish'); },
+  large() { setTimeout(() => hit('large', '48', 'exploit'), ms('--g-timing-hitstop-big')); },
+  boss() { $('stage').classList.toggle('wine'); },
+};
+document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[b.dataset.act]()));
+$('crtRange').addEventListener('input', (e) => $('crt').style.setProperty('--crt', e.target.value / 100));
+$('calm').addEventListener('change', (e) => document.body.classList.toggle('calm', e.target.checked));
+</script>
+</body>
+</html>

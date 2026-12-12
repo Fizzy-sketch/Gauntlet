@@ -32,6 +32,8 @@ index.html     page shell with the game canvas
 src/main.ts    entry point (empty)
 public/        static files copied as-is into the build
 docs/          concept notes, team responsibilities
+DESIGN.md      the design contract: every design rule and decision
+design/        tokens, palette, fonts and reference sheet for DESIGN.md
 ```
 
 ## Deploying

@@ -1,0 +1,1019 @@
+---
+version: alpha
+name: Gauntlet
+description: "Pixel-art cybersecurity card battler. Balatro's juice and CRT warmth, a threat-intel dossier for a card, a SOC at 3am for a room."
+colors:
+  primary: "#4d9be6"
+  ink: "#2e222f"
+  surface: "#3e3546"
+  surface-raised: "#625565"
+  line: "#7f708a"
+  text: "#c7dcd0"
+  text-strong: "#ffffff"
+  text-muted: "#9babb2"
+  paper: "#fdcbb0"
+  paper-shade: "#fca790"
+  damage:
+    deep: "#ae2334"
+    base: "#e83b3b"
+    light: "#f68181"
+  shield:
+    deep: "#4d65b4"
+    base: "#4d9be6"
+    light: "#8fd3ff"
+  health:
+    deep: "#239063"
+    base: "#1ebc73"
+    light: "#91db69"
+  energy:
+    deep: "#0b8a8f"
+    base: "#30e1b9"
+    light: "#8ff8e2"
+  currency:
+    deep: "#f79617"
+    base: "#f9c22b"
+    light: "#fbff86"
+  status:
+    deep: "#905ea9"
+    base: "#a884f3"
+    light: "#eaaded"
+  warning:
+    deep: "#cd683d"
+    base: "#fb6b1d"
+    light: "#fbb954"
+  rarity:
+    commodity: "#9babb2"
+    opportunistic: "#1ebc73"
+    targeted: "#4d9be6"
+    advanced: "#a884f3"
+    persistent: "#fb6b1d"
+    zero-day: "#f9c22b"
+  type:
+    flood: "#4d9be6"
+    exploit: "#e83b3b"
+    injection: "#91db69"
+    phish: "#f79617"
+    credential: "#f04f78"
+    stealth: "#a884f3"
+  field:
+    indigo-dark: "#323353"
+    indigo-light: "#484a77"
+    teal-dark: "#0b5e65"
+    teal-light: "#0b8a8f"
+    moss-dark: "#374e4a"
+    moss-light: "#547e64"
+    plum-dark: "#45293f"
+    plum-light: "#6b3e75"
+    rust-dark: "#4c3e24"
+    rust-light: "#9e4539"
+    pine-dark: "#165a4c"
+    pine-light: "#239063"
+    wine-dark: "#6e2727"
+    wine-light: "#ae2334"
+typography:
+  display-lg:
+    fontFamily: Jersey 15
+    fontSize: 54px
+    lineHeight: 54px
+  display:
+    fontFamily: Jersey 15
+    fontSize: 27px
+    lineHeight: 27px
+  heading:
+    fontFamily: Departure Mono
+    fontSize: 22px
+    lineHeight: 28px
+  body:
+    fontFamily: Departure Mono
+    fontSize: 11px
+    lineHeight: 14px
+  label:
+    fontFamily: Departure Mono
+    fontSize: 11px
+    lineHeight: 14px
+    letterSpacing: 1px
+spacing:
+  xs: 2px
+  sm: 4px
+  md: 8px
+  lg: 16px
+  xl: 24px
+rounded:
+  none: 0px
+  step: 2px
+motion:
+  snap:
+    duration: 60ms
+    timingFunction: linear
+  quick:
+    duration: 120ms
+    timingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+  base:
+    duration: 200ms
+    timingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+  pop:
+    duration: 200ms
+    timingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)"
+  settle:
+    duration: 320ms
+    timingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+  dramatic:
+    duration: 600ms
+    timingFunction: "cubic-bezier(0.65, 0, 0.35, 1)"
+components:
+  panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.step}"
+    padding: 8px
+  panel-raised:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.text-strong}"
+    rounded: "{rounded.step}"
+  well:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.text-strong}"
+    padding: 4px
+  well-muted:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.text-muted}"
+  tooltip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.step}"
+    padding: 8px
+    width: 208px
+  divider:
+    backgroundColor: "{colors.line}"
+    height: 1px
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.step}"
+    height: 24px
+  button-primary-lip:
+    backgroundColor: "{colors.shield.deep}"
+  button-confirm:
+    backgroundColor: "{colors.health.base}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.step}"
+    height: 24px
+  button-confirm-lip:
+    backgroundColor: "{colors.health.deep}"
+  button-buy:
+    backgroundColor: "{colors.currency.base}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.step}"
+    height: 24px
+  button-buy-lip:
+    backgroundColor: "{colors.currency.deep}"
+  button-danger:
+    backgroundColor: "{colors.damage.deep}"
+    textColor: "{colors.text-strong}"
+    rounded: "{rounded.step}"
+    height: 24px
+  button-neutral:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.text-strong}"
+    rounded: "{rounded.step}"
+    height: 24px
+  price-tag:
+    backgroundColor: "{colors.currency.base}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+  stat-damage:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.damage.light}"
+  stat-shield:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.shield.light}"
+  stat-health:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.health.light}"
+  stat-energy:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.energy.light}"
+  stat-currency:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.currency.light}"
+  stat-status:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.status.light}"
+  stat-warning:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.warning.light}"
+  bar-shield:
+    backgroundColor: "{colors.shield.base}"
+    textColor: "{colors.ink}"
+  bar-energy:
+    backgroundColor: "{colors.energy.base}"
+    textColor: "{colors.ink}"
+  bar-energy-lip:
+    backgroundColor: "{colors.energy.deep}"
+  bar-status:
+    backgroundColor: "{colors.status.base}"
+    textColor: "{colors.ink}"
+  bar-status-lip:
+    backgroundColor: "{colors.status.deep}"
+  damage-flash:
+    backgroundColor: "{colors.damage.base}"
+  telegraph:
+    backgroundColor: "{colors.warning.base}"
+    textColor: "{colors.ink}"
+  telegraph-lip:
+    backgroundColor: "{colors.warning.deep}"
+  card-face:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    width: 72px
+    height: 100px
+  card-face-shade:
+    backgroundColor: "{colors.paper-shade}"
+    textColor: "{colors.ink}"
+  card-nameplate:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.text-strong}"
+    typography: "{typography.body}"
+  rarity-commodity:
+    backgroundColor: "{colors.rarity.commodity}"
+    textColor: "{colors.ink}"
+  rarity-opportunistic:
+    backgroundColor: "{colors.rarity.opportunistic}"
+    textColor: "{colors.ink}"
+  rarity-targeted:
+    backgroundColor: "{colors.rarity.targeted}"
+    textColor: "{colors.ink}"
+  rarity-advanced:
+    backgroundColor: "{colors.rarity.advanced}"
+    textColor: "{colors.ink}"
+  rarity-persistent:
+    backgroundColor: "{colors.rarity.persistent}"
+    textColor: "{colors.ink}"
+  rarity-zero-day:
+    backgroundColor: "{colors.rarity.zero-day}"
+    textColor: "{colors.ink}"
+  type-flood:
+    backgroundColor: "{colors.type.flood}"
+    textColor: "{colors.ink}"
+  type-exploit:
+    backgroundColor: "{colors.type.exploit}"
+  type-injection:
+    backgroundColor: "{colors.type.injection}"
+    textColor: "{colors.ink}"
+  type-phish:
+    backgroundColor: "{colors.type.phish}"
+    textColor: "{colors.ink}"
+  type-credential:
+    backgroundColor: "{colors.type.credential}"
+  type-stealth:
+    backgroundColor: "{colors.type.stealth}"
+    textColor: "{colors.ink}"
+  field-indigo:
+    backgroundColor: "{colors.field.indigo-dark}"
+    textColor: "{colors.text}"
+  field-indigo-swirl:
+    backgroundColor: "{colors.field.indigo-light}"
+    textColor: "{colors.text-strong}"
+  field-teal:
+    backgroundColor: "{colors.field.teal-dark}"
+    textColor: "{colors.text-strong}"
+  field-teal-swirl:
+    backgroundColor: "{colors.field.teal-light}"
+  field-moss:
+    backgroundColor: "{colors.field.moss-dark}"
+    textColor: "{colors.text}"
+  field-moss-swirl:
+    backgroundColor: "{colors.field.moss-light}"
+  field-plum:
+    backgroundColor: "{colors.field.plum-dark}"
+    textColor: "{colors.text}"
+  field-plum-swirl:
+    backgroundColor: "{colors.field.plum-light}"
+    textColor: "{colors.text-strong}"
+  field-rust:
+    backgroundColor: "{colors.field.rust-dark}"
+    textColor: "{colors.text}"
+  field-rust-swirl:
+    backgroundColor: "{colors.field.rust-light}"
+    textColor: "{colors.text-strong}"
+  field-pine:
+    backgroundColor: "{colors.field.pine-dark}"
+    textColor: "{colors.text}"
+  field-pine-swirl:
+    backgroundColor: "{colors.field.pine-light}"
+  field-wine:
+    backgroundColor: "{colors.field.wine-dark}"
+    textColor: "{colors.text}"
+  field-wine-swirl:
+    backgroundColor: "{colors.field.wine-light}"
+    textColor: "{colors.text-strong}"
+gauntlet:
+  grid:
+    width: 640
+    height: 360
+    unit: 4
+    margin: 8
+    min-scale: 2
+  card:
+    width: 72
+    height: 100
+    art-width: 64
+    art-height: 44
+    name-lines: 2
+    name-chars-per-line: 9
+    hover-lift: 4
+    hover-scale: 1.06
+    select-lift: 12
+    trigger-scale: 1.15
+    hover-tilt-deg: 6
+    drag-tilt-deg: 12
+  sprite:
+    icon: 12
+    icon-large: 24
+    crate: 48
+    enemy: 48
+    elite: 64
+    boss: 128
+  font:
+    body-native: 11
+    display-native: 27
+  shadow:
+    rest: 2
+    hover: 4
+    drag: 8
+    lip: 2
+  timing:
+    stagger: 50
+    hitstop: 60
+    hitstop-big: 120
+    tooltip-delay: 150
+    count-step: 30
+    card-resolve-max: 600
+    crate-reel: 1800
+    intro-max: 3000
+  shake:
+    small: 1
+    medium: 2
+    large: 4
+    max: 6
+    small-ms: 150
+    medium-ms: 250
+    large-ms: 400
+  idle:
+    bob: 1
+    bob-hz: 0.4
+  crt:
+    scanline: 0.12
+    curvature: 0.03
+    aberration: 0.5
+    vignette: 0.25
+    bloom: 0.15
+    noise: 0.03
+  layer:
+    field: 0
+    field-fx: 10
+    enemies: 20
+    table: 30
+    hand: 40
+    hud: 50
+    drag: 60
+    tooltip: 70
+    modal: 80
+    banner: 90
+    post-fx: 100
+---
+
+# Gauntlet design contract
+
+This is the one place for how Gauntlet looks, moves and reads. Every doctrine
+and every design decision lives in this file. If you are about to put a pixel,
+a color, a word or a motion on screen, the rule for it is here, or it is
+listed under [Open decisions](#open-decisions) with the person who decides it.
+
+- The values in the block at the top of this file are the source of truth.
+  `design/tokens.json` and `design/tokens.css` are generated from them. Code
+  reads the generated files. Nobody types a hex value or a duration by hand.
+- All sizes in this file are in **design pixels (dp)**: one pixel of the
+  640×360 design grid. See [Layout](#layout).
+- Who decides what is in [docs/RESPONSIBILITIES.md](docs/RESPONSIBILITIES.md).
+  Each decision in the [Decision log](#decision-log) is either **set** or
+  **proposed**, with its owner. A proposed rule is the default until its owner
+  changes it.
+- To see all of this rendered, open `design/sheet.html`.
+- What we looked at to get here is in `design/references.md`.
+
+## Overview
+
+Gauntlet is a cybersecurity card battler in pixel art. The player attacks with
+threat-actor cards, breaks through four levels of defenses, and faces a boss.
+Between levels, Cookies open loot crates.
+
+Balatro is the soul of the game. That means its habits, not its assets. These
+five pillars are what we take from it. When a rule below does not cover your
+case, pick the option that serves these.
+
+1. **Everything is an object.** Cards have weight, tilt and a shadow. Panels
+   are slabs with a lip. Buttons press down. Nothing is a flat rectangle
+   floating in space.
+2. **Numbers are the fireworks.** Damage, combos and Cookies count up, pop and
+   escalate. The bigger the number, the bigger the reaction. Feedback is
+   proportional to what happened, never decoration.
+3. **Show the order, teach the rule.** Effects resolve one at a time, in a
+   visible order, each with its own beat. A player who watches one turn should
+   understand why the total came out the way it did.
+4. **Low-res art, high-res motion.** Sprites are strict pixel art. Movement,
+   rotation and scaling are smooth. Things snap to the pixel grid only when
+   they come to rest.
+5. **The screen is always alive.** The background drifts, cards breathe, and
+   one CRT layer sits over everything and makes it one picture.
+
+Three things are Gauntlet's own, and are where we leave Balatro behind:
+
+- **Attackers are animals, defenses are architecture.** Cards are warm,
+  organic and asymmetric: a bear, a spider, a paper dossier. Enemies are cool,
+  geometric and symmetric: firewalls, gateways, machines. The player should
+  feel like the living thing getting into the building.
+- **The dossier.** A card is a threat-intel file: warm paper, a mugshot
+  window, a stamped name. The rest of the screen is the cold glow of a SOC at
+  3am.
+- **Glitch means harm.** Glitch and corruption effects are a reserved
+  language. They appear when the player takes damage and when the boss acts.
+  They are never used as decoration, so they keep their meaning.
+
+The holiday dressing on crates and the shop (stockings, Krampus, Santa-hat
+foil) is a **skin, not the skeleton**. It lives in the shop, on crates, on
+foil variants and on the boss. Core tokens, type, HUD and cards do not change
+with the season.
+
+## Colors
+
+**Master palette.** All art and all UI use the 64 colors in
+`design/palette/gauntlet-64.hex`. This is Resurrect 64 by Kerrie Lake. Every
+color token below is one of those 64. A color that is not in the palette does
+not go in a sprite or a UI element. The only exception is blending done by
+shaders and post-processing (glow, CRT, fades), which runs on top of
+palette-clean art.
+
+There is no pure black. The darkest color is `ink` (#2e222f), a plum-black. It
+is the outline, the shadow and the deepest surface.
+
+**Surfaces and text**
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `ink` | #2e222f | Outlines, shadows, wells (sunken number boxes), tooltips |
+| `surface` | #3e3546 | Panels |
+| `surface-raised` | #625565 | Raised or hovered panels, neutral buttons |
+| `line` | #7f708a | Dividers and disabled text. Decorative only, never for text that must be read |
+| `text-muted` | #9babb2 | Secondary text |
+| `text` | #c7dcd0 | Body text. A soft phosphor white |
+| `text-strong` | #ffffff | Numbers, titles, the one thing to look at |
+| `paper`, `paper-shade` | #fdcbb0, #fca790 | Card stock and its shadow side |
+| `primary` | #4d9be6 | The main action on a screen |
+
+**Stat roles.** Each role has three stops: `deep`, `base`, `light`. A role
+means one thing everywhere in the game.
+
+| Role | Base | Means | Current game term |
+| --- | --- | --- | --- |
+| `damage` | #e83b3b | Harm to the player | Cover lost |
+| `health` | #1ebc73 | The player's life | Cover |
+| `shield` | #4d9be6 | Defense that absorbs hits | Shields |
+| `energy` | #30e1b9 | What the player spends to act | Bandwidth |
+| `currency` | #f9c22b | Money | Cookies |
+| `status` | #a884f3 | Effects that last over time | Damage over time, debuffs |
+| `warning` | #fb6b1d | Something is about to happen | Enemy intent |
+
+If combat renames a term, the role keeps its color and only the last column
+changes. A new mechanic takes an existing role. A new hue needs an amendment
+to this file.
+
+**Rarity** (order and names from `src/cards/card-rules.json`)
+
+| Rarity | Hex | Pips |
+| --- | --- | --- |
+| Commodity | #9babb2 | 1 |
+| Opportunistic | #1ebc73 | 2 |
+| Targeted | #4d9be6 | 3 |
+| Advanced | #a884f3 | 4 |
+| Persistent | #fb6b1d | 5 |
+| Zero-Day | #f9c22b, animated | 6 |
+
+Zero-Day trim cycles through `currency.deep`, `currency.base`,
+`currency.light` and `text-strong`.
+
+**Damage types**
+
+| Type | Hex | Icon idea |
+| --- | --- | --- |
+| Flood | #4d9be6 | Wave |
+| Exploit | #e83b3b | Cracked shield |
+| Injection | #91db69 | Syringe |
+| Phish | #f79617 | Hook |
+| Credential | #f04f78 | Keycard |
+| Stealth | #a884f3 | Eye, half closed |
+
+**Fields.** A field is a background pair, dark and light, that the swirl
+shader blends. Seven are defined: `indigo`, `teal`, `moss`, `plum`, `rust`,
+`pine` and `wine`. `wine` is reserved for the boss. `pine` is the shop.
+
+**Color rules**
+
+1. **Bright fills take `ink` text. Deep fills take `text-strong`.** Every
+   pairing in the components block is checked for contrast by
+   `node design/build.mjs`.
+2. **Type and rarity colors are for shapes, not small text.** They color
+   icons, chips, trim, pips, bars and `display`-size numbers. The name beside
+   them is written in the normal text color. Red and pink are the reason:
+   `damage.base`, `type.exploit` and `type.credential` reach 3:1 against
+   `ink`, which is enough for a shape or a big number, but not the 4.5:1 that
+   body text needs. For body-size red text use `damage.light`.
+3. **Never color alone.** Rarity also has pips. Damage types also have an
+   icon. Weak and resisted hits also have a label and a size. Some hues are
+   shared between rarity, type and stat roles, so the second signal is not
+   optional.
+4. **Each color system has one home.** Rarity colors appear on card trim,
+   pips, crate glow and the reveal flash. Type colors appear on the type badge
+   and on damage numbers. Stat colors appear on the HUD and in rules text.
+5. **Saturation is a budget.** Surfaces are muted so the few saturated things
+   on screen are the things that matter.
+
+## Typography
+
+Two typefaces, both pixel fonts, both in `design/fonts/` with their licenses.
+
+| Token | Face | Size | Use |
+| --- | --- | --- | --- |
+| `display-lg` | Jersey 15 | 54 | Titles, boss names, the room banner |
+| `display` | Jersey 15 | 27 | Damage numbers, combo names, big totals |
+| `heading` | Departure Mono | 22 | Screen and panel headings, HUD numbers |
+| `body` | Departure Mono | 11, line 14 | Everything else |
+| `label` | Departure Mono | 11, caps, +1 spacing | Buttons, tags, column heads |
+
+- **Native sizes only.** Departure Mono is drawn on an 11 px grid and Jersey
+  15 on a 27 px grid. Use each at its native size or a whole multiple of it:
+  11, 22, 33 and 27, 54, 81. Any other size blurs or breaks the pixels.
+- **Draw text crisp.** Render text at its native size on whole-pixel
+  positions with smoothing off, then scale it up with the rest of the frame.
+  Browser canvas text is antialiased, so use a bitmap glyph atlas or an
+  offscreen canvas that is scaled with nearest-neighbor.
+- **Numbers that change use Departure Mono** unless they are a one-off pop.
+  It is monospaced, so a counter does not jitter as it ticks. Jersey 15
+  digits have different widths, so use it for numbers that appear once and
+  leave.
+- **Shadowed text.** Text on a field or over art gets a 1 dp `ink` drop
+  shadow, straight down. Text inside a panel or a well gets none.
+- Letter spacing is whole pixels only. No italics, no faux bold, no
+  underline. Emphasis is color, size or caps.
+
+## Layout
+
+**The design grid is 640×360.** Everything is drawn and placed on this grid.
+The game scales the whole frame by a whole number: 2 for 1280×720, 3 for
+1920×1080, 4 for 2560×1440, 6 for 3840×2160. Leftover space is letterboxed
+in black. Below scale 2 the game shows a "window too small" message instead
+of shrinking.
+
+- **One pixel density.** One art pixel is one dp. Never place a sprite that
+  was scaled up or down next to one that was not. Text at a whole multiple of
+  its native size is the only thing that is allowed to be bigger.
+- **Spacing** is in steps of 4: `xs` 2, `sm` 4, `md` 8, `lg` 16, `xl` 24.
+  Screen edge margin is 8.
+- **Sprite sizes:** icon 12, large icon 24, crate 48, enemy 48, elite 64,
+  boss 128, card 72×100.
+- **Layers,** back to front: field, field effects, enemies, table, hand, HUD,
+  dragged card, tooltip, modal, banner, post-processing. The values are in
+  `gauntlet.layer`. Nothing invents its own layer number.
+
+**Default combat screen.** This is a starting point for Cameron (lead), not a
+ruling.
+
+```
++---------+----------------------------------------------+
+| RAIL    |  ENEMIES            intent, shields, weak/   |
+| 144     |                     resist badges            |
+| level   +----------------------------------------------+
+| track   |  TABLE              cards in play, damage    |
+| Cover   |                     numbers, combo banner    |
+| Bandw.  +----------------------------------------------+
+| Cookies |  HAND               up to 6 cards at 72 wide |
++---------+----------------------------------------------+
+  0     144                                            640
+```
+
+The rail holds everything about the run. The table holds everything about
+this turn. Six cards with 8 dp gaps are 472 wide and fit the 496 dp table
+area. More than six overlap; they never shrink.
+
+**Room display.** `src/shop/shop.json` describes a banner shown to the whole
+room on a projector. Anything meant for a shared screen uses `display-lg`,
+stays on screen for at least 3 seconds and sits on a solid `ink` band, so it
+reads from the back of a room.
+
+## Elevation & Depth
+
+Depth is drawn, not blurred.
+
+- **Shadows are hard.** One flat `ink` shape, offset straight down, no blur,
+  no gradient. Offset is the height: 2 at rest, 4 hovered, 8 dragged. A
+  shader may render it at partial opacity; the shape stays hard-edged.
+- **The lip.** Panels and buttons have a 2 dp bottom edge in the `deep` stop
+  of their color (`ink` for neutral surfaces). A pressed button moves down
+  2 dp and its lip disappears.
+- **Wells go in.** A well is an `ink` box with no lip, used for numbers and
+  slots. Slabs come out, wells go in. Those are the only two depths UI has.
+- **Cards cast the longest shadows.** A card is always the highest thing on
+  the table, apart from a tooltip.
+
+## Shapes
+
+- **Outlines.** Every sprite and every UI element has a 1 dp `ink` outline.
+  Cards have 1 dp `ink`, 2 dp rarity trim, then 1 dp `ink`.
+- **Corners are stepped.** The `step` corner is a 2 dp chamfer drawn in
+  pixels: one pixel in, one pixel down. No antialiased curves and no CSS
+  border-radius on anything that is game art.
+- **Straight lines** run at 0, 45 or 90 degrees, or use clean pixel steps
+  (1:1, 2:1, 3:1). No wobbly lines ("jaggies").
+- Shapes are chunky. If a detail is 1 dp wide and not an outline, ask whether
+  it will survive the CRT layer.
+
+## Motion & Micro-interaction
+
+**Low-res art, high-res motion.** Sprites keep their pixels, but they move,
+rotate and scale smoothly at the screen's real resolution. When a thing comes
+to rest it snaps to a whole dp and to 0 degrees.
+
+**Timing tokens**
+
+| Token | Time | Curve | Use |
+| --- | --- | --- | --- |
+| `snap` | 60 ms | linear | Press, tick, flash |
+| `quick` | 120 ms | ease out | Hover in and out, small moves |
+| `base` | 200 ms | ease out | Most moves |
+| `pop` | 200 ms | overshoot | Things arriving, triggering or scoring |
+| `settle` | 320 ms | ease out | Cards dealing, panels sliding |
+| `dramatic` | 600 ms | ease in-out | Level and boss transitions |
+
+Other timings are in `gauntlet.timing`: stagger 50 ms between cards in a
+sequence, hit-stop 60 ms (120 ms for a kill or a boss hit), tooltip delay
+150 ms.
+
+**Card feel**
+
+- Rest: bobs 1 dp at 0.4 Hz. Each card is offset in phase from its neighbor.
+- Hover: lifts 4 dp, scales to 1.06, tilts up to 6 degrees toward the cursor.
+- Selected: lifts 12 dp and stays there.
+- Dragged: follows the cursor on a spring, tilts up to 12 degrees with its
+  speed, shadow drops to 8 dp.
+- Triggered: pops to 1.15 with a small wiggle, then settles.
+- Unplayable: dimmed with a flat `ink` overlay. It still hovers, so its
+  tooltip can say why.
+
+**The juice stack.** One event can fire up to five channels: motion, number,
+color flash, screen shake, sound. How many it fires depends on how much it
+matters.
+
+| Event | Channels |
+| --- | --- |
+| Routine (draw, hover, small hit) | Motion, sound |
+| Notable (normal hit, shield break, purchase) | Plus number pop and color flash |
+| Big (weak-spot hit, combo, kill) | Plus small or medium shake and hit-stop |
+| Peak (boss phase, Zero-Day pull, boss kill) | All five, large shake |
+
+**Sequencing.** Effects resolve one at a time, left to right, 50 ms apart.
+Each source pulses when it adds its part and the running total updates on
+that beat. Resolving one card takes at most 600 ms at normal speed.
+
+**Screen shake** is information. Small 1 dp, medium 2, large 4, never more
+than 6. It decays to zero in 150, 250 or 400 ms. It moves the table and the
+field, never the HUD text.
+
+**Glitch is reserved.** Tearing, channel splitting and corrupted tiles are
+used only when the player takes damage and when the boss acts.
+
+**Rules for all motion**
+
+1. Every duration goes through one game-speed multiplier.
+2. Everything longer than `settle` can be skipped with a click or a key.
+3. Input is never blocked for longer than 600 ms.
+4. Nothing flashes more than three times in a second, and a full-screen
+   flash is at most 40% opacity for at most 120 ms.
+5. A reduced-motion setting (on by default when the browser asks for it)
+   turns off shake, bob, tilt, glitch and CRT flicker, and replaces pops with
+   fades. No information may exist only in the motion that it removes.
+
+## Voice & Content Strategy
+
+- **Casing.** Adversary names are ALL CAPS, as in the card data (FANCY BEAR).
+  Tools and exploits keep their real casing (Log4Shell). Labels and buttons
+  are caps. Sentences are sentence case.
+- **Rules text is short.** One or two sentences. Numbers are digits. Use `+3`,
+  `×2`, `4 × 3 turns`. A keyword is colored with its stat role every time it
+  appears.
+- **Game terms** come from [docs/CARDS.md](docs/CARDS.md): Cover, Bandwidth,
+  Cookies, shields. Spell them the same way everywhere.
+- **Buttons say what happens:** "Play", "End turn", "Open crate", "Buy 250".
+  Never "OK".
+- **Flavor is dry.** It reads like an analyst's margin note, not a movie
+  trailer.
+- **Real groups, real care.** Cards name real threat actors and countries.
+  Facts on a card must match its listed source. Art and text never use
+  national flags, ethnic caricature or real people's faces. They never use
+  vendor artwork or logos, including CrowdStrike's adversary art.
+- **Nothing from Balatro.** No ripped sprites, fonts, shaders, sounds or
+  traced layouts. We reference how it feels. We do not copy what it shipped.
+
+## Components
+
+Colors, sizes and type for each component are in the block at the top.
+
+- **Panel.** A `surface` slab with a 1 dp `ink` outline, stepped corners and
+  a 2 dp `ink` lip. Padding 8. A panel title is a `label` in `text-muted`.
+- **Well.** An `ink` inset inside a panel. Holds one number or one slot.
+  Numbers in wells are `heading` size in their stat color.
+- **Button.** 24 dp tall, `label` text, colored lip. One `button-primary` per
+  screen. `button-confirm` for spending Bandwidth or accepting,
+  `button-buy` for spending Cookies, `button-danger` for anything that
+  cannot be undone, `button-neutral` for the rest. Disabled is `surface`
+  with `line` text and no lip.
+- **Tooltip.** An `ink` box, 208 dp wide, with a 1 dp `line` border. It
+  appears 150 ms after hover or keyboard focus, beside the thing it explains
+  and never on top of it. Order inside: name, a row of tags (rarity, type,
+  family, specialty), rules text, then flavor in `text-muted`.
+- **Price tag.** A `currency` tab with `ink` text and the Cookie icon,
+  attached to the top edge of what it prices. If the player cannot afford
+  it, the tag turns `surface-raised` with `damage.light` text.
+- **Stat readout.** Icon, then number, in a well. The icon is the second
+  signal for the color.
+- **Type badge.** A 12 dp `ink` icon on a chip of its type color. The
+  damage number beside it is written in the normal text color of whatever
+  it sits on.
+- **Rarity pips.** One to six 3 dp squares in the rarity color, bottom right
+  of a card and beside every rarity name in a list.
+- **Banner.** A full-width `ink` band across the table with `display` or
+  `display-lg` text. Used for combo names, turn changes, phase changes and
+  the room display. One banner at a time.
+- **Focus ring.** 1 dp `text-strong` outside a 1 dp `ink` line, so it shows
+  on any background. Everything clickable can take focus.
+
+## Pixel Art
+
+- **Palette:** only the 64 master colors. Import `design/palette/` into your
+  editor before drawing.
+- **No partial transparency.** A pixel is fully opaque or fully clear.
+  Soft edges, glows and fades are done by the engine.
+- **No antialiasing, no gradients, no blur, no filters.** Shade with flat
+  steps from a ramp in the palette. Dither only on large backgrounds, never
+  on cards, icons or UI.
+- **Light comes from the top left.** Shadows fall down and to the right.
+- **Shading:** three stops per material (shade, base, light), plus the `ink`
+  outline. A fourth is allowed on sprites 64 dp and larger.
+- **Silhouette first.** A sprite must read as a solid `ink` shape before any
+  detail goes in.
+- **Animation:** 8 frames per second for idle loops, 12 for actions. Timing
+  comes from holding frames, not from adding in-betweens.
+- **Files:** PNG, sprite sheets in a single row, frame size in the name.
+  Lowercase kebab-case: `card-fancy-bear.png`, `enemy-waf-idle-48x48.png`.
+  Keep the editor source file (`.aseprite` or similar) beside the export.
+- **Where they live:** beside the code that owns them, in an `assets/`
+  folder inside the owner's area (`src/cards/assets/`, `src/boss/assets/`).
+  Shared UI pieces live in `src/ui/assets/`.
+- **Generated or converted images** are not pixel art until they are
+  redrawn on the grid, reduced to the master palette without dithering, and
+  cleaned by hand. Check them against every rule in this section.
+
+## Cards
+
+Owner: Cameron (aqua). The face layout below is proposed.
+
+A card is 72×100. Inside the 4 dp frame there is a 64×92 face:
+
+```
++------------------------------+
+| [2]                  [~] 11  |  14  cost pip, type badge + damage
+| +--------------------------+ |
+| |                          | |
+| |       ART 64 x 44        | |  44
+| |                          | |
+| +--------------------------+ |
+|  FANCY                       |  26  nameplate, two lines
+|  BEAR                        |
+|  * * .                ::::   |   8  stars, rarity pips
++------------------------------+
+```
+
+- **The face carries art and at most three numbers:** cost, damage, and
+  turns when a card lasts more than one (`4×3`). Rules text, family,
+  specialty, also-known-as and flavor live in the tooltip. This is what
+  keeps a 72 dp card readable.
+- **Name:** two lines, nine characters each, `body` type, on the `ink`
+  nameplate. Adversary names break between the two words. All 26 current
+  names fit. A new card name must fit too.
+- **Frame:** rarity is the 2 dp trim plus the pips. Zero-Day trim is
+  animated.
+- **Art window:** one subject, centered, on a flat field color. Adversary
+  families are their animal (bear, panda, chollima, kitten, spider, jackal)
+  holding or wearing something that shows their tradecraft. Tools are
+  objects. Wildcards are a faceless figure. Zero-days are an artifact, not a
+  creature.
+- **Stars** (duplicate level, 1 to 3) are 5 dp sprites at the bottom left.
+- **Foil** is a layer over the art, with a slow diagonal shimmer done by the
+  engine. The festive foil adds its hat to the art layer and changes
+  nothing else.
+- **Card back:** one design for the whole game: `ink` with the Gauntlet mark
+  in `line`.
+
+## Combat
+
+Owner: Cameron (lead). These rules are about what combat must show, not how
+it works.
+
+- **Intent is always visible.** Whatever an enemy will do next is shown
+  before it happens, as a `warning` icon and a number above the enemy.
+- **Weak and resisted types** sit under each enemy as type badges with an
+  up or down chevron. Unknown ones show `?` until revealed.
+- **Damage numbers** are `display` size in the damage type's color, with a
+  1 dp `ink` outline all the way round so they read on any field. A
+  weak-spot hit is drawn at double size with a "WEAK" label. A resisted hit
+  is drawn in `text-muted` with a "RESIST" label. Damage to the player is
+  `damage` red with a glitch.
+- **Combos** show their name ("PACK HUNT") on a banner, and every card in
+  the combo pulses together.
+- **Bars.** Cover is `health`. Shields are `shield` segments stacked over
+  it. Bars drain in two steps: the value drops at once, and a `text-strong`
+  ghost follows over `settle`.
+- **Bandwidth** is shown as pips, not a bar. Spent pips are empty wells.
+- **A kill** gets a hit-stop, a shake sized to the overkill, and Cookies
+  that fly to the counter on the rail.
+- **Whose turn it is** is never in doubt: a banner on the change, and the
+  hand dims while the enemy acts.
+
+## Shop & Economy
+
+Owner: Cameron (aqua).
+
+- **Cookies** are always `currency` gold, always with the Cookie icon, and
+  always counted up or down, never swapped in one frame.
+- **The shop field is `pine`.** This is where the holiday skin lives.
+- **Crates** are 48 dp sprites that get visibly richer by tier: plain,
+  banded, then chained with `wine` trim for the Krampus Crate. A crate's
+  tooltip is its odds table, one row per rarity, in rarity order, with pips.
+- **The reveal** runs in this order and can be skipped at any point:
+  1. The crate shakes and opens (`pop`).
+  2. The reel scrolls and slows for 1800 ms.
+  3. It stops. The card pops to 1.15.
+  4. One flash in the rarity color, inside the flash limits.
+  5. Persistent and Zero-Day add a large shake and a gold burst, then the
+     room banner.
+- **Reveal intensity follows rarity,** using the juice stack: Commodity is
+  routine, Zero-Day is peak. A common pull must feel fast.
+- **Duplicates and shards** show the card's star filling in, not a separate
+  popup.
+
+## Levels
+
+Owner: Tony.
+
+- **Each level has one field.** The four levels take four of `indigo`,
+  `teal`, `moss`, `plum` and `rust`. The field is the level's identity, so
+  no two levels share one.
+- **Enemies are defenses**, and defenses are architecture: geometric,
+  symmetric, cool or neutral in color, lit from within. They never look like
+  an animal or a person.
+- **Enemy sprites** are 48 dp, or 64 for an elite. Each needs five states:
+  idle, telegraph, act, hit, down. A sixth, "shield broken", is needed for
+  enemies that have a shield.
+- **The level track** on the rail shows all five stops, four levels and the
+  boss, from the first second of the run. The current stop pulses.
+- **Entering a level** is a `dramatic` field change with a banner that gives
+  the level's name and its defense.
+- **Cookie drops** fly from where they were earned to the rail counter.
+
+## Bosses
+
+Owner: Tony.
+
+- **The boss takes the screen.** The field changes to `wine`. No level uses
+  that field, so the color alone says where the player is.
+- **Size:** 128 dp. Up to 160 wide if the design needs it.
+- **Phases** each change three things at once: the boss's silhouette, the
+  field, and the intent icons. Each phase starts with a `display-lg` banner
+  and ends with a hit-stop.
+- **The boss can touch the interface.** It may glitch a panel, cover a
+  card, or lock a slot. Regular enemies never do this. Anything it changes
+  is still shown as an intent first.
+- **Intro:** 3 seconds at most, and skippable.
+- **Defeat** is the biggest moment in the game: 120 ms hit-stop, one flash,
+  the largest shake, then the field returns to calm before the Cookies pay
+  out.
+
+## Post-Processing
+
+One CRT pass runs over the whole frame, HUD included. It is what makes
+separate sprites look like one picture.
+
+| Setting | Default |
+| --- | --- |
+| Scanlines | 0.12 |
+| Curvature | 0.03 |
+| Chromatic aberration | 0.5 dp |
+| Vignette | 0.25 |
+| Bloom | 0.15 |
+| Noise | 0.03 |
+
+- There is one implementation, in one place. No screen adds its own filter.
+- The player can turn its strength from 0 to 100%. At 0 the game must still
+  look finished.
+- Flicker is off by default.
+- The swirling field is the only other full-screen shader.
+
+## Accessibility
+
+- **Contrast.** Text that must be read meets 4.5:1 against its background,
+  or 3:1 at `heading` size and above. `node design/build.mjs` checks every
+  pairing in the components block.
+- **Never color alone.** See the color rules.
+- **Keyboard.** Every action can be done from the keyboard. Focus is always
+  visible.
+- **Motion, flashes and speed.** See the motion rules. Settings must include
+  CRT strength, screen shake, reduced motion and game speed.
+- **Minimum size.** Body text is never smaller than 11 dp, and the frame is
+  never scaled below 2.
+- **Time.** Nothing the player must read disappears on a timer, except
+  banners, and those repeat their content somewhere that stays.
+
+## Do's and Don'ts
+
+- **Do** read values from `design/tokens.json` or `design/tokens.css`.
+- **Do** check new art against [Pixel Art](#pixel-art) before committing it.
+- **Do** give every signal a second channel besides color.
+- **Do** size a reaction to the event that caused it.
+- **Do** ask the area's owner when this file does not cover your case, then
+  add the answer here.
+- **Don't** type a hex value, a font size or a duration into code or CSS.
+- **Don't** use a color outside the master palette.
+- **Don't** scale a sprite to make it fit. Redraw it or change the layout.
+- **Don't** use a font size that is not a whole multiple of the native size.
+- **Don't** use glitch effects for decoration.
+- **Don't** add a filter, a shadow style or a layer number of your own.
+- **Don't** put rules text on a card face.
+- **Don't** copy assets from Balatro or from any vendor.
+
+## Decision Log
+
+**Set** means the owner has decided it. **Proposed** means it is the default
+until the named owner confirms or changes it. Build to proposed rules; do not
+wait for them.
+
+| ID | Decision | Owner | Status |
+| --- | --- | --- | --- |
+| D-01 | Balatro is the soul: the five pillars in the Overview | Tony | Set |
+| D-02 | All design doctrine and decisions live in this one file | Tony | Set |
+| D-03 | Master palette is Resurrect 64; no color outside it | Tony | Proposed |
+| D-04 | Design grid is 640×360 with whole-number scaling, minimum 2 | Tony | Proposed |
+| D-05 | Low-res art, high-res motion; snap at rest | Tony | Proposed |
+| D-06 | Fonts are Departure Mono and Jersey 15, native sizes only | Tony | Proposed |
+| D-07 | Glitch is reserved for player damage and the boss | Tony | Proposed |
+| D-08 | One CRT pass over everything, adjustable down to zero | Tony | Proposed |
+| D-09 | Attackers are animals, defenses are architecture | Tony | Proposed |
+| D-10 | Holiday content is a skin limited to shop, crates, foil and boss | Tony | Proposed |
+| D-11 | Values come from the token block; generated files are never edited by hand | Tony | Proposed |
+| D-12 | Stat role colors and their mapping to Cover, Bandwidth, Cookies, shields | Cameron (lead) | Proposed |
+| D-13 | Default combat screen: 144 dp rail, enemies, table, hand | Cameron (lead) | Proposed |
+| D-14 | Combat readability rules in [Combat](#combat) | Cameron (lead) | Proposed |
+| D-15 | Shared UI components as listed in [Components](#components) | Cameron (lead) | Proposed |
+| D-16 | Card is 72×100 with art, name and at most three numbers on its face | Cameron (aqua) | Proposed |
+| D-17 | Rarity colors snapped to the master palette | Cameron (aqua) | Proposed |
+| D-18 | Damage type colors and icon ideas | Cameron (aqua) | Proposed |
+| D-19 | Crate reveal order and intensity by rarity | Cameron (aqua) | Proposed |
+| D-20 | One field per level; `wine` reserved for the boss | Tony | Proposed |
+| D-21 | Enemy and boss sprite sizes and required states | Tony | Proposed |
+
+## Open Decisions
+
+These are not decided. Nobody should build on a guess.
+
+| # | Question | Decides |
+| --- | --- | --- |
+| O-1 | `src/cards/card-rules.json` has its own rarity hex values. Should they change to the palette values in D-17, or should that file drop colors and read them from the tokens? | Cameron (aqua) |
+| O-2 | `src/shop/shop.json` asks for near-misses on the reel. Should the reel show cards drawn at the real odds, so what it shows is honest? | Cameron (aqua) |
+| O-3 | Which field does each of the four levels get? | Tony |
+| O-4 | Does an enemy's weak and resisted list start hidden or shown? | Cameron (lead), Tony |
+| O-5 | Rendering: plain canvas, WebGL, or a library? The CRT pass and the field shader need WebGL or an equivalent. | Cameron (lead) |
+| O-6 | Is there touch input? If so, targets need to be at least 24 dp. | Cameron (lead) |
+| O-7 | Should the canvas mirror key events as text for screen readers? | Cameron (lead) |
+| O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
+| O-9 | Is the room display a separate screen or part of each player's view? | Tony |
+
+## Changing This Document
+
+1. Change this file first, then the code or art. Not the other way round.
+2. Token values change in the block at the top. Then run
+   `node design/build.mjs` and commit the regenerated files with it.
+3. A change inside one area needs that area's owner. A change to anything
+   marked Set, or to the tokens every area shares (palette, grid, fonts,
+   motion), needs a message to all three people first.
+4. Add a row to the Decision log, or change a row's status. Move answered
+   questions out of Open decisions.
+5. Never delete a decision. If it is replaced, mark it "Replaced by D-nn".
