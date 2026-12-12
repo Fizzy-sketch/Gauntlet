@@ -5,6 +5,7 @@ import { drawText, lineHeight } from './text';
 
 const C = tokens.colors;
 const LIP = tokens.shadow.lip;
+export const DIM_UNSELECTED = 0.35;
 export const BUTTON_H = tokens.components['button-primary'].height;
 
 export type ButtonKind = 'primary' | 'confirm' | 'buy' | 'danger' | 'neutral';
@@ -31,6 +32,12 @@ function grow(r: Rect, by: number): Rect {
 export function fillRect(ctx: CanvasRenderingContext2D, r: Rect, color: string): void {
   ctx.fillStyle = color;
   ctx.fillRect(r.x, r.y, r.w, r.h);
+}
+
+export function dimRect(ctx: CanvasRenderingContext2D, r: Rect, amount: number = DIM_UNSELECTED): void {
+  ctx.globalAlpha = amount;
+  fillRect(ctx, r, C.ink);
+  ctx.globalAlpha = 1;
 }
 
 export function drawPanel(ctx: CanvasRenderingContext2D, r: Rect, title?: string): void {

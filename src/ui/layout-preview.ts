@@ -2,7 +2,7 @@
 import tokens from '../../design/tokens.json';
 import { runPath, type Stop } from '../levels';
 import type { Announcer } from './announcer';
-import { BUTTON_H, drawButton, drawFocusRing, drawPanel, drawWell, fillRect } from './components';
+import { BUTTON_H, dimRect, drawButton, drawFocusRing, drawPanel, drawWell, fillRect } from './components';
 import { combatRegions, contains, drawOrder, handSlots, type Rect, topCardAt } from './layout';
 import type { PointerInput, Screen } from './shell';
 import { drawText, lineHeight, wrapText } from './text';
@@ -106,6 +106,7 @@ export function createLayoutPreview(announcer: Announcer): Screen {
       fillRect(ctx, { x: card.x + 1, y: card.y + 1, w: card.w - 2, h: card.h - 2 }, C.rarity.commodity);
       fillRect(ctx, { x: card.x + 3, y: card.y + 3, w: card.w - 6, h: card.h - 6 }, C.card.face);
       drawText(ctx, `CARD ${i + 1}`, card.x + card.w / 2, card.y + S.md, 'label', C.card.text, 'center');
+      if (selected >= 0 && i !== selected) dimRect(ctx, card);
       if (i === focused) drawFocusRing(ctx, card);
     }
   }
