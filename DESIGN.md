@@ -412,9 +412,10 @@ listed under [Open decisions](#open-decisions) with the person who decides it.
 ## Overview
 
 Gauntlet is a cybersecurity card battler in pixel art. The player attacks with
-threat-actor cards through 4 rounds of 5 levels; the fifth level of each round
-is that round's boss. After every level the shop opens: Cookies buy cards
-from the market or open loot crates.
+threat-actor cards through four levels and then one boss fight. Each level is
+five battles, and the fifth battle is a mini boss. A map shows the way to the
+boss. After every battle the shop opens: Cookies buy cards from the market or
+open loot crates.
 
 Balatro is the soul of the game. That means its habits, not its assets. These
 five pillars are what we take from it. When a rule below does not cover your
@@ -1011,29 +1012,63 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
 
 Owner: Tony.
 
-The run is now 4 rounds of 5 levels, with a boss as the fifth level of each
-round (`src/economy/economy.json`). The rules below were written for four
-levels and one boss and need Tony's update (O-11).
+**The run** is four levels, then one boss fight (D-34).
 
+| Stop | Fights |
+| --- | --- |
+| Levels 1 to 4 | Five battles each. Battles 1 to 4 are regular battles. Battle 5 is the mini boss of the level. |
+| Boss | One fight, after the mini boss of level 4. It ends the run. |
+
+That is 16 regular battles, 4 mini bosses and 1 boss: 21 fights.
+
+Use these words: a **level** is one of the four stages, a **battle** is one
+fight in a level, a **mini boss** is battle 5 of a level, and the **boss** is
+the last fight of the run. On the map the boss is the world boss.
+`src/economy/economy.json` and the shop still say "round" for a level,
+"level" for a battle and "round boss" for a mini boss (O-15).
+
+**Placeholders.** The levels, the mini bosses, the boss and the world map are
+placeholders until Tony designs each one. A placeholder has its final place
+in the run and a name that shows it is a placeholder. Build against the
+structure, not against a placeholder name, biome or field.
+
+- **The map is a world map** with one winding path (D-35). The path has no
+  branches and no choices. It goes through the four levels in order, shows
+  the five battles in each level as stops, and ends at the world boss. The
+  player moves along the path after each battle won.
+- **Each level is a biome** with its own theme, so each part of the world
+  map looks different from the others. Which biome and theme each level gets
+  is open (O-3).
 - **Each level has one field.** The four levels take four of `indigo`,
-  `teal`, `moss`, `plum` and `rust`. The field is the level's identity, so
-  no two levels share one.
+  `teal`, `moss`, `plum` and `rust`. The field is the color of the biome in
+  a battle, so no two levels share one. All five battles of a level use its
+  field.
+- **A mini boss** is a defense, like every enemy, and follows the rules for
+  enemies below. It uses the elite sprite size, 64 dp (D-36). It does not
+  use the `wine` field and it does not touch the interface. Those two belong
+  to the boss.
 - **Enemies are defenses**, and defenses are architecture: geometric,
   symmetric, cool or neutral in color, lit from within. They never look like
   an animal or a person.
 - **Enemy sprites** are 48 dp, or 64 for an elite. Each needs five states:
   idle, telegraph, act, hit, down. A sixth, "shield broken", is needed for
   enemies that have a shield.
-- **The level track** on the rail shows all five stops, four levels and the
-  boss, from the first second of the run. The current stop pulses.
+- **The level track** on the rail shows the player's place on the map during
+  a battle: all five stops, four levels and the boss, from the first second
+  of the run, and the battle number in the current level. The current stop
+  pulses.
 - **Entering a level** is a `dramatic` field change with a banner that gives
-  the level's name and its defense.
+  the level's name and its defense. A new battle in the same level keeps the
+  field and does not get this banner.
 - **Cookie drops** fly from where they were earned to the rail counter.
 
 ## Bosses
 
 Owner: Tony.
 
+- **There is one boss.** The boss fight comes after the mini boss of level 4
+  and ends the run. It is the world boss at the end of the path on the map.
+  The mini bosses are in [Levels](#levels).
 - **The boss takes the screen.** The field changes to `wine`. No level uses
   that field, so the color alone says where the player is.
 - **Size:** 128 dp. Up to 160 wide if the design needs it.
@@ -1141,6 +1176,9 @@ wait for them.
 | D-31 | One landscape layout for every device first; an upright phone layout may follow | Cameron (lead) | Set |
 | D-32 | Touch input is supported; targets are at least 24 dp. Answers O-6 | Cameron (lead) | Set |
 | D-33 | A hidden live text region mirrors combat events for screen readers. Answers O-7 | Cameron (lead) | Set |
+| D-34 | A run is four levels, then one boss fight. Each level is five battles, and battle 5 is a mini boss. Answers O-11 | Tony | Set |
+| D-35 | The map is a world map with one winding path and no branches. Each level is a biome with its own theme. The path ends at the world boss, and the player moves along it after each battle won | Tony | Set |
+| D-36 | A mini boss uses the elite size (64 dp), keeps the field of its level and does not touch the interface | Tony | Proposed |
 
 ## Open Decisions
 
@@ -1148,16 +1186,20 @@ These are not decided. Nobody should build on a guess.
 
 | # | Question | Decides |
 | --- | --- | --- |
-| O-3 | Which field does each of the four levels get? | Tony |
+| O-3 | Which biome, theme and field does each of the four levels get? | Tony |
 | O-5 | Rendering: plain canvas, WebGL, or a library? The CRT pass and the field shader need WebGL or an equivalent. | Cameron (lead) |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-9 | Is the room display a separate screen or part of each player's view? | Tony |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
-| O-11 | The run is 4 rounds of 5 levels with a boss ending each round. Levels, the level track, fields and Bosses still describe four levels and one boss. | Tony |
 | O-12 | Cards are 100 wide, so four fit the hand area without overlap, not six. What is the hand size, and does combat show cards at 1× or 2×? | Cameron (lead) |
 | O-13 | Small windows. The game must run on every device from a phone to a desktop, but D-04 refuses to run below scale 2 (1280×720), and a 1366×768 laptop has about 650 px of height inside the browser. Cameron (lead) proposes: draw the frame at the next whole-number scale up, then shrink it smoothly to fit the window, with no minimum scale. This would amend D-04, `gauntlet.grid.min-scale` and the minimum size rule in Accessibility. | Tony |
+| O-14 | Is the world map a full screen between battles, and where does the shop sit on it? | Tony, Cameron (lead) |
+| O-15 | The economy data, the shop and their docs say "round", "level" and "round boss" where this document says "level", "battle" and "mini boss". Which words does the code use? The reward tables have no amount for the boss. | Cameron (aqua), Tony |
 
 Answered: O-4 by D-30, O-6 by D-32, O-7 by D-33.
+
+Answered: O-11 by D-34. A run is four levels, then one boss fight. Each
+level is five battles, and battle 5 is a mini boss.
 
 Input on O-9 from Cameron (lead): each player runs a separate session on a
 static site, so there is no shared screen today and a "room" banner shows on
