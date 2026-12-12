@@ -1030,22 +1030,62 @@ the last fight of the run. On the map the boss is the world boss.
 `src/economy/economy.json` and the shop still say "round" for a level,
 "level" for a battle and "round boss" for a mini boss (O-15).
 
-**Placeholders.** The levels, the mini bosses, the boss and the world map are
-placeholders until Tony designs each one. A placeholder has its final place
-in the run and a name that shows it is a placeholder. Build against the
-structure, not against a placeholder name, biome or field.
+**The levels** (D-39). Proxy Marsh and a firewall level are set. The other
+names and the order are proposed.
+
+| Level | Name | Biome | Field |
+| --- | --- | --- | --- |
+| 1 | Null Route Wastes | The wasteland outside the city: dead racks, broken dishes, craters | `moss` |
+| 2 | Firewall Ridge | A ridge of volcanoes that ends at the Firewall | `rust` |
+| 3 | Proxy Marsh | The delta at the head of the bay, crossed on boardwalks | `teal` |
+| 4 | Subnet Sprawl | The city on the headland, behind a canal | `plum` |
+| Boss | CCC Security Center | An island off the city, reached by a bridge | `wine` |
+
+The sea is `indigo`.
+
+**Placeholders.** The battles, the mini bosses and the boss are placeholders
+until Tony designs each one. A placeholder has its final place in the run and
+a name that shows it is a placeholder. Build against the structure, not
+against a placeholder name.
+
+![The world map sketch: the coast, the five places and the path](docs/design/world-map.png)
+
+The picture is a sketch drawn in code. It fixes the geography, the path and
+the stops. The art will be redrawn (D-42).
 
 - **The map is a world map** with one winding path (D-35). The path has no
   branches and no choices. It goes through the four levels in order, shows
   the five battles in each level as stops, and ends at the world boss. The
   player moves along the path after each battle won.
+- **The world is one coast** (D-38), drawn like an illustrated overworld map
+  of a cyberpunk city and the land around it. The ground is seen from above.
+  Landmarks are small side-on pictures that stand on it. The coast is
+  irregular, with bays, capes and islands, and the land runs off the west
+  edge of the map. The land is never a plain oval.
+- **The geography.** The wastes are in the south-west. The ridge is in the
+  north-west. A bay cuts in from the south, and the marsh is at its head. The
+  city is on a headland in the east. The security center is on an island
+  off the city.
+- **The Firewall** (D-40) is a wall with fire on top. It closes each neck of
+  land between the outer levels (1 and 2) and the inner levels (3 and 4). The
+  mini boss of level 2 is the gate of the Firewall.
 - **Each level is a biome** with its own theme, so each part of the world
-  map looks different from the others. Which biome and theme each level gets
-  is open (O-3).
-- **Each level has one field.** The four levels take four of `indigo`,
-  `teal`, `moss`, `plum` and `rust`. The field is the color of the biome in
-  a battle, so no two levels share one. All five battles of a level use its
-  field.
+  map looks different from the others.
+- **Each level has one field.** The field is the color of the biome on the
+  map and in a battle, so no two levels share one. All five battles of a
+  level use its field. `indigo` is the sea, so no level uses it.
+- **Where the path leaves the land** there is always something to walk on: a
+  boardwalk in the marsh, a deck across the canal, a bridge to the island.
+- **Map art** (D-42) keeps hard pixels and gets richer. These rules are for
+  the world map only:
+  - Shade with ramps that change hue: shadows go toward blue and purple,
+    lights go toward yellow and orange. A material can have up to five stops.
+  - Light is warm and shadow is cool. Put a 1 dp rim of light on the lit edge
+    of a landmark. Put a dark contact shadow under it.
+  - Keep saturation for the things that matter: fire, lit windows, water
+    glints, the path and the stops. The ground stays muted.
+  - Fire, water and trees are animated. Use 8 frames a second for loops.
+  - The outline stays `ink`. All other rules in [Pixel Art](#pixel-art) stay.
 - **A mini boss** is a defense, like every enemy, and follows the rules for
   enemies below. It uses the elite sprite size, 64 dp (D-36). It does not
   use the `wine` field and it does not touch the interface. Those two belong
@@ -1072,6 +1112,12 @@ Owner: Tony.
 - **There is one boss.** The boss fight comes after the mini boss of level 4
   and ends the run. It is the world boss at the end of the path on the map.
   The mini bosses are in [Levels](#levels).
+- **The boss is at the CCC Security Center** (D-41). The map shows the
+  building and its name from the start of the run. It does not show who the
+  boss is. Fog covers the building, and the name of the boss is letters that
+  glitch, until the player reaches the last stop. Then the fog lifts and the
+  name is shown. With reduced motion, the hidden name is a row of question
+  marks. The boss has no name yet.
 - **The boss takes the screen.** The field changes to `wine`. No level uses
   that field, so the color alone says where the player is.
 - **Size:** 128 dp. Up to 160 wide if the design needs it.
@@ -1188,6 +1234,11 @@ wait for them.
 | D-35 | The map is a world map with one winding path and no branches. Each level is a biome with its own theme. The path ends at the world boss, and the player moves along it after each battle won | Tony | Set |
 | D-36 | A mini boss uses the elite size (64 dp), keeps the field of its level and does not touch the interface | Tony | Proposed |
 | D-37 | Screens draw with the 2D canvas API onto one frame canvas; one WebGL pass fits it to the window and adds the CRT. No rendering library. Answers O-5 | Cameron (lead) | Set |
+| D-38 | The world map is an illustrated overworld of a cyberpunk coast, with ground seen from above and side-on landmarks. The coast is irregular and is never a plain oval | Tony | Set |
+| D-39 | The levels are Null Route Wastes (`moss`), Firewall Ridge (`rust`), Proxy Marsh (`teal`) and Subnet Sprawl (`plum`). The sea is `indigo`. Answers O-3 | Tony | Set for Proxy Marsh and a firewall level; the other names and the order are proposed |
+| D-40 | The Firewall is a wall across each neck of land between the outer and the inner levels. The mini boss of level 2 is its gate | Tony | Proposed |
+| D-41 | The world boss is at the CCC Security Center. The map shows and names the building. The boss stays hidden, with a name that glitches, until the player reaches it | Tony | Set |
+| D-42 | World map art keeps hard pixels and gets richer: ramps that change hue, warm light on cool shadow, rim light, and animated fire, water and trees | Tony | Set for the direction; the rules in [Levels](#levels) are proposed |
 
 ## Open Decisions
 
@@ -1195,7 +1246,6 @@ These are not decided. Nobody should build on a guess.
 
 | # | Question | Decides |
 | --- | --- | --- |
-| O-3 | Which biome, theme and field does each of the four levels get? | Tony |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-9 | Is the room display a separate screen or part of each player's view? | Tony |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
@@ -1204,7 +1254,7 @@ These are not decided. Nobody should build on a guess.
 | O-14 | Is the world map a full screen between battles, and where does the shop sit on it? | Tony, Cameron (lead) |
 | O-15 | The economy data, the shop and their docs say "round", "level" and "round boss" where this document says "level", "battle" and "mini boss". Which words does the code use? The reward tables have no amount for the boss. | Cameron (aqua), Tony |
 
-Answered: O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33.
+Answered: O-3 by D-39, O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33.
 
 Answered: O-11 by D-34. A run is four levels, then one boss fight. Each
 level is five battles, and battle 5 is a mini boss.
