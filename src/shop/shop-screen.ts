@@ -61,9 +61,14 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   const ctx: CanvasRenderingContext2D = found;
   const out: CanvasRenderingContext2D = foundOut;
 
-  const scale = options.scale ?? Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
-  screen.width = W * scale;
-  screen.height = H * scale;
+  let scale = 1;
+  const resize = () => {
+    scale = options.scale ?? Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
+    screen.width = W * scale;
+    screen.height = H * scale;
+  };
+  resize();
+  window.addEventListener('resize', resize);
 
   const rng = mulberry32(options.seed ?? Date.now());
   const state = newState(rng);
@@ -99,13 +104,33 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     label: string,
     enabled: boolean,
     click: () => void,
+    price?: number,
   ): void {
     const over = enabled && mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
-    rect(x - 1, y - 1, w + 2, h + 3, P.void);
+    rect(x - 1, y - 1, w + 2, h + 4, P.void);
     rect(x, y, w, h, enabled ? (over ? P.aqua : P.cyan) : P.navy);
-    rect(x, y + h, w, 1, enabled ? P.cobalt : P.deep);
-    drawTextCentered(ctx, label, x + w / 2, y + Math.floor((h - 7) / 2), enabled ? P.void : P.slate);
-    zones.push({ x, y, w, h, click: enabled ? click : () => say('NOT ENOUGH COOKIES') });
+    rect(x, y + h, w, 2, enabled ? P.cobalt : P.deep);
+    const ink = enabled ? P.void : P.slate;
+    const ty = y + Math.floor((h - 7) / 2);
+    if (price === undefined) {
+      drawTextCentered(ctx, label, x + w / 2, ty, ink);
+    } else {
+      const text = `${label} ${price}`;
+      const left = Math.round(x + (w - textWidth(text) - 11) / 2);
+      drawText(ctx, text, left, ty, ink);
+      drawSprite(ctx, COOKIE, left + textWidth(text) + 3, ty - 1);
+    }
+    const short = price === undefined ? 0 : price - state.cookies;
+    const refuse = () => say(short > 0 ? `YOU NEED ${short} MORE COOKIES` : 'NOT ENOUGH COOKIES');
+    zones.push({ x, y, w, h, click: enabled ? click : refuse });
+  }
+
+  function section(x: number, y: number, w: number, h: number, title: string, note: string, color: string): void {
+    panel(x, y, w, h);
+    rect(x, y, w, 18, P.night);
+    rect(x, y + 18, w, 1, color);
+    drawText(ctx, title, x + 6, y + 2, color, 2, P.void);
+    drawText(ctx, note, x + 14 + textWidth(title, 2), y + 6, P.steel);
   }
 
   function open(crateId: string): void {
@@ -123,59 +148,70 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   }
 
   function drawTopBar(): void {
-    rect(0, 0, W, 22, P.night);
-    rect(0, 22, W, 1, P.plum);
-    drawText(ctx, 'SHOP', 12, 4, P.pink, 2, P.plum);
-    drawText(ctx, `AFTER LEVEL ${level}`, 78, 8, P.steel);
-    button(250, 4, 132, 13, 'DEV: WIN A LEVEL', true, () => {
+    rect(0, 0, W, 26, P.void);
+    rect(0, 26, W, 1, P.plum);
+    drawText(ctx, 'SHOP', 10, 6, P.pink, 2, P.plum);
+    drawText(ctx, `YOU BEAT LEVEL ${level}`, 72, 10, P.steel);
+    button(232, 6, 140, 14, 'DEV: WIN A LEVEL', true, () => {
       state.cookies += levelReward(1, 1, 1, 1);
       level += 1;
       restock(state, rng);
     });
     const amount = `${shown}`;
-    drawText(ctx, amount, W - 12 - textWidth(amount, 2), 4, P.mist, 2, P.plum);
-    drawSprite(ctx, COOKIE, W - 34 - textWidth(amount, 2), 3, 2);
+    const left = W - 10 - textWidth(amount, 2);
+    drawText(ctx, amount, left, 6, P.mist, 2, P.plum);
+    drawSprite(ctx, COOKIE, left - 22, 5, 2);
+    drawText(ctx, 'COOKIES', left - 28 - textWidth('COOKIES'), 10, P.steel);
   }
 
   function drawMarket(): void {
-    drawText(ctx, 'MARKET', 12, 28, P.aqua);
-    drawText(ctx, 'BUY WHAT YOU SEE', 56, 28, P.slate);
+    section(8, 31, 328, 172, 'MARKET', 'BUY A CARD YOU CAN SEE', P.aqua);
     const cost = shop.market.reroll.cost;
-    button(244, 26, 88, 11, `REROLL ${cost}`, state.cookies >= cost, () => reroll(state, rng));
+    button(248, 33, 84, 12, 'REROLL', state.cookies >= cost, () => reroll(state, rng), cost);
     state.shelf.forEach((card, i) => {
-      const x = 12 + i * (CARD_W + 10);
-      const y = 42;
+      const x = 14 + i * (CARD_W + 8);
+      const y = 53;
       if (!card) {
         rect(x, y, CARD_W, CARD_H, P.night);
-        drawTextCentered(ctx, 'SOLD', x + CARD_W / 2, y + 58, P.slate);
+        drawTextCentered(ctx, 'SOLD', x + CARD_W / 2, y + 54, P.slate, 2);
         return;
       }
       const over = mouse.x >= x && mouse.x < x + CARD_W && mouse.y >= y && mouse.y < y + CARD_H;
       drawCard(ctx, card, x, over ? y - 2 : y, { t: now });
       zones.push({ x, y, w: CARD_W, h: CARD_H, hover: { kind: 'card', card } });
       const price = marketPrice(card) ?? 0;
-      button(x + 10, y + CARD_H + 4, CARD_W - 20, 13, `BUY ${price}`, state.cookies >= price, () => {
+      const buy = () => {
         const gain = buyFromShelf(state, i);
         if (gain) say(gain.starUp ? `${gain.card.name} STAR UP!` : `BOUGHT ${gain.card.name}`);
-      });
+      };
+      button(x + 8, y + CARD_H + 4, CARD_W - 16, 15, 'BUY', state.cookies >= price, buy, price);
     });
   }
 
+  function rareChance(crate: (typeof shop.crates)[number]): number {
+    const odds: Readonly<Record<string, number>> = crate.odds;
+    const total = shop.crateOnlyRarities.reduce((sum, r) => sum + (odds[r] ?? 0), 0);
+    return Math.round(total * 10) / 10;
+  }
+
   function drawCrates(): void {
-    drawText(ctx, 'CRATES', 12, 190, P.pink);
-    drawText(ctx, 'GAMBLE - THE RAREST CARDS ARE ONLY IN HERE', 56, 190, P.slate);
+    section(8, 208, 624, 100, 'CRATES', 'GAMBLE: THE RAREST CARDS ARE ONLY IN CRATES', P.pink);
     shop.crates.forEach((crate, i) => {
-      const x = 12 + i * 156;
-      const y = 202;
+      const x = 14 + i * 154;
+      const y = 230;
       const selected = hover.kind === 'crate' && hover.id === crate.id;
-      panel(x, y, 148, 82);
+      rect(x, y, 148, 74, selected ? P.dusk : P.night);
       if (selected) rect(x, y, 148, 1, P.pink);
       const sprite = CRATE_SPRITES[crate.id];
       const bob = Math.round(Math.sin(now / 400 + i));
-      if (sprite) drawSprite(ctx, sprite, x + 50, y + 2 + bob);
-      drawTextCentered(ctx, crate.name.toUpperCase(), x + 74, y + 54, P.mist);
-      button(x + 24, y + 65, 100, 13, `OPEN ${crate.price}`, state.cookies >= crate.price, () => open(crate.id));
-      zones.push({ x, y, w: 148, h: 62, hover: { kind: 'crate', id: crate.id } });
+      if (sprite) drawSprite(ctx, sprite, x + 3, y + 6 + bob);
+      wrap(crate.name.toUpperCase(), 90).forEach((line, n) => {
+        drawText(ctx, line, x + 54, y + 5 + n * 9, P.mist);
+      });
+      drawText(ctx, `RARE CARDS ${rareChance(crate)}%`, x + 54, y + 28, P.pink);
+      drawText(ctx, 'POINT FOR ODDS', x + 54, y + 39, P.slate);
+      zones.push({ x, y, w: 148, h: 74, hover: { kind: 'crate', id: crate.id } });
+      button(x + 54, y + 54, 90, 14, 'OPEN', state.cookies >= crate.price, () => open(crate.id), crate.price);
     });
   }
 
@@ -216,16 +252,21 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     }
     line += 4;
     for (const text of wrap(card.flavor.toUpperCase(), 276)) {
-      if (line > y + 118) break;
+      if (line > y + 134) break;
       drawText(ctx, text, x, line, P.steel);
       line += 10;
     }
   }
 
   function drawDetail(): void {
-    panel(344, 42, 284, 141);
-    if (hover.kind === 'card') drawCardDetail(348, 48, hover.card);
-    else drawOdds(348, 48, hover.id);
+    const note = 'POINT AT A CARD OR CRATE';
+    if (hover.kind === 'card') {
+      section(344, 31, 288, 172, 'CARD INFO', note, P.lilac);
+      drawCardDetail(350, 56, hover.card);
+    } else {
+      section(344, 31, 288, 172, 'CRATE ODDS', note, P.pink);
+      drawOdds(350, 56, hover.id);
+    }
   }
 
   function drawCollection(): void {
@@ -233,17 +274,18 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
       (a, b) => (rankOf.get(b.rarity) ?? 0) - (rankOf.get(a.rarity) ?? 0),
     );
     const total = Object.values(state.owned).reduce((sum, o) => sum + o.count, 0);
-    drawText(ctx, `YOUR CARDS ${total}`, 12, 294, P.aqua);
-    drawText(ctx, `${owned.length} OF ${ALL_CARDS.length} FOUND`, 110, 294, P.slate);
-    owned.slice(0, 19).forEach((card, i) => {
-      const x = 12 + i * (MINI_W + 4);
+    drawText(ctx, 'YOUR', 10, 316, P.aqua);
+    drawText(ctx, 'CARDS', 10, 326, P.aqua);
+    drawText(ctx, `${total}`, 10, 338, P.mist, 2, P.plum);
+    owned.slice(0, 18).forEach((card, i) => {
+      const x = 56 + i * (MINI_W + 4);
       const have = state.owned[card.id];
-      drawMiniCard(ctx, card, x, 306, { t: now, foil: have?.foil ?? false });
+      drawMiniCard(ctx, card, x, 314, { t: now, foil: have?.foil ?? false });
       const stars = starsFor(have?.count ?? 1);
-      if (stars > 1) drawTextCentered(ctx, '*'.repeat(stars), x + MINI_W / 2, 346, P.pink);
-      zones.push({ x, y: 306, w: MINI_W, h: 38, hover: { kind: 'card', card } });
+      if (stars > 1) drawTextCentered(ctx, '*'.repeat(stars), x + MINI_W / 2, 352, P.pink);
+      zones.push({ x, y: 314, w: MINI_W, h: 38, hover: { kind: 'card', card } });
     });
-    if (!owned.length) drawText(ctx, 'NOTHING YET. BUY A CARD OR OPEN A CRATE.', 12, 318, P.slate);
+    if (!owned.length) drawText(ctx, 'NOTHING YET. BUY A CARD OR OPEN A CRATE.', 56, 330, P.slate);
   }
 
   function drawToast(): void {
@@ -361,7 +403,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));
 
     rect(0, 0, W, H, P.night);
-    for (let y = 24; y < H; y += 4) rect(0, y, W, 1, P.void);
+    for (let y = 28; y < H; y += 4) rect(0, y, W, 1, P.void);
     drawTopBar();
     drawMarket();
     drawDetail();
