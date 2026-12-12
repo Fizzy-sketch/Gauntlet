@@ -101,6 +101,11 @@ export function newState(rng: Rng): ShopState {
   return state;
 }
 
+export function deckOf(state: ShopState, starter: readonly string[]): string[] {
+  const bought = Object.entries(state.owned).flatMap(([id, owned]) => Array<string>(owned.count).fill(id));
+  return [...starter, ...bought];
+}
+
 export function marketPrice(card: Card): number | undefined {
   const prices: Readonly<Record<string, number>> = shop.market.prices;
   return prices[card.rarity];

@@ -23,6 +23,7 @@ import {
   REEL_WIN,
   reroll,
   restock,
+  type ShopState,
   starsFor,
 } from './shop-logic';
 
@@ -60,6 +61,12 @@ interface Zone {
 export interface ShopOptions {
   seed?: number;
   cookies?: number;
+  // The run's own Cookies, cards, pity and shelf. Without it the shop keeps a state of its own.
+  state?: ShopState;
+  // Shown in the top bar, for example "BATTLE 2 WON".
+  title?: string;
+  // Called by the "BACK TO MAP" button. Without it the shop shows its dev button.
+  onLeave?: () => void;
   tab?: string;
   demo?: { open: string; at?: number; show?: string; foil?: boolean };
   inspect?: string;
@@ -80,7 +87,8 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let scale = 1;
 
   const rng = mulberry32(options.seed ?? Date.now());
-  const state = newState(rng);
+  const state = options.state ?? newState(rng);
+  if (options.state) restock(state, rng);
   if (options.cookies !== undefined) state.cookies = options.cookies;
 
   let tab: Tab = TABS.find((t) => t.id === options.tab)?.id ?? 'market';
@@ -179,7 +187,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     rect(0, 0, W, 26, P.void);
     rect(0, 26, W, 1, P.plum);
     drawText(ctx, 'SHOP', MENU_GAP, 6, P.pink, BIG, P.plum);
-    text(`LEVEL ${level} CLEARED`, MENU_GAP + 60, 6, P.steel);
+    text(options.title ?? `LEVEL ${level} CLEARED`, MENU_GAP + 60, 6, P.steel);
     const amount = `${shown}`;
     const left = W - 10 - width(amount);
     text(amount, left, 6, P.gold);
@@ -205,11 +213,16 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
         },
       });
     });
-    button(458, 31, 172, 'DEV: WIN LEVEL', true, () => {
-      state.cookies += levelReward(1, 1, 1, 1);
-      level += 1;
-      restock(state, rng);
-    });
+    const leave = options.onLeave;
+    if (leave) {
+      button(458, 31, 172, 'BACK TO MAP', true, leave);
+    } else {
+      button(458, 31, 172, 'DEV: WIN LEVEL', true, () => {
+        state.cookies += levelReward(1, 1, 1, 1);
+        level += 1;
+        restock(state, rng);
+      });
+    }
     rect(0, 54, W, 1, P.pink);
   }
 

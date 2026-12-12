@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "owner": "Cameron (aqua)",
   "notes": "What cards are: damage types, rarities, specialties and family combos. How damage types interact with enemies, and how playing a card works, belong to combat (Cameron (lead)).",
   "damageTypes": [
@@ -184,11 +184,12 @@
     }
   ],
   "starterDeckProposal": {
-    "status": "open question: starter deck + crates, or crates only",
+    "status": "Set by Cameron (aqua) on 2026-12-13: every player starts with this deck, and the shop adds to it.",
+    "rule": "Ten cards, at least one of every damage type, Commodity and Opportunistic only.",
     "cards": [
       {
         "id": "exploit-kit",
-        "count": 3
+        "count": 2
       },
       {
         "id": "port-scanner",
@@ -196,15 +197,31 @@
       },
       {
         "id": "mirai-botnet",
-        "count": 2
+        "count": 1
       },
       {
         "id": "booter-service",
-        "count": 2
+        "count": 1
       },
       {
-        "id": "bounty-jackal",
-        "count": 2
+        "id": "mummy-spider",
+        "count": 1
+      },
+      {
+        "id": "renegade-jackal",
+        "count": 1
+      },
+      {
+        "id": "slippy-spider",
+        "count": 1
+      },
+      {
+        "id": "prophet-spider",
+        "count": 1
+      },
+      {
+        "id": "lunar-spider",
+        "count": 1
       }
     ]
   }

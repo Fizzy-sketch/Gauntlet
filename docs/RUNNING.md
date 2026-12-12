@@ -88,7 +88,7 @@ owner.
 | Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |
 | Firewall Ridge on the map | Drawn in part: the ground, the volcano and its range, the lava streams, the dam with its lake and outlet, the watch spire, the north beach, the toll yard with its checkpoint building, the proving ground, and the fumarole field in the south-east are drawn. Stand-ins: the harbour, the gate lot and the line for the Firewall are still flat blocks. The path and the stops of level 2 are the ones Tony set | Tony |
 | Null Route Wastes on the map | Stand-in: an outline of the redraw with the words of the plan on it (the sinkhole, the scarp, the dead highway, the track under the path, the moat). The path of level 1 is the new one. The drawn picture will replace the outline | Tony |
-| Shop | Real, and in the screen list (`/?screen=shop`). It keeps its own Cookies and cards for now, and its "DEV: WIN LEVEL" button stands in for winning a battle. The run does not open it after a fight yet: where it sits in the run is O-14 | Cameron (aqua) |
+| Shop | Real, and in the screen list (`/?screen=shop`). It is ready for the run: `createShopScreen` takes the run's own state (Cookies, cards), a title and an `onLeave` for its "BACK TO MAP" button, and `deckOf` gives the deck for the next fight. The run does not open it yet; that is a change in `src/levels/run-screens.ts` | Cameron (aqua) |
 
 ## See one part alone
 

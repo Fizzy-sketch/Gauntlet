@@ -3,6 +3,7 @@ export type { Card, Crate, CrateResult, Gain, Owned, Rng, ShopState } from './sh
 export {
   buyFromShelf,
   crateById,
+  deckOf,
   isCrateOnly,
   isJackpot,
   jackpotOneIn,

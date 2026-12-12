@@ -52,10 +52,16 @@ describe('cards.json', () => {
     }
   });
 
-  it('builds the starter deck only from real Commodity cards', () => {
+  it('starts every player with ten basic cards that cover every damage type', () => {
     const byId = new Map(cards.map((c) => [c.id, c]));
-    for (const { id } of rules.starterDeckProposal.cards) {
-      expect(byId.get(id)?.rarity, id).toBe('commodity');
+    const deck = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
+    expect(deck.length).toBe(10);
+    const types = new Set<string>();
+    for (const id of deck) {
+      const card = byId.get(id);
+      expect(['commodity', 'opportunistic'], id).toContain(card?.rarity);
+      if (card) types.add(card.damageType);
     }
+    expect(types).toEqual(damageTypes);
   });
 });

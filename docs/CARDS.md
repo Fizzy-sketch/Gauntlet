@@ -7,7 +7,7 @@ Players attack with threat-actor cards and buy more from loot crates between lev
 | File | What it holds |
 |---|---|
 | `src/cards/cards.json` | All 36 cards |
-| `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, proposed starter deck |
+| `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, starter deck |
 | `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per round |
 | `src/shop/shop.json` | Market shelf and prices, crates and odds, crate-only rarities, pity timer, foil and duplicate shards |
 | `src/cards/cards.test.ts`, `src/shop/shop.test.ts` | Data checks that run with `npm test` |
@@ -145,11 +145,27 @@ The shop has two halves.
 - **Duplicates** turn into shards: 2 shards for ★2 (+2 damage), 4 shards for ★3 (+4 damage).
 - **Reveal:** a reel of cards scrolls and slows down, then the screen flashes the rarity color. Persistent and Zero-Day pulls get screen shake and a burst, plus a room-wide banner. The screen itself is built from Cameron (lead)'s shared UI pieces.
 
+## Starter deck
+Every player starts with the same ten cards, and the shop adds to them. The deck has at least one card of every damage type, so the first fights already offer a choice.
+
+| Card | Count | Type |
+|---|---|---|
+| Exploit Kit | 2 | Exploit |
+| Port Scanner | 1 | Exploit |
+| Mirai Botnet | 1 | Flood |
+| Booter Service | 1 | Flood |
+| MUMMY SPIDER | 1 | Phish |
+| RENEGADE JACKAL | 1 | Phish |
+| SLIPPY SPIDER | 1 | Credential |
+| PROPHET SPIDER | 1 | Injection |
+| LUNAR SPIDER | 1 | Stealth |
+
+It uses Commodity and Opportunistic cards only. `deckOf` in `src/shop/shop-logic.ts` adds every card bought or pulled to it.
+
 ## Open questions (cards and market)
-1. **Starter deck?** Does everyone start with the same 10 cards, or only with what crates give? The proposal is in `src/cards/card-rules.json`.
-2. **Type spread:** Injection has only 2 cards. Consider one more.
-3. **Fixed or rolled rarity?** `CONCEPT.md` says RNG decides each dropped card's rarity and stats. Here each card has a fixed rarity, so collecting a famous group stays special. One way to keep both: rarity stays fixed, and each drop also rolls a small stat bonus (for example, 0 to +2 damage) on top of foil and star levels.
-4. **Specialty passives?** Specialties are labels for now. Each could get its own bonus, for example Bruiser: 20% chance of 1.5× damage; Fixer: +5 Cookies when played.
+1. **Type spread:** Injection has only 2 cards. Consider one more.
+2. **Fixed or rolled rarity?** `CONCEPT.md` says RNG decides each dropped card's rarity and stats. Here each card has a fixed rarity, so collecting a famous group stays special. One way to keep both: rarity stays fixed, and each drop also rolls a small stat bonus (for example, 0 to +2 damage) on top of foil and star levels.
+3. **Specialty passives?** Specialties are labels for now. Each could get its own bonus, for example Bruiser: 20% chance of 1.5× damage; Fixer: +5 Cookies when played.
 
 ## Suggestions for the other areas
 These are only suggestions. The owners decide.

@@ -4,6 +4,7 @@ import shop from './shop.json';
 import {
   buyFromShelf,
   crateById,
+  deckOf,
   jackpotOneIn,
   levelReward,
   mulberry32,
@@ -85,6 +86,19 @@ describe('shop logic', () => {
     }
     expect(jackpots).toBeGreaterThan(0);
     expect(jackpotOneIn(crateById('nightmare-eclipse'))).toBe(286);
+  });
+
+  it('adds every card bought or pulled to the starter deck', () => {
+    const rng = mulberry32(21);
+    const state = newState(rng);
+    state.cookies = 1000;
+    const bought = buyFromShelf(state, 0);
+    const pulled = openCrate(state, 'stocking-stuffer', rng);
+    const deck = deckOf(state, ['exploit-kit', 'port-scanner']);
+    expect(deck.slice(0, 2)).toEqual(['exploit-kit', 'port-scanner']);
+    expect(deck.length).toBe(4);
+    expect(deck).toContain(bought?.card.id);
+    expect(deck).toContain(pulled?.card.id);
   });
 
   it('turns duplicates into stars', () => {
