@@ -8,7 +8,7 @@
 // No dependencies. The token block is a small subset of YAML: nested maps of
 // scalars, two-space indents. Anything else is an error here on purpose.
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -80,9 +80,7 @@ const unit = (v) => {
 };
 
 const strip = (node) =>
-  Object.fromEntries(
-    Object.entries(node).map(([k, v]) => [k, v && typeof v === 'object' ? strip(v) : unit(v)]),
-  );
+  Object.fromEntries(Object.entries(node).map(([k, v]) => [k, v && typeof v === 'object' ? strip(v) : unit(v)]));
 
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -161,13 +159,17 @@ const components = Object.fromEntries(
   Object.entries(src.components).map(([name, c]) => [
     name,
     Object.fromEntries(
-      Object.entries(c).map(([k, v]) => [k, k === 'typography' ? String(v).replace(/^\{typography\.(.+)\}$/, '$1') : unit(resolve(v))]),
+      Object.entries(c).map(([k, v]) => [
+        k,
+        k === 'typography' ? String(v).replace(/^\{typography\.(.+)\}$/, '$1') : unit(resolve(v)),
+      ]),
     ),
   ]),
 );
 
 const tokens = {
-  $comment: 'Generated from DESIGN.md by design/build.mjs. Do not edit. Sizes are design pixels, times are milliseconds.',
+  $comment:
+    'Generated from DESIGN.md by design/build.mjs. Do not edit. Sizes are design pixels, times are milliseconds.',
   name: src.name,
   palette,
   colors: src.colors,

@@ -19,6 +19,7 @@ type Tone = readonly [string, string, string];
 const tone = (light: string, base: string, shade: string): Tone => [light, base, shade];
 const flat = (c: string): Tone => [c, c, c];
 
+// biome-ignore format: compact lookup table
 const INK: Readonly<Record<string, string>> = {
   o: P.void, w: P.mist, p: P.pink, m: P.magenta, c: P.cyan, a: P.aqua, l: P.lilac,
   v: P.violet, n: P.navy, i: P.ice, s: P.steel, d: P.denim, g: P.grape,
@@ -26,7 +27,10 @@ const INK: Readonly<Record<string, string>> = {
 
 class Pen {
   readonly px: (string | null)[];
-  constructor(readonly w = SPRITE_W, readonly h = SPRITE_H) {
+  constructor(
+    readonly w = SPRITE_W,
+    readonly h = SPRITE_H,
+  ) {
     this.px = new Array<string | null>(w * h).fill(null);
   }
   set(x: number, y: number, c: string): void {
@@ -52,14 +56,16 @@ class Pen {
   }
   /** Shaded triangle: lit on its left, shaded on its right. */
   tri(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, t: Tone): void {
-    const edge = (x0: number, y0: number, x1: number, y1: number, x: number, y: number) => (x - x0) * (y1 - y0) - (y - y0) * (x1 - x0);
+    const edge = (x0: number, y0: number, x1: number, y1: number, x: number, y: number) =>
+      (x - x0) * (y1 - y0) - (y - y0) * (x1 - x0);
     const mx = (ax + bx + cx) / 3;
     for (let y = Math.floor(Math.min(ay, by, cy)); y <= Math.ceil(Math.max(ay, by, cy)); y++) {
       for (let x = Math.floor(Math.min(ax, bx, cx)); x <= Math.ceil(Math.max(ax, bx, cx)); x++) {
         const e1 = edge(ax, ay, bx, by, x, y);
         const e2 = edge(bx, by, cx, cy, x, y);
         const e3 = edge(cx, cy, ax, ay, x, y);
-        if ((e1 >= 0 && e2 >= 0 && e3 >= 0) || (e1 <= 0 && e2 <= 0 && e3 <= 0)) this.set(x, y, x < mx - 1 ? t[0] : x > mx + 1 ? t[2] : t[1]);
+        if ((e1 >= 0 && e2 >= 0 && e3 >= 0) || (e1 <= 0 && e2 <= 0 && e3 <= 0))
+          this.set(x, y, x < mx - 1 ? t[0] : x > mx + 1 ? t[2] : t[1]);
       }
     }
   }
@@ -566,7 +572,10 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     p.box(9, 21, 4, 2, P.pink);
     p.box(19, 21, 4, 2, P.pink);
     p.box(14, 24, 4, 1, P.void);
-    for (const [x, y] of [[32, 12], [33, 22]] as const) {
+    for (const [x, y] of [
+      [32, 12],
+      [33, 22],
+    ] as const) {
       p.box(x + 2, y - 3, 1, 3, P.steel);
       p.box(x, y, 6, 4, P.denim);
       p.set(x + 1, y + 1, P.pink);
@@ -695,7 +704,12 @@ export function drawSpriteHalf(ctx: CanvasRenderingContext2D, s: Sprite, x: numb
   for (let sy = 0; sy < s.h; sy += 2) {
     for (let sx = 0; sx < s.w; sx += 2) {
       let pick: string | null = null;
-      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+      for (const [dx, dy] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ] as const) {
         const c = sx + dx < s.w && sy + dy < s.h ? s.px[(sy + dy) * s.w + sx + dx] : null;
         if (c && (!pick || pick === P.void)) pick = c;
       }

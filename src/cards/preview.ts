@@ -1,5 +1,5 @@
 // Dev preview: every card in a grid. Owner: Cameron (aqua).
-import { ALL_CARDS, CARD_H, CARD_W, drawCard, type CardLook, type Card } from './card-art';
+import { ALL_CARDS, CARD_H, CARD_W, type Card, type CardLook, drawCard } from './card-art';
 import { P } from './palette';
 import { drawText } from './pixel-font';
 
@@ -29,7 +29,8 @@ const out = screen.getContext('2d');
 if (!ctx || !out) throw new Error('2D canvas unavailable');
 
 const asked = Number(new URLSearchParams(location.search).get('scale'));
-const scale = asked > 0 ? Math.floor(asked) : Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
+const scale =
+  asked > 0 ? Math.floor(asked) : Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
 screen.width = W * scale;
 screen.height = H * scale;
 

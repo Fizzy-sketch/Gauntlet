@@ -1,7 +1,7 @@
 // Sprite checks. Owner: Cameron (aqua).
 import { describe, expect, it } from 'vitest';
 import cardsFile from './cards.json';
-import { SWATCHES, P } from './palette';
+import { P, SWATCHES } from './palette';
 import { SPRITE_H, SPRITE_IDS, SPRITE_W, spriteFor } from './sprites';
 
 const allowed = new Set<string>([...SWATCHES, ...Object.values(P)]);

@@ -1,10 +1,11 @@
 // Card rendering: big inspect card and mini card. Owner: Cameron (aqua).
 // Everything is drawn in whole "art pixels"; the screen scales the canvas up by a whole number.
-import cardsFile from './cards.json';
+
 import rules from './card-rules.json';
+import cardsFile from './cards.json';
 import { HOLO, P, TYPE_COLORS } from './palette';
 import { drawText, drawTextCentered, textWidth, wrap } from './pixel-font';
-import { SANTA_HAT, drawSprite, drawSpriteHalf, spriteFor } from './sprites';
+import { drawSprite, drawSpriteHalf, SANTA_HAT, spriteFor } from './sprites';
 
 export type Card = (typeof cardsFile.cards)[number];
 export type Rarity = (typeof rules.rarities)[number];
@@ -48,7 +49,16 @@ function frameColor(r: Rarity, row: number, t: number): string {
   return HOLO[(Math.floor(t / 110) + Math.floor(row / 5)) % HOLO.length] ?? r.color;
 }
 
-function drawFrame(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: Rarity, t: number, edge: number): void {
+function drawFrame(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: Rarity,
+  t: number,
+  edge: number,
+): void {
   rounded(ctx, x, y, w, h, P.void);
   for (let row = 1; row < h - 1; row++) rect(ctx, x + 1, y + row, w - 2, 1, frameColor(r, row, t));
   rect(ctx, x + 2, y + 1, w - 4, 1, r.light); // lit top edge
@@ -140,7 +150,9 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   const nameRight = x + CARD_W - (card.damage > 9 ? 26 : 20);
   const lines = wrap(NAME_BREAKS[card.id] ?? card.name.toUpperCase(), nameRight - nameLeft);
   const nameY = lines.length > 1 ? y + 7 : y + 12;
-  lines.slice(0, 2).forEach((line, i) => drawTextCentered(ctx, line, (nameLeft + nameRight) / 2, nameY + i * 9, P.mist));
+  lines.slice(0, 2).forEach((line, i) => {
+    drawTextCentered(ctx, line, (nameLeft + nameRight) / 2, nameY + i * 9, P.mist);
+  });
 
   // Art window with family tag, stars and character
   const ax = x + 6;
@@ -183,7 +195,9 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   // Ability name: one or two lines
   const ability = wrap(card.ability.name.toUpperCase(), IN).slice(0, 2);
   const abilityY = ability.length > 1 ? y + 85 : y + 89;
-  ability.forEach((line, i) => drawTextCentered(ctx, line, mid, abilityY + i * 9, P.ice));
+  ability.forEach((line, i) => {
+    drawTextCentered(ctx, line, mid, abilityY + i * 9, P.ice);
+  });
 
   // Bottom bar: rarity name
   rect(ctx, x + 6, y + 106, IN, 12, P.night);
@@ -197,7 +211,13 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
 }
 
 /** Draws the mini card (28x38) used in the reel and the hand fan. */
-export function drawMiniCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number, look: CardLook = {}): void {
+export function drawMiniCard(
+  ctx: CanvasRenderingContext2D,
+  card: Card,
+  x: number,
+  y: number,
+  look: CardLook = {},
+): void {
   const t = look.t ?? 0;
   const r = rarityOf(card);
   const type = TYPE_COLORS[card.damageType] ?? { fill: P.steel, text: P.void };

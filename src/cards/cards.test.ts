@@ -1,7 +1,7 @@
 // Card data checks. Owner: Cameron (aqua).
 import { describe, expect, it } from 'vitest';
-import cardsFile from './cards.json';
 import rules from './card-rules.json';
+import cardsFile from './cards.json';
 
 const { cards } = cardsFile;
 const idsOf = (list: readonly { id: string }[]) => new Set(list.map((x) => x.id));

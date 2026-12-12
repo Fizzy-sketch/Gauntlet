@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import cyberHex from '../../design/palette/gauntlet-cyber.hex?raw';
 import tokens from '../../design/tokens.json';
-import rules from './card-rules.json';
 import { CARD_H, CARD_W } from './card-art';
+import rules from './card-rules.json';
 import { P, SWATCHES, TYPE_COLORS } from './palette';
 
 describe('design tokens', () => {
