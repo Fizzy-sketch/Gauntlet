@@ -8,6 +8,28 @@ const FONT_FILES: readonly { family: string; url: string }[] = [
   { family: 'Jersey 15', url: new URL('../../design/fonts/Jersey15-Regular.ttf', import.meta.url).href },
 ];
 const ALPHA_CUT = 128;
+const MONO = 'Departure Mono';
+const NATIVE_SIZE = { mono: 11, display: 27 };
+const MONO_ADVANCE = 7;
+const DISPLAY_USUAL = 12;
+// Advance widths of Jersey 15 at its native size, read from the font file. A character that is not listed is 12 wide.
+const DISPLAY_WIDTHS: Readonly<Record<number, string>> = {
+  4: '`',
+  5: "!',.:;Iil",
+  6: ' j',
+  7: '()1',
+  8: '[]{}',
+  9: '"f|',
+  10: '*/FL\\krt',
+  11: '-0457?EJKTz',
+  13: '+NSY^',
+  14: '$~',
+  17: '#%&MWmw',
+  18: '@',
+};
+const DISPLAY_ADVANCE = new Map(
+  Object.entries(DISPLAY_WIDTHS).flatMap(([width, chars]) => [...chars].map((char) => [char, Number(width)] as const)),
+);
 const cache = new Map<string, HTMLCanvasElement>();
 
 export async function loadFonts(): Promise<void> {
@@ -33,7 +55,7 @@ function render(text: string, style: TextStyle, color: string): HTMLCanvasElemen
   if (!probe) throw new Error('2D canvas unavailable for text');
   probe.font = fontOf(style);
   const spacing = spacingOf(style);
-  canvas.width = Math.max(1, Math.ceil(probe.measureText(text).width + spacing * text.length));
+  canvas.width = Math.max(1, textWidth(text, style));
   canvas.height = t.lineHeight;
   probe.font = fontOf(style);
   probe.letterSpacing = `${spacing}px`;
@@ -56,7 +78,11 @@ function bitmap(text: string, style: TextStyle, color: string): HTMLCanvasElemen
 }
 
 export function textWidth(text: string, style: TextStyle): number {
-  return bitmap(text, style, tokens.colors.text).width;
+  const t = tokens.typography[style];
+  const scale = t.fontSize / NATIVE_SIZE[t.fontFamily === MONO ? 'mono' : 'display'];
+  let units = 0;
+  for (const char of text) units += t.fontFamily === MONO ? MONO_ADVANCE : (DISPLAY_ADVANCE.get(char) ?? DISPLAY_USUAL);
+  return Math.ceil(units * scale + spacingOf(style) * text.length);
 }
 
 export function lineHeight(style: TextStyle): number {

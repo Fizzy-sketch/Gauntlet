@@ -11,6 +11,7 @@ import {
   drawMoreTabs,
   drawPanel,
   drawWell,
+  fillPanel,
   fillRect,
 } from './components';
 import { createHandStrip } from './hand-strip';
@@ -129,7 +130,7 @@ export function createLayoutPreview(announcer: Announcer): Screen {
   }
 
   function drawDetails(ctx: CanvasRenderingContext2D, details: Rect): void {
-    fillRect(ctx, details, C.ink);
+    fillPanel(ctx, details, C.ink);
     fillRect(ctx, { x: details.x, y: details.y, w: 1, h: details.h }, C.line);
     const x = details.x + S.md;
     let y = details.y + S.md;

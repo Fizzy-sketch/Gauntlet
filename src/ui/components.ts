@@ -7,6 +7,12 @@ const C = tokens.colors;
 const LIP = tokens.shadow.lip;
 export const DIM_UNSELECTED = 0.35;
 const MORE_TAB = { w: 28, h: 20 };
+
+export interface LayoutProbe {
+  container(r: Rect): void;
+}
+
+let probe: LayoutProbe | null = null;
 export const BUTTON_H = tokens.components['button-primary'].height;
 
 export type ButtonKind = 'primary' | 'confirm' | 'buy' | 'danger' | 'neutral';
@@ -41,6 +47,15 @@ export function dimRect(ctx: CanvasRenderingContext2D, r: Rect, amount: number =
   ctx.globalAlpha = 1;
 }
 
+export function setLayoutProbe(next: LayoutProbe | null): void {
+  probe = next;
+}
+
+export function fillPanel(ctx: CanvasRenderingContext2D, r: Rect, color: string): void {
+  probe?.container(r);
+  fillRect(ctx, r, color);
+}
+
 export function clipTo(ctx: CanvasRenderingContext2D, r: Rect, draw: () => void): void {
   ctx.save();
   ctx.beginPath();
@@ -60,6 +75,7 @@ export function drawMoreTabs(ctx: CanvasRenderingContext2D, area: Rect, left: nu
     if (tab.count <= 0) continue;
     const r = { x: tab.x, y, w: MORE_TAB.w, h: MORE_TAB.h };
     slab(ctx, grow(r, 1), C['text-strong']);
+    probe?.container(r);
     slab(ctx, r, C.ink);
     const top = r.y + Math.round((r.h - lineHeight('label')) / 2);
     drawText(ctx, tab.text, r.x + r.w / 2, top, 'label', C['text-strong'], 'center');
@@ -68,13 +84,14 @@ export function drawMoreTabs(ctx: CanvasRenderingContext2D, area: Rect, left: nu
 
 export function drawPanel(ctx: CanvasRenderingContext2D, r: Rect, title?: string): void {
   slab(ctx, { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 + LIP }, C.ink);
+  probe?.container(r);
   slab(ctx, r, C.surface);
   if (title)
     drawText(ctx, title.toUpperCase(), r.x + tokens.spacing.md, r.y + tokens.spacing.sm, 'label', C['text-muted']);
 }
 
 export function drawWell(ctx: CanvasRenderingContext2D, r: Rect, value: string, color: string): void {
-  fillRect(ctx, r, C.ink);
+  fillPanel(ctx, r, C.ink);
   const top = r.y + Math.round((r.h - lineHeight('heading')) / 2);
   drawText(ctx, value, r.x + r.w - tokens.spacing.sm, top, 'heading', color, 'right');
 }
@@ -92,6 +109,7 @@ export function drawButton(
   const disabled = state === 'disabled';
   slab(ctx, { ...grow(face, 1), h: face.h + 2 + (down || disabled ? 0 : LIP) }, C.ink);
   if (!down && !disabled) slab(ctx, { ...face, y: face.y + LIP }, look.lip);
+  probe?.container(face);
   slab(ctx, face, disabled ? C.surface : look.fill);
   const top = face.y + Math.round((face.h - lineHeight('label')) / 2);
   drawText(ctx, label.toUpperCase(), face.x + face.w / 2, top, 'label', disabled ? C.line : look.text, 'center');
@@ -116,7 +134,7 @@ function edges(r: Rect): readonly Rect[] {
 export function drawBanner(ctx: CanvasRenderingContext2D, area: Rect, text: string): void {
   const h = lineHeight('display') + 2 * tokens.spacing.sm;
   const band = { x: area.x, y: area.y + Math.round((area.h - h) / 2), w: area.w, h };
-  fillRect(ctx, band, C.ink);
+  fillPanel(ctx, band, C.ink);
   drawText(
     ctx,
     text.toUpperCase(),
