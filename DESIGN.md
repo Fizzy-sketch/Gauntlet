@@ -782,9 +782,12 @@ Colors, sizes and type for each component are in the block at the top.
   the only way to reach information, because a touch screen has no hover.
 - **Details panel.** How a card is read in combat (D-29). Selecting a card
   by click, tap or keyboard lifts it and opens an `ink` panel beside the
-  table. Order inside: the card at 2×, name, also-known-as, a row of tags
-  (rarity, type, family, specialty), rules text, flavor in `text-muted`, then
-  the Play button with its Bandwidth cost. The enemy stays visible while the
+  table, 208 dp wide and the full height of the grid. Order inside: name,
+  also-known-as, a row of tags (rarity, type, family, specialty), rules
+  text, flavor in `text-muted`, then the Play button with its Bandwidth
+  cost. The panel repeats every label on the card face as body text, because
+  a card at 1× is below the reading size and a card at 2× does not fit
+  beside the text. The enemy stays visible while the
   panel is open. Selecting the card again, or anything else, closes it.
 - **Price tag.** A `currency` tab with `ink` text and the Cookie icon,
   attached to the top edge of what it prices. If the player cannot afford
