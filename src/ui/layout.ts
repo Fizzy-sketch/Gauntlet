@@ -53,8 +53,16 @@ export function contains(rect: Rect, x: number, y: number): boolean {
   return x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h;
 }
 
-export function topCardAt(slots: readonly Rect[], x: number, y: number): number {
-  for (let i = slots.length - 1; i >= 0; i -= 1) {
+export function drawOrder(count: number, raised = -1): readonly number[] {
+  const order = Array.from({ length: Math.max(0, count) }, (_, i) => i);
+  if (raised < 0 || raised >= count) return order;
+  return [...order.filter((i) => i !== raised), raised];
+}
+
+export function topCardAt(slots: readonly Rect[], x: number, y: number, raised = -1): number {
+  const order = drawOrder(slots.length, raised);
+  for (let at = order.length - 1; at >= 0; at -= 1) {
+    const i = order[at] ?? -1;
     const slot = slots[i];
     if (slot && contains(slot, x, y)) return i;
   }

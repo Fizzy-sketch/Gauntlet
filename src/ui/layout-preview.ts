@@ -3,7 +3,7 @@ import tokens from '../../design/tokens.json';
 import { runPath, type Stop } from '../levels';
 import type { Announcer } from './announcer';
 import { BUTTON_H, drawButton, drawFocusRing, drawPanel, drawWell, fillRect } from './components';
-import { combatRegions, contains, handSlots, type Rect, topCardAt } from './layout';
+import { combatRegions, contains, drawOrder, handSlots, type Rect, topCardAt } from './layout';
 import type { PointerInput, Screen } from './shell';
 import { drawText, lineHeight, wrapText } from './text';
 
@@ -95,7 +95,10 @@ export function createLayoutPreview(announcer: Announcer): Screen {
   }
 
   function drawHand(ctx: CanvasRenderingContext2D): void {
-    slots().forEach((slot, i) => {
+    const all = slots();
+    for (const i of drawOrder(all.length, selected)) {
+      const slot = all[i];
+      if (!slot) continue;
       const lift = i === selected ? tokens.card['select-lift'] : i === hovered ? tokens.card['hover-lift'] : 0;
       const card = { ...slot, y: slot.y - lift };
       fillRect(ctx, { x: card.x, y: card.y + tokens.shadow.rest + lift, w: card.w, h: card.h }, C.ink);
@@ -104,7 +107,7 @@ export function createLayoutPreview(announcer: Announcer): Screen {
       fillRect(ctx, { x: card.x + 3, y: card.y + 3, w: card.w - 6, h: card.h - 6 }, C.card.face);
       drawText(ctx, `CARD ${i + 1}`, card.x + card.w / 2, card.y + S.md, 'label', C.card.text, 'center');
       if (i === focused) drawFocusRing(ctx, card);
-    });
+    }
   }
 
   function drawDetails(ctx: CanvasRenderingContext2D, details: Rect): void {
@@ -146,10 +149,10 @@ export function createLayoutPreview(announcer: Announcer): Screen {
         hovered = -1;
         playPressed = false;
       } else if (input.kind === 'move') {
-        hovered = topCardAt(slots(), input.x, input.y);
+        hovered = topCardAt(slots(), input.x, input.y, selected);
       } else if (input.kind === 'down') {
         playPressed = overPlay;
-        const card = topCardAt(slots(), input.x, input.y);
+        const card = topCardAt(slots(), input.x, input.y, selected);
         if (card >= 0) {
           focused = card;
           select(card);

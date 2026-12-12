@@ -2,6 +2,7 @@
 import tokens from '../../design/tokens.json';
 import { type Announcer, createAnnouncer } from './announcer';
 import { drawBanner, fillRect } from './components';
+import { staysWithBrowser } from './keys';
 import { createPost } from './post';
 import { loadFonts } from './text';
 import { fitViewport, GRID_H, GRID_W, needsRotation, toGrid, type Viewport } from './viewport';
@@ -81,7 +82,7 @@ export function startShell(display: HTMLCanvasElement, first: Screen, options: S
   ];
   for (const [name, handler] of handlers) display.addEventListener(name, handler as EventListener);
   const onKey = (event: KeyboardEvent) => {
-    if (!rotate && screen.key?.(event.key)) event.preventDefault();
+    if (!rotate && !staysWithBrowser(event) && screen.key?.(event.key)) event.preventDefault();
   };
   display.addEventListener('keydown', onKey);
   window.addEventListener('resize', resize);

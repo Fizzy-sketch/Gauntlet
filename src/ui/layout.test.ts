@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../../design/tokens.json';
-import { combatRegions, contains, DETAILS_W, handSlots, RAIL_W, topCardAt } from './layout';
+import { combatRegions, contains, DETAILS_W, drawOrder, handSlots, RAIL_W, topCardAt } from './layout';
 import { GRID_H, GRID_W } from './viewport';
 
 const CARD_W = tokens.card.width;
@@ -68,5 +68,31 @@ describe('topCardAt', () => {
     expect(contains(second, second.x + 1, second.y + 1)).toBe(true);
     expect(topCardAt(slots, second.x + 1, second.y + 1)).toBe(1);
     expect(topCardAt(slots, 0, 0)).toBe(-1);
+  });
+});
+
+describe('the selected card', () => {
+  const squeezed = handSlots(8, combatRegions(true).hand);
+
+  it('is drawn last, so it floats over the cards beside it', () => {
+    expect(drawOrder(5, 1)).toEqual([0, 2, 3, 4, 1]);
+    expect(drawOrder(5)).toEqual([0, 1, 2, 3, 4]);
+    expect(drawOrder(5, 9)).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('takes the click on its whole face when the hand is squeezed', () => {
+    const second = squeezed[1];
+    const third = squeezed[2];
+    if (!second || !third) throw new Error('The hand has too few slots');
+    expect(third.x).toBeLessThan(second.x + second.w);
+    const x = second.x + second.w - 2;
+    expect(topCardAt(squeezed, x, second.y + 4)).not.toBe(1);
+    expect(topCardAt(squeezed, x, second.y + 4, 1)).toBe(1);
+  });
+
+  it('leaves the part of a card it does not cover to that card', () => {
+    const last = squeezed[7];
+    if (!last) throw new Error('The hand has too few slots');
+    expect(topCardAt(squeezed, last.x + last.w - 2, last.y + 4, 1)).toBe(7);
   });
 });

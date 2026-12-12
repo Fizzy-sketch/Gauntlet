@@ -782,7 +782,10 @@ Colors, sizes and type for each component are in the block at the top.
   the only way to reach information, because a touch screen has no hover.
 - **Details panel.** How a card is read in combat (D-29). Selecting a card
   by click, tap or keyboard lifts it and opens an `ink` panel beside the
-  table, 208 dp wide and the full height of the grid. Order inside: name,
+  table, 208 dp wide and the full height of the grid. The panel squeezes the
+  hand, so the selected card is drawn over all the other cards and takes
+  the click on its whole face: the player sees the full card art beside its
+  text. Order inside: name,
   also-known-as, a row of tags (rarity, type, family, specialty), rules
   text, flavor in `text-muted`, then the Play button with its Bandwidth
   cost. The panel repeats every label on the card face as body text, because
