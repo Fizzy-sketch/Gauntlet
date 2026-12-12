@@ -89,8 +89,7 @@ requests, so these rules are what keep three people from breaking each other.
    | `src/cards/`, `src/economy/`, `src/shop/` | Cameron (aqua) |
 
 6. **Say something before touching shared files.** These belong to everyone, so
-   post in the team chat before you edit them: `src/main.ts`, `src/screens.ts`,
-   `src/dev-hub.ts`, `dev.html`, `index.html`,
+   post in the team chat before you edit them: `src/main.ts`, `index.html`,
    `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`,
    `biome.json`, `AGENTS.md`, `docs/CODING_STANDARDS.md`, `scripts/`,
    `.github/`.
