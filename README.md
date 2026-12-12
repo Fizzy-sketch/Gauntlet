@@ -17,12 +17,17 @@ npm test           # tests (src/**/*.test.ts)
 npm run typecheck  # strict TypeScript
 npm run build      # production build into dist/
 npm run preview    # serve the production build
+
+npm run format     # format the code and sort the imports
+npm run lint       # Biome and the repo rules
+npm run check      # lint, tests, type check and build (what CI runs)
 ```
 
 ## Stack
 
 - TypeScript (strict) + Vite
 - Vitest
+- Biome for format and lint
 - GitHub Actions: CI on every push and PR, manual deploy to Pages
 
 ## Layout
@@ -31,7 +36,9 @@ npm run preview    # serve the production build
 index.html     page shell with the game canvas
 src/main.ts    entry point (empty)
 public/        static files copied as-is into the build
-docs/          concept notes, team responsibilities
+docs/          concept notes, team responsibilities, coding standards
+AGENTS.md      the rules for every agent that works in this repo
+scripts/       repo rules that lint and CI run
 DESIGN.md      the design contract: every design rule and decision
 design/        tokens, palette, fonts and reference sheet for DESIGN.md
 ```
@@ -53,6 +60,7 @@ Pages on a private repo needs a paid GitHub plan.
 
 Everyone commits straight to `main`: no branches, no pull requests. Who owns
 what, and the rules for sharing one branch, are in
-[docs/RESPONSIBILITIES.md](docs/RESPONSIBILITIES.md). The short version:
-`git pull --rebase`, run `npm run typecheck && npm test && npm run build`, then
-push. Never force-push.
+[docs/RESPONSIBILITIES.md](docs/RESPONSIBILITIES.md). How code is written is in
+[docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md). The short version:
+`git pull --rebase`, run `npm run check`, then push. CI runs the same checks on
+every push to `main`. Never force-push.

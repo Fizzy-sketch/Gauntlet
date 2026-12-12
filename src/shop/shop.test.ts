@@ -1,9 +1,9 @@
 // Shop and economy checks. Owner: Cameron (aqua).
 import { describe, expect, it } from 'vitest';
-import shop from './shop.json';
-import economy from '../economy/economy.json';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
+import economy from '../economy/economy.json';
+import shop from './shop.json';
 
 const rarities = new Set(rules.rarities.map((r) => r.id));
 const { cards } = cardsFile;
@@ -21,7 +21,10 @@ describe('shop.json', () => {
     for (const crate of shop.crates) {
       for (const [rarity, chance] of Object.entries(crate.odds)) {
         if (chance === 0) continue;
-        expect(cards.some((c) => c.rarity === rarity), `${crate.id} can roll ${rarity}, but no card has it`).toBe(true);
+        expect(
+          cards.some((c) => c.rarity === rarity),
+          `${crate.id} can roll ${rarity}, but no card has it`,
+        ).toBe(true);
       }
     }
   });

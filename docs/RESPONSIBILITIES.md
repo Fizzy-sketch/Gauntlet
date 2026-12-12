@@ -67,8 +67,11 @@ requests, so these rules are what keep three people from breaking each other.
 2. **Check before you push.** A broken `main` blocks all three of us.
 
    ```bash
-   npm run typecheck && npm test && npm run build
+   npm run check
    ```
+
+   CI runs the same checks on every push to `main`: lint, type check, tests
+   and build. It also fails on a merge commit or a force-push.
 
 3. **Commit small and push often.** The longer work sits on your machine, the
    worse the conflict when it lands.
@@ -88,6 +91,7 @@ requests, so these rules are what keep three people from breaking each other.
 6. **Say something before touching shared files.** These belong to everyone, so
    post in the team chat before you edit them: `src/main.ts`, `index.html`,
    `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`,
+   `biome.json`, `AGENTS.md`, `docs/CODING_STANDARDS.md`, `scripts/`,
    `.github/`.
 
 7. **Need a change in someone else's area?** Ask the owner. Do not edit it
@@ -95,3 +99,11 @@ requests, so these rules are what keep three people from breaking each other.
 
 8. **If CI goes red on `main`,** whoever pushed the breaking commit fixes or
    reverts it right away, before anything else.
+
+9. **Settle every conflict before you push.** If a rebase stops on a conflict,
+   read both sides and keep what both intended. If the file is in someone
+   else's area, ask the owner before you resolve it. Never take one whole
+   side to get past it, and never leave a rebase unfinished.
+
+How code is written is in [CODING_STANDARDS.md](CODING_STANDARDS.md). The
+rules for agents are in [AGENTS.md](../AGENTS.md).

@@ -1,0 +1,68 @@
+# Agent rules for Gauntlet
+
+Three people push to `main` of this repo, and each person has agents. There
+are no branches and no pull requests. You are one of those agents. A mistake
+on `main` stops all three people, so obey these rules exactly.
+
+## Read first
+
+- [docs/RESPONSIBILITIES.md](docs/RESPONSIBILITIES.md): who owns which folder.
+  Know which owner you work for.
+- [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md): how code is written.
+- [DESIGN.md](DESIGN.md): read it before you change anything the player sees.
+
+## Before you start
+
+1. Run `npm install`.
+2. Run `git pull --rebase`. Read what changed on `main` before you write code.
+
+## While you work
+
+- Stay in the folders of your owner.
+- If the task needs a change in a different area, stop. Tell your person.
+- If the task needs a change in a shared file, stop. Tell your person. The
+  list of shared files is in docs/RESPONSIBILITIES.md.
+- Do not make a branch.
+- Write no comments, unless the code cannot show the reason.
+- Run `npm run format` before each commit.
+- Commit small. Use the format `Name: what changed`, with the name of your
+  person.
+
+## To push
+
+1. Commit all your work.
+2. Run `git pull --rebase`. If it stops on a conflict, go to
+   [Conflicts](#conflicts).
+3. If `main` changed files that your commits also changed, read those files
+   again. A rebase with no conflict can still break your work.
+4. Run `npm run check`. Correct what it reports.
+5. Run `git push`. If git refuses the push, go back to step 2.
+6. Look at the CI run for your push: `gh run watch`. CI runs on each push to
+   `main`. If CI is red, correct it or revert your commit immediately, before
+   any other work.
+
+## Conflicts
+
+1. Read the two sides of each conflict. Keep what the two sides intended.
+2. If the file is in a different area, stop. Tell your person. Do not guess.
+3. Delete all conflict marker lines.
+4. Run `git add <file>`, then `git rebase --continue`.
+5. Run `npm run check`, then push.
+
+If you cannot settle a conflict, run `git rebase --abort` and tell your
+person. Do not end your session with an unfinished rebase.
+
+## Never
+
+- Never use `git push --force` or `--force-with-lease`. CI fails on a
+  force-push.
+- Never merge. Do not run `git pull --no-rebase` or `git merge`. CI fails on a
+  merge commit.
+- Never change `scripts/`, `biome.json` or `.github/` to make CI pass.
+- Never take one full side of a conflict without reading the two sides. That
+  includes `-X ours`, `-X theirs`, `git checkout --ours` and
+  `git checkout --theirs`.
+- Never use `git rebase --skip`. It drops a commit.
+- Never delete or weaken a test, a lint rule or a `tsconfig.json` option to
+  make `npm run check` pass.
+- Never say that a push is done before its CI run is green.
