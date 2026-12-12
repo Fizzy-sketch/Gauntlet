@@ -77,6 +77,19 @@ export function drawText(
   ctx.drawImage(image, Math.round(x - shift), Math.round(y));
 }
 
+export function drawShadowText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  style: TextStyle,
+  color: string,
+  align: 'left' | 'center' | 'right' = 'left',
+): void {
+  drawText(ctx, text, x, y + 1, style, tokens.colors.ink, align);
+  drawText(ctx, text, x, y, style, color, align);
+}
+
 export function wrapText(text: string, style: TextStyle, maxWidth: number): string[] {
   const lines: string[] = [];
   let line = '';
