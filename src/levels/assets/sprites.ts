@@ -41,13 +41,32 @@ export function drawFrame(
   x: number,
   y: number,
   scale = 1,
+  flip = false,
 ): void {
   const { frameW, frameH } = sprite.asset;
+  const width = frameW * scale;
+  const height = frameH * scale;
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(sprite.image, frame * frameW, 0, frameW, frameH, x, y, frameW * scale, frameH * scale);
+  if (!flip) {
+    ctx.drawImage(sprite.image, frame * frameW, 0, frameW, frameH, x, y, width, height);
+    return;
+  }
+  // A mirrored sprite is drawn inside its own frame, so its anchor stays where it is.
+  ctx.save();
+  ctx.translate(x + width, y);
+  ctx.scale(-1, 1);
+  ctx.drawImage(sprite.image, frame * frameW, 0, frameW, frameH, 0, 0, width, height);
+  ctx.restore();
 }
 
-export function drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, timeMs: number, x: number, y: number): void {
+export function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  sprite: Sprite,
+  timeMs: number,
+  x: number,
+  y: number,
+  flip = false,
+): void {
   const [anchorX = 0, anchorY = 0] = sprite.asset.anchor;
-  drawFrame(ctx, sprite, frameAt(sprite.asset, timeMs), Math.round(x) - anchorX, Math.round(y) - anchorY);
+  drawFrame(ctx, sprite, frameAt(sprite.asset, timeMs), Math.round(x) - anchorX, Math.round(y) - anchorY, 1, flip);
 }

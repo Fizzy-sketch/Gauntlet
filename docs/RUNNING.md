@@ -78,7 +78,7 @@ owner.
 
 | Part | State | Owner |
 | --- | --- | --- |
-| World map: the picture, the path, the 21 stops, the hidden boss | Real. The picture is the sketch until each biome is redrawn, and the map says "ROUGH SKETCH" | Tony |
+| World map: the picture, the path, the 21 stops, the hidden boss | Real. Proxy Marsh is drawn with its own picture and sprites. The other three biomes are still the sketch, and the map says "ROUGH SKETCH" | Tony |
 | Bars and button on the world map | Stand-in, made from the shared UI pieces | Cameron (lead) |
 | A fight | The rules are real ([COMBAT.md](COMBAT.md)). The screen is primitive, with stand-in enemies and plain card faces, and shows on `/src/ui/preview.html` only. The run still uses the stand-in screen with "Win the fight" and "Back to the map" | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |

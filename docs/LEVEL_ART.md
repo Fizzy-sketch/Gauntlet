@@ -91,7 +91,7 @@ of one frame. `manifest.json` has one entry for each sheet:
 | --- | --- |
 | `id` | The name that code uses. Lowercase, with hyphens |
 | `file` | The file name of the sheet |
-| `kind` | `landmark`, `ground-tile`, `water-tile`, `stamp`, `overlay`, `marker` or `backdrop` |
+| `kind` | `landmark`, `ground-tile`, `water-tile`, `stamp`, `overlay`, `marker`, `backdrop`, `terrain` or `areas` |
 | `frameW`, `frameH` | The size of one frame in pixels |
 | `frames` | The number of frames in the row |
 | `fps` | 8 for a loop, 12 for an action |
@@ -109,6 +109,25 @@ of one frame. `manifest.json` has one entry for each sheet:
 | `stamp` | A small piece that is drawn many times along a line: a plank, shore foam |
 | `marker` | A sign on the world map: a stop, the marker of the player. Its frames can be states and not an animation |
 | `backdrop` | One whole picture behind a screen. It has no clear pixels |
+| `terrain` | The ground, the water and the boardwalks of a biome on the world map, drawn as one picture. Only the water moves from frame to frame |
+| `areas` | A picture that says where the ground, the deck, the shallow water and the deep water of a `terrain` are. One color for each. The game does not show it |
+
+A biome that is drawn on the world map also has a file `map.json` in its folder:
+
+| Field | Meaning |
+| --- | --- |
+| `at` | The top left corner of the picture on the 640x360 map |
+| `terrain` | The id of the picture of kind `terrain` |
+| `areas` | The id of the picture of kind `areas`, and the color of each area in it |
+| `label` | Where the game writes the name of the level. `at` is the center of the top line, and `box` is the calm area that the name needs |
+| `things` | Each sprite on the picture: `asset`, `at` (the point where its anchor goes), and `flip` set to `true` to mirror it |
+
+`npm run check` fails when:
+
+- A landmark does not stand on solid ground, or a thing for water is not on water.
+- A sprite covers the path, a stop or the name of the level.
+- Two sprites overlap.
+- A stop of the level has no solid ground to stand on.
 
 The sheets whose id ends in `-small` are the landmarks at the size of the world
 map: about two thirds of the size of the big ones. Use them on the world map,

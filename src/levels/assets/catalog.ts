@@ -1,6 +1,16 @@
-// The list of art assets in the levels area. Every folder here is one biome, with its sheets and a manifest. Owner: Tony.
+// The list of art assets in the levels area. Every folder here is one biome, with its sheets and a manifest, and a map file when the biome is drawn on the world map. Owner: Tony.
 
-export const KINDS = ['landmark', 'ground-tile', 'water-tile', 'stamp', 'overlay', 'marker', 'backdrop'] as const;
+export const KINDS = [
+  'landmark',
+  'ground-tile',
+  'water-tile',
+  'stamp',
+  'overlay',
+  'marker',
+  'backdrop',
+  'terrain',
+  'areas',
+] as const;
 export type AssetKind = (typeof KINDS)[number];
 
 export interface AssetEntry {
@@ -22,12 +32,33 @@ export interface Asset extends AssetEntry {
   readonly url: string;
 }
 
+export interface Placed {
+  readonly asset: string;
+  readonly at: readonly number[];
+  readonly flip?: boolean;
+}
+
+export interface MapFile {
+  readonly at: readonly number[];
+  readonly terrain: string;
+  readonly areas: {
+    readonly asset: string;
+    readonly ground: string;
+    readonly shallow: string;
+    readonly deep: string;
+    readonly deck: string;
+  };
+  readonly label: { readonly at: readonly number[]; readonly box: readonly number[] };
+  readonly things: readonly Placed[];
+}
+
 interface ManifestFile {
   readonly assets: readonly AssetEntry[];
 }
 
 const manifests = import.meta.glob<ManifestFile>('./*/manifest.json', { eager: true, import: 'default' });
 const urls = import.meta.glob<string>('./*/*.png', { eager: true, query: '?url', import: 'default' });
+const maps = import.meta.glob<MapFile>('./*/map.json', { eager: true, import: 'default' });
 
 const folderOf = (path: string): string => path.split('/')[1] ?? '';
 
@@ -47,4 +78,8 @@ export function assetsOf(biome: string, kind?: AssetKind): readonly Asset[] {
 
 export function biomes(): readonly string[] {
   return [...new Set(ASSETS.map((asset) => asset.biome))];
+}
+
+export function mapOf(biome: string): MapFile | undefined {
+  return maps[`./${biome}/map.json`];
 }

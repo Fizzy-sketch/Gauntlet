@@ -9,16 +9,19 @@ import {
   drawBanner,
   drawButton,
   drawFocusRing,
+  drawShadowText,
   drawText,
   fillRect,
   GRID_H,
   GRID_W,
+  lineHeight,
   type PointerInput,
   type Rect,
   type Screen,
   textWidth,
 } from '../ui';
-import { ASSETS, drawFrame, loadSprite, type Sprite } from './assets';
+import { ASSETS, drawFrame, loadSprite, mapOf, type Sprite } from './assets';
+import { createBiomeMap } from './biome-map';
 import { LEVELS, runPath, type Stop } from './run';
 import { buildTrack } from './track';
 import mapFile from './world-map.json';
@@ -95,6 +98,12 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   }
 
   const last = STOPS.length - 1;
+  const drawn = LEVELS.flatMap((level, index) => {
+    const file = mapOf(level.biome);
+    return file
+      ? [{ file, number: index + 1, name: level.name.toUpperCase(), map: createBiomeMap(level.biome, file) }]
+      : [];
+  });
   const here = (): number => Math.min(options.position(), last);
   const done = (): boolean => options.position() > last;
   let selected = here();
@@ -292,6 +301,13 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       const backdrop = sprites.get('world-map-sketch');
       fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, C.ink);
       if (backdrop) drawFrame(ctx, backdrop, 0, 0, 0);
+      for (const { file, number, name, map } of drawn) {
+        map.draw(ctx, still ? 0 : timeMs);
+        if (!map.ready) continue;
+        const [x = 0, y = 0] = file.label.at;
+        drawShadowText(ctx, `LEVEL ${number}`, x, y, 'body', C['text-muted'], 'center');
+        drawShadowText(ctx, name, x, y + lineHeight('body') - 2, 'body', C['text-strong'], 'center');
+      }
 
       const current = here();
       let at = pointOf(current);

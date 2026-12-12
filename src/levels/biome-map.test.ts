@@ -1,0 +1,168 @@
+// Checks the map file of each biome that is drawn on the world map: its pictures, the stops of its level, and every sprite placed on it. Owner: Tony.
+import { describe, expect, it } from 'vitest';
+import { type Asset, assetsOf, type Bitmap, biomes, decodePng, mapOf } from './assets';
+import { type Areas, isWater, readAreas } from './biome-areas';
+import { LEVELS, runPath } from './run';
+import { buildTrack } from './track';
+import mapFile from './world-map.json';
+
+interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+const PATH_ROOM = 3;
+const STOP_ROOM = 2;
+const OPAQUE = 255;
+const pictures = import.meta.glob<string>('./assets/*/*.png', { eager: true, query: '?inline', import: 'default' });
+const MARKER: Readonly<Record<string, string>> = {
+  battle: 'world-stop-battle',
+  'mini-boss': 'world-stop-mini-boss',
+  boss: 'world-stop-boss',
+};
+
+const track = buildTrack(
+  mapFile.path,
+  mapFile.stops.map((stop) => stop.point),
+);
+const path: { x: number; y: number }[] = [];
+for (let distance = 0; distance <= track.length; distance += 1) path.push(track.at(distance));
+const drawn = biomes().flatMap((biome) => {
+  const file = mapOf(biome);
+  return file ? [{ biome, file }] : [];
+});
+
+async function pixelsOf(biome: string, asset: Asset | undefined): Promise<Bitmap> {
+  const dataUrl = pictures[`./assets/${biome}/${asset?.file ?? ''}`];
+  if (!dataUrl) throw new Error(`The picture "${asset?.id ?? ''}" is not in the folder ${biome}`);
+  const text = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+  return decodePng(Uint8Array.from(text, (char) => char.charCodeAt(0)));
+}
+
+const boxOf = (asset: Asset, at: readonly number[]): Box => {
+  const [x = 0, y = 0] = at;
+  const [anchorX = 0, anchorY = 0] = asset.anchor;
+  return { x: x - anchorX, y: y - anchorY, w: asset.frameW, h: asset.frameH };
+};
+const grown = (box: Box, room: number): Box => ({
+  x: box.x - room,
+  y: box.y - room,
+  w: box.w + 2 * room,
+  h: box.h + 2 * room,
+});
+const overlaps = (a: Box, b: Box): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const solid = (area: string | null): boolean => area === 'ground' || area === 'deck';
+
+describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
+  const byId = new Map(assetsOf(biome).map((asset) => [asset.id, asset] as const));
+  const things = file.things.flatMap((thing) => {
+    const asset = byId.get(thing.asset);
+    return asset ? [{ id: thing.asset, box: boxOf(asset, thing.at) }] : [];
+  });
+
+  async function areasOf(): Promise<Areas> {
+    const picture = await pixelsOf(biome, byId.get(file.areas.asset));
+    return readAreas(file.areas, picture, file.at);
+  }
+
+  it('names pictures and sprites of its own manifest, each of the right kind', () => {
+    expect(byId.get(file.terrain)?.kind).toBe('terrain');
+    expect(byId.get(file.areas.asset)?.kind).toBe('areas');
+    for (const thing of file.things) {
+      const kind = byId.get(thing.asset)?.kind;
+      const on = byId.get(thing.asset)?.on;
+      expect(kind === 'landmark' || (kind === 'overlay' && on === 'water'), thing.asset).toBe(true);
+    }
+  });
+
+  it('has an area picture with only its own colors, under the same pixels as its picture', async () => {
+    const areas = await areasOf();
+    const terrain = byId.get(file.terrain);
+    const picture = await pixelsOf(biome, terrain);
+    const areasPicture = await pixelsOf(biome, byId.get(file.areas.asset));
+    expect([areas.x, areas.y]).toEqual(file.at);
+    expect([picture.width, picture.height]).toEqual([areas.width * (terrain?.frames ?? 0), areas.height]);
+    expect([areasPicture.width, areasPicture.height]).toEqual([areas.width, areas.height]);
+    let painted = 0;
+    let different = 0;
+    for (let j = 0; j < areas.height; j++) {
+      for (let i = 0; i < areas.width; i++) {
+        const shown = picture.rgba[(j * picture.width + i) * 4 + 3] === OPAQUE;
+        const named = areas.at(areas.x + i, areas.y + j) !== null;
+        if (shown) painted += 1;
+        if (shown !== named) different += 1;
+      }
+    }
+    expect(different).toBe(0);
+    expect(painted).toBeGreaterThan(0);
+  });
+
+  it('lies inside the map area', async () => {
+    const areas = await areasOf();
+    expect(areas.x).toBeGreaterThanOrEqual(mapFile.area.x);
+    expect(areas.y).toBeGreaterThanOrEqual(mapFile.area.y);
+    expect(areas.x + areas.width).toBeLessThanOrEqual(mapFile.area.x + mapFile.area.w);
+    expect(areas.y + areas.height).toBeLessThanOrEqual(mapFile.area.y + mapFile.area.h);
+  });
+
+  it('gives every stop of its level solid ground to stand on', async () => {
+    const areas = await areasOf();
+    const level = LEVELS.findIndex((entry) => entry.biome === biome) + 1;
+    for (const [index, stop] of runPath().entries()) {
+      if (stop.level !== level || level === 0) continue;
+      const point = track.at(track.stops[index] ?? 0);
+      for (let dy = -3; dy <= 3; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          expect(solid(areas.at(point.x + dx, point.y + dy)), `${stop.id}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('keeps every sprite off the path, off the stops and off the name of its level', () => {
+    const [x = 0, y = 0, w = 0, h = 0] = file.label.box;
+    const name: Box = { x, y, w, h };
+    const stops = runPath().flatMap((stop, index) => {
+      const marker = assetsOf('world').find((asset) => asset.id === MARKER[stop.kind]);
+      const point = track.at(track.stops[index] ?? 0);
+      return marker ? [grown(boxOf(marker, [Math.round(point.x), Math.round(point.y)]), STOP_ROOM)] : [];
+    });
+    for (const { id, box } of things) {
+      for (const point of path) {
+        const near =
+          point.x >= box.x - PATH_ROOM &&
+          point.x < box.x + box.w + PATH_ROOM &&
+          point.y >= box.y - PATH_ROOM &&
+          point.y < box.y + box.h + PATH_ROOM;
+        expect(near, `${id} covers the path at ${Math.round(point.x)},${Math.round(point.y)}`).toBe(false);
+      }
+      for (const stop of stops) expect(overlaps(box, stop), `${id} covers a stop`).toBe(false);
+      expect(overlaps(box, name), `${id} covers the name of the level`).toBe(false);
+    }
+  });
+
+  it('stands every landmark on solid ground and floats every water thing on water', async () => {
+    const areas = await areasOf();
+    for (const thing of file.things) {
+      const asset = byId.get(thing.asset);
+      if (!asset) continue;
+      const [x = 0, y = 0] = thing.at;
+      const where = `${thing.asset} at ${x},${y}`;
+      if (asset.kind === 'landmark') {
+        for (let dx = -1; dx <= 1; dx++) expect(areas.at(x + dx, y), where).toBe('ground');
+      } else {
+        expect(isWater(areas.at(x, y)), where).toBe(true);
+      }
+    }
+  });
+
+  it('lets no two sprites overlap', () => {
+    for (const [index, first] of things.entries()) {
+      for (const second of things.slice(index + 1)) {
+        expect(overlaps(first.box, second.box), `${first.id} and ${second.id}`).toBe(false);
+      }
+    }
+  });
+});
