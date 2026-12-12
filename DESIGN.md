@@ -30,9 +30,9 @@ colors:
     base: "#30e1b9"
     light: "#8ff8e2"
   currency:
-    deep: "#f79617"
-    base: "#f9c22b"
-    light: "#fbff86"
+    deep: "#c98a1b"
+    base: "#ffd23f"
+    light: "#fff27a"
   status:
     deep: "#905ea9"
     base: "#a884f3"
@@ -412,8 +412,9 @@ listed under [Open decisions](#open-decisions) with the person who decides it.
 ## Overview
 
 Gauntlet is a cybersecurity card battler in pixel art. The player attacks with
-threat-actor cards, breaks through four levels of defenses, and faces a boss.
-Between levels, Cookies open loot crates.
+threat-actor cards through 4 rounds of 5 levels; the fifth level of each round
+is that round's boss. After every level the shop opens: Cookies buy cards
+from the market or open loot crates.
 
 Balatro is the soul of the game. That means its habits, not its assets. These
 five pillars are what we take from it. When a rule below does not cover your
@@ -465,8 +466,9 @@ palette-clean art.
 set chosen by Cameron (aqua): 30 swatches of cyan, blue, violet and pink, plus
 four darks, in `design/palette/gauntlet-cyber.hex`. Twelve neon accents (red,
 orange, gold and green, three stops each) and three greys for Commodity
-frames were added so cards, rarities and
-damage types do not all look alike. Cards, rarity colors and
+frames were added so cards, rarities and damage types do not all look alike.
+That is 49 colors. `src/cards/palette.ts` is the same list for code, and a
+test keeps the two identical. Cards, rarity colors and
 damage type colors use it now. Surfaces, stat roles and fields still hold
 their Resurrect 64 values until their owners move them (see O-10). Until then
 a color token may come from either file, and `node design/build.mjs` accepts
@@ -498,7 +500,7 @@ means one thing everywhere in the game.
 | `health` | #1ebc73 | The player's life | Cover |
 | `shield` | #4d9be6 | Defense that absorbs hits | Shields |
 | `energy` | #30e1b9 | What the player spends to act | Bandwidth |
-| `currency` | #f9c22b | Money | Cookies |
+| `currency` | #ffd23f | Money | Cookies |
 | `status` | #a884f3 | Effects that last over time | Damage over time, debuffs |
 | `warning` | #fb6b1d | Something is about to happen | Enemy intent |
 
@@ -508,14 +510,17 @@ to this file.
 
 **Rarity** (order and names from `src/cards/card-rules.json`)
 
-| Rarity | Hex | Pips |
+| Rarity | Hex | Frame |
 | --- | --- | --- |
-| Commodity | #8b93a1 | 1 |
-| Opportunistic | #4fe08a | 2 |
-| Targeted | #4ddef8 | 3 |
-| Advanced | #9756f2 | 4 |
-| Persistent | #ff8a3d | 5 |
-| Zero-Day | #ffd23f, animated | 6 |
+| Commodity | #8b93a1 | Grey |
+| Opportunistic | #4fe08a | Green |
+| Targeted | #4ddef8 | Cyan |
+| Advanced | #9756f2 | Purple |
+| Persistent | #ff8a3d | Orange |
+| Zero-Day | #ffd23f | Gold, animated |
+
+Rarity's second signal is its name, written on every card and beside every
+odds row. Rarity pips are not used.
 
 Each rarity also has a light and a dark stop for the frame's bevel. They are
 in `src/cards/card-rules.json`. Zero-Day trim cycles through gold, lemon, pink,
@@ -527,7 +532,7 @@ higher.
 
 **Damage types**
 
-| Type | Hex | Icon idea |
+| Type | Hex | Icon idea (not drawn yet) |
 | --- | --- | --- |
 | Flood | #6be9f7 | Wave |
 | Exploit | #ff4d6d | Cracked shield |
@@ -536,9 +541,14 @@ higher.
 | Credential | #ffd23f | Keycard |
 | Stealth | #9756f2 | Eye, half closed |
 
+Today a damage type is shown as a chip in its color with the type's name on
+it, and the art window's grid is tinted the same color. The name is the
+second signal until the icons exist.
+
 **Fields.** A field is a background pair, dark and light, that the swirl
 shader blends. Seven are defined: `indigo`, `teal`, `moss`, `plum`, `rust`,
-`pine` and `wine`. `wine` is reserved for the boss. `pine` is the shop.
+`pine` and `wine`. `wine` is reserved for the boss. `pine` was meant for the
+shop; the shop as built uses the card palette's `night` instead (see O-10).
 
 **Color rules**
 
@@ -546,17 +556,17 @@ shader blends. Seven are defined: `indigo`, `teal`, `moss`, `plum`, `rust`,
    pairing in the components block is checked for contrast by
    `node design/build.mjs`.
 2. **Type and rarity colors are for shapes, not small text.** They color
-   icons, chips, trim, pips, bars and `display`-size numbers. The name beside
+   icons, chips, frames, bars and `display`-size numbers. The name beside
    them is written in the normal text color. Red and pink are the reason:
    `damage.base`, `type.exploit` and `type.credential` reach 3:1 against
    `ink`, which is enough for a shape or a big number, but not the 4.5:1 that
    body text needs. For body-size red text use `damage.light`.
-3. **Never color alone.** Rarity also has pips. Damage types also have an
-   icon. Weak and resisted hits also have a label and a size. Some hues are
+3. **Never color alone.** Rarity also has its name. Damage types also have
+   their name on the chip (an icon later). Weak and resisted hits also have a label and a size. Some hues are
    shared between rarity, type and stat roles, so the second signal is not
    optional.
-4. **Each color system has one home.** Rarity colors appear on card trim,
-   pips, crate glow and the reveal flash. Type colors appear on the type badge
+4. **Each color system has one home.** Rarity colors appear on card frames,
+   rarity names, odds rows and the reveal flash. Type colors appear on the type badge
    and on damage numbers. Stat colors appear on the HUD and in rules text.
 5. **Saturation is a budget.** Surfaces are muted so the few saturated things
    on screen are the things that matter.
@@ -586,6 +596,10 @@ Two typefaces, both pixel fonts, both in `design/fonts/` with their licenses.
   leave.
 - **Shadowed text.** Text on a field or over art gets a 1 dp `ink` drop
   shadow, straight down. Text inside a panel or a well gets none.
+- **Cards and the shop use a third face** (D-23): the 5×7 pixel font built
+  into `src/cards/pixel-font.ts`, capitals only. Its sizes are 1× (7 dp tall)
+  on a card face and 2× (14 dp tall) for everything in the shop. Departure
+  Mono and Jersey 15 are not used there yet.
 - Letter spacing is whole pixels only. No italics, no faux bold, no
   underline. Emphasis is color, size or caps.
 
@@ -603,7 +617,7 @@ of shrinking.
 - **Spacing** is in steps of 4: `xs` 2, `sm` 4, `md` 8, `lg` 16, `xl` 24.
   Screen edge margin is 8.
 - **Sprite sizes:** icon 12, large icon 24, crate 48, enemy 48, elite 64,
-  boss 128, card 72×100.
+  boss 128, card 100×124, mini card 28×38, card character 40×33.
 - **Layers,** back to front: field, field effects, enemies, table, hand, HUD,
   dragged card, tooltip, modal, banner, post-processing. The values are in
   `gauntlet.layer`. Nothing invents its own layer number.
@@ -619,19 +633,22 @@ ruling.
 | track   |  TABLE              cards in play, damage    |
 | Cover   |                     numbers, combo banner    |
 | Bandw.  +----------------------------------------------+
-| Cookies |  HAND               up to 6 cards at 72 wide |
+| Cookies |  HAND               up to 4 cards at 100 wide|
 +---------+----------------------------------------------+
   0     144                                            640
 ```
 
 The rail holds everything about the run. The table holds everything about
-this turn. Six cards with 8 dp gaps are 472 wide and fit the 496 dp table
-area. More than six overlap; they never shrink.
+this turn. Cards are 100 wide (D-16), so four cards with 8 dp gaps are 424
+wide and fit the 496 dp table area. More than four overlap; they never
+shrink. The hand size is Cameron (lead)'s call (O-12).
 
 **Room display.** `src/shop/shop.json` describes a banner shown to the whole
 room on a projector. Anything meant for a shared screen uses `display-lg`,
 stays on screen for at least 3 seconds and sits on a solid `ink` band, so it
-reads from the back of a room.
+reads from the back of a room. The shop's banner as built is a little
+different: the card font at 2× on a band in the pull's rarity color, and it
+stays until the player clicks.
 
 ## Elevation & Depth
 
@@ -771,11 +788,14 @@ Colors, sizes and type for each component are in the block at the top.
 - **Type badge.** A 12 dp `ink` icon on a chip of its type color. The
   damage number beside it is written in the normal text color of whatever
   it sits on.
-- **Rarity pips.** One to six 3 dp squares in the rarity color, bottom right
-  of a card and beside every rarity name in a list.
+- **Rarity label.** The rarity's name in its light color: on the bottom bar
+  of a card, and beside a 10 dp square of the rarity color in an odds list.
+  Pips are not used.
 - **Banner.** A full-width `ink` band across the table with `display` or
   `display-lg` text. Used for combo names, turn changes, phase changes and
   the room display. One banner at a time.
+- **In the shop** these are drawn differently for now. See
+  [Shop & Economy](#shop--economy).
 - **Focus ring.** 1 dp `text-strong` outside a 1 dp `ink` line, so it shows
   on any background. Everything clickable can take focus.
 
@@ -800,6 +820,9 @@ Colors, sizes and type for each component are in the block at the top.
 - **Files:** PNG, sprite sheets in a single row, frame size in the name.
   Lowercase kebab-case: `card-fancy-bear.png`, `enemy-waf-idle-48x48.png`.
   Keep the editor source file (`.aseprite` or similar) beside the export.
+- **Drawn in code.** Card characters (`src/cards/sprites.ts`) and crates
+  (`src/shop/crate-art.ts`) are built from shaded shapes in code (D-24), so
+  they have no PNG or editor file. The rules above still apply to them.
 - **Where they live:** beside the code that owns them, in an `assets/`
   folder inside the owner's area (`src/cards/assets/`, `src/boss/assets/`).
   Shared UI pieces live in `src/ui/assets/`.
@@ -813,7 +836,8 @@ Owner: Cameron (aqua). The face layout below is set (D-16). The renderer is
 `src/cards/card-art.ts`; `npm run dev` then `/src/cards/preview.html` shows
 every card, and `docs/design/cards.png` is a still of it.
 
-A card is 100×124. Inside the 3 dp rarity frame:
+A card is 100×124. Its border is 4 dp: a 1 dp outline, a 2 dp rarity frame
+and a 1 dp outline. Inside it:
 
 ```
 +--------------------------------------+
@@ -841,7 +865,7 @@ A card is 100×124. Inside the 3 dp rarity frame:
 - **Type on cards** is the built-in 5×7 pixel font in
   `src/cards/pixel-font.ts`, drawn at whole-pixel positions (D-23). Cards do
   not use Departure Mono or Jersey 15.
-- **Frame:** rarity is the 3 dp frame with a lit top-left edge and a shaded
+- **Frame:** rarity is the 2 dp frame with a lit top-left edge and a shaded
   bottom-right edge, plus the rarity name on the bottom bar. Zero-Day frames
   are animated.
 - **Art window:** one character on a neon perspective grid tinted with the
@@ -862,8 +886,13 @@ A card is 100×124. Inside the 3 dp rarity frame:
 - **Mini card** (28×38) is used on the crate reel and anywhere a full card
   does not fit. It shows the frame, the character at half size and the
   damage. It carries no other text.
+- **Reading size.** A card face at 1× has 7 dp letters, below the 11 dp
+  minimum for body text. Wherever a card must be read it is shown at 2×
+  (the shop) or in the inspect view.
+- **Speed.** `src/cards/card-cache.ts` renders each card once to a bitmap
+  and reuses it. Foil cards are drawn live because their shine moves.
 - **Card back:** one design for the whole game: `ink` with the Gauntlet mark
-  in `line`.
+  in `line`. It is not drawn yet.
 
 ## Combat
 
@@ -892,47 +921,80 @@ it works.
 
 ## Shop & Economy
 
-Owner: Cameron (aqua).
+Owner: Cameron (aqua). This describes the shop as built in `src/shop/`. Try
+it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
+`src/shop/shop.json` and `src/economy/economy.json`; the rules are in
+`src/shop/shop-logic.ts`, apart from the drawing code.
 
-- **Cookies** are always `currency` gold, always with the Cookie icon, and
-  always counted up or down, never swapped in one frame.
-- **The shop field is `pine`.** This is where the holiday skin lives.
-- **The shop opens after every level and has two halves.** The market is a
-  shelf of three face-up cards with `price-tag`s: what you see is what you
-  buy. Crates are the gamble. Persistent and Zero-Day cards are never on the
-  shelf; they come only from crates. Numbers are in `src/shop/shop.json`.
-- **Crates** are 48 dp sprites that get visibly richer by tier. The Stocking
-  Stuffer is a Christmas stocking stuffed with a candy cane and a present.
-  The Holiday Haul is a ribboned gift box. The Krampus Crate is a horned
-  monster chest with angry eyes, teeth and a tongue. The fourth and rarest,
-  the Nightmare Eclipse, has no holiday dressing: it is a bomb-headed figure
-  with a lit fuse, a pull-pin choker and a dynamite belt, in front of an
-  eclipse ring. It is fan art of Reze's bomb form from Chainsaw Man (Tatsuki
-  Fujimoto), drawn by us at Cameron (aqua)'s request. A crate's
-  tooltip is its odds table, one row per rarity, in rarity order, with pips.
+- **Everything is double size.** All shop text is the card font at 2× and
+  all cards, mini cards and crates are drawn at 2×, so the shop reads from
+  across a room. Nothing in the shop mixes 1× and 2× art.
+- **Field.** A flat `night` field from the card palette. `pine` is not used.
+- **Cookies** are gold with the Cookie icon, top right, and always count up
+  or down, never swapped in one frame.
+- **Three tabs** under the top bar: Market, Crates, My Cards. The shop opens
+  after every level.
+- **Market.** A shelf of three face-up cards. Under each is a gold BUY
+  button with its price and the Cookie icon. REROLL replaces the shelf.
+  Persistent and Zero-Day cards are never on the shelf; they come only from
+  crates.
+- **Crates.** Four 48 dp sprites that get visibly richer by tier. The
+  Stocking Stuffer is a red Christmas stocking stuffed with a candy cane and
+  a present. The Holiday Haul is a green gift box with a red ribbon. The
+  Krampus Crate is a horned monster chest with angry eyes, teeth and a
+  tongue. The fourth and rarest, the Nightmare Eclipse, has no holiday
+  dressing: it is a bomb-headed figure with a lit fuse, a pull-pin choker and
+  a dynamite belt, in front of an eclipse ring. It is fan art of Reze's bomb
+  form from Chainsaw Man (Tatsuki Fujimoto), drawn by us at Cameron (aqua)'s
+  request. Each crate shows its name, its chance of a crate-only card
+  ("RARE 15%") and a gold OPEN button with its price.
+- **Odds.** Pointing at a crate fills the panel below with its odds table:
+  one row per rarity, in rarity order, each with a square of the rarity
+  color, the rarity's name and its percentage, then the pity timer.
+- **My Cards.** Every card owned, rarest first, as 2× mini cards, 30 to a
+  page. Duplicates show a count or stars under the card.
+- **Inspect.** Clicking any card opens a full-screen view: the card at 2×
+  on the left; its name, also-known-as, rarity, family, type, cost, damage,
+  ability text and flavor on the right. From the market it has a BUY button.
+  A click closes it. This stands in for the tooltip in the shop.
+- **Buttons** are 20 dp tall with a 2 dp lip. A button that spends Cookies
+  is gold; any other is cyan. One the player cannot afford is `navy` with
+  muted text, and clicking it says how many Cookies are missing.
 - **The reveal** runs in this order and can be skipped at any point:
-  1. The crate shakes and opens (`pop`).
-  2. The reel scrolls and slows for 1800 ms.
-  3. It stops. The card pops to 1.15.
-  4. One flash in the rarity color, inside the flash limits.
-  5. Persistent and Zero-Day add a large shake and a gold burst, then the
-     room banner.
+  1. The crate shakes for 400 ms.
+  2. The reel of mini cards scrolls and slows for 1800 ms. Every card on it
+     is rolled at the crate's real odds.
+  3. It stops. The card pops from 1.15 to its 2× size over 200 ms.
+  4. One flash in the rarity color: 40% opacity, 120 ms.
+  5. Persistent and Zero-Day add a large shake (4 dp, 400 ms), a burst in
+     the rarity color, and the room banner.
   6. **The jackpot.** A festive foil Zero-Day is the rarest pull in the game
      and gets its own sequence: a 700 ms hold on a blank card ("NO WAY..."),
      then one flash, a long large shake, the card slamming in, spinning rays,
      fireworks, confetti, a cycling holographic border, a bouncing "JACKPOT!"
      and a bonus of Cookies that counts up. It still obeys the flash limits:
      the excitement comes from motion and color that build, never from
-     strobing. Reduced motion keeps the rays, border and text and drops the
-     rest.
+     strobing.
 - **Reveal intensity follows rarity,** using the juice stack: Commodity is
   routine, Zero-Day is peak. A common pull must feel fast.
-- **Duplicates and shards** show the card's star filling in, not a separate
-  popup.
+- **Duplicates and shards.** The reveal says "DUPLICATE: +1 SHARD" or
+  "DUPLICATE: STAR LEVEL 2!", and the card shows its stars.
+- **Motion.** Movement is at the screen's real resolution (pillar 4): the
+  reel, the crate bob and the confetti glide; art stays on the pixel grid.
+  Hovering a market card lifts it 2 dp. Reduced motion turns off shake, bob,
+  fireworks and confetti.
+- **Not built yet:** sound, keyboard control and focus rings, the game-speed
+  multiplier, hover tilt and idle bob on cards, the CRT pass, and
+  `price-tag` and tooltip components (the shop uses buttons and the inspect
+  view instead).
 
 ## Levels
 
 Owner: Tony.
+
+The run is now 4 rounds of 5 levels, with a boss as the fifth level of each
+round (`src/economy/economy.json`). The rules below were written for four
+levels and one boss and need Tony's update (O-11).
 
 - **Each level has one field.** The four levels take four of `indigo`,
   `teal`, `moss`, `plum` and `rust`. The field is the level's identity, so
@@ -1045,12 +1107,16 @@ wait for them.
 | D-16 | Card is 100×124: character, three numbers and five labels on its face, as drawn in [Cards](#cards) | Cameron (aqua) | Set |
 | D-17 | Rarity colors come from the card palette; rarity follows real-world rarity | Cameron (aqua) | Set |
 | D-18 | Damage type colors from the card palette; icon ideas | Cameron (aqua) | Set |
-| D-19 | Crate reveal order and intensity by rarity | Cameron (aqua) | Proposed |
+| D-19 | Crate reveal order and intensity by rarity, as built in [Shop & Economy](#shop--economy) | Cameron (aqua) | Set |
 | D-20 | One field per level; `wine` reserved for the boss | Tony | Proposed |
 | D-21 | Enemy and boss sprite sizes and required states | Tony | Proposed |
-| D-22 | The game's palette is the Cyber Punk swatch set (`gauntlet-cyber.hex`). Cards use it now; other areas move to it under O-10. Amends D-03 | Cameron (aqua) | Set for cards, proposed elsewhere |
-| D-23 | Cards use the built-in 5×7 pixel font. Amends D-06 for cards only | Cameron (aqua) | Set |
-| D-24 | Every card has its own character, drawn from shaded shapes in code | Cameron (aqua) | Set |
+| D-22 | The game's palette is the Cyber Punk swatch set plus neon accents and greys, 49 colors (`gauntlet-cyber.hex`). Cards and the shop use it now; other areas move to it under O-10. Amends D-03 | Cameron (aqua) | Set for cards and shop, proposed elsewhere |
+| D-23 | Cards and the shop use the built-in 5×7 pixel font, 1× on a card and 2× in the shop. Amends D-06 for those two | Cameron (aqua) | Set |
+| D-24 | Every card has its own character, drawn from shaded shapes in code. Crates are drawn the same way | Cameron (aqua) | Set |
+| D-25 | The shop is three tabs (Market, Crates, My Cards) with everything at 2×, and an inspect view in place of tooltips | Cameron (aqua) | Set |
+| D-26 | Persistent and Zero-Day cards are crate-only; the reel is honest; a foil Zero-Day is the jackpot | Cameron (aqua) | Set |
+| D-27 | Rarity's second signal is its name, not pips. Damage types show their name until icons are drawn | Cameron (aqua) | Set |
+| D-28 | Cookies and buy buttons are the card palette's gold; the `currency` token holds that value | Cameron (aqua) | Set |
 
 ## Open Decisions
 
@@ -1065,7 +1131,9 @@ These are not decided. Nobody should build on a guess.
 | O-7 | Should the canvas mirror key events as text for screen readers? | Cameron (lead) |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-9 | Is the room display a separate screen or part of each player's view? | Tony |
-| O-10 | Surfaces, stat roles (damage, health, shield, energy, currency, status, warning) and the seven fields still use Resurrect 64. Which Cyber Punk palette colors replace them? The palette has no red, green or gold. | Tony, Cameron (lead) |
+| O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
+| O-11 | The run is 4 rounds of 5 levels with a boss ending each round. Levels, the level track, fields and Bosses still describe four levels and one boss. | Tony |
+| O-12 | Cards are 100 wide, so four fit the hand area without overlap, not six. What is the hand size, and does combat show cards at 1× or 2×? | Cameron (lead) |
 
 Answered: O-2. The reel is honest: every card on it is rolled at the crate's
 real odds, with no staged near-misses (`src/shop/shop-logic.ts`).

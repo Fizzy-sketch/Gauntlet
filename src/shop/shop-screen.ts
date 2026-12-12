@@ -187,7 +187,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
     text(`LEVEL ${level} CLEARED`, 70, 6, P.steel);
     const amount = `${shown}`;
     const left = W - 10 - width(amount);
-    text(amount, left, 6, P.mist);
+    text(amount, left, 6, P.gold);
     drawSprite(ctx, COOKIE, left - 22, 5, BIG);
   }
 

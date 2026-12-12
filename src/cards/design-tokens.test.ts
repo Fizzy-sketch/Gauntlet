@@ -17,6 +17,14 @@ describe('design tokens', () => {
     for (const [type, c] of Object.entries(TYPE_COLORS)) expect(c.fill, type).toBe(want[type]);
   });
 
+  it('uses the same Cookie gold as DESIGN.md', () => {
+    expect([P.amber, P.gold, P.lemon]).toEqual([
+      tokens.colors.currency.deep,
+      tokens.colors.currency.base,
+      tokens.colors.currency.light,
+    ]);
+  });
+
   it('uses the card size from DESIGN.md', () => {
     expect([CARD_W, CARD_H]).toEqual([tokens.card.width, tokens.card.height]);
   });
