@@ -80,7 +80,7 @@ owner.
 | --- | --- | --- |
 | World map: the picture, the path, the 21 stops, the hidden boss | Real. The picture is the sketch until each biome is redrawn, and the map says "ROUGH SKETCH" | Tony |
 | Bars and button on the world map | Stand-in, made from the shared UI pieces | Cameron (lead) |
-| A fight | Stand-in: a screen with "Win the fight" and "Back to the map" | Cameron (lead) |
+| A fight | The rules are real ([COMBAT.md](COMBAT.md)). The screen is primitive, with stand-in enemies and plain card faces, and shows on `/src/ui/preview.html` only. The run still uses the stand-in screen with "Win the fight" and "Back to the map" | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |
 | Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |
 | Shop after a fight | Not connected. The shop has its own page | Cameron (aqua) |
@@ -95,7 +95,7 @@ address.
 | --- | --- | --- |
 | `/src/cards/preview.html` | All cards | Cameron (aqua) |
 | `/src/shop/preview.html` | The shop | Cameron (aqua) |
-| `/src/ui/preview.html` | The UI shell and the combat layout | Cameron (lead) |
+| `/src/ui/preview.html` | A playable fight on the UI shell. Add `?enemy=stand-in-waf` for the second stand-in enemy, or `?view=layout` for the combat layout alone | Cameron (lead) |
 | `/src/levels/preview.html` | The levels workbench: the art assets and their checks. See [LEVEL_ART.md](LEVEL_ART.md) | Tony |
 
 A preview does not show how your part fits the other parts. To see that, put
