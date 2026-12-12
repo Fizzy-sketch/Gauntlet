@@ -87,25 +87,33 @@ function krampusCrate(): Sprite {
   return p.done();
 }
 
+// Fan art of Reze's bomb form from Chainsaw Man (Tatsuki Fujimoto), asked for by Cameron (aqua).
 function nightmareEclipse(): Sprite {
   const p = new Pen(SIZE, SIZE);
-  box(p, P.deep, P.dusk, P.night);
-  p.box(4, 19, 40, 3, P.void);
-  p.box(21, 9, 6, 5, P.slate);
-  p.ell(24, 30, 8, 8, flat(P.void));
+  const dark = tone(P.indigo, P.navy, P.deep);
+  p.ring(24, 20, 19, 19, P.grape);
+  p.ring(24, 20, 18, 18, P.magenta);
+  p.ring(24, 20, 17, 17, P.pink);
+  p.ell(24, 45, 15, 10, dark);
+  for (let x = 12; x <= 33; x += 5) {
+    p.box(x, 39, 4, 9, P.magenta);
+    p.box(x, 39, 1, 9, P.pink);
+    p.box(x + 1, 36, 1, 3, P.mist);
+  }
+  p.box(21, 28, 6, 4, P.lilac);
+  p.box(20, 30, 8, 2, P.void);
+  p.ell(24, 18, 11, 10, dark);
+  p.ell(19, 12, 3, 2, flat(P.iris));
+  p.box(17, 21, 14, 3, P.void);
+  for (let x = 18; x < 30; x += 3) p.box(x, 21, 2, 3, P.mist);
+  p.box(22, 6, 4, 3, P.slate);
   p.outline(P.plum);
-  p.ring(24, 30, 9, 9, P.pink);
-  p.ring(24, 30, 10, 10, P.magenta);
-  p.ring(24, 30, 11, 11, P.grape);
-  p.box(31, 23, 2, 2, P.mist);
-  p.line(26, 9, 30, 5, P.lilac);
-  p.line(30, 5, 35, 4, P.lilac);
-  p.rows(34, 0, ['.p.p.', '..w..', 'pwwwp', '..w..', '.p.p.']);
-  p.box(8, 20, 5, 1, P.cyan);
-  p.ring(9, 26, 3, 3, P.cyan);
-  p.box(9, 21, 1, 3, P.cyan);
-  p.set(14, 6, P.lilac);
-  p.set(42, 9, P.pink);
+  p.line(25, 6, 29, 3, P.lilac);
+  p.rows(28, 0, ['.p.p.', '..w..', 'pwwwp', '..w..', '.p.p.']);
+  p.box(24, 32, 1, 2, P.cyan);
+  p.ring(24, 36, 2, 2, P.cyan);
+  p.set(6, 40, P.pink);
+  p.set(42, 38, P.mist);
   return p.done();
 }
 
