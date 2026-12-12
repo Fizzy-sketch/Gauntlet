@@ -622,8 +622,7 @@ of shrinking.
   dragged card, tooltip, modal, banner, post-processing. The values are in
   `gauntlet.layer`. Nothing invents its own layer number.
 
-**Default combat screen.** This is a starting point for Cameron (lead), not a
-ruling.
+**Default combat screen.** Set by Cameron (lead) (D-13).
 
 ```
 +---------+----------------------------------------------+
@@ -778,8 +777,14 @@ Colors, sizes and type for each component are in the block at the top.
   with `line` text and no lip.
 - **Tooltip.** An `ink` box, 208 dp wide, with a 1 dp `line` border. It
   appears 150 ms after hover or keyboard focus, beside the thing it explains
-  and never on top of it. Order inside: name, a row of tags (rarity, type,
-  family, specialty), rules text, then flavor in `text-muted`.
+  and never on top of it. A tooltip is for small HUD items only. It is never
+  the only way to reach information, because a touch screen has no hover.
+- **Details panel.** How a card is read in combat (D-29). Selecting a card
+  by click, tap or keyboard lifts it and opens an `ink` panel beside the
+  table. Order inside: the card at 2×, name, also-known-as, a row of tags
+  (rarity, type, family, specialty), rules text, flavor in `text-muted`, then
+  the Play button with its Bandwidth cost. The enemy stays visible while the
+  panel is open. Selecting the card again, or anything else, closes it.
 - **Price tag.** A `currency` tab with `ink` text and the Cookie icon,
   attached to the top edge of what it prices. If the player cannot afford
   it, the tag turns `surface-raised` with `damage.light` text.
@@ -902,7 +907,8 @@ it works.
 - **Intent is always visible.** Whatever an enemy will do next is shown
   before it happens, as a `warning` icon and a number above the enemy.
 - **Weak and resisted types** sit under each enemy as type badges with an
-  up or down chevron. Unknown ones show `?` until revealed.
+  up or down chevron. Every badge starts as `?` (D-30). A badge turns over
+  the first time that damage type hits the enemy, or when a card reveals it.
 - **Damage numbers** are `display` size in the damage type's color, with a
   1 dp `ink` outline all the way round so they read on any field. A
   weak-spot hit is drawn at double size with a "WEAK" label. A resisted hit
@@ -918,6 +924,19 @@ it works.
   that fly to the counter on the rail.
 - **Whose turn it is** is never in doubt: a banner on the change, and the
   hand dims while the enemy acts.
+- **Reading a card** uses the details panel in [Components](#components)
+  (D-29). Nothing in combat depends on hover.
+- **Landscape first** (D-31). Combat has one landscape layout for laptops,
+  tablets and phones. A phone held upright shows a "turn your phone" card.
+  An upright phone layout may follow later, so screens are built from
+  regions (rail, enemies, table, hand) that can be placed again, not from
+  fixed coordinates spread through the code.
+- **Touch** (D-32). Every action works by touch as well as mouse and
+  keyboard. A touch target is at least 24 dp.
+- **Event log for screen readers** (D-33). A hidden live text region repeats
+  each turn change, card played, hit and result as a short sentence
+  ("FANCY BEAR hits WAF for 22, weak"). Combat sends every event through one
+  place, so the log and the animations read the same list.
 
 ## Shop & Economy
 
@@ -1100,10 +1119,10 @@ wait for them.
 | D-09 | Attackers are animals, defenses are architecture | Tony | Proposed |
 | D-10 | Holiday content is a skin limited to shop, crates, foil and boss | Tony | Proposed |
 | D-11 | Values come from the token block; generated files are never edited by hand | Tony | Proposed |
-| D-12 | Stat role colors and their mapping to Cover, Bandwidth, Cookies, shields | Cameron (lead) | Proposed |
-| D-13 | Default combat screen: 144 dp rail, enemies, table, hand | Cameron (lead) | Proposed |
+| D-12 | Stat role colors and their mapping to Cover, Bandwidth, Cookies, shields | Cameron (lead) | Set for the mapping; the hex values wait on O-10 |
+| D-13 | Default combat screen: 144 dp rail, enemies, table, hand | Cameron (lead) | Set |
 | D-14 | Combat readability rules in [Combat](#combat) | Cameron (lead) | Proposed |
-| D-15 | Shared UI components as listed in [Components](#components) | Cameron (lead) | Proposed |
+| D-15 | Shared UI components as listed in [Components](#components) | Cameron (lead) | Set |
 | D-16 | Card is 100×124: character, three numbers and five labels on its face, as drawn in [Cards](#cards) | Cameron (aqua) | Set |
 | D-17 | Rarity colors come from the card palette; rarity follows real-world rarity | Cameron (aqua) | Set |
 | D-18 | Damage type colors from the card palette; icon ideas | Cameron (aqua) | Set |
@@ -1117,6 +1136,11 @@ wait for them.
 | D-26 | Persistent and Zero-Day cards are crate-only; the reel is honest; a foil Zero-Day is the jackpot | Cameron (aqua) | Set |
 | D-27 | Rarity's second signal is its name, not pips. Damage types show their name until icons are drawn | Cameron (aqua) | Set |
 | D-28 | Cookies and buy buttons are the card palette's gold; the `currency` token holds that value | Cameron (aqua) | Set |
+| D-29 | In combat a selected card opens a details panel beside the table, with the Play button in it. Tooltips are for small HUD items only | Cameron (lead) | Set |
+| D-30 | An enemy's weak and resisted badges start hidden and turn over when found. Answers O-4 | Cameron (lead) | Set; Tony to confirm for levels and bosses |
+| D-31 | One landscape layout for every device first; an upright phone layout may follow | Cameron (lead) | Set |
+| D-32 | Touch input is supported; targets are at least 24 dp. Answers O-6 | Cameron (lead) | Set |
+| D-33 | A hidden live text region mirrors combat events for screen readers. Answers O-7 | Cameron (lead) | Set |
 
 ## Open Decisions
 
@@ -1125,15 +1149,20 @@ These are not decided. Nobody should build on a guess.
 | # | Question | Decides |
 | --- | --- | --- |
 | O-3 | Which field does each of the four levels get? | Tony |
-| O-4 | Does an enemy's weak and resisted list start hidden or shown? | Cameron (lead), Tony |
 | O-5 | Rendering: plain canvas, WebGL, or a library? The CRT pass and the field shader need WebGL or an equivalent. | Cameron (lead) |
-| O-6 | Is there touch input? If so, targets need to be at least 24 dp. | Cameron (lead) |
-| O-7 | Should the canvas mirror key events as text for screen readers? | Cameron (lead) |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-9 | Is the room display a separate screen or part of each player's view? | Tony |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
 | O-11 | The run is 4 rounds of 5 levels with a boss ending each round. Levels, the level track, fields and Bosses still describe four levels and one boss. | Tony |
 | O-12 | Cards are 100 wide, so four fit the hand area without overlap, not six. What is the hand size, and does combat show cards at 1× or 2×? | Cameron (lead) |
+| O-13 | Small windows. The game must run on every device from a phone to a desktop, but D-04 refuses to run below scale 2 (1280×720), and a 1366×768 laptop has about 650 px of height inside the browser. Cameron (lead) proposes: draw the frame at the next whole-number scale up, then shrink it smoothly to fit the window, with no minimum scale. This would amend D-04, `gauntlet.grid.min-scale` and the minimum size rule in Accessibility. | Tony |
+
+Answered: O-4 by D-30, O-6 by D-32, O-7 by D-33.
+
+Input on O-9 from Cameron (lead): each player runs a separate session on a
+static site, so there is no shared screen today and a "room" banner shows on
+that player's screen only. Linking sessions to project a leaderboard or
+progress view is an idea for later, not planned work.
 
 Answered: O-2. The reel is honest: every card on it is rolled at the crate's
 real odds, with no staged near-misses (`src/shop/shop-logic.ts`).
