@@ -135,27 +135,50 @@ views for that.
 
 ## Work on an asset in Aseprite
 
-Note: These steps use the menu names of Aseprite 1.3. They were not tested on
-the machine where this file was written.
+These steps were tested with Aseprite 1.3.18. Run the commands from the root
+of the repo.
 
-1. Load the palette. In the palette menu above the color bar, choose "Load
-   Palette" and open `design/palette/gauntlet-64.gpl`.
-2. Open a sheet as frames. Choose File > Import > Import Sprite Sheet. Select
-   the PNG. Set the type to "Horizontal Strip" and the size to the frame size
-   in the file name.
-3. Set the time of each frame to 125 ms for 8 frames a second. If a frame has
-   a hold of 3 in the manifest, set that frame to 375 ms.
-4. Draw. Keep the pencil at 1 pixel. Do not use tools that make soft edges.
-5. Save the Aseprite file beside the PNG with the same name:
-   `marsh-flare-burn-24x28.aseprite`.
-6. Export the sheet. Choose File > Export > Export Sprite Sheet. Set the
-   sheet type to "Horizontal Strip", with no borders and no padding. Write it
-   over the PNG.
-7. Look at the workbench.
+1. Make an Aseprite file from the sheet:
 
-If Aseprite adds a color that is not in the palette, the check line shows the
-color. Change the sprite to indexed color mode with the Gauntlet palette to
-prevent this.
+   ```bash
+   aseprite -b --script-param sheet=src/levels/assets/marsh/marsh-flare-burn-16x30.png \
+     --script src/levels/assets/tools/sheet-to-aseprite.lua
+   ```
+
+   The command writes `marsh-flare-burn-16x30.aseprite` beside the PNG. The
+   file has one frame for each frame of the sheet, the time of each frame
+   from the manifest (`fps` and `holds`), and the Gauntlet palette.
+2. Open the Aseprite file and draw. Keep the pencil at 1 pixel. Use only the
+   colors of the palette. Do not use tools that make soft edges.
+3. Write the sheet again:
+
+   ```bash
+   aseprite -b src/levels/assets/marsh/marsh-flare-burn-16x30.aseprite \
+     --sheet src/levels/assets/marsh/marsh-flare-burn-16x30.png --sheet-type horizontal
+   ```
+
+   The command prints some JSON. You can ignore it.
+4. Look at the workbench. The page loads again by itself. Read the check
+   line.
+5. If you changed the number of frames or the time of a frame, change
+   `frames` and `holds` in `manifest.json`. If you changed the size of a
+   frame, change `frameW` and `frameH`, and give the two files a new name
+   with the new size.
+6. Commit the PNG and the Aseprite file together.
+
+You can do steps 1 and 3 in the Aseprite window:
+
+- To load the palette, open the palette menu above the color bar, choose
+  "Load Palette" and open `design/palette/gauntlet-64.gpl`.
+- To open a sheet as frames, choose File > Import > Import Sprite Sheet. Set
+  the type to "Horizontal Strip" and the size to the frame size in the file
+  name. Then set the time of each frame: 125 ms is 8 frames a second, and a
+  hold of 3 is 375 ms.
+- To write the sheet, choose File > Export > Export Sprite Sheet. Set the
+  sheet type to "Horizontal Strip", with no borders and no padding.
+
+Keep the sprite in RGB color mode. In indexed mode, Aseprite makes the first
+color of the palette clear, and that color is the outline color.
 
 ## Show a screen of the levels area
 
