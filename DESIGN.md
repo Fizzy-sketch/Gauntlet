@@ -831,7 +831,7 @@ A card is 100×124. Inside the 3 dp rarity frame:
   specialty, and the ability's name. The ability's rules text, also-known-as
   and flavor live in the tooltip. Rules text never goes on the face.
 - **Name:** two lines of up to nine characters, centred between the gems.
-  Adversary names break between the two words. All 26 current names fit. A
+  Adversary names break between the two words. All 36 current names fit. A
   new card name must fit too.
 - **Type on cards** is the built-in 5×7 pixel font in
   `src/cards/pixel-font.ts`, drawn at whole-pixel positions (D-23). Cards do

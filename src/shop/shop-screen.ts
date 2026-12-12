@@ -37,6 +37,7 @@ const H = 360;
 // All shop text and cards are drawn at double size so they read from across a room.
 const BIG = 2;
 const LINE = 16;
+const PAGE_SIZE = 30;
 const SHAKE_MS = 400;
 const REEL_MS = 1800;
 const POP_MS = 200;
@@ -105,6 +106,7 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   let reveal: { result: CrateResult; start: number } | null = null;
   let inspect: { card: Card; slot?: number } | null = null;
   let level = 1;
+  let page = 0;
   let now = 0;
 
   const rect = (x: number, y: number, w: number, h: number, c: string) => {
@@ -302,7 +304,9 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
       centered('BUY ONE IN THE MARKET OR OPEN A CRATE', W / 2, 176, P.steel);
       return;
     }
-    owned.forEach((card, i) => {
+    const pages = Math.ceil(owned.length / PAGE_SIZE);
+    page = Math.min(page, pages - 1);
+    owned.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).forEach((card, i) => {
       const x = 12 + (i % 10) * 62;
       const y = 62 + Math.floor(i / 10) * 98;
       const have = state.owned[card.id];
@@ -321,7 +325,12 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
         },
       });
     });
-    text(`${owned.length} OF ${ALL_CARDS.length} FOUND. CLICK A CARD TO READ IT`, 12, 342, P.steel);
+    text(`${owned.length} OF ${ALL_CARDS.length} FOUND. CLICK ONE TO READ IT`, 12, 342, P.steel);
+    if (pages > 1) {
+      button(458, 337, 172, `PAGE ${page + 1} OF ${pages}`, true, () => {
+        page = (page + 1) % pages;
+      });
+    }
   }
 
   function drawInspect(): void {

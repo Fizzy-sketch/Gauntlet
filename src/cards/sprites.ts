@@ -126,6 +126,13 @@ const HORN = ['m....', 'mm..w', 'mmmmw', 'mmmmw', 'mm..w', 'm....'];
 const BABY = ['l.l', '.v.', 'l.l'];
 const SKULL_MARK = ['wwwww', 'wowow', 'wwwww', '.www.', '.w.w.'];
 
+const GAMEPAD = ['.ddddddd.', 'ddwdddpdd', 'dwwwdpdpd', 'ddwdddpdd', 'dd.....dd'];
+const BANK = ['....w....', '..wwwww..', 'wwwwwwwww', '.w.w.w.w.', '.w.w.w.w.', '.w.w.w.w.', 'wwwwwwwww'];
+const MOON = ['..www.', '.ww...', 'ww....', 'ww....', 'ww....', '.ww...', '..www.'];
+const CASE = ['..ddd..', '.d...d.', 'ddddddd', 'dddwddd', 'ddddddd', 'ddddddd'];
+const NOTEPAD = ['wwwwww', 'wllllw', 'wwwwww', 'wllllw', 'wwwwww', 'wllw.w', 'wwwwww'];
+const SACK = ['..ll..', '.wwww.', 'wwwwww', 'wwcwww', 'wwwwww', '.wwww.'];
+
 // ---------- Shared body parts ----------
 function shoulders(p: Pen, t: Tone): void {
   p.ell(15.5, 34, 13, 8, t);
@@ -636,6 +643,109 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     p.box(8, 5, 2, 2, P.mist);
     p.box(8, 27, 2, 2, P.mist);
     return p.done({ x: 8, y: 6 });
+  },
+  shinyhunters: (p) => {
+    const hood = tone(P.lilac, P.lavender, P.amethyst);
+    shoulders(p, hood);
+    p.ell(15.5, 15, 9.5, 10, hood);
+    p.ell(15.5, 16, 6, 7, tone(P.deep, P.night, P.void));
+    p.box(12, 15, 2, 2, P.pink);
+    p.box(18, 15, 2, 2, P.pink);
+    p.rows(32, 22, SACK);
+    p.rows(33, 9, STAR);
+    p.rows(36, 15, STAR);
+    p.outline();
+    p.set(7, 6, P.mist);
+    p.set(25, 9, P.mist);
+    return p.done({ x: 8, y: 3 });
+  },
+  'prophet-spider': (p) => {
+    spider(p, tone(P.steel, P.denim, P.sapphire), tone(P.denim, P.royal, P.navy), P.steel, P.cyan);
+    p.box(31, 27, 8, 2, P.amethyst);
+    p.ell(35, 21, 4.5, 4.5, tone(P.ice, P.cyan, P.azure));
+    p.outline();
+    p.set(33, 19, P.mist);
+    p.set(36, 22, P.pink);
+    return p.done({ x: 8, y: 3 });
+  },
+  'gekko-jackal': (p) => {
+    shoulders(p, tone(P.iris, P.navy, P.deep));
+    jackal(p, tone(P.aqua, P.turquoise, P.azure));
+    p.box(9, 12, 14, 1, P.void);
+    p.rows(30, 18, GAMEPAD);
+    p.outline();
+    p.line(31, 12, 37, 16, P.pink);
+    p.line(37, 12, 31, 16, P.pink);
+    return p.done();
+  },
+  'lunar-spider': (p) => {
+    spider(p, tone(P.lilac, P.periwinkle, P.iris), tone(P.periwinkle, P.iris, P.indigo), P.lilac, P.mist);
+    p.rows(33, 7, MOON);
+    p.outline();
+    p.set(31, 18, P.mist);
+    p.set(37, 20, P.lilac);
+    p.set(34, 25, P.mist);
+    return p.done({ x: 8, y: 3 });
+  },
+  'indrik-spider': (p) => {
+    spider(p, tone(P.orchid, P.mauve, P.grape), tone(P.mauve, P.grape, P.plum), P.orchid, P.cyan);
+    p.tri(14, 7, 17, 7, 15.5, -1, tone(P.mist, P.ice, P.steel));
+    p.box(15, 17, 2, 6, P.mist);
+    p.rows(32, 20, CASE);
+    p.outline();
+    return p.done({ x: 8, y: 0 });
+  },
+  'alpha-spider': (p) => {
+    const fur = tone(P.indigo, P.navy, P.deep);
+    spider(p, fur, fur, P.iris, P.cyan);
+    p.tri(10, 9, 11, 2, 14, 7, fur);
+    p.tri(21, 9, 20, 2, 17, 7, fur);
+    p.box(12, 11, 2, 2, P.cyan);
+    p.box(18, 11, 2, 2, P.cyan);
+    p.outline(P.iris);
+    p.line(8, 13, 11, 14, P.mist);
+    p.line(23, 13, 20, 14, P.mist);
+    p.rows(33, 12, BOLT);
+    return p.done({ x: 8, y: 1 });
+  },
+  'pinchy-spider': (p) => {
+    const shell = tone(P.pink, P.magenta, P.mauve);
+    spider(p, shell, tone(P.magenta, P.mauve, P.grape), P.orchid, P.void);
+    p.ell(3, 7, 3.5, 3, shell);
+    p.ell(28, 7, 3.5, 3, shell);
+    p.outline();
+    p.line(1, 6, 4, 8, P.void);
+    p.line(30, 6, 27, 8, P.void);
+    return p.done({ x: 8, y: 3 });
+  },
+  'fraternal-jackal': (p) => {
+    shoulders(p, tone(P.grape, P.plum, P.deep));
+    jackal(p, tone(P.lavender, P.violet, P.iris));
+    p.rows(30, 18, BANK);
+    p.outline();
+    p.rows(33, 7, BOLT);
+    return p.done();
+  },
+  'wicked-panda': (p) => {
+    shoulders(p, tone(P.magenta, P.mauve, P.grape));
+    panda(p);
+    p.tri(9, 6, 6, -1, 13, 5, HOT);
+    p.tri(22, 6, 25, -1, 18, 5, HOT);
+    p.box(10, 13, 4, 1, P.void);
+    p.box(18, 13, 4, 1, P.void);
+    p.rows(33, 10, COIN);
+    p.rows(32, 20, COIN);
+    p.outline();
+    return p.done({ x: 8, y: -1 });
+  },
+  'velvet-chollima': (p) => {
+    chollima(p, tone(P.lavender, P.amethyst, P.plum), tone(P.pink, P.orchid, P.mauve));
+    p.box(13, 28, 12, 2, P.mist);
+    p.rows(32, 18, NOTEPAD);
+    p.outline();
+    feathers(p);
+    p.line(37, 12, 39, 17, P.cyan);
+    return p.done({ x: 6, y: -2 });
   },
 };
 

@@ -6,7 +6,7 @@ Players attack with threat-actor cards and buy more from loot crates between lev
 
 | File | What it holds |
 |---|---|
-| `src/cards/cards.json` | All 26 cards |
+| `src/cards/cards.json` | All 36 cards |
 | `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, proposed starter deck |
 | `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per round |
 | `src/shop/shop.json` | Market shelf and prices, crates and odds, crate-only rarities, pity timer, foil and duplicate shards |
@@ -38,7 +38,7 @@ Adversary cards use CrowdStrike's naming: the animal tells you where the attacke
 | SPIDER | eCrime | **Web:** each SPIDER adds +1 damage to the next card |
 | JACKAL | Hacktivist | **Mob:** next card hits all enemies |
 
-Tools, insiders and zero-days keep plain names, because CrowdStrike only names adversary groups.
+Tools, insiders and zero-days keep plain names, because CrowdStrike only names adversary groups. ShinyHunters also keeps its common name: CrowdStrike has no public name for it, so its family is WILDCARD.
 
 ## Rarity and specialty
 Rarity follows the real world: the more skilled and the harder to find an attacker is, the rarer the card. A botnet or a rented DDoS is everywhere; a top nation-state team is almost never seen.
@@ -73,16 +73,26 @@ Rules the tests enforce: every tool is Commodity, and every BEAR, PANDA and CHOL
 | RENEGADE JACKAL | Arid Viper | Opportunistic | Swarm | Phish | 1 | 5 | Lure campaign: hits all enemies |
 | SLIPPY SPIDER | Lapsus$ | Opportunistic | Fixer | Credential | 1 | 5 | Leak channel: draw 2 |
 | Rogue Insider |  | Opportunistic | Infiltrator | Credential | 2 | 7 | Badge access: ignores resistances |
+| ShinyHunters |  | Opportunistic | Fixer | Credential | 1 | 5 | Data dump: gain 15 Cookies. Draw 1 card |
+| PROPHET SPIDER |  | Opportunistic | Fixer | Injection | 1 | 4 | Broker: your next card this turn costs 1 less |
+| GEKKO JACKAL | Lizard Squad | Opportunistic | Bruiser | Flood | 1 | 6 | Christmas raid: +3 damage against a full-HP enemy |
+| LUNAR SPIDER | IcedID | Opportunistic | Infiltrator | Stealth | 1 | 2 × 3 turns | Quiet loader: can't be blocked. Deals 2 damage each turn for 3 turns |
 | CARBON SPIDER | FIN7 | Targeted | Fixer | Phish | 2 | 8 | Cash out: +1 Bandwidth next turn |
 | WIZARD SPIDER | Conti | Targeted | Bruiser | Exploit | 2 | 8 | Double extortion: +5 if enemy below half HP |
 | PIONEER KITTEN | Fox Kitten | Targeted | Fixer | Exploit | 1 | 5 | Sell access: next SPIDER this turn costs 1 less and deals +2 |
 | GRACEFUL SPIDER | Clop | Targeted | Bruiser | Injection | 2 | 9 | Mass exploit: hits twice vs a WAF |
 | BITWISE SPIDER | LockBit | Targeted | Saboteur | Exploit | 2 | 8 | Encrypt: enemy skips next action |
 | SCATTERED SPIDER | Octo Tempest | Targeted | Infiltrator | Phish | 2 | 8 | Help-desk call: bypasses shields, +1 Bandwidth next turn |
+| INDRIK SPIDER | Evil Corp | Targeted | Bruiser | Phish | 2 | 7 | Rebrand: returns to your hand the first time it is played each fight |
+| ALPHA SPIDER | ALPHV | Targeted | Saboteur | Exploit | 2 | 8 | Triple extortion: +2 damage for each card already played this turn |
+| PINCHY SPIDER | REvil | Targeted | Swarm | Exploit | 2 | 7 | One to many: hits all enemies |
+| FRATERNAL JACKAL | Operation Ababil | Targeted | Bruiser | Flood | 2 | 5 × 2 turns | Siege: deals 5 damage this turn and 5 again next turn |
 | CHARMING KITTEN | APT35 | Advanced | Saboteur | Phish | 3 | 9 | Lure: next Credential card ×2 |
 | FAMOUS CHOLLIMA | North Korean IT workers | Advanced | Infiltrator | Phish | 3 | 5 × 3 turns | Remote hire: bypasses shields; +10 Cookies each turn |
 | OPERATOR PANDA | linked to Salt Typhoon | Advanced | Saboteur | Stealth | 3 | 10 | Log wipe: removes one enemy resistance |
 | FANCY BEAR | APT28 | Advanced | Bruiser | Phish | 3 | 11 | Spearphish: draw 1; +4 vs full-HP enemy |
+| WICKED PANDA | APT41 | Advanced | Bruiser | Injection | 3 | 10 | Double life: gain Cookies equal to half the damage dealt |
+| VELVET CHOLLIMA | Kimsuky | Advanced | Saboteur | Phish | 3 | 8 | Fake interview: reveal the enemy's weaknesses. Your next Credential card deals double damage |
 | VANGUARD PANDA | Volt Typhoon | Persistent | Infiltrator | Stealth | 3 | 6 × 3 turns | Live off the land: can't be blocked |
 | COZY BEAR | APT29 | Persistent | Infiltrator | Credential | 3 | 12 | Supply chain: all cards ignore shields this turn |
 | VOODOO BEAR | Sandworm | Persistent | Bruiser | Exploit | 3 | 16 | Wiper: destroys shield; you lose 3 Cover |
@@ -168,6 +178,18 @@ Perimeter tools being weak to Phish and Credential teaches a real lesson: firewa
 - **Names can change:** CrowdStrike and Microsoft are aligning adversary names, so re-check the CrowdStrike adversary pages before the final version.
 
 ## Sources
+- PROPHET SPIDER: https://www.crowdstrike.com/en-us/blog/prophet-spider-exploits-oracle-weblogic-to-facilitate-ransomware-activity/
+- GEKKO JACKAL (Lizard Squad): https://www.crowdstrike.com/en-us/adversaries/gekko-jackal/
+- Lizard Squad, Christmas 2014 (Krebs on Security): https://krebsonsecurity.com/2014/12/cowards-attack-sony-playstation-microsoft-xbox-networks/
+- LUNAR SPIDER (Huntress profile): https://huntress.com/threat-library/threat-actors/lunar-spider
+- INDRIK SPIDER (Evil Corp): https://www.crowdstrike.com/adversaries/indrik-spider/
+- ALPHA SPIDER (ALPHV): https://www.crowdstrike.com/blog/anatomy-of-alpha-spider-ransomware/
+- PINCHY SPIDER (REvil): https://www.crowdstrike.com/en-us/adversaries/pinchy-spider/
+- REvil and Kaseya: https://www.crowdstrike.com/en-us/blog/how-crowdstrike-stops-revil-ransomware-from-kaseya-attack/
+- FRATERNAL JACKAL: https://www.crowdstrike.com/en-us/adversaries/fraternal-jackal/
+- WICKED PANDA (APT41): https://www.crowdstrike.com/en-us/adversaries/wicked-panda/
+- VELVET CHOLLIMA (Kimsuky): https://www.crowdstrike.com/adversaries/velvet-chollima/
+- ShinyHunters, no CrowdStrike name found: https://www.crowdstrike.com/en-us/adversaries/shining-spider/ is a different group
 - CrowdStrike, naming adversaries: https://www.crowdstrike.com/en-us/blog/naming-adversaries-and-why-it-matters-to-security-teams/
 - CrowdStrike 2024 Threat Hunting Report (naming table): https://securityweek.com/wp-content/uploads/2024/08/CrowdStrike-2024-Threat-Hunting-Report-.pdf
 - OPERATOR PANDA: https://www.crowdstrike.com/adversaries/operator-panda/

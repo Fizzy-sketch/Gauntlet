@@ -15,7 +15,7 @@ The basic idea as stated so far. Nothing here is designed in detail yet.
 Owner: Cameron (aqua). The rules are in [DESIGN.md](../DESIGN.md#cards); the
 card list and data are in [CARDS.md](CARDS.md).
 
-![All 26 cards, plus a foil and a three-star example](design/cards.png)
+![All 36 cards, plus a foil and a three-star example](design/cards.png)
 
 - Pixel art in the spirit of Balatro, in a cyberpunk palette of cyan, blue,
   violet and pink (`design/palette/gauntlet-cyber.hex`).

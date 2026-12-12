@@ -131,7 +131,7 @@ function gem(ctx: CanvasRenderingContext2D, cx: number, cy: number, label: strin
 }
 
 /** Names that are one long word get a break so they fit between the gems. */
-const NAME_BREAKS: Readonly<Record<string, string>> = { eternalblue: 'ETERNAL BLUE' };
+const NAME_BREAKS: Readonly<Record<string, string>> = { eternalblue: 'ETERNAL BLUE', shinyhunters: 'SHINY HUNTERS' };
 
 /** Draws the full-size card (100x124) with its top-left at (x, y). */
 export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number, look: CardLook = {}): void {

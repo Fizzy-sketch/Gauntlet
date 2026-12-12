@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "notes": "Card data for the holiday threat-actor card game. Balance numbers are starting values for playtesting. Adversary names follow CrowdStrike's naming convention; 'aka' holds other common names. 'turns' > 1 means the damage repeats each turn.",
   "cards": [
     {
@@ -203,6 +203,97 @@
       "sources": []
     },
     {
+      "id": "shinyhunters",
+      "name": "ShinyHunters",
+      "aka": [],
+      "kind": "adversary",
+      "family": "WILDCARD",
+      "rarity": "opportunistic",
+      "specialty": "fixer",
+      "damageType": "credential",
+      "cost": 1,
+      "damage": 5,
+      "turns": 1,
+      "ability": {
+        "id": "data-dump",
+        "name": "Data dump",
+        "text": "Gain 15 Cookies. Draw 1 card."
+      },
+      "flavor": "Data-theft crew that sells stolen customer records by the hundreds of millions. CrowdStrike has no public name for it.",
+      "sources": []
+    },
+    {
+      "id": "prophet-spider",
+      "name": "PROPHET SPIDER",
+      "aka": [],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "opportunistic",
+      "specialty": "fixer",
+      "damageType": "injection",
+      "cost": 1,
+      "damage": 4,
+      "turns": 1,
+      "ability": {
+        "id": "broker",
+        "name": "Broker",
+        "text": "Your next card this turn costs 1 less."
+      },
+      "flavor": "Breaks into web servers through known flaws, then likely sells the access to ransomware crews.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/blog/prophet-spider-exploits-oracle-weblogic-to-facilitate-ransomware-activity/"
+      ]
+    },
+    {
+      "id": "gekko-jackal",
+      "name": "GEKKO JACKAL",
+      "aka": [
+        "Lizard Squad"
+      ],
+      "kind": "adversary",
+      "family": "JACKAL",
+      "rarity": "opportunistic",
+      "specialty": "bruiser",
+      "damageType": "flood",
+      "cost": 1,
+      "damage": 6,
+      "turns": 1,
+      "ability": {
+        "id": "christmas-raid",
+        "name": "Christmas raid",
+        "text": "+3 damage against a full-HP enemy."
+      },
+      "flavor": "Knocked PlayStation Network and Xbox Live offline on Christmas Day 2014.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/gekko-jackal/",
+        "https://krebsonsecurity.com/2014/12/cowards-attack-sony-playstation-microsoft-xbox-networks/"
+      ]
+    },
+    {
+      "id": "lunar-spider",
+      "name": "LUNAR SPIDER",
+      "aka": [
+        "IcedID"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "opportunistic",
+      "specialty": "infiltrator",
+      "damageType": "stealth",
+      "cost": 1,
+      "damage": 2,
+      "turns": 3,
+      "ability": {
+        "id": "quiet-loader",
+        "name": "Quiet loader",
+        "text": "Can't be blocked. Deals 2 damage each turn for 3 turns."
+      },
+      "flavor": "Built IcedID, quiet malware that opens the door for ransomware crews.",
+      "sources": [
+        "https://huntress.com/threat-library/threat-actors/lunar-spider"
+      ]
+    },
+    {
       "id": "carbon-spider",
       "name": "CARBON SPIDER",
       "aka": [
@@ -350,6 +441,106 @@
       "sources": []
     },
     {
+      "id": "indrik-spider",
+      "name": "INDRIK SPIDER",
+      "aka": [
+        "Evil Corp"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "targeted",
+      "specialty": "bruiser",
+      "damageType": "phish",
+      "cost": 2,
+      "damage": 7,
+      "turns": 1,
+      "ability": {
+        "id": "rebrand",
+        "name": "Rebrand",
+        "text": "Returns to your hand the first time it is played each fight."
+      },
+      "flavor": "Evil Corp. Went from Dridex bank fraud to ransomware, renaming its tools to dodge US sanctions.",
+      "sources": [
+        "https://www.crowdstrike.com/adversaries/indrik-spider/",
+        "https://www.crowdstrike.com/en-us/blog/hades-ransomware-successor-to-indrik-spiders-wastedlocker/"
+      ]
+    },
+    {
+      "id": "alpha-spider",
+      "name": "ALPHA SPIDER",
+      "aka": [
+        "ALPHV",
+        "BlackCat"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "targeted",
+      "specialty": "saboteur",
+      "damageType": "exploit",
+      "cost": 2,
+      "damage": 8,
+      "turns": 1,
+      "ability": {
+        "id": "triple-extortion",
+        "name": "Triple extortion",
+        "text": "+2 damage for each card already played this turn."
+      },
+      "flavor": "Ran ALPHV (BlackCat), the first major ransomware written in Rust, from late 2021.",
+      "sources": [
+        "https://www.crowdstrike.com/blog/anatomy-of-alpha-spider-ransomware/"
+      ]
+    },
+    {
+      "id": "pinchy-spider",
+      "name": "PINCHY SPIDER",
+      "aka": [
+        "REvil",
+        "GandCrab"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "targeted",
+      "specialty": "swarm",
+      "damageType": "exploit",
+      "cost": 2,
+      "damage": 7,
+      "turns": 1,
+      "ability": {
+        "id": "one-to-many",
+        "name": "One to many",
+        "text": "Hits all enemies."
+      },
+      "flavor": "Its REvil ransomware hit about 1,500 companies at once through Kaseya's software in 2021.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/pinchy-spider/",
+        "https://www.crowdstrike.com/en-us/blog/how-crowdstrike-stops-revil-ransomware-from-kaseya-attack/"
+      ]
+    },
+    {
+      "id": "fraternal-jackal",
+      "name": "FRATERNAL JACKAL",
+      "aka": [
+        "Operation Ababil"
+      ],
+      "kind": "adversary",
+      "family": "JACKAL",
+      "rarity": "targeted",
+      "specialty": "bruiser",
+      "damageType": "flood",
+      "cost": 2,
+      "damage": 5,
+      "turns": 2,
+      "ability": {
+        "id": "siege",
+        "name": "Siege",
+        "text": "Deals 5 damage this turn and 5 again next turn."
+      },
+      "flavor": "Iran-based. Flooded the websites of major US banks in 2012-13 with the Brobot botnet.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/fraternal-jackal/"
+      ]
+    },
+    {
       "id": "charming-kitten",
       "name": "CHARMING KITTEN",
       "aka": [
@@ -442,6 +633,57 @@
       },
       "flavor": "Russian military intelligence hackers behind the 2016 DNC breach.",
       "sources": []
+    },
+    {
+      "id": "wicked-panda",
+      "name": "WICKED PANDA",
+      "aka": [
+        "APT41",
+        "Winnti"
+      ],
+      "kind": "adversary",
+      "family": "PANDA",
+      "rarity": "advanced",
+      "specialty": "bruiser",
+      "damageType": "injection",
+      "cost": 3,
+      "damage": 10,
+      "turns": 1,
+      "ability": {
+        "id": "double-life",
+        "name": "Double life",
+        "text": "Gain Cookies equal to half the damage dealt."
+      },
+      "flavor": "China-based. Spies for the state and steals for itself; one of the most prolific groups of the past decade.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/adversaries/wicked-panda/",
+        "https://attack.mitre.org/groups/G0096/"
+      ]
+    },
+    {
+      "id": "velvet-chollima",
+      "name": "VELVET CHOLLIMA",
+      "aka": [
+        "Kimsuky",
+        "APT43"
+      ],
+      "kind": "adversary",
+      "family": "CHOLLIMA",
+      "rarity": "advanced",
+      "specialty": "saboteur",
+      "damageType": "phish",
+      "cost": 3,
+      "damage": 8,
+      "turns": 1,
+      "ability": {
+        "id": "fake-interview",
+        "name": "Fake interview",
+        "text": "Reveal the enemy's weaknesses. Your next Credential card deals double damage."
+      },
+      "flavor": "North Korea-nexus, active since 2010. Known for posing as journalists and academics to phish experts.",
+      "sources": [
+        "https://www.crowdstrike.com/adversaries/velvet-chollima/"
+      ]
     },
     {
       "id": "vanguard-panda",
