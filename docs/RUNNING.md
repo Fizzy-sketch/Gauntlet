@@ -25,10 +25,13 @@ screen.
 
 | Address | Screen | Owner |
 | --- | --- | --- |
+| `/` or `/?screen=run` | The run: the world map, and a stand-in fight for each stop | Tony |
 | `/?screen=levels-art` | The art of one biome in the game frame | Tony |
 
 - Press F2 to go to the next screen in the list.
 - Add `&crt=0` to turn the CRT off. A number from 0 to 1 sets its strength.
+- Add `&at=7` to start the run with 7 fights won. Use it to go to the stop
+  you work on.
 - Add `&biome=marsh` to choose the biome of the art screen.
 
 When you add a screen, add a row to this table.
@@ -52,6 +55,21 @@ A screen is an object with a `draw` function, and optional `pointer` and
 `SCREENS` is a list for development. It is not the order of the game. The
 order of the screens in the game belongs to Cameron (lead).
 
+## What is real and what is a stand-in
+
+The game shows what each owner made, and a stand-in for each part that is
+not ready. A stand-in says on the screen that it is a stand-in. Do not make
+the part of a different owner to fill a gap. Add a stand-in and tell the
+owner.
+
+| Part | State | Owner |
+| --- | --- | --- |
+| World map: the picture, the path, the 21 stops, the hidden boss | Real. The picture is the sketch until each biome is redrawn | Tony |
+| Bars and button on the world map | Stand-in, made from the shared UI pieces | Cameron (lead) |
+| A fight | Stand-in: a screen with "Win the fight" and "Back to the map" | Cameron (lead) |
+| Start screen | Not there. The game starts on the map | Cameron (lead) |
+| Shop after a fight | Not connected. The shop has its own page | Cameron (aqua) |
+
 ## See one part alone
 
 Each area has a preview page. A preview shows one part without the other
@@ -67,6 +85,39 @@ address.
 
 A preview does not show how your part fits the other parts. To see that, put
 your screen into the game and run the game.
+
+## The dev server and changed files
+
+You do not copy files or build to see a change. The dev server reads the
+files of the repo. When a file changes, the page loads again by itself.
+
+| What changed | What the server does |
+| --- | --- |
+| A `.ts`, `.json` or `.html` file | Loads the page again |
+| A PNG that is in use | Loads the page again with the new picture |
+| A new PNG and its manifest entry | Loads the page again and shows the new asset |
+| Files that `git pull --rebase` brought | The same as above, for each file |
+| `vite.config.ts` | Starts again by itself |
+| `package.json` or `package-lock.json` | Nothing. Stop the server, run `npm install`, start it again |
+
+If a page shows an old picture, load the page again. If that does not help,
+stop the server and start it again.
+
+Rules for a person or an agent that uses a dev server:
+
+1. Before you start a server, find out if one runs. If `npm run dev` prints a
+   port that is not 5173, a different server has port 5173. Use the address
+   that the command prints.
+2. Do not stop a server that you did not start. It can belong to a person or
+   to a different project.
+3. An agent that starts a server stops it when its task is done, unless its
+   person wants it to stay.
+4. A server is for looking. It does not replace the checks. After a change,
+   run `npm run check`.
+5. After you change an asset, look at its check line in the levels workbench
+   (`/src/levels/preview.html`). A red line is a failed test in CI.
+6. Do not commit files that a server or a build made: `dist/` and
+   `node_modules/` are not in the repo.
 
 ## How three people work on one game
 

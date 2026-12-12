@@ -10,6 +10,8 @@ on `main` stops all three people, so obey these rules exactly.
   Know which owner you work for.
 - [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md): how code is written.
 - [DESIGN.md](DESIGN.md): read it before you change anything the player sees.
+- [docs/RUNNING.md](docs/RUNNING.md): how to run the game, the rules for the dev
+  server, and what to do when a part of a different owner is not ready.
 
 ## Before you start
 

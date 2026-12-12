@@ -1,11 +1,12 @@
 // Entry point: starts the UI shell and shows one screen. The game has no start screen yet, so the address picks the screen.
-// Options: ?screen=<id> ?biome=<folder> ?crt=<0 to 1>. F2 shows the next screen. To add a screen, read docs/RUNNING.md.
-import { createArtStage } from './levels';
-import { type Screen, startShell } from './ui';
+// Options: ?screen=<id> ?at=<stop number> ?biome=<folder> ?crt=<0 to 1>. F2 shows the next screen. To add a screen, read docs/RUNNING.md.
+import { createArtStage, createRunScreens } from './levels';
+import { type Announcer, type Screen, startShell } from './ui';
 
 const query = new URLSearchParams(location.search);
 
-const SCREENS: Readonly<Record<string, () => Screen>> = {
+const SCREENS: Readonly<Record<string, (announcer: Announcer) => Screen>> = {
+  run: (announcer) => createRunScreens({ announcer, startAt: Number(query.get('at') ?? '0') || 0 }),
   'levels-art': () => createArtStage(query.get('biome') ?? 'marsh'),
 };
 
@@ -20,7 +21,7 @@ const shell = startShell(canvas, { draw: () => undefined }, { crt: Number.isNaN(
 function show(id: string): void {
   const make = SCREENS[id];
   if (!make) throw new Error(`No screen is named "${id}". The screens are: ${ids.join(', ')}`);
-  const screen = make();
+  const screen = make(shell.announcer);
   const next = ids[(ids.indexOf(id) + 1) % ids.length] ?? id;
   shell.show({
     draw: (ctx, timeMs) => screen.draw(ctx, timeMs),
