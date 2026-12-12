@@ -3,16 +3,42 @@
 A cybersecurity RPG card game in pixel art, in the spirit of Balatro.
 Runs in the browser. Built to be hosted on GitHub Pages.
 
-Status: empty scaffold. Tooling and CI only, no game code or design yet.
-The concept as it stands is in [docs/CONCEPT.md](docs/CONCEPT.md).
+Status: early. The game starts and shows one screen at a time. Cards, the
+shop, the UI shell and the level art each have a page of their own. There is
+no full run to play yet. The concept is in [docs/CONCEPT.md](docs/CONCEPT.md).
 
-## Quick start
+## Run the dev server
 
 Needs Node 22+ (`.nvmrc` pins 24).
 
 ```bash
 npm install
-npm run dev        # local dev server
+git pull --rebase
+npm run dev
+```
+
+`npm run dev` prints an address, for example `http://localhost:5173/`. Open
+it in a browser. The page reloads when you save a file. Stop the server with
+Ctrl+C.
+
+| Open | To see |
+| --- | --- |
+| `/` | The game frame with one screen. `?screen=<id>` picks the screen, F2 goes to the next one |
+| `/src/cards/preview.html` | All cards |
+| `/src/shop/preview.html` | The shop |
+| `/src/ui/preview.html` | The UI shell and the combat layout |
+| `/src/levels/preview.html` | The level art and its checks |
+
+If port 5173 is in use, Vite uses the next free port and prints it. To choose
+a port, run `npx vite --port 5180`.
+
+How to put your screen into the game, and how three people work on one game,
+is in [docs/RUNNING.md](docs/RUNNING.md). How to add or change level art is in
+[docs/LEVEL_ART.md](docs/LEVEL_ART.md).
+
+## Other commands
+
+```bash
 npm test           # tests (src/**/*.test.ts)
 npm run typecheck  # strict TypeScript
 npm run build      # production build into dist/
@@ -34,9 +60,10 @@ npm run check      # lint, tests, type check and build (what CI runs)
 
 ```
 index.html     page shell with the game canvas
-src/main.ts    entry point (empty)
+src/main.ts    entry point: starts the UI shell and shows a screen
+src/<area>/    one folder for each area, see docs/RESPONSIBILITIES.md
 public/        static files copied as-is into the build
-docs/          concept notes, team responsibilities, coding standards
+docs/          how to run the game, concept, responsibilities, coding standards
 AGENTS.md      the rules for every agent that works in this repo
 scripts/       repo rules that lint and CI run
 DESIGN.md      the design contract: every design rule and decision
