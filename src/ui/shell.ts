@@ -13,10 +13,17 @@ export interface PointerInput {
   readonly y: number;
 }
 
+export interface ScrollInput {
+  readonly x: number;
+  readonly y: number;
+  readonly delta: number;
+}
+
 export interface Screen {
   draw(ctx: CanvasRenderingContext2D, timeMs: number): void;
   pointer?(input: PointerInput): void;
   key?(key: string): boolean;
+  scroll?(input: ScrollInput): boolean;
 }
 
 export interface ShellOptions {
@@ -30,6 +37,7 @@ export interface Shell {
   stop(): void;
 }
 
+const WHEEL_LINE_PX = 16;
 const FULL = { x: 0, y: 0, w: GRID_W, h: GRID_H };
 
 export function startShell(display: HTMLCanvasElement, first: Screen, options: ShellOptions = {}): Shell {
@@ -84,6 +92,15 @@ export function startShell(display: HTMLCanvasElement, first: Screen, options: S
   const onKey = (event: KeyboardEvent) => {
     if (!rotate && !staysWithBrowser(event) && screen.key?.(event.key)) event.preventDefault();
   };
+  const onWheel = (event: WheelEvent) => {
+    const box = display.getBoundingClientRect();
+    const at = toGrid(viewport, event.clientX - box.left, event.clientY - box.top);
+    const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const px = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? raw : raw * WHEEL_LINE_PX;
+    const delta = (px * GRID_W) / viewport.cssWidth;
+    if (!rotate && at && screen.scroll?.({ x: at.x, y: at.y, delta })) event.preventDefault();
+  };
+  display.addEventListener('wheel', onWheel, { passive: false });
   display.addEventListener('keydown', onKey);
   window.addEventListener('resize', resize);
   resize();
@@ -117,6 +134,7 @@ export function startShell(display: HTMLCanvasElement, first: Screen, options: S
       running = false;
       for (const [name, handler] of handlers) display.removeEventListener(name, handler as EventListener);
       display.removeEventListener('keydown', onKey);
+      display.removeEventListener('wheel', onWheel);
       window.removeEventListener('resize', resize);
       announcer.remove();
     },

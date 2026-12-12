@@ -6,6 +6,7 @@ import { drawText, lineHeight } from './text';
 const C = tokens.colors;
 const LIP = tokens.shadow.lip;
 export const DIM_UNSELECTED = 0.35;
+const MORE_TAB = { w: 28, h: 20 };
 export const BUTTON_H = tokens.components['button-primary'].height;
 
 export type ButtonKind = 'primary' | 'confirm' | 'buy' | 'danger' | 'neutral';
@@ -38,6 +39,31 @@ export function dimRect(ctx: CanvasRenderingContext2D, r: Rect, amount: number =
   ctx.globalAlpha = amount;
   fillRect(ctx, r, C.ink);
   ctx.globalAlpha = 1;
+}
+
+export function clipTo(ctx: CanvasRenderingContext2D, r: Rect, draw: () => void): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(r.x, r.y, r.w, r.h);
+  ctx.clip();
+  draw();
+  ctx.restore();
+}
+
+export function drawMoreTabs(ctx: CanvasRenderingContext2D, area: Rect, left: number, right: number): void {
+  const y = area.y + Math.round((area.h - MORE_TAB.h) / 2);
+  const tabs = [
+    { count: left, x: area.x, text: `< ${left}` },
+    { count: right, x: area.x + area.w - MORE_TAB.w, text: `${right} >` },
+  ];
+  for (const tab of tabs) {
+    if (tab.count <= 0) continue;
+    const r = { x: tab.x, y, w: MORE_TAB.w, h: MORE_TAB.h };
+    slab(ctx, grow(r, 1), C['text-strong']);
+    slab(ctx, r, C.ink);
+    const top = r.y + Math.round((r.h - lineHeight('label')) / 2);
+    drawText(ctx, tab.text, r.x + r.w / 2, top, 'label', C['text-strong'], 'center');
+  }
 }
 
 export function drawPanel(ctx: CanvasRenderingContext2D, r: Rect, title?: string): void {

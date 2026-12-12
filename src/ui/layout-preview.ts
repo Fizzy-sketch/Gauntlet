@@ -2,15 +2,26 @@
 import tokens from '../../design/tokens.json';
 import { runPath, type Stop } from '../levels';
 import type { Announcer } from './announcer';
-import { BUTTON_H, dimRect, drawButton, drawFocusRing, drawPanel, drawWell, fillRect } from './components';
-import { combatRegions, contains, drawOrder, handSlots, type Rect, topCardAt } from './layout';
+import {
+  BUTTON_H,
+  clipTo,
+  dimRect,
+  drawButton,
+  drawFocusRing,
+  drawMoreTabs,
+  drawPanel,
+  drawWell,
+  fillRect,
+} from './components';
+import { createHandStrip } from './hand-strip';
+import { combatRegions, contains, drawOrder, type Rect } from './layout';
 import type { PointerInput, Screen } from './shell';
 import { drawText, lineHeight, wrapText } from './text';
 
 const C = tokens.colors;
 const S = tokens.spacing;
 const FIELDS: Record<string, string | undefined> = C.field;
-const STAND_IN_HAND = 5;
+const STAND_IN_HAND = 8;
 const STAND_IN_STATS = [
   { label: 'Cover', value: '40', color: C.health.light },
   { label: 'Bandwidth', value: '3', color: C.energy.light },
@@ -35,7 +46,7 @@ export function createLayoutPreview(announcer: Announcer): Screen {
   let playPressed = false;
 
   const regions = () => combatRegions(selected >= 0);
-  const slots = () => handSlots(STAND_IN_HAND, regions().hand);
+  const strip = createHandStrip(() => ({ count: STAND_IN_HAND, hand: regions().hand }));
   const playButton = (details: Rect): Rect => ({
     x: details.x + S.md,
     y: details.y + details.h - S.md - BUTTON_H - tokens.shadow.lip,
@@ -45,6 +56,7 @@ export function createLayoutPreview(announcer: Announcer): Screen {
 
   const select = (index: number) => {
     selected = index === selected ? -1 : index;
+    strip.reveal(selected, true);
     if (selected >= 0) announcer.say(`Stand-in card ${selected + 1} selected. Details open.`);
     else announcer.say('Details closed.');
   };
@@ -95,20 +107,25 @@ export function createLayoutPreview(announcer: Announcer): Screen {
   }
 
   function drawHand(ctx: CanvasRenderingContext2D): void {
-    const all = slots();
-    for (const i of drawOrder(all.length, selected)) {
-      const slot = all[i];
-      if (!slot) continue;
-      const lift = i === selected ? tokens.card['select-lift'] : i === hovered ? tokens.card['hover-lift'] : 0;
-      const card = { ...slot, y: slot.y - lift };
-      fillRect(ctx, { x: card.x, y: card.y + tokens.shadow.rest + lift, w: card.w, h: card.h }, C.ink);
-      fillRect(ctx, card, C.card.ink);
-      fillRect(ctx, { x: card.x + 1, y: card.y + 1, w: card.w - 2, h: card.h - 2 }, C.rarity.commodity);
-      fillRect(ctx, { x: card.x + 3, y: card.y + 3, w: card.w - 6, h: card.h - 6 }, C.card.face);
-      drawText(ctx, `CARD ${i + 1}`, card.x + card.w / 2, card.y + S.md, 'label', C.card.text, 'center');
-      if (selected >= 0 && i !== selected) dimRect(ctx, card);
-      if (i === focused) drawFocusRing(ctx, card);
-    }
+    const hand = regions().hand;
+    const all = strip.slots();
+    clipTo(ctx, hand, () => {
+      for (const i of drawOrder(all.length, selected)) {
+        const slot = all[i];
+        if (!slot) continue;
+        const lift = i === selected ? tokens.card['select-lift'] : i === hovered ? tokens.card['hover-lift'] : 0;
+        const card = { ...slot, y: slot.y - lift };
+        fillRect(ctx, { x: card.x, y: card.y + tokens.shadow.rest + lift, w: card.w, h: card.h }, C.ink);
+        fillRect(ctx, card, C.card.ink);
+        fillRect(ctx, { x: card.x + 1, y: card.y + 1, w: card.w - 2, h: card.h - 2 }, C.rarity.commodity);
+        fillRect(ctx, { x: card.x + 3, y: card.y + 3, w: card.w - 6, h: card.h - 6 }, C.card.face);
+        drawText(ctx, `CARD ${i + 1}`, card.x + card.w / 2, card.y + S.md, 'label', C.card.text, 'center');
+        if (selected >= 0 && i !== selected) dimRect(ctx, card);
+        if (i === focused) drawFocusRing(ctx, card);
+      }
+    });
+    const more = strip.more();
+    drawMoreTabs(ctx, hand, more.left, more.right);
   }
 
   function drawDetails(ctx: CanvasRenderingContext2D, details: Rect): void {
@@ -146,24 +163,27 @@ export function createLayoutPreview(announcer: Announcer): Screen {
     pointer(input: PointerInput) {
       const r = regions();
       const overPlay = r.details !== null && contains(playButton(r.details), input.x, input.y);
+      const tapped = strip.pointer(input);
       if (input.kind === 'leave') {
         hovered = -1;
         playPressed = false;
       } else if (input.kind === 'move') {
-        hovered = topCardAt(slots(), input.x, input.y, selected);
+        hovered = strip.dragging ? -1 : strip.cardAt(input.x, input.y);
       } else if (input.kind === 'down') {
         playPressed = overPlay;
-        const card = topCardAt(slots(), input.x, input.y, selected);
-        if (card >= 0) {
-          focused = card;
-          select(card);
-        } else if (!overPlay && r.details && !contains(r.details, input.x, input.y)) {
-          select(selected);
+        const inHand = contains(r.hand, input.x, input.y);
+        if (!overPlay && !inHand && r.details && !contains(r.details, input.x, input.y)) select(selected);
+      } else {
+        if (tapped !== null && tapped >= 0) {
+          focused = tapped;
+          select(tapped);
         }
-      } else if (playPressed) {
+        if (playPressed && overPlay) announcer.say('Play pressed. Combat is not connected to this preview.');
         playPressed = false;
-        if (overPlay) announcer.say('Play pressed. Combat is not connected to this preview.');
       }
+    },
+    scroll(input) {
+      return contains(regions().hand, input.x, input.y) && strip.scrollBy(input.delta);
     },
     key(key) {
       if (key === 'ArrowRight') focused = (focused + 1) % STAND_IN_HAND;
@@ -171,6 +191,7 @@ export function createLayoutPreview(announcer: Announcer): Screen {
       else if (key === 'Enter' || key === ' ') select(focused);
       else if (key === 'Escape' && selected >= 0) select(selected);
       else return false;
+      strip.reveal(selected >= 0 ? selected : focused, selected >= 0);
       return true;
     },
   };

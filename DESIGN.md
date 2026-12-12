@@ -640,8 +640,11 @@ of shrinking.
 
 The rail holds everything about the run. The table holds everything about
 this turn. Cards are 100 wide (D-16), so four cards with 8 dp gaps are 424
-wide and fit the 496 dp table area. More than four overlap; they never
-shrink. The hand size is Cameron (lead)'s call (O-12).
+wide and fit the 496 dp table area. Cards never overlap and never shrink
+(D-43). A hand of more than four is a strip that scrolls sideways: drag or
+swipe it, use the wheel, or move the focus with the arrow keys. The edge of
+the hand cuts the cards that do not fit, and a tab at that edge shows how
+many are cut. A fight starts with 5 cards and the hand holds at most 8.
 
 **Room display.** `src/shop/shop.json` describes a banner shown to the whole
 room on a projector. Anything meant for a shared screen uses `display-lg`,
@@ -782,10 +785,11 @@ Colors, sizes and type for each component are in the block at the top.
   the only way to reach information, because a touch screen has no hover.
 - **Details panel.** How a card is read in combat (D-29). Selecting a card
   by click, tap or keyboard lifts it and opens an `ink` panel beside the
-  table, 208 dp wide and the full height of the grid. The panel squeezes the
-  hand, so the selected card is drawn over all the other cards and takes
-  the click on its whole face: the player sees the full card art beside its
-  text. Order inside: name,
+  table, 208 dp wide and the full height of the grid. The panel narrows the
+  hand to 288 dp. The hand scrolls to put the selected card in the middle of
+  what is left, and the panel cuts off the cards that do not fit. The other
+  cards are dimmed, so the player sees the full face of the selected card
+  beside its text. Order inside: name,
   also-known-as, a row of tags (rarity, type, family, specialty), rules
   text, flavor in `text-muted`, then the Play button with its Bandwidth
   cost. The panel repeats every label on the card face as body text, because
@@ -1242,6 +1246,7 @@ wait for them.
 | D-40 | The Firewall is a wall across each neck of land between the outer and the inner levels. The mini boss of level 2 is its gate | Tony | Proposed |
 | D-41 | The world boss is at the CCC Security Center. The map shows and names the building. The boss stays hidden, with a name that glitches, until the player reaches it | Tony | Set |
 | D-42 | World map art keeps hard pixels and gets richer: ramps that change hue, warm light on cool shadow, rim light, and animated fire, water and trees | Tony | Set for the direction; the rules in [Levels](#levels) are proposed |
+| D-43 | Cards in the hand never overlap. A hand that is wider than its area scrolls sideways and is cut at the edges, with a count of the cut cards. While the details panel is open, the selected card is centred and the other cards are dimmed | Cameron (lead) | Set |
 
 ## Open Decisions
 
