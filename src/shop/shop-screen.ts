@@ -67,7 +67,7 @@ export interface ShopOptions {
   scale?: number;
   cookies?: number;
   tab?: string;
-  demo?: { open: string; at: number; show?: string; foil?: boolean };
+  demo?: { open: string; at?: number; show?: string; foil?: boolean };
   inspect?: string;
 }
 
@@ -603,7 +603,8 @@ export function startShop(screen: HTMLCanvasElement, options: ShopOptions = {}):
   }
 
   function frame(time: number): void {
-    now = options.demo && reveal ? reveal.start + options.demo.at : time;
+    const frozen = options.demo?.at;
+    now = frozen !== undefined && reveal ? reveal.start + frozen : time;
     zones = [];
     const step = Math.max(1, Math.ceil(Math.abs(state.cookies - shown) / 8));
     shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));

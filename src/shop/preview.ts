@@ -17,7 +17,5 @@ startShop(screen, {
   cookies: number('cookies'),
   tab: query.get('tab') ?? undefined,
   inspect: query.get('inspect') ?? undefined,
-  demo: open
-    ? { open, at: number('at') ?? 0, show: query.get('show') ?? undefined, foil: query.has('foil') }
-    : undefined,
+  demo: open ? { open, at: number('at'), show: query.get('show') ?? undefined, foil: query.has('foil') } : undefined,
 });
