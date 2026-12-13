@@ -177,8 +177,10 @@ What the ground picture shows:
 - **The basin.** A wide, shallow hollow in the south-west. Battle 1 is in the
   middle of the collapse. A track climbs out of it to the riverbed.
 - **The dry riverbed.** It comes in at the west edge, goes under the overpass
-  and along the south of the pit, and then turns north into the pit. It has
-  four damp hollows. Each hollow is the place for a pool sprite.
+  and along the south of the pit, and then turns north into the pit. The
+  trail walks down its middle, and a sprite needs 3 pixels of room from the
+  trail. So the south bank is cut back into two round bays with a dark
+  floor, and a pool lies in each bay, beside the trail.
 - **The dead highway.** It runs from the west edge to the west rim of the pit.
 - **The scarp.** A rock cliff from the west edge to the east shore. The pit
   breaks it. The shelf is north of it and the low ground is south of it.
@@ -224,26 +226,87 @@ What the ground picture shows:
 - **The dry grass.** Between the gatehouse and battle 4 the moss is calm,
   with a few small patches of dry olive grass and clumps of lighter yellow.
   These patches use no checker: tones meet along a ragged edge.
+- **The ground moves.** The picture has 16 frames: a loop of 2 seconds. A
+  sprite cannot do this, because a sprite cannot cover the trail or a
+  different sprite. Three things move, and all of them go toward the pit:
+  - Dust. Short marks, one tone lighter than the ground under them, go
+    straight to the orb along lines, all over the land. They are not on
+    roads, the trail, rock, buildings, magma or the riverbed.
+  - Grass. The pale clumps of the dry grass and of the moss lean one pixel
+    toward the pit when a gust goes over them. A gust is a ring that closes
+    on the pit.
+  - Water. Short pale lines on the deep water go west, toward the land, and
+    the pale line of the shore breaks and closes. The water is the moat in
+    the east and the bay in the south coast. The bay is part of this
+    picture, because the map sketch behind it cannot move.
+  - Seeps. The teal ovals on the east shore are pits with a cold seep in
+    them. A bubble comes up in each one, swells and breaks. Each seep has
+    its own time.
+  - Clouds. Seven low clouds over the south shore and the bay. Each has
+    round tops, a flat grey underside, and a shadow on the ground or the
+    water 3 pixels below it. A cloud grows out of a small puff, goes 8
+    pixels west and 2 north, and thins away. No cloud goes over the trail.
 - **The moat.** The water in the east (D-47). Its shore looks eaten, and
   stumps of the old neck of land stand in it.
 
 The sprites on the picture, and why each one is where it is:
 
 - **The pit at work** (`wastes-pit`). One overlay that lies on the pit of the
-  picture and fits only there. The walls catch the light of the orb, and
-  short runs of dust go straight into the orb. It is one sheet, because two
-  sprites cannot share a place. Its east tip is cut by 3 pixels, to keep
-  clear of the marker of battle 3.
+  picture and fits only there. It is one sheet, because two sprites cannot
+  share a place. Its east tip is cut by 3 pixels, to keep clear of the
+  marker of battle 3. It has three parts:
+  - The orb. A whole dark ball, 15 pixels across, that you see by the light
+    at its rim. Dark bands go down over it, so it is a ball that turns. One
+    bright arc goes around its rim once in a loop. It is not a gemstone and
+    it does not pulse evenly: the light is low and still, then it flares
+    and dies away.
+  - The walls. They catch the light of the orb, and they flare when the orb
+    flares.
+  - The pull. Short runs of dust go straight into the orb.
 - **The racks.** Two rows of four in the rack yard, each rack with its foot
   on a footing. Back row: the teal one that still blinks, a dead one, one
   that leans, one that is gutted. Front row: one that lies in the aisle, a
   block of three, the amber one, far from the teal one, and a gutted one.
-  One dead rack is outside the yard, on the cable trench that runs to the
+  One more rack is outside the yard, on the cable trench that runs to the
   pit: the pull has begun to take the yard.
 - **The dishes.** Three, around the pit. The big one stands on the rock west
   of the pit and leans toward it: it is the first large thing that you see
   from the overpass. One broken dish is on the south lip of the pit. One is
   in the crater field in the south-east, where only the stump is left.
+- **The wrecks.** A semi stands on the moss south-west of the rack yard,
+  with its nose toward the yard: it came to serve the racks and never left.
+  Three cars, each a different color and each landed a different way. A
+  burnt one on its wheels is on what is left of the dead highway. A white
+  one went off the east side of the overpass and lies nose down below it. A
+  blue one is on its roof on the south lip of the pit, and the pit pulls
+  at it. No wreck is on the
+  overpass: the path runs down its middle.
+- **What the pit pulls.** Three sprites near the rim show the pull at work:
+  the blue car, a rack on the cable trench north-west of the pit, and a
+  dead tree on the west rim that the pull has bent east. Each one shudders
+  toward the pit once in a loop and sheds small pieces that go toward the
+  pit, in its own colors first and then dark. The loop is 8 frames at 8
+  fps, the same as the suction of the pit, so they move together. A sheet
+  of this kind has clear room on the side of the pit for the pieces. Put
+  one only where the pit is to the side of the thing or above it, and
+  near the rim.
+- **Trees, a stump and rubble.** A dead tree and a stump on the moss of the
+  north-east. A dead tree on the bank of the dry riverbed, west of the
+  overpass. A snag, floor slabs and a bent beam in the crater field in the
+  south-east. A culvert pipe in the dry riverbed at the west edge. Bricks
+  of a fallen wall south of the rack yard. Dead wood is brown, never the
+  grey of concrete. Each heap of rubble is one thing that you can name.
+- **The power line.** A lattice pylon lies on the burnt ground south of the
+  magma, with two spools of cable beside it: the line from Firewall Ridge
+  that came down.
+- **More around the pit and the yard.** A small dish on the south lip of the
+  pit, tipped toward the pit. The vent of the cooling plant at the
+  south-west corner of the rack yard: its steam has no outline. A barricade
+  closes the far part of the overpass in the south, and a second one lies
+  in the basin, where it went down with the deck.
+- **The pools.** Two, in the two bays of the dry riverbed. The water is the
+  blue of the moat, because dark water on the dark floor of a bay was a
+  hole. A few pale lines move on it by one pixel, slowly.
 - **The lamps.** Three, on the overpass: a dead one where the run starts,
   one that still flickers just before the fall, and a dead one on the far
   part in the south. A lamp is 4x9 with an outline. Its post stands on the
@@ -275,14 +338,11 @@ What is left to do, in this order:
    as the highest (D-49), and continue the rivers of magma north up the
    valleys to it. The rough sketch of the ridge still has a green patch
    above the honeypot: remove it then.
-2. Draw the rest of the scenery: the crater field, the wrecks, the dead
-   trees and the vent.
-3. Decide if the dead highway stays.
-4. Make the sprites that are left: the pools of the riverbed and the pulse of
-   the magma.
-5. Remove the words of the plan, and find a calm place for the name of the
+2. Decide if the dead highway stays.
+3. Make the sprite that is left: the pulse of the magma.
+4. Remove the words of the plan, and find a calm place for the name of the
    level.
-6. The south arm of the Firewall, east of the moat, is still the old sketch.
+5. The south arm of the Firewall, east of the moat, is still the old sketch.
    It is drawn again with Firewall Ridge.
 
 The marker of a stop and the pin of the player cover about 16x24 pixels. Do
