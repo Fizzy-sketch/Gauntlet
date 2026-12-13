@@ -84,6 +84,7 @@ owner.
 | A fight | The rules are real ([COMBAT.md](COMBAT.md)). The screen is primitive, with stand-in enemies and plain card faces, and shows on `/src/ui/preview.html` only. The run still uses the stand-in screen with "Win the fight" and "Back to the map" | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |
 | Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |
+| Null Route Wastes on the map | Stand-in: an outline of the redraw with the words of the plan on it (the sinkhole, the scarp, the dead highway, the track under the path, the moat). The path of level 1 is the new one. The drawn picture will replace the outline | Tony |
 | Shop | Real, and in the screen list (`/?screen=shop`). It keeps its own Cookies and cards for now, and its "DEV: WIN LEVEL" button stands in for winning a battle. The run does not open it after a fight yet: where it sits in the run is O-14 | Cameron (aqua) |
 
 ## See one part alone

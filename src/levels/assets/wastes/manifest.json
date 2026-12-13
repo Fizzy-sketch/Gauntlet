@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "owner": "Tony",
+  "notes": "The art of Null Route Wastes, level 1 (DESIGN.md, Levels, D-45). One entry for each sprite sheet in this folder. The fields are explained in docs/LEVEL_ART.md.",
+  "assets": [
+    {"id": "wastes-map-terrain", "file": "wastes-map-terrain-190x180.png", "kind": "terrain", "frameW": 190, "frameH": 180, "frames": 1, "fps": 8, "anchor": [0, 0], "notes": "The ground of Null Route Wastes on the world map, drawn as one picture: the Null Route (the sinkhole), the scarp, the dead highway, the track under the path and the moat in the east. One frame for now. Clear pixels let the map sketch show through."},
+    {"id": "wastes-map-areas", "file": "wastes-map-areas-190x180.png", "kind": "areas", "frameW": 190, "frameH": 180, "frames": 1, "fps": 8, "anchor": [0, 0], "notes": "Where the ground and the sea of the drawn map are. One color for each. The game does not show this picture. map.json says what each color means."}
+  ]
+}

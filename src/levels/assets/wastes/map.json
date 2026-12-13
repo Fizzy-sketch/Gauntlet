@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "owner": "Tony",
+  "notes": "How Null Route Wastes is drawn on the world map (DESIGN.md, Levels, D-45). Every point is on the 640x360 grid. The fields are the same as in the map.json of the marsh, and docs/LEVEL_ART.md explains them. There are no sprites on it yet.",
+  "at": [0, 132],
+  "terrain": "wastes-map-terrain",
+  "areas": {"asset": "wastes-map-areas", "ground": "#374e4a", "shallow": "#4d65b4", "deep": "#323353", "deck": "#ab947a"},
+  "label": {"at": [92, 284], "box": [30, 281, 124, 26]},
+  "plants": [],
+  "things": []
+}
