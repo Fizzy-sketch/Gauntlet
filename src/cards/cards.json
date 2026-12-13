@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "notes": "Card data for the holiday threat-actor card game. Balance numbers are starting values for playtesting. Adversary names follow CrowdStrike's naming convention; 'aka' holds other common names. 'turns' > 1 means the damage repeats each turn.",
   "cards": [
     {
@@ -31,7 +31,7 @@
       "rarity": "commodity",
       "specialty": "fixer",
       "damageType": "exploit",
-      "cost": 1,
+      "cost": 0,
       "damage": 1,
       "turns": 1,
       "ability": {
@@ -120,7 +120,7 @@
       "rarity": "opportunistic",
       "specialty": "fixer",
       "damageType": "phish",
-      "cost": 1,
+      "cost": 2,
       "damage": 5,
       "turns": 1,
       "ability": {
@@ -146,7 +146,7 @@
       "specialty": "swarm",
       "damageType": "phish",
       "cost": 1,
-      "damage": 5,
+      "damage": 4,
       "turns": 1,
       "ability": {
         "id": "lure-campaign",
@@ -170,7 +170,7 @@
       "specialty": "fixer",
       "damageType": "credential",
       "cost": 1,
-      "damage": 5,
+      "damage": 4,
       "turns": 1,
       "ability": {
         "id": "leak-channel",
@@ -212,7 +212,7 @@
       "specialty": "fixer",
       "damageType": "credential",
       "cost": 1,
-      "damage": 5,
+      "damage": 4,
       "turns": 1,
       "ability": {
         "id": "data-dump",
@@ -255,7 +255,7 @@
       "rarity": "opportunistic",
       "specialty": "bruiser",
       "damageType": "flood",
-      "cost": 1,
+      "cost": 2,
       "damage": 6,
       "turns": 1,
       "ability": {
@@ -280,7 +280,7 @@
       "rarity": "opportunistic",
       "specialty": "infiltrator",
       "damageType": "stealth",
-      "cost": 1,
+      "cost": 2,
       "damage": 2,
       "turns": 3,
       "ability": {
@@ -304,7 +304,7 @@
       "rarity": "targeted",
       "specialty": "fixer",
       "damageType": "phish",
-      "cost": 2,
+      "cost": 3,
       "damage": 8,
       "turns": 1,
       "ability": {
@@ -329,7 +329,7 @@
       "rarity": "targeted",
       "specialty": "bruiser",
       "damageType": "exploit",
-      "cost": 2,
+      "cost": 3,
       "damage": 8,
       "turns": 1,
       "ability": {
@@ -355,7 +355,7 @@
       "rarity": "targeted",
       "specialty": "fixer",
       "damageType": "exploit",
-      "cost": 1,
+      "cost": 2,
       "damage": 5,
       "turns": 1,
       "ability": {
@@ -380,7 +380,7 @@
       "rarity": "targeted",
       "specialty": "bruiser",
       "damageType": "injection",
-      "cost": 2,
+      "cost": 3,
       "damage": 9,
       "turns": 1,
       "ability": {
@@ -404,7 +404,7 @@
       "rarity": "targeted",
       "specialty": "saboteur",
       "damageType": "exploit",
-      "cost": 2,
+      "cost": 3,
       "damage": 8,
       "turns": 1,
       "ability": {
@@ -429,7 +429,7 @@
       "rarity": "targeted",
       "specialty": "infiltrator",
       "damageType": "phish",
-      "cost": 2,
+      "cost": 3,
       "damage": 8,
       "turns": 1,
       "ability": {
@@ -477,7 +477,7 @@
       "rarity": "targeted",
       "specialty": "saboteur",
       "damageType": "exploit",
-      "cost": 2,
+      "cost": 3,
       "damage": 8,
       "turns": 1,
       "ability": {
@@ -527,7 +527,7 @@
       "rarity": "targeted",
       "specialty": "bruiser",
       "damageType": "flood",
-      "cost": 2,
+      "cost": 3,
       "damage": 5,
       "turns": 2,
       "ability": {
@@ -573,13 +573,13 @@
       "rarity": "advanced",
       "specialty": "infiltrator",
       "damageType": "phish",
-      "cost": 3,
-      "damage": 5,
+      "cost": 4,
+      "damage": 4,
       "turns": 3,
       "ability": {
         "id": "remote-hire",
         "name": "Remote hire",
-        "text": "Bypasses shields. Deals 5 damage each turn for 3 turns and earns 10 Cookies each turn (the paycheck)."
+        "text": "Bypasses shields. Deals 4 damage each turn for 3 turns and earns 10 Cookies each turn (the paycheck)."
       },
       "flavor": "Gets hired as fake remote IT workers. CrowdStrike found them inside 100+ companies, mostly US tech firms (2024).",
       "sources": [
@@ -598,7 +598,7 @@
       "rarity": "advanced",
       "specialty": "saboteur",
       "damageType": "stealth",
-      "cost": 3,
+      "cost": 4,
       "damage": 10,
       "turns": 1,
       "ability": {
@@ -623,7 +623,7 @@
       "rarity": "advanced",
       "specialty": "bruiser",
       "damageType": "phish",
-      "cost": 3,
+      "cost": 4,
       "damage": 11,
       "turns": 1,
       "ability": {
@@ -646,7 +646,7 @@
       "rarity": "advanced",
       "specialty": "bruiser",
       "damageType": "injection",
-      "cost": 3,
+      "cost": 4,
       "damage": 10,
       "turns": 1,
       "ability": {
@@ -696,7 +696,7 @@
       "rarity": "persistent",
       "specialty": "infiltrator",
       "damageType": "stealth",
-      "cost": 3,
+      "cost": 5,
       "damage": 6,
       "turns": 3,
       "ability": {
@@ -722,7 +722,7 @@
       "rarity": "persistent",
       "specialty": "infiltrator",
       "damageType": "credential",
-      "cost": 3,
+      "cost": 4,
       "damage": 12,
       "turns": 1,
       "ability": {
@@ -744,7 +744,7 @@
       "rarity": "persistent",
       "specialty": "bruiser",
       "damageType": "exploit",
-      "cost": 3,
+      "cost": 5,
       "damage": 16,
       "turns": 1,
       "ability": {
@@ -767,7 +767,7 @@
       "rarity": "persistent",
       "specialty": "fixer",
       "damageType": "credential",
-      "cost": 3,
+      "cost": 4,
       "damage": 12,
       "turns": 1,
       "ability": {
@@ -792,7 +792,7 @@
       "rarity": "zero-day",
       "specialty": "bruiser",
       "damageType": "injection",
-      "cost": 2,
+      "cost": 5,
       "damage": 15,
       "turns": 1,
       "ability": {
@@ -834,7 +834,7 @@
       "rarity": "zero-day",
       "specialty": "infiltrator",
       "damageType": "stealth",
-      "cost": 4,
+      "cost": 6,
       "damage": 8,
       "turns": 3,
       "ability": {

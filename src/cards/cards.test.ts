@@ -65,6 +65,37 @@ describe('cards.json', () => {
     for (const type of damageTypes) expect(Object.keys(TYPE_COLORS), type).toContain(type);
   });
 
+  it('prices every card by its tier and how hard it hits', () => {
+    const { exceptions } = rules.costBands;
+    const bands = new Map<string, { low: number; high: number; heavyFrom: number }>([
+      ['commodity', rules.costBands.commodity],
+      ['opportunistic', rules.costBands.opportunistic],
+      ['targeted', rules.costBands.targeted],
+      ['advanced', rules.costBands.advanced],
+      ['persistent', rules.costBands.persistent],
+      ['zero-day', rules.costBands['zero-day']],
+    ]);
+    for (const c of cards) {
+      const band = bands.get(c.rarity);
+      if (!band) throw new Error(`No cost band for ${c.rarity}`);
+      const held = exceptions.find((entry) => entry.id === c.id);
+      const heavy = c.damage * c.turns >= band.heavyFrom;
+      expect(c.cost, `${c.id}: ${c.damage * c.turns} total damage`).toBe(held?.cost ?? (heavy ? band.high : band.low));
+    }
+    for (const entry of exceptions) expect(entry.reason.length, entry.id).toBeGreaterThan(20);
+  });
+
+  it('never lets a cheap card hit like a dear one', () => {
+    const caps: Record<string, number> = rules.costBands.maxDamageByCost;
+    const held = new Set(rules.costBands.exceptions.map((entry) => entry.id));
+    for (const c of cards) {
+      if (held.has(c.id)) continue;
+      const cap = caps[`${c.cost}`];
+      expect(cap, `${c.id}: no damage ceiling for cost ${c.cost}`).toBeDefined();
+      expect(c.damage * c.turns, `${c.id} at cost ${c.cost}`).toBeLessThanOrEqual(cap ?? 0);
+    }
+  });
+
   it('starts every player with ten basic cards that cover every damage type', () => {
     const byId = new Map(cards.map((c) => [c.id, c]));
     const deck = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
