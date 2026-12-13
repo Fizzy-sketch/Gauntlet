@@ -1,6 +1,6 @@
 // The hand as a strip that scrolls sideways: cards never overlap, and a hand that is too wide is cut at the edges (DESIGN.md, D-43). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
-import { contains, type Rect } from './layout';
+import { contains, FIGHT_CARD, HAND_GAP, HAND_PAD, type Rect } from './layout';
 import type { PointerInput } from './shell';
 
 export interface HandView {
@@ -19,9 +19,9 @@ export interface HandStrip {
 }
 
 const MARGIN = tokens.grid.margin;
-const CARD_W = tokens.card.width;
-const CARD_H = tokens.card.height;
-const STEP = CARD_W + MARGIN;
+const CARD_W = FIGHT_CARD.w;
+const CARD_H = FIGHT_CARD.h;
+const STEP = CARD_W + HAND_GAP;
 const DRAG_SLOP = 4;
 
 interface Press {
@@ -35,8 +35,8 @@ export function createHandStrip(view: () => HandView): HandStrip {
   let scroll = 0;
   let press: Press | null = null;
 
-  const room = () => view().hand.w - 2 * MARGIN;
-  const total = () => Math.max(0, view().count * STEP - MARGIN);
+  const room = () => view().hand.w - 2 * HAND_PAD;
+  const total = () => Math.max(0, view().count * STEP - HAND_GAP);
   const limit = () => Math.max(0, total() - room());
   const clamp = (value: number) => Math.max(0, Math.min(limit(), value));
 
@@ -44,7 +44,7 @@ export function createHandStrip(view: () => HandView): HandStrip {
     const { count, hand } = view();
     scroll = clamp(scroll);
     const spare = room() - total();
-    const left = hand.x + MARGIN + (spare > 0 ? spare / 2 : -scroll);
+    const left = hand.x + HAND_PAD + (spare > 0 ? spare / 2 : -scroll);
     const top = hand.y + hand.h - MARGIN - CARD_H;
     return Array.from({ length: Math.max(0, count) }, (_, i) => ({
       x: Math.round(left + STEP * i),

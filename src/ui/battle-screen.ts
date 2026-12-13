@@ -1,6 +1,8 @@
-// A primitive, playable fight on the combat layout. Card faces and the enemy are stand-in drawings (DESIGN.md, D-13, D-29, D-30). Owner: Cameron (lead).
+// The fight screen: a narrow rail, the enemy, the log, and a hand of compact cards with a details popup (DESIGN.md, D-13, D-29, D-30, D-43). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
 import rules from '../cards/card-rules.json';
+import { TYPE_COLORS } from '../cards/palette';
+import { drawText as pixelText, textWidth as pixelWidth, wrap } from '../cards/pixel-font';
 import {
   type Card,
   canPlay,
@@ -11,7 +13,6 @@ import {
   describe,
   type EnemyDef,
   endTurn,
-  type Fight,
   type FightEvent,
   type FightResult,
   fightResult,
@@ -36,27 +37,27 @@ import {
   fillPanel,
   fillRect,
 } from './components';
+import { drawFightCard, drawMark, rarityOf } from './fight-card';
+import { F, FIGHT_BUTTONS } from './fight-theme';
 import { createHandStrip } from './hand-strip';
-import { drawIcon, ICON_SIZE } from './icons';
-import { combatRegions, contains, drawOrder, type Rect } from './layout';
+import { coverIcon, drawIcon, ICON_SIZE } from './icons';
+import { combatRegions, contains, drawOrder, POPUP_W, popupRect, type Rect } from './layout';
 import type { PointerInput, Screen } from './shell';
 import { drawText, lineHeight, textWidth, wrapText } from './text';
 import { GRID_H, GRID_W } from './viewport';
 
-const C = tokens.colors;
 const S = tokens.spacing;
 const LIP = tokens.shadow.lip;
-const FIELDS: Record<string, string | undefined> = C.field;
-const TYPE_COLOR: Record<string, string | undefined> = C.type;
-const RARITY_COLOR: Record<string, string | undefined> = C.rarity;
+const FIELDS: Record<string, string | undefined> = tokens.colors.field;
 const REWARD = economy.rewards;
 const TYPE_NAME = new Map(rules.damageTypes.map((type) => [type.id, type.name.toUpperCase()]));
 const BODY = lineHeight('body');
 const LABEL = lineHeight('label');
+const PANEL = { fill: F.surface, ink: F.ink };
 const LOG_KEPT = 30;
 const POP_MS = 700;
 const HURT_MS = tokens.shake['medium-ms'];
-const MARK = 7;
+const END_LOCK_MS = 1000;
 const DECK = { w: 22, h: 30 };
 const DECK_CARDS_PER_LAYER = 3;
 const DECK_MAX_LAYERS = 6;
@@ -66,6 +67,18 @@ const TAG_W = 46;
 const BLOCK_GAP = 5;
 const BLINK_MS = 500;
 const PIP = tokens.sprite.icon;
+const PIPS_PER_ROW = 4;
+const SCRIM = 0.6;
+const RAIL_PAD = 3;
+const HORIZON = 70;
+const FLOOR_LINES = 7;
+const FLOOR_SLOPE = 0.5;
+const PIXEL_LINE = 9;
+const POPUP_PAD = 8;
+const POPUP_EDGE = 2;
+const STAT_H = 16;
+const PLAY_W = 88;
+const POINTER = 5;
 const OUTCOME: Rect = { x: 160, y: 92, w: 320, h: 176 };
 const MATCHUP_TEXT: Record<Matchup, string> = {
   weak: 'WEAK SPOT: DOUBLE',
@@ -101,87 +114,48 @@ interface OutcomeButton {
   readonly act: () => void;
 }
 
-function markColor(matchup: Matchup | null): string {
-  if (matchup === 'weak') return C.currency.light;
-  return matchup === 'normal' ? C.text : C['text-muted'];
-}
-
-function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, matchup: Matchup | null): void {
-  const color = markColor(matchup);
-  if (matchup === null) {
-    drawText(ctx, '?', x, y - Math.round((BODY - MARK) / 2), 'body', color);
-    return;
-  }
-  ctx.fillStyle = color;
-  if (matchup === 'normal') {
-    ctx.fillRect(x, y + 1, MARK, 2);
-    ctx.fillRect(x, y + 4, MARK, 2);
-    return;
-  }
-  for (let row = 0; row < 4; row += 1) {
-    const w = matchup === 'weak' ? 1 + 2 * row : MARK - 2 * row;
-    ctx.fillRect(x + (MARK - w) / 2, y + 1 + row, w, 1);
-  }
-}
-
 function eventColor(event: FightEvent): string {
-  if (event.kind === 'cover' || event.kind === 'lost') return C.damage.light;
-  if (event.kind === 'shield') return C.shield.light;
-  if (event.kind === 'intel' || event.kind === 'combo' || event.kind === 'won') return C.currency.light;
-  if (event.kind === 'cookies') return C.currency.base;
-  return event.kind === 'hit' ? C['text-strong'] : C.text;
+  if (event.kind === 'cover' || event.kind === 'lost') return F.warning.light;
+  if (event.kind === 'shield') return F.shield.light;
+  if (event.kind === 'intel' || event.kind === 'combo' || event.kind === 'won') return F.cookies.light;
+  if (event.kind === 'cookies') return F.cookies.base;
+  return event.kind === 'hit' ? F.strong : F.text;
 }
 
-function drawCardFace(ctx: CanvasRenderingContext2D, fight: Fight, card: Card, r: Rect, shadow: number): void {
-  const cost = costOf(fight, card);
-  const affordable = cost <= fight.bandwidth;
-  const type = TYPE_COLOR[card.damageType] ?? C.line;
-  const inner = { x: r.x + 4, y: r.y + 4, w: r.w - 8, h: r.h - 8 };
-  fillRect(ctx, { x: r.x, y: r.y + shadow, w: r.w, h: r.h }, C.ink);
-  fillRect(ctx, r, C.card.ink);
-  fillRect(ctx, { x: r.x + 1, y: r.y + 1, w: r.w - 2, h: r.h - 2 }, RARITY_COLOR[card.rarity] ?? C.line);
-  fillRect(ctx, { x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 6 }, C.card.face);
-
-  const costChip = { x: inner.x, y: inner.y, w: 36, h: BODY + 2 };
-  const costInk = affordable ? C.ink : C.damage.light;
-  const damage = card.turns > 1 ? `${card.damage}x${card.turns}` : `${card.damage}`;
-  const right = inner.x + inner.w;
-  fillRect(ctx, costChip, affordable ? C.energy.base : C['surface-raised']);
-  drawIcon(ctx, 'bandwidth', costChip.x + 2, costChip.y + 2, costInk);
-  drawText(ctx, `${cost}`, costChip.x + ICON_SIZE + S.md, costChip.y + 1, 'body', costInk);
-  drawIcon(ctx, 'damage', right - ICON_SIZE, inner.y + 2, C.damage.light);
-  drawText(ctx, damage, right - ICON_SIZE - S.xs, inner.y + 1, 'body', C.damage.light, 'right');
-
-  const band = { x: inner.x, y: inner.y + 20, w: inner.w, h: BODY };
-  fillRect(ctx, band, type);
-  drawText(ctx, TYPE_NAME.get(card.damageType) ?? card.damageType, band.x + 3, band.y, 'body', C.card.ink);
-  const mark = { x: band.x + band.w - MARK - 5, y: band.y + 1, w: MARK + 4, h: BODY - 2 };
-  fillRect(ctx, mark, C.card.ink);
-  drawMark(ctx, mark.x + 2, mark.y + 3, knownMatchup(fight, card.damageType));
-
-  const mid = r.x + r.w / 2;
-  wrapText(card.name.toUpperCase(), 'body', inner.w)
-    .slice(0, 2)
-    .forEach((line, i) => {
-      drawText(ctx, line, mid, inner.y + 40 + i * BODY, 'body', C.card.text, 'center');
-    });
-  drawText(ctx, card.family, mid, inner.y + 70, 'body', C['text-muted'], 'center');
-  wrapText(card.ability.name.toUpperCase(), 'body', inner.w)
-    .slice(0, 2)
-    .forEach((line, i) => {
-      drawText(ctx, line, mid, inner.y + 86 + i * BODY, 'body', C.energy.light, 'center');
-    });
-  if (affordable) return;
-  ctx.globalAlpha = 0.45;
-  fillRect(ctx, r, C.ink);
-  ctx.globalAlpha = 1;
+function matchupColor(matchup: Matchup | null): string {
+  if (matchup === 'weak') return F.cookies.light;
+  return matchup === 'normal' ? F.text : F.muted;
 }
+
+interface PopupLayout {
+  readonly rect: Rect;
+  readonly aka: string | null;
+  readonly ability: readonly string[];
+  readonly flavor: readonly string[];
+  readonly play: Rect;
+  readonly recycle: Rect;
+}
+
+// The lines of the floor that run to the horizon, one span for each row of pixels, worked out once.
+const FLOOR_SPANS: readonly Rect[] = (() => {
+  const spans: Rect[] = [];
+  const area = combatRegions().enemies;
+  const mid = area.x + area.w / 2;
+  const at = (line: number, y: number) => Math.round(mid + line * (y - HORIZON) * FLOOR_SLOPE);
+  for (let line = -FLOOR_LINES; line <= FLOOR_LINES; line += 1) {
+    for (let y = HORIZON + 1; y < GRID_H; y += 1) {
+      const from = Math.min(at(line, y), at(line, y + 1));
+      const w = Math.max(1, Math.abs(at(line, y + 1) - at(line, y)));
+      if (from + w > area.x && from < area.x + area.w) spans.push({ x: Math.max(area.x, from), y, w, h: 1 });
+    }
+  }
+  return spans;
+})();
 
 export function createBattleScreen(options: BattleOptions): Screen {
   const intel = options.intel ?? new Set<string>();
   const { announcer, enemy } = options;
-  const fieldDark = FIELDS[`${options.field}-dark`] ?? C.field['indigo-dark'];
-  const fieldLight = FIELDS[`${options.field}-light`] ?? C.field['indigo-light'];
+  const gridColor = FIELDS[`${options.field}-light`] ?? F.grid;
   let fight = createFight({ deck: options.deck, enemy, intel });
   let log: LogRow[] = [];
   let selected = -1;
@@ -191,14 +165,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let now = 0;
   let pop: { text: string; color: string; at: number } | null = null;
   let hurtAt = -HURT_MS;
+  let endLockedUntil = 0;
 
-  const regions = () => combatRegions(selected >= 0);
-  const strip = createHandStrip(() => ({ count: fight.hand.length, hand: regions().hand }));
-  const endButton: Rect = { x: S.md, y: GRID_H - S.md - BUTTON_H - LIP, w: regions().rail.w - 2 * S.md, h: BUTTON_H };
-  const playButton = (details: Rect): Rect => ({ ...endButton, x: details.x + S.md, w: details.w - 2 * S.md });
-  const recycleButton = (details: Rect): Rect => {
-    const play = playButton(details);
-    return { ...play, y: play.y - S.md - BUTTON_H - LIP };
+  const regions = combatRegions();
+  const strip = createHandStrip(() => ({ count: fight.hand.length, hand: regions.hand }));
+  const endButton: Rect = {
+    x: RAIL_PAD,
+    y: GRID_H - S.md - BUTTON_H - LIP,
+    w: regions.rail.w - 2 * RAIL_PAD,
+    h: BUTTON_H,
   };
 
   function apply(events: readonly FightEvent[], side: Side): void {
@@ -213,7 +188,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       }
       if (event.kind === 'cover') hurtAt = now;
       if (event.kind === 'hit') {
-        const color = event.matchup === 'resist' ? C['text-muted'] : (TYPE_COLOR[event.card.damageType] ?? C.text);
+        const color = event.matchup === 'resist' ? F.muted : (TYPE_COLORS[event.card.damageType]?.fill ?? F.text);
         pop = { text: `-${event.total}${event.matchup === 'weak' ? ' WEAK' : ''}`, color, at: now };
       }
     }
@@ -222,7 +197,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
     focused = fight.outcome === 'playing' ? Math.max(0, Math.min(focused, fight.hand.length - 1)) : 0;
   }
 
+  // A second press right after the first would end the next turn before the player has seen it.
+  function finishTurn(): void {
+    if (now < endLockedUntil) return;
+    endLockedUntil = now + END_LOCK_MS;
+    apply(endTurn(fight), 'enemy');
+  }
+
   function restart(): void {
+    endLockedUntil = 0;
     fight = createFight({ deck: options.deck, enemy, intel });
     log = [{ kind: 'turn', turn: 1 }];
     selected = -1;
@@ -233,7 +216,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function select(index: number): void {
     selected = index === selected ? -1 : index;
-    strip.reveal(selected, true);
+    strip.reveal(selected);
     const card = fight.hand[selected];
     if (!card) return;
     const matchup = knownMatchup(fight, card.damageType);
@@ -269,30 +252,69 @@ export function createBattleScreen(options: BattleOptions): Screen {
     return buttons;
   }
 
+  function slotOf(index: number): Rect | null {
+    const slot = strip.slots()[index];
+    if (!slot) return null;
+    const lift = index === selected ? tokens.card['select-lift'] : index === hovered ? tokens.card['hover-lift'] : 0;
+    return { ...slot, y: slot.y - lift };
+  }
+
+  function popupLayout(): PopupLayout | null {
+    const card = fight.hand[selected];
+    const slot = slotOf(selected);
+    if (!card || !slot) return null;
+    const width = POPUP_W - 2 * POPUP_PAD;
+    const aka = card.aka.length > 0 ? (wrap(`AKA ${card.aka.join(', ')}`, width)[0] ?? null) : null;
+    const ability = wrap(card.ability.text, width);
+    const fixed = 7 + 2 * (PIXEL_LINE + 2) + (aka ? PIXEL_LINE + 2 : 0) + STAT_H + 2 * S.sm + PIXEL_LINE + 2;
+    const buttons = S.sm + BUTTON_H + LIP + POPUP_PAD;
+    const room = slot.y - 3 * S.sm - fixed - (1 + ability.length) * PIXEL_LINE - S.sm - buttons;
+    const flavor = wrap(card.flavor, width).slice(0, Math.max(0, Math.floor(room / PIXEL_LINE)));
+    const h = fixed + (1 + ability.length + flavor.length) * PIXEL_LINE + S.sm + buttons;
+    const rect = popupRect(slot, h);
+    const play = { x: rect.x + POPUP_PAD, y: rect.y + h - POPUP_PAD - LIP - BUTTON_H, w: PLAY_W, h: BUTTON_H };
+    const recycle = { ...play, x: play.x + PLAY_W + POPUP_PAD, w: width - PLAY_W - POPUP_PAD };
+    return { rect, aka, ability, flavor, play, recycle };
+  }
+
+  function drawBackdrop(ctx: CanvasRenderingContext2D): void {
+    const area = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
+    fillRect(ctx, area, F.floor);
+    fillRect(ctx, { ...area, h: HORIZON }, F.sky);
+    for (let star = 0; star < 46; star += 1) {
+      fillRect(ctx, { x: area.x + ((star * 97) % area.w), y: (star * 37) % (HORIZON - 8), w: 1, h: 1 }, F.star);
+    }
+    for (let y = HORIZON + 8, step = 10; y < GRID_H; y += step, step += 5)
+      fillRect(ctx, { ...area, y, h: 1 }, gridColor);
+    for (const span of FLOOR_SPANS) fillRect(ctx, span, gridColor);
+    fillRect(ctx, { ...area, y: HORIZON, h: 1 }, gridColor);
+  }
+
   function drawCoverBar(ctx: CanvasRenderingContext2D, bar: Rect): void {
     const move = nextMove(fight);
     const incoming = move?.kind === 'detect' ? Math.min(move.amount, fight.cover) : 0;
     const px = (value: number) => Math.round((bar.w * value) / PLAYER.cover);
     const blink = Math.floor(now / BLINK_MS) % 2 === 0;
-    fillRect(ctx, { x: bar.x - 1, y: bar.y - 1, w: bar.w + 2, h: bar.h + 2 }, C.ink);
-    fillRect(ctx, { ...bar, w: px(fight.cover) }, C.health.base);
+    fillRect(ctx, { x: bar.x - 1, y: bar.y - 1, w: bar.w + 2, h: bar.h + 2 }, F.ink);
+    fillRect(ctx, { ...bar, w: px(fight.cover) }, F.cover.base);
     if (incoming === 0) return;
     const at = { ...bar, x: bar.x + px(fight.cover - incoming), w: px(fight.cover) - px(fight.cover - incoming) };
-    fillRect(ctx, at, blink ? C.warning.base : C.warning.deep);
+    fillRect(ctx, at, blink ? F.warning.base : F.warning.deep);
   }
 
   function drawPips(ctx: CanvasRenderingContext2D, x: number, y: number): void {
     const card = fight.hand[selected];
     const spending = card && canPlay(fight, selected) ? costOf(fight, card) : 0;
     for (let i = 0; i < PLAYER.bandwidthMax; i += 1) {
-      const pip = { x: x + i * (PIP + S.sm), y, w: PIP, h: PIP };
+      const step = PIP + S.sm;
+      const pip = { x: x + (i % PIPS_PER_ROW) * step, y: y + Math.floor(i / PIPS_PER_ROW) * step, w: PIP, h: PIP };
       const well = { x: pip.x + 2, y: pip.y + 2, w: PIP - 4, h: PIP - 4 };
       const dot = { x: pip.x + 4, y: pip.y + 4, w: PIP - 8, h: PIP - 8 };
       const held = i < fight.bandwidth;
-      fillRect(ctx, pip, held ? C.energy.base : C.energy.deep);
-      if (held && i >= fight.bandwidth - spending) fillRect(ctx, well, C['text-strong']);
-      if (!held) fillRect(ctx, well, C.ink);
-      if (!held && i < fight.bandwidth + PLAYER.bandwidthPerTurn) fillRect(ctx, dot, C.energy.deep);
+      fillRect(ctx, pip, held ? F.bandwidth.base : F.bandwidth.deep);
+      if (held && i >= fight.bandwidth - spending) fillRect(ctx, well, F.strong);
+      if (!held) fillRect(ctx, well, F.ink);
+      if (!held && i < fight.bandwidth + PLAYER.bandwidthPerTurn) fillRect(ctx, dot, F.bandwidth.deep);
     }
   }
 
@@ -300,99 +322,110 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const count = fight.drawPile.length;
     const layers = Math.min(DECK_MAX_LAYERS, Math.ceil(count / DECK_CARDS_PER_LAYER));
     for (let layer = 0; layer < layers; layer += 1) {
-      fillRect(ctx, { x, y: y + DECK.h + layer * 2, w: DECK.w, h: 1 }, C.primary);
-      fillRect(ctx, { x, y: y + DECK.h + layer * 2 + 1, w: DECK.w, h: 1 }, C.ink);
+      fillRect(ctx, { x, y: y + DECK.h + layer * 2, w: DECK.w, h: 1 }, F.bandwidth.base);
+      fillRect(ctx, { x, y: y + DECK.h + layer * 2 + 1, w: DECK.w, h: 1 }, F.ink);
     }
-    fillRect(ctx, { x, y, w: DECK.w, h: DECK.h }, C.ink);
-    fillRect(ctx, { x: x + 1, y: y + 1, w: DECK.w - 2, h: DECK.h - 2 }, C.primary);
-    fillRect(ctx, { x: x + 3, y: y + 3, w: DECK.w - 6, h: DECK.h - 6 }, C.ink);
-    drawText(ctx, `${count}`, x + DECK.w / 2, y + (DECK.h - BODY) / 2, 'body', C['text-strong'], 'center');
+    fillRect(ctx, { x, y, w: DECK.w, h: DECK.h }, F.ink);
+    fillRect(ctx, { x: x + 1, y: y + 1, w: DECK.w - 2, h: DECK.h - 2 }, F.bandwidth.base);
+    fillRect(ctx, { x: x + 3, y: y + 3, w: DECK.w - 6, h: DECK.h - 6 }, F.ink);
+    drawText(ctx, `${count}`, x + DECK.w / 2, y + (DECK.h - BODY) / 2, 'body', F.strong, 'center');
   }
 
   function drawRail(ctx: CanvasRenderingContext2D, rail: Rect): void {
-    const x = rail.x + S.md;
-    const w = rail.w - 2 * S.md;
+    const x = endButton.x;
+    const w = endButton.w;
+    const numberX = x + ICON_SIZE + S.sm + 3;
     const move = nextMove(fight);
     const doomed = move?.kind === 'detect' && move.amount >= fight.cover;
-    let y = rail.y + S.md;
-    fillRect(ctx, rail, C.surface);
-    fillRect(ctx, { x: rail.x + rail.w - 1, y: rail.y, w: 1, h: rail.h }, C.ink);
-    drawText(ctx, `TURN ${fight.turn}`, x, y, 'label', C['text-strong']);
-    y += LABEL + S.lg;
-
     const hurt = now - hurtAt < HURT_MS;
-    drawText(ctx, 'COVER', x, y, 'label', C['text-muted']);
-    y += LABEL + S.xs;
-    fillRect(ctx, { x, y, w, h: lineHeight('heading') + S.sm }, hurt ? C.damage.deep : C.ink);
-    const coverColor = doomed ? C.damage.light : C.health.light;
-    drawText(ctx, `${fight.cover}`, x + w - S.sm, y + S.xs, 'heading', coverColor, 'right');
-    y += lineHeight('heading') + S.sm + S.sm;
-    drawCoverBar(ctx, { x, y, w, h: 6 });
-    y += 6 + S.xl;
-
-    drawIcon(ctx, 'bandwidth', x, y + 1, C.energy.base);
-    drawText(ctx, 'BANDWIDTH', x + ICON_SIZE + S.sm, y, 'label', C['text-muted']);
+    const coverColor = doomed ? F.damage.light : F.cover.light;
+    let y = rail.y + S.sm + 2;
+    fillRect(ctx, rail, F.surface);
+    fillRect(ctx, { x: rail.x + rail.w - 1, y: rail.y, w: 1, h: rail.h }, F.ink);
+    drawText(ctx, `TURN ${fight.turn}`, rail.x + rail.w / 2, y, 'label', F.strong, 'center');
     y += LABEL + S.sm;
+
+    fillRect(ctx, { x: x - 1, y, w: w + 2, h: 22 }, hurt ? F.damage.deep : F.ink);
+    drawIcon(ctx, coverIcon(fight.cover, PLAYER.cover), x + 3, y + 5, coverColor);
+    pixelText(ctx, `${fight.cover}`, numberX, y + 4, coverColor, 2);
+    y += 22 + S.sm;
+    drawCoverBar(ctx, { x, y, w, h: 6 });
+    y += 6 + S.lg;
+
+    drawIcon(ctx, 'bandwidth', x + 3, y + 1, F.bandwidth.base);
+    pixelText(ctx, `${fight.bandwidth}`, numberX, y, F.bandwidth.light, 2);
+    y += 14 + S.sm;
     drawPips(ctx, x, y);
-    y += PIP + S.xl;
+    y += 2 * PIP + S.sm + S.lg;
 
     const bonus =
       fight.hand.length * REWARD.perCardLeftInHand.amount + fight.bandwidth * REWARD.perUnspentBandwidth.amount;
-    drawText(ctx, 'WIN BONUS', x, y, 'label', C['text-muted']);
-    y += LABEL + S.xs;
-    drawIcon(ctx, 'cookie', x, y, C.currency.base);
-    drawText(ctx, `+${bonus}`, x + ICON_SIZE + S.sm, y - 1, 'body', C.currency.base);
+    drawIcon(ctx, 'cookie', x + 3, y, F.cookies.base);
+    pixelText(ctx, `+${bonus}`, numberX, y + 3, F.cookies.base);
     y += ICON_SIZE + S.lg;
-    drawDeck(ctx, x, y);
+    drawDeck(ctx, rail.x + Math.round((rail.w - DECK.w) / 2), y);
 
-    if (enemy.placeholder) drawText(ctx, 'STAND-IN ENEMY', x, endButton.y - S.md - LABEL, 'label', C.line);
-    drawButton(ctx, endButton, 'End turn', 'primary', pressed === 'end' ? 'pressed' : 'idle');
+    const endState = now < endLockedUntil ? 'disabled' : pressed === 'end' ? 'pressed' : 'idle';
+    drawButton(ctx, endButton, 'End turn', 'primary', endState, FIGHT_BUTTONS.primary);
   }
 
   function drawIntel(ctx: CanvasRenderingContext2D, box: Rect): void {
-    drawPanel(ctx, box);
+    drawPanel(ctx, box, undefined, PANEL);
     DAMAGE_TYPES.forEach((type, i) => {
       const row = { x: box.x + 3, y: box.y + 3 + i * (BODY + INTEL_GAP), w: box.w - 6, h: BODY };
-      fillRect(ctx, row, C.ink);
-      fillRect(ctx, { x: row.x, y: row.y, w: 4, h: row.h }, TYPE_COLOR[type] ?? C.line);
-      drawText(ctx, TYPE_NAME.get(type) ?? type, row.x + 4 + S.sm, row.y, 'body', C.text);
-      drawMark(ctx, row.x + row.w - MARK - S.sm, row.y + 4, knownMatchup(fight, type));
+      fillRect(ctx, row, F.ink);
+      fillRect(ctx, { x: row.x, y: row.y, w: 4, h: row.h }, TYPE_COLORS[type]?.fill ?? F.line);
+      drawText(ctx, TYPE_NAME.get(type) ?? type, row.x + 4 + S.sm, row.y, 'body', F.text);
+      drawMark(ctx, row.x + row.w - 7 - S.sm, row.y + 4, knownMatchup(fight, type));
     });
+  }
+
+  function drawIntent(ctx: CanvasRenderingContext2D, mid: number, y: number): void {
+    const move = nextMove(fight);
+    if (!move) return;
+    const detect = move.kind === 'detect';
+    const text = detect ? `-${move.amount}` : `+${move.amount}`;
+    const w = 3 + ICON_SIZE + 3 + textWidth(text, 'body') + 4;
+    const chip = { x: mid - Math.floor(w / 2), y, w, h: BODY };
+    fillRect(ctx, { x: chip.x - 1, y: chip.y - 1, w: w + 2, h: BODY + 2 }, F.ink);
+    fillPanel(ctx, chip, detect ? F.warning.base : F.shield.base);
+    drawIcon(ctx, detect ? 'detect' : 'shield', chip.x + 3, chip.y + 1, F.ink);
+    drawText(ctx, text, chip.x + 3 + ICON_SIZE + 3, chip.y, 'body', F.ink);
   }
 
   function drawEnemy(ctx: CanvasRenderingContext2D, area: Rect): void {
     const intelH = DAMAGE_TYPES.length * (BODY + INTEL_GAP) - INTEL_GAP + 6;
-    const intel = { x: area.x + area.w - S.md - INTEL_W, y: area.y + S.sm + 2, w: INTEL_W, h: intelH };
-    const mid = Math.round(area.x + (intel.x - area.x) / 2);
-    const move = nextMove(fight);
-    const intent = !move ? 'SKIPS' : move.kind === 'detect' ? `-${move.amount} COVER` : `+${move.amount} SHIELD`;
-    const chipW = textWidth(intent, 'body') + 2 * S.md + BODY;
-    const chip = { x: mid - Math.round(chipW / 2), y: area.y + S.sm, w: chipW, h: BODY + 2 };
-    drawIntel(ctx, intel);
-    fillRect(ctx, chip, C.warning.base);
-    fillRect(ctx, { x: chip.x + 2, y: chip.y + 2, w: BODY - 2, h: BODY - 2 }, C.ink);
-    drawText(ctx, '!', chip.x + 2 + (BODY - 2) / 2, chip.y + 1, 'body', C.warning.light, 'center');
-    drawText(ctx, intent, chip.x + BODY + S.sm, chip.y + 1, 'body', C.ink);
+    const intelBox = { x: area.x + area.w - S.md - INTEL_W, y: area.y + S.sm + 2, w: INTEL_W, h: intelH };
+    const mid = Math.round(area.x + (intelBox.x - area.x) / 2);
+    drawIntel(ctx, intelBox);
+    drawIntent(ctx, mid, area.y + S.sm + 2);
 
     const size = tokens.sprite.enemy;
     const body = { x: mid - size / 2, y: area.y + 24, w: size, h: size };
     const struck = pop !== null && now - pop.at < tokens.timing['hitstop-big'];
-    fillRect(ctx, { x: body.x - 1, y: body.y - 1, w: size + 2, h: size + 2 }, C.ink);
-    fillRect(ctx, body, struck ? C['text-strong'] : fight.hp === 0 ? C.surface : C.shield.deep);
+    fillRect(ctx, { x: body.x - 1, y: body.y - 1, w: size + 2, h: size + 2 }, F.ink);
+    fillRect(ctx, body, struck ? F.strong : fight.hp === 0 ? F.surface : F.shield.deep);
     for (let line = 12; line < size; line += 12) {
-      fillRect(ctx, { x: body.x, y: body.y + line, w: size, h: 1 }, C.ink);
-      fillRect(ctx, { x: body.x + line, y: body.y, w: 1, h: size }, C.ink);
+      fillRect(ctx, { x: body.x, y: body.y + line, w: size, h: 1 }, F.ink);
+      fillRect(ctx, { x: body.x + line, y: body.y, w: 1, h: size }, F.ink);
     }
-    fillRect(ctx, { x: body.x + 18, y: body.y + 14, w: 12, h: 20 }, fight.hp === 0 ? C.ink : C.shield.light);
-    drawText(ctx, enemy.name.toUpperCase(), mid, body.y + size + S.xs, 'label', C['text-strong'], 'center');
+    fillRect(ctx, { x: body.x + 18, y: body.y + 14, w: 12, h: 20 }, fight.hp === 0 ? F.ink : F.shield.light);
 
-    const bar = { x: mid - 60, y: body.y + size + S.xs + LABEL + S.sm, w: 120, h: 6 };
+    const name = enemy.name.toUpperCase();
+    const plate = { x: mid - 98, y: body.y + size + S.xs, w: 196, h: LABEL + S.sm + 6 + S.sm };
+    fillPanel(ctx, plate, F.ink);
+    drawText(ctx, name, mid, plate.y, 'label', F.strong, 'center');
+    const bar = { x: mid - 60, y: plate.y + LABEL + S.xs, w: 120, h: 6 };
     const shieldW = Math.min(bar.w, Math.round((bar.w * fight.shield) / enemy.hp));
-    fillRect(ctx, { x: bar.x - 1, y: bar.y - 1, w: bar.w + 2, h: bar.h + 2 }, C.ink);
-    fillRect(ctx, { ...bar, w: Math.round((bar.w * fight.hp) / enemy.hp) }, C.damage.base);
-    fillRect(ctx, { x: bar.x, y: bar.y - 4, w: shieldW, h: 3 }, C.shield.base);
-    drawText(ctx, `${fight.hp}`, bar.x + bar.w + S.sm, bar.y - 4, 'body', C.damage.light);
-    if (fight.shield > 0) drawText(ctx, `${fight.shield}`, bar.x - S.sm, bar.y - 4, 'body', C.shield.light, 'right');
+    fillRect(ctx, bar, F.off);
+    fillRect(ctx, { ...bar, w: Math.round((bar.w * fight.hp) / enemy.hp) }, F.damage.base);
+    fillRect(ctx, { x: bar.x, y: bar.y - 3, w: shieldW, h: 2 }, F.shield.base);
+    drawText(ctx, `${fight.hp}`, bar.x + bar.w + S.sm, bar.y - 4, 'body', F.damage.light);
+    if (fight.shield > 0) {
+      drawText(ctx, `${fight.shield}`, bar.x - S.sm, bar.y - 4, 'body', F.shield.light, 'right');
+      const numberW = textWidth(`${fight.shield}`, 'body');
+      drawIcon(ctx, 'shield', bar.x - S.sm - numberW - 2 - ICON_SIZE, bar.y - 3, F.shield.light);
+    }
 
     if (!pop || now - pop.at > POP_MS) return;
     const rise = Math.round(((now - pop.at) / POP_MS) * 12);
@@ -403,7 +436,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       [0, -1],
       [0, 1],
     ] as const) {
-      drawText(ctx, pop.text, at.x + dx, at.y + dy, 'display', C.ink, 'center');
+      drawText(ctx, pop.text, at.x + dx, at.y + dy, 'display', F.ink, 'center');
     }
     drawText(ctx, pop.text, at.x, at.y, 'display', pop.color, 'center');
   }
@@ -420,21 +453,21 @@ export function createBattleScreen(options: BattleOptions): Screen {
         visuals.push({
           h: BODY + S.xs,
           draw(y) {
-            fillRect(ctx, { x: left, y: y + BODY / 2, w: width, h: 1 }, C.line);
-            fillRect(ctx, { x: left + (width - titleW) / 2, y, w: titleW, h: BODY }, C.surface);
-            drawText(ctx, title, left + width / 2, y, 'label', C['text-muted'], 'center');
+            fillRect(ctx, { x: left, y: y + BODY / 2, w: width, h: 1 }, F.line);
+            fillRect(ctx, { x: left + (width - titleW) / 2, y, w: titleW, h: BODY }, F.surface);
+            drawText(ctx, title, left + width / 2, y, 'label', F.muted, 'center');
           },
         });
         last = null;
         continue;
       }
       const { side, color } = row;
-      const tint = side === 'you' ? C.energy.base : C.warning.base;
+      const tint = side === 'you' ? F.bandwidth.base : F.warning.base;
       const opens = side !== last;
       if (opens && last !== null) {
         visuals.push({
           h: BLOCK_GAP,
-          draw: (y) => fillRect(ctx, { x: left, y: y + 2, w: width, h: 1 }, C['surface-raised']),
+          draw: (y) => fillRect(ctx, { x: left, y: y + 2, w: width, h: 1 }, F.raised),
         });
       }
       wrapText(row.text, 'body', width - TAG_W).forEach((text, i) => {
@@ -450,7 +483,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
                 left + 2 + (TAG_W - S.md) / 2,
                 y,
                 'body',
-                C.ink,
+                F.ink,
                 'center',
               );
             }
@@ -465,7 +498,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function drawTable(ctx: CanvasRenderingContext2D, table: Rect): void {
     const panel = { x: table.x + S.md, y: table.y + S.md, w: table.w - 2 * S.md, h: table.h - 2 * S.md - LIP };
-    drawPanel(ctx, panel);
+    drawPanel(ctx, panel, undefined, PANEL);
     const shown: Visual[] = [];
     let room = panel.h - 2 * S.sm;
     for (const visual of logVisuals(ctx, panel).reverse()) {
@@ -480,18 +513,20 @@ export function createBattleScreen(options: BattleOptions): Screen {
     }
   }
 
+  function cardState(card: Card) {
+    const cost = costOf(fight, card);
+    return { cost, affordable: cost <= fight.bandwidth, matchup: knownMatchup(fight, card.damageType), timeMs: now };
+  }
+
   function drawHand(ctx: CanvasRenderingContext2D): void {
-    const hand = regions().hand;
-    const all = strip.slots();
+    const hand = regions.hand;
     clipTo(ctx, hand, () => {
-      for (const i of drawOrder(all.length, selected)) {
-        const slot = all[i];
+      for (const i of drawOrder(fight.hand.length, selected)) {
+        const rect = slotOf(i);
         const card = fight.hand[i];
-        if (!slot || !card) continue;
-        const lift = i === selected ? tokens.card['select-lift'] : i === hovered ? tokens.card['hover-lift'] : 0;
-        const rect = { ...slot, y: slot.y - lift };
-        drawCardFace(ctx, fight, card, rect, tokens.shadow.rest + lift);
-        if (selected >= 0 && i !== selected) dimRect(ctx, rect);
+        if (!rect || !card) continue;
+        fillRect(ctx, { ...rect, y: strip.slots()[i]?.y ?? rect.y, h: rect.h + tokens.shadow.rest }, F.ink);
+        drawFightCard(ctx, card, rect.x, rect.y, cardState(card));
         if (i === focused) drawFocusRing(ctx, rect);
       }
     });
@@ -499,41 +534,80 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawMoreTabs(ctx, hand, more.left, more.right);
   }
 
-  function drawDetails(ctx: CanvasRenderingContext2D, details: Rect, card: Card): void {
-    const x = details.x + S.md;
-    const width = details.w - 2 * S.md;
-    const button = playButton(details);
-    const swap = recycleButton(details);
+  function drawPopup(ctx: CanvasRenderingContext2D, card: Card, layout: PopupLayout): void {
+    const { rect } = layout;
+    const slot = slotOf(selected);
+    const rarity = rarityOf(card);
+    const x = rect.x + POPUP_PAD;
     const cost = costOf(fight, card);
     const matchup = knownMatchup(fight, card.damageType);
-    let y = details.y + S.md;
-    const write = (text: string, style: 'heading' | 'body', color: string) => {
-      for (const line of wrapText(text, style, width)) {
-        if (y + lineHeight(style) > swap.y - S.sm) return;
-        drawText(ctx, line, x, y, style, color);
-        y += lineHeight(style);
-      }
+    const type = TYPE_COLORS[card.damageType];
+    const typeName = TYPE_NAME.get(card.damageType) ?? card.damageType;
+    let y = rect.y + 7;
+    const line = (text: string, color: string, indent = 0) => {
+      pixelText(ctx, text, x + indent, y, color);
+      y += PIXEL_LINE;
     };
-    fillPanel(ctx, details, C.ink);
-    fillRect(ctx, { x: details.x, y: details.y, w: 1, h: details.h }, C.line);
-    write(card.name.toUpperCase(), 'heading', C['text-strong']);
-    if (card.aka.length > 0) write(`Also known as ${card.aka.join(', ')}`, 'body', C['text-muted']);
+
+    dimRect(ctx, { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H }, SCRIM);
+    if (slot) {
+      drawFightCard(ctx, card, slot.x, slot.y, cardState(card));
+      if (selected === focused) drawFocusRing(ctx, slot);
+    }
+    const outer = POPUP_EDGE + 1;
+    fillRect(ctx, { x: rect.x - outer, y: rect.y - outer, w: rect.w + 2 * outer, h: rect.h + 2 * outer }, F.ink);
+    const edge = {
+      x: rect.x - POPUP_EDGE,
+      y: rect.y - POPUP_EDGE,
+      w: rect.w + 2 * POPUP_EDGE,
+      h: rect.h + 2 * POPUP_EDGE,
+    };
+    fillRect(ctx, edge, rarity.color);
+    fillPanel(ctx, rect, F.raised);
+    const tip = slot ? slot.x + slot.w / 2 : rect.x + rect.w / 2;
+    for (let row = 0; row < POINTER; row += 1) {
+      fillRect(ctx, { x: tip - POINTER + row, y: edge.y + edge.h + row, w: 2 * (POINTER - row), h: 1 }, rarity.color);
+    }
+
+    line(card.name, F.strong);
+    y += 2;
+    pixelText(ctx, rarity.name, x, y, rarity.light);
+    line(`${card.family} ${card.specialty}`, F.muted, pixelWidth(`${rarity.name} `));
+    y += 2;
+    if (layout.aka) {
+      line(layout.aka, F.muted);
+      y += 2;
+    }
+    fillRect(ctx, { x: rect.x + POPUP_PAD - 2, y, w: rect.w - 2 * POPUP_PAD + 4, h: STAT_H }, F.ink);
+    const damage = card.turns > 1 ? `${card.damage} ×${card.turns} TURNS` : `${card.damage}`;
+    drawIcon(ctx, 'bandwidth', x + 1, y + 2, F.bandwidth.light);
+    pixelText(ctx, `${cost}`, x + 1 + ICON_SIZE + 3, y + 5, F.bandwidth.light);
+    drawIcon(ctx, 'damage', x + 34, y + 2, F.damage.base);
+    pixelText(ctx, damage, x + 34 + ICON_SIZE + 3, y + 5, F.damage.light);
+    y += STAT_H + S.sm;
+    const chipW = pixelWidth(typeName) + 6;
+    fillRect(ctx, { x, y: y - 2, w: chipW, h: PIXEL_LINE + 2 }, type?.fill ?? F.line);
+    pixelText(ctx, typeName, x + 3, y, type?.text ?? F.ink);
+    drawMark(ctx, x + chipW + S.sm, y, matchup);
+    pixelText(ctx, matchup ? MATCHUP_TEXT[matchup] : 'NOT TRIED YET', x + chipW + S.sm + 11, y, matchupColor(matchup));
+    y += PIXEL_LINE + 2 + S.sm;
+    line(card.ability.name, F.accent);
+    for (const text of layout.ability) line(text, F.text);
     y += S.sm;
-    write(`COST: ${cost} BANDWIDTH`, 'body', C.energy.light);
-    const lasts = card.turns > 1 ? `, EACH TURN FOR ${card.turns} TURNS` : '';
-    write(`DAMAGE: ${card.damage} ${TYPE_NAME.get(card.damageType)}${lasts}`, 'body', C.damage.light);
-    write(`VS THIS ENEMY: ${matchup ? MATCHUP_TEXT[matchup] : '? NOT TRIED YET'}`, 'body', markColor(matchup));
-    write(`${card.rarity} ${card.family} ${card.specialty}`.toUpperCase(), 'body', C['text-muted']);
-    y += S.sm;
-    write(card.ability.name.toUpperCase(), 'body', C['text-strong']);
-    write(card.ability.text, 'body', C.text);
-    y += S.sm;
-    write(card.flavor, 'body', C['text-muted']);
-    const swapState = !canRecycle(fight) ? 'disabled' : pressed === 'recycle' ? 'pressed' : 'idle';
-    drawButton(ctx, swap, 'Recycle for a new card', 'neutral', swapState);
+    for (const text of layout.flavor) line(text, F.muted);
+
     const able = canPlay(fight, selected);
-    const state = !able ? 'disabled' : pressed === 'play' ? 'pressed' : 'idle';
-    drawButton(ctx, button, able ? `Play for ${cost} Bandwidth` : `Needs ${cost} Bandwidth`, 'confirm', state);
+    const playState = !able ? 'disabled' : pressed === 'play' ? 'pressed' : 'idle';
+    const swapState = !canRecycle(fight) ? 'disabled' : pressed === 'recycle' ? 'pressed' : 'idle';
+    drawButton(
+      ctx,
+      layout.play,
+      able ? `Play for ${cost}` : `Needs ${cost}`,
+      'confirm',
+      playState,
+      FIGHT_BUTTONS.confirm,
+    );
+    drawButton(ctx, layout.recycle, 'Recycle', 'neutral', swapState, FIGHT_BUTTONS.neutral);
   }
 
   function drawOutcome(ctx: CanvasRenderingContext2D): void {
@@ -551,9 +625,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
         ]
       : [`Your Cover ran out on turn ${result.turns}.`, `${enemy.name} had ${fight.hp} HP left.`];
     ctx.globalAlpha = 0.7;
-    fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, C.ink);
+    fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, F.ink);
     ctx.globalAlpha = 1;
-    drawPanel(ctx, OUTCOME);
+    drawPanel(ctx, OUTCOME, undefined, PANEL);
     const title = won ? 'BREACHED' : 'CAUGHT';
     drawText(
       ctx,
@@ -561,19 +635,20 @@ export function createBattleScreen(options: BattleOptions): Screen {
       OUTCOME.x + OUTCOME.w / 2,
       OUTCOME.y + S.md,
       'display',
-      won ? C.currency.light : C.damage.light,
+      won ? F.cookies.light : F.damage.light,
       'center',
     );
     let y = OUTCOME.y + S.md + lineHeight('display') + S.md;
     for (const line of lines) {
-      const color = line.includes('+') ? C.currency.light : C.text;
+      const color = line.includes('+') ? F.cookies.light : F.text;
       for (const part of wrapText(line, 'body', OUTCOME.w - 2 * S.lg)) {
         drawText(ctx, part, OUTCOME.x + S.lg, y, 'body', color);
         y += BODY;
       }
     }
     outcomeButtons().forEach((button, i) => {
-      drawButton(ctx, button.rect, button.label, button.kind, pressed === button.label ? 'pressed' : 'idle');
+      const look = button.kind === 'confirm' ? FIGHT_BUTTONS.confirm : FIGHT_BUTTONS.neutral;
+      drawButton(ctx, button.rect, button.label, button.kind, pressed === button.label ? 'pressed' : 'idle', look);
       if (i === focused) drawFocusRing(ctx, button.rect);
     });
   }
@@ -590,9 +665,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function fightPointer(input: PointerInput): void {
-    const r = regions();
-    const overPlay = r.details !== null && contains(playButton(r.details), input.x, input.y);
-    const overRecycle = r.details !== null && contains(recycleButton(r.details), input.x, input.y);
+    const popup = popupLayout();
+    const overPlay = popup !== null && contains(popup.play, input.x, input.y);
+    const overRecycle = popup !== null && contains(popup.recycle, input.x, input.y);
     const overEnd = contains(endButton, input.x, input.y);
     const tapped = strip.pointer(input);
     if (input.kind === 'leave') {
@@ -602,8 +677,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
       hovered = strip.dragging ? -1 : strip.cardAt(input.x, input.y);
     } else if (input.kind === 'down') {
       pressed = overPlay ? 'play' : overRecycle ? 'recycle' : overEnd ? 'end' : null;
-      const inHand = contains(r.hand, input.x, input.y);
-      if (!pressed && !inHand && r.details && !contains(r.details, input.x, input.y)) selected = -1;
+      const inHand = contains(regions.hand, input.x, input.y);
+      if (!pressed && !inHand && popup && !contains(popup.rect, input.x, input.y)) selected = -1;
     } else {
       if (tapped !== null && tapped >= 0) {
         focused = tapped;
@@ -613,7 +688,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       pressed = null;
       if (fire === 'play' && overPlay) play();
       if (fire === 'recycle' && overRecycle) recycle();
-      if (fire === 'end' && overEnd) apply(endTurn(fight), 'enemy');
+      if (fire === 'end' && overEnd) finishTurn();
     }
   }
 
@@ -622,15 +697,14 @@ export function createBattleScreen(options: BattleOptions): Screen {
   return {
     draw(ctx, timeMs) {
       now = timeMs;
-      const r = regions();
       const card = fight.hand[selected];
-      fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, fieldDark);
-      fillRect(ctx, r.table, fieldLight);
-      drawTable(ctx, r.table);
-      drawEnemy(ctx, r.enemies);
-      drawRail(ctx, r.rail);
+      const popup = popupLayout();
+      drawBackdrop(ctx);
+      drawTable(ctx, regions.table);
+      drawEnemy(ctx, regions.enemies);
       drawHand(ctx);
-      if (r.details && card) drawDetails(ctx, r.details, card);
+      if (card && popup) drawPopup(ctx, card, popup);
+      drawRail(ctx, regions.rail);
       if (fight.outcome !== 'playing') drawOutcome(ctx);
     },
     pointer(input) {
@@ -646,14 +720,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
       else if (confirm && focused === selected) play();
       else if (confirm && count > 0) select(focused);
       else if (key === 'Escape' && selected >= 0) selected = -1;
-      else if (key.toLowerCase() === 'e' && fight.outcome === 'playing') apply(endTurn(fight), 'enemy');
+      else if (key === 'Escape' && options.onBack) options.onBack();
+      else if (key.toLowerCase() === 'e' && fight.outcome === 'playing') finishTurn();
       else if (key.toLowerCase() === 'r' && selected >= 0) recycle();
       else return false;
       if (fight.outcome === 'playing') strip.reveal(selected >= 0 ? selected : focused, selected >= 0);
       return true;
     },
     scroll(input) {
-      const inHand = fight.outcome === 'playing' && contains(regions().hand, input.x, input.y);
+      const inHand = fight.outcome === 'playing' && contains(regions.hand, input.x, input.y);
       return inHand && strip.scrollBy(input.delta);
     },
   };

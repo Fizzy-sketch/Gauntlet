@@ -11,7 +11,7 @@ export { menuLinks, mountDevMenu } from './dev-menu';
 export type { DrawnText, FitReport, Overflow } from './fit-check';
 export { checkFit } from './fit-check';
 export type { CombatRegions, Rect } from './layout';
-export { combatRegions, contains, DETAILS_W, handSlots, RAIL_W, topCardAt } from './layout';
+export { combatRegions, contains, FIGHT_CARD, handSlots, POPUP_W, popupRect, RAIL_W, topCardAt } from './layout';
 export type { PointerInput, Screen, Shell, ShellOptions } from './shell';
 export { startShell } from './shell';
 export type { TextStyle } from './text';

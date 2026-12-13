@@ -1,41 +1,74 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../../design/tokens.json';
-import { combatRegions, contains, DETAILS_W, drawOrder, handSlots, RAIL_W, topCardAt } from './layout';
+import {
+  combatRegions,
+  contains,
+  drawOrder,
+  FIGHT_CARD,
+  HAND_GAP,
+  HAND_PAD,
+  handSlots,
+  POPUP_W,
+  popupRect,
+  RAIL_W,
+  topCardAt,
+} from './layout';
 import { GRID_H, GRID_W } from './viewport';
 
-const CARD_W = tokens.card.width;
-const MARGIN = tokens.grid.margin;
+const CARD_W = FIGHT_CARD.w;
 
 describe('combatRegions', () => {
   it('fills the whole grid with the rail, enemies, table and hand', () => {
-    const r = combatRegions(false);
+    const r = combatRegions();
     expect(r.rail).toEqual({ x: 0, y: 0, w: RAIL_W, h: GRID_H });
     expect(r.enemies.h + r.table.h + r.hand.h).toBe(GRID_H);
     expect(r.enemies.x + r.enemies.w).toBe(GRID_W);
-    expect(r.details).toBeNull();
+    expect(r.hand.x).toBe(RAIL_W);
   });
 
   it('gives the hand room for a card lifted by a selection', () => {
-    const r = combatRegions(false);
-    expect(r.hand.h).toBeGreaterThanOrEqual(tokens.card.height + tokens.card['select-lift']);
+    const r = combatRegions();
+    expect(r.hand.h).toBeGreaterThanOrEqual(FIGHT_CARD.h + tokens.card['select-lift']);
     expect(r.table.h).toBeGreaterThan(0);
   });
 
-  it('takes the details panel out of the play area and never out of the rail', () => {
-    const open = combatRegions(true);
-    expect(open.rail.w).toBe(RAIL_W);
-    expect(open.details).toEqual({ x: GRID_W - DETAILS_W, y: 0, w: DETAILS_W, h: GRID_H });
-    expect(open.hand.x + open.hand.w).toBe(GRID_W - DETAILS_W);
+  it('fits seven cards side by side in the hand, with no scrolling', () => {
+    const room = combatRegions().hand.w - 2 * HAND_PAD;
+    expect(7 * CARD_W + 6 * HAND_GAP).toBeLessThanOrEqual(room);
+  });
+});
+
+describe('popupRect', () => {
+  const hand = combatRegions().hand;
+  const slots = handSlots(7, hand);
+
+  it('sits above its card and is centred on it', () => {
+    const card = slots[3];
+    if (!card) throw new Error('slot missing');
+    const popup = popupRect(card, 120);
+    expect(popup.w).toBe(POPUP_W);
+    expect(popup.y + popup.h).toBeLessThan(card.y);
+    expect(popup.x + popup.w / 2).toBe(card.x + card.w / 2);
+  });
+
+  it('stays on the screen and off the rail for the first and the last card', () => {
+    for (const card of [slots[0], slots[6]]) {
+      if (!card) throw new Error('slot missing');
+      const popup = popupRect(card, 200);
+      expect(popup.x).toBeGreaterThanOrEqual(RAIL_W);
+      expect(popup.x + popup.w).toBeLessThanOrEqual(GRID_W);
+      expect(popup.y).toBeGreaterThanOrEqual(0);
+    }
   });
 });
 
 describe('handSlots', () => {
-  const hand = combatRegions(false).hand;
+  const hand = combatRegions().hand;
 
   it('lays four cards side by side with a gap', () => {
     const slots = handSlots(4, hand);
     expect(slots).toHaveLength(4);
-    expect((slots[1]?.x ?? 0) - (slots[0]?.x ?? 0)).toBe(CARD_W + MARGIN);
+    expect((slots[1]?.x ?? 0) - (slots[0]?.x ?? 0)).toBe(CARD_W + HAND_GAP);
   });
 
   it('overlaps more cards and never shrinks or leaves the hand', () => {
@@ -43,16 +76,10 @@ describe('handSlots', () => {
       const slots = handSlots(count, hand);
       for (const slot of slots) {
         expect(slot.w).toBe(CARD_W);
-        expect(slot.x).toBeGreaterThanOrEqual(hand.x + MARGIN);
-        expect(slot.x + slot.w).toBeLessThanOrEqual(hand.x + hand.w - MARGIN);
+        expect(slot.x).toBeGreaterThanOrEqual(hand.x + HAND_PAD);
+        expect(slot.x + slot.w).toBeLessThanOrEqual(hand.x + hand.w - HAND_PAD);
       }
     }
-  });
-
-  it('still fits the hand when the details panel is open', () => {
-    const narrow = combatRegions(true).hand;
-    const slots = handSlots(5, narrow);
-    expect((slots[4]?.x ?? 0) + CARD_W).toBeLessThanOrEqual(narrow.x + narrow.w - MARGIN);
   });
 
   it('returns nothing for an empty hand', () => {
@@ -62,7 +89,7 @@ describe('handSlots', () => {
 
 describe('topCardAt', () => {
   it('picks the card drawn on top where two overlap', () => {
-    const slots = handSlots(8, combatRegions(false).hand);
+    const slots = handSlots(10, combatRegions().hand);
     const second = slots[1];
     if (!second) throw new Error('slot missing');
     expect(contains(second, second.x + 1, second.y + 1)).toBe(true);
@@ -72,7 +99,7 @@ describe('topCardAt', () => {
 });
 
 describe('the selected card', () => {
-  const squeezed = handSlots(8, combatRegions(true).hand);
+  const squeezed = handSlots(10, combatRegions().hand);
 
   it('is drawn last, so it floats over the cards beside it', () => {
     expect(drawOrder(5, 1)).toEqual([0, 2, 3, 4, 1]);
@@ -91,8 +118,8 @@ describe('the selected card', () => {
   });
 
   it('leaves the part of a card it does not cover to that card', () => {
-    const last = squeezed[7];
+    const last = squeezed[9];
     if (!last) throw new Error('The hand has too few slots');
-    expect(topCardAt(squeezed, last.x + last.w - 2, last.y + 4, 1)).toBe(7);
+    expect(topCardAt(squeezed, last.x + last.w - 2, last.y + 4, 1)).toBe(9);
   });
 });

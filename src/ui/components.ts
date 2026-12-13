@@ -17,7 +17,20 @@ export const BUTTON_H = tokens.components['button-primary'].height;
 
 export type ButtonKind = 'primary' | 'confirm' | 'buy' | 'danger' | 'neutral';
 
-const BUTTON_LOOK: Record<ButtonKind, { fill: string; lip: string; text: string }> = {
+export interface ButtonLook {
+  readonly fill: string;
+  readonly lip: string;
+  readonly text: string;
+  readonly off?: string;
+  readonly offText?: string;
+}
+
+export interface PanelLook {
+  readonly fill: string;
+  readonly ink: string;
+}
+
+const BUTTON_LOOK: Record<ButtonKind, ButtonLook> = {
   primary: { fill: C.primary, lip: C.shield.deep, text: C.ink },
   confirm: { fill: C.health.base, lip: C.health.deep, text: C.ink },
   buy: { fill: C.currency.base, lip: C.currency.deep, text: C.ink },
@@ -82,10 +95,10 @@ export function drawMoreTabs(ctx: CanvasRenderingContext2D, area: Rect, left: nu
   }
 }
 
-export function drawPanel(ctx: CanvasRenderingContext2D, r: Rect, title?: string): void {
-  slab(ctx, { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 + LIP }, C.ink);
+export function drawPanel(ctx: CanvasRenderingContext2D, r: Rect, title?: string, look?: PanelLook): void {
+  slab(ctx, { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 + LIP }, look?.ink ?? C.ink);
   probe?.container(r);
-  slab(ctx, r, C.surface);
+  slab(ctx, r, look?.fill ?? C.surface);
   if (title)
     drawText(ctx, title.toUpperCase(), r.x + tokens.spacing.md, r.y + tokens.spacing.sm, 'label', C['text-muted']);
 }
@@ -102,17 +115,26 @@ export function drawButton(
   label: string,
   kind: ButtonKind,
   state: 'idle' | 'pressed' | 'disabled' = 'idle',
+  custom?: ButtonLook,
 ): void {
-  const look = BUTTON_LOOK[kind];
+  const look = custom ?? BUTTON_LOOK[kind];
   const down = state === 'pressed' ? LIP : 0;
   const face = { x: r.x, y: r.y + down, w: r.w, h: r.h };
   const disabled = state === 'disabled';
   slab(ctx, { ...grow(face, 1), h: face.h + 2 + (down || disabled ? 0 : LIP) }, C.ink);
   if (!down && !disabled) slab(ctx, { ...face, y: face.y + LIP }, look.lip);
   probe?.container(face);
-  slab(ctx, face, disabled ? C.surface : look.fill);
+  slab(ctx, face, disabled ? (look.off ?? C.surface) : look.fill);
   const top = face.y + Math.round((face.h - lineHeight('label')) / 2);
-  drawText(ctx, label.toUpperCase(), face.x + face.w / 2, top, 'label', disabled ? C.line : look.text, 'center');
+  drawText(
+    ctx,
+    label.toUpperCase(),
+    face.x + face.w / 2,
+    top,
+    'label',
+    disabled ? (look.offText ?? C.line) : look.text,
+    'center',
+  );
 }
 
 export function drawFocusRing(ctx: CanvasRenderingContext2D, r: Rect): void {

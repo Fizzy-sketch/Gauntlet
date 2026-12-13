@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { clipTo, drawButton, drawPanel, fillPanel } from './components';
 import { checkFit } from './fit-check';
-import { createLayoutPreview } from './layout-preview';
 import { drawText, textWidth, wrapText } from './text';
 
 const INK = '#000';
-const silent = { say: () => undefined, remove: () => undefined };
 
 describe('textWidth', () => {
   it('gives 7 dp for each character of body text, the advance of Departure Mono at 11', () => {
@@ -79,16 +77,5 @@ describe('checkFit and clipping', () => {
     });
     expect(report.overflows).toEqual([]);
     expect(report.texts.find((drawn) => drawn.text === 'JUMPER')?.x).toBe(144);
-  });
-});
-
-describe('the stand-in combat layout', () => {
-  it('keeps every text inside its panel, button and well, with the details panel closed and open', () => {
-    const screen = createLayoutPreview(silent);
-    expect(checkFit((ctx) => screen.draw(ctx, 0)).overflows).toEqual([]);
-    screen.key?.('Enter');
-    const open = checkFit((ctx) => screen.draw(ctx, 0));
-    expect(open.texts.map((drawn) => drawn.text)).toContain('PLAY');
-    expect(open.overflows).toEqual([]);
   });
 });

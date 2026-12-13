@@ -626,22 +626,23 @@ of shrinking.
 **Default combat screen.** Set by Cameron (lead) (D-13).
 
 ```
-+---------+----------------------------------------------+
-| RAIL    |  ENEMIES            intent, shields, weak/   |
-| 144     |                     resist badges            |
-| level   +----------------------------------------------+
-| track   |  TABLE              cards in play, damage    |
-| Cover   |                     numbers, combo banner    |
-| Bandw.  +----------------------------------------------+
-| Cookies |  HAND               up to 4 cards at 100 wide|
-+---------+----------------------------------------------+
-  0     144                                            640
++-----+--------------------------------------------------+
+| RAIL|  ENEMIES              intent, shield, weak and   |
+| 72  |                       resist marks               |
+| Cover+--------------------------------------------------+
+| Bandw|  TABLE               the log of the fight       |
+| Cookies+------------------------------------------------+
+| deck |  HAND                up to 7 cards at 76 wide    |
++-----+--------------------------------------------------+
+  0  72                                                640
 ```
 
-The rail holds everything about the run. The table holds everything about
-this turn. Cards are 100 wide (D-16), so four cards with 8 dp gaps are 424
-wide and fit the 496 dp table area. Cards never overlap and never shrink
-(D-43). A hand of more than four is a strip that scrolls sideways: drag or
+The rail holds the numbers of the player: the turn, Cover, Bandwidth, the
+Cookies that ending the turn now would pay, the deck and the End turn button.
+It shows icons and numbers and no captions. The table holds everything about
+this turn. In a fight a card is drawn compact, 76 wide (D-50), so seven cards
+with 4 dp gaps are 556 wide and fit the 568 dp hand. Cards never overlap and
+never shrink (D-43). A hand of 8 is a strip that scrolls sideways: drag or
 swipe it, use the wheel, or move the focus with the arrow keys. The edge of
 the hand cuts the cards that do not fit, and a tab at that edge shows how
 many are cut. A fight starts with 5 cards and the hand holds at most 8.
@@ -783,19 +784,17 @@ Colors, sizes and type for each component are in the block at the top.
   appears 150 ms after hover or keyboard focus, beside the thing it explains
   and never on top of it. A tooltip is for small HUD items only. It is never
   the only way to reach information, because a touch screen has no hover.
-- **Details panel.** How a card is read in combat (D-29). Selecting a card
-  by click, tap or keyboard lifts it and opens an `ink` panel beside the
-  table, 208 dp wide and the full height of the grid. The panel narrows the
-  hand to 288 dp. The hand scrolls to put the selected card in the middle of
-  what is left, and the panel cuts off the cards that do not fit. The other
-  cards are dimmed, so the player sees the full face of the selected card
-  beside its text. Order inside: name,
-  also-known-as, a row of tags (rarity, type, family, specialty), rules
-  text, flavor in `text-muted`, then the Play button with its Bandwidth
-  cost. The panel repeats every label on the card face as body text, because
-  a card at 1× is below the reading size and a card at 2× does not fit
-  beside the text. The enemy stays visible while the
-  panel is open. Selecting the card again, or anything else, closes it.
+- **Details popup.** How a card is read in combat (D-29). Selecting a card
+  by click, tap or keyboard lifts it and opens a popup above it, 176 dp wide,
+  in the 5×7 pixel font of the cards. The edge of the popup has the rarity
+  color of the card. Everything else in the play area goes dark, so the
+  popup does not mix with the log behind it. The hand keeps its width.
+  Order inside: name, rarity, family and specialty, also-known-as, a row
+  with the Bandwidth cost and the damage, the damage type with what is known
+  of it against this enemy, the ability, flavor in `text-muted` where there
+  is room, then the Play and Recycle buttons. The popup repeats everything
+  that is on the card face. Selecting the card again, or anything else,
+  closes it.
 - **Price tag.** A `currency` tab with `ink` text and the Cookie icon,
   attached to the top edge of what it prices. If the player cannot afford
   it, the tag turns `surface-raised` with `damage.light` text.
@@ -935,7 +934,7 @@ it works.
   that fly to the counter on the rail.
 - **Whose turn it is** is never in doubt: a banner on the change, and the
   hand dims while the enemy acts.
-- **Reading a card** uses the details panel in [Components](#components)
+- **Reading a card** uses the details popup in [Components](#components)
   (D-29). Nothing in combat depends on hover.
 - **Landscape first** (D-31). Combat has one landscape layout for laptops,
   tablets and phones. A phone held upright shows a "turn your phone" card.
@@ -1255,7 +1254,7 @@ wait for them.
 | D-10 | Holiday content is a skin limited to shop, crates, foil and boss | Tony | Proposed |
 | D-11 | Values come from the token block; generated files are never edited by hand | Tony | Proposed |
 | D-12 | Stat role colors and their mapping to Cover, Bandwidth, Cookies, shields | Cameron (lead) | Set for the mapping; the hex values wait on O-10 |
-| D-13 | Default combat screen: 144 dp rail, enemies, table, hand | Cameron (lead) | Set |
+| D-13 | Default combat screen: 72 dp rail of icons and numbers, enemies, table, hand | Cameron (lead) | Set |
 | D-14 | Combat readability rules in [Combat](#combat) | Cameron (lead) | Proposed |
 | D-15 | Shared UI components as listed in [Components](#components) | Cameron (lead) | Set |
 | D-16 | Card is 100×124: character, three numbers and five labels on its face, as drawn in [Cards](#cards) | Cameron (aqua) | Set |
@@ -1271,7 +1270,7 @@ wait for them.
 | D-26 | Persistent and Zero-Day cards are crate-only; the reel is honest; a foil Zero-Day is the jackpot | Cameron (aqua) | Set |
 | D-27 | Rarity's second signal is its name, not pips. Damage types show their name until icons are drawn | Cameron (aqua) | Set |
 | D-28 | Cookies and buy buttons are the card palette's gold; the `currency` token holds that value | Cameron (aqua) | Set |
-| D-29 | In combat a selected card opens a details panel beside the table, with the Play button in it. Tooltips are for small HUD items only | Cameron (lead) | Set |
+| D-29 | In combat a selected card opens a details popup above the card, with the Play button in it, an edge in the rarity color of the card, and the rest of the play area dark. Tooltips are for small HUD items only | Cameron (lead) | Set |
 | D-30 | An enemy's weak and resisted badges start hidden and turn over when found. Answers O-4 | Cameron (lead) | Set; Tony to confirm for levels and bosses |
 | D-31 | One landscape layout for every device first; an upright phone layout may follow | Cameron (lead) | Set |
 | D-32 | Touch input is supported; targets are at least 24 dp. Answers O-6 | Cameron (lead) | Set |
@@ -1285,13 +1284,15 @@ wait for them.
 | D-40 | The Firewall is a wall across each neck of land between the outer and the inner levels. The mini boss of level 2 is its gate | Tony | Proposed |
 | D-41 | The world boss is at the CCC Security Center. The map shows and names the building. The boss stays hidden, with a name that glitches, until the player reaches it | Tony | Set |
 | D-42 | World map art keeps hard pixels and gets richer: ramps that change hue, warm light on cool shadow, rim light, and animated fire, water and trees | Tony | Set for the direction; the rules in [Levels](#levels) are proposed |
-| D-43 | Cards in the hand never overlap. A hand that is wider than its area scrolls sideways and is cut at the edges, with a count of the cut cards. While the details panel is open, the selected card is centred and the other cards are dimmed | Cameron (lead) | Set |
+| D-43 | Cards in the hand never overlap. A hand that is wider than its area scrolls sideways and is cut at the edges, with a count of the cut cards. While the details popup is open, the other cards are dimmed | Cameron (lead) | Set |
 | D-44 | The defenses of a level are the products of a security vendor, with real names for now and our own art. Level 1 has no vendor, level 2 is Fortinet, level 3 has none for now, level 4 has two or more | Tony | Set; the vendors of level 4 are proposed |
 | D-45 | The landmark of level 1 is the Null Route, a huge sinkhole. Dead racks and broken dishes are the scenery, and the mini boss is a honeypot | Tony | Set |
 | D-46 | The run goes from the outside in: open internet, perimeter, gateways, inside network, security center. Battles 1 to 4 of a vendor level are products of that layer, and the mini boss is the main product of the vendor | Tony | Proposed |
 | D-47 | The wastes do not touch Proxy Marsh: a moat and the south arm of the Firewall close that neck. The only way in is the gate on the ridge, then through the marsh | Tony | Set |
 | D-48 | All the text of the world map is one layer above every picture. The pictures have no text in them | Tony | Set |
 | D-49 | A massive volcano is a landmark of level 2, with the Firewall. It blocks the direct way: the path bends around it to the gate of the Firewall, and then goes into Proxy Marsh | Tony | Set |
+| D-50 | In a fight a card is drawn compact, 76×96: the frame, picture and colors of the D-16 card, with the Bandwidth cost and the damage as a colored icon and number on the top corners, the damage type, the name, the family and the weak or resist mark. The rest is in the details popup (D-29). The shop keeps the D-16 card | Cameron (lead) | Set; Cameron (aqua) to confirm |
+| D-51 | The fight screen takes its colors from the card palette (D-22). Damage keeps the red of D-12. The Cover icon is an hourglass, because Cover is a timer: the sand is on top at full Cover and moves down one step for each third that is lost | Cameron (lead) | Set |
 
 ## Open Decisions
 

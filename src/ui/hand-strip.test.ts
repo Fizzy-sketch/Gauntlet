@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import tokens from '../../design/tokens.json';
 import { createHandStrip } from './hand-strip';
-import { combatRegions } from './layout';
+import { combatRegions, FIGHT_CARD, HAND_PAD } from './layout';
 
-const CARD_W = tokens.card.width;
-const GAP = tokens.grid.margin;
+const CARD_W = FIGHT_CARD.w;
+const GAP = HAND_PAD;
 
-function make(count: number, detailsOpen = false) {
-  const state = { count, detailsOpen };
-  const hand = () => combatRegions(state.detailsOpen).hand;
+function make(count: number) {
+  const state = { count };
+  const hand = () => combatRegions().hand;
   return { state, hand, strip: createHandStrip(() => ({ count: state.count, hand: hand() })) };
 }
 
@@ -21,10 +20,15 @@ function overlaps(strip: ReturnType<typeof make>['strip']): boolean {
 }
 
 describe('createHandStrip', () => {
-  it('never overlaps cards, with a full hand of 8 and with the details panel open', () => {
+  it('never overlaps cards, with a full hand of 8 and with a small hand', () => {
     expect(overlaps(make(8).strip)).toBe(false);
-    expect(overlaps(make(8, true).strip)).toBe(false);
-    expect(overlaps(make(3, true).strip)).toBe(false);
+    expect(overlaps(make(3).strip)).toBe(false);
+  });
+
+  it('shows a hand of 7 whole, with no scrolling', () => {
+    const { strip } = make(7);
+    expect(strip.more()).toEqual({ left: 0, right: 0 });
+    expect(strip.scrollBy(50)).toBe(false);
   });
 
   it('centres a hand that fits and reports no cut cards', () => {
@@ -41,7 +45,7 @@ describe('createHandStrip', () => {
   it('starts a wide hand at the left edge and counts the cards cut on the right', () => {
     const { strip, hand } = make(8);
     expect(strip.slots()[0]?.x).toBe(hand().x + GAP);
-    expect(strip.more()).toEqual({ left: 0, right: 4 });
+    expect(strip.more()).toEqual({ left: 0, right: 1 });
   });
 
   it('scrolls to the last card and stops there', () => {
@@ -62,9 +66,8 @@ describe('createHandStrip', () => {
     expect(slot.x + slot.w).toBeLessThanOrEqual(hand().x + hand().w - GAP);
   });
 
-  it('puts the selected card in the middle of the narrow hand when the details panel opens', () => {
-    const { strip, hand, state } = make(8);
-    state.detailsOpen = true;
+  it('can put a card in the middle of the hand', () => {
+    const { strip, hand } = make(8);
     strip.reveal(4, true);
     const slot = strip.slots()[4];
     if (!slot) throw new Error('The hand has too few slots');
@@ -84,10 +87,10 @@ describe('createHandStrip', () => {
     const before = strip.slots()[2];
     if (!before) throw new Error('The hand has too few slots');
     strip.pointer({ kind: 'down', x: before.x + 50, y: before.y + 5 });
-    strip.pointer({ kind: 'move', x: before.x - 50, y: before.y + 5 });
+    strip.pointer({ kind: 'move', x: before.x - 10, y: before.y + 5 });
     expect(strip.dragging).toBe(true);
-    expect(strip.slots()[2]?.x).toBe(before.x - 100);
-    expect(strip.pointer({ kind: 'up', x: before.x - 50, y: before.y + 5 })).toBeNull();
+    expect(strip.slots()[2]?.x).toBe(before.x - 60);
+    expect(strip.pointer({ kind: 'up', x: before.x - 10, y: before.y + 5 })).toBeNull();
     expect(strip.dragging).toBe(false);
   });
 
@@ -100,16 +103,21 @@ describe('createHandStrip', () => {
     expect(strip.pointer({ kind: 'up', x: hand().x + 4, y: 10 })).toBeNull();
   });
 
-  it('does not pick a card through the details panel', () => {
-    const { strip, hand } = make(8, true);
-    expect(strip.cardAt(hand().x + hand().w + 20, hand().y + 60)).toBe(-1);
+  it('does not pick a card through the rail', () => {
+    const { strip, hand } = make(8);
+    strip.scrollBy(40);
+    expect(strip.cardAt(hand().x - 4, hand().y + 60)).toBe(-1);
   });
 
   it('keeps the scroll inside the hand when cards leave it', () => {
     const { strip, state, hand } = make(8);
     strip.scrollBy(10000);
     state.count = 5;
-    const last = strip.slots()[4];
-    expect((last?.x ?? 0) + CARD_W).toBe(hand().x + hand().w - GAP);
+    const all = strip.slots();
+    const first = all[0];
+    const last = all[4];
+    if (!first || !last) throw new Error('The hand has too few slots');
+    expect(first.x - hand().x).toBe(hand().x + hand().w - (last.x + last.w));
+    expect(strip.more()).toEqual({ left: 0, right: 0 });
   });
 });

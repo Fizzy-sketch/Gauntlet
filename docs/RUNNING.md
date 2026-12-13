@@ -97,7 +97,7 @@ address.
 | --- | --- | --- |
 | `/src/cards/preview.html` | All cards | Cameron (aqua) |
 | `/src/shop/preview.html` | The shop | Cameron (aqua) |
-| `/src/ui/preview.html` | A playable fight on the UI shell. Add `?enemy=stand-in-waf` for the second stand-in enemy, or `?view=layout` for the combat layout alone | Cameron (lead) |
+| `/src/ui/preview.html` | A playable fight on the UI shell. Add `?enemy=stand-in-waf` for the second stand-in enemy | Cameron (lead) |
 | `/src/levels/preview.html` | The levels workbench: the art assets and their checks. See [LEVEL_ART.md](LEVEL_ART.md) | Tony |
 
 A preview does not show how your part fits the other parts. To see that, put
