@@ -59,6 +59,20 @@ export function rarityOf(card: Card): (typeof rules.rarities)[number] {
   return rarity;
 }
 
+export const MATCHUP_LABEL: Record<Matchup, string> = {
+  weak: 'WEAK: DOUBLE',
+  resist: 'RESIST: HALF',
+  normal: 'NORMAL',
+};
+export const MATCHUP_UNKNOWN = 'NOT TRIED';
+
+// The rarity, family and specialty of a card for the details popup: on one line where they fit, on two where they do not.
+export function tagLines(card: Card, width: number): readonly string[] {
+  const tags = `${card.family} ${card.specialty}`;
+  const one = `${rarityOf(card).name} ${tags}`;
+  return pixelWidth(one) <= width ? [one] : [rarityOf(card).name, tags];
+}
+
 function drawFrame(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number, timeMs: number): void {
   const rarity = rarityOf(card);
   rounded(ctx, x, y, W, H, P.void);

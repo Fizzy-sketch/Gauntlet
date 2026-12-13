@@ -37,7 +37,7 @@ import {
   fillPanel,
   fillRect,
 } from './components';
-import { drawFightCard, drawMark, rarityOf } from './fight-card';
+import { drawFightCard, drawMark, MATCHUP_LABEL, MATCHUP_UNKNOWN, rarityOf, tagLines } from './fight-card';
 import { F, FIGHT_BUTTONS } from './fight-theme';
 import { createHandStrip } from './hand-strip';
 import { coverIcon, drawIcon, ICON_SIZE } from './icons';
@@ -69,7 +69,8 @@ const BLINK_MS = 500;
 const PIP = tokens.sprite.icon;
 const PIPS_PER_ROW = 4;
 const SCRIM = 0.6;
-const RAIL_PAD = 3;
+const RAIL_PAD = 2;
+const EDGE = 2;
 const HORIZON = 70;
 const FLOOR_LINES = 7;
 const FLOOR_SLOPE = 0.5;
@@ -86,11 +87,15 @@ const MATCHUP_TEXT: Record<Matchup, string> = {
   normal: 'NORMAL DAMAGE',
 };
 
+// The picture behind a fight. The owner of a level draws it; the area is the screen without the rail.
+export type Backdrop = (ctx: CanvasRenderingContext2D, area: Rect, timeMs: number) => void;
+
 export interface BattleOptions {
   readonly announcer: Announcer;
   readonly deck: readonly Card[];
   readonly enemy: EnemyDef;
   readonly field?: string;
+  readonly backdrop?: Backdrop;
   readonly intel?: Set<string>;
   readonly onWin?: (result: FightResult) => void;
   readonly onBack?: () => void;
@@ -122,6 +127,14 @@ function eventColor(event: FightEvent): string {
   return event.kind === 'hit' ? F.strong : F.text;
 }
 
+// A quiet bevel on the edge of a HUD box, so the box stays apart from the picture of the level behind it.
+function drawEdge(ctx: CanvasRenderingContext2D, r: Rect): void {
+  fillRect(ctx, { x: r.x, y: r.y + r.h - EDGE, w: r.w, h: EDGE }, F.frame.edge);
+  fillRect(ctx, { x: r.x + r.w - EDGE, y: r.y, w: EDGE, h: r.h }, F.frame.edge);
+  fillRect(ctx, { x: r.x, y: r.y, w: r.w - EDGE, h: EDGE }, F.frame.lit);
+  fillRect(ctx, { x: r.x, y: r.y, w: EDGE, h: r.h - EDGE }, F.frame.lit);
+}
+
 function matchupColor(matchup: Matchup | null): string {
   if (matchup === 'weak') return F.cookies.light;
   return matchup === 'normal' ? F.text : F.muted;
@@ -129,6 +142,7 @@ function matchupColor(matchup: Matchup | null): string {
 
 interface PopupLayout {
   readonly rect: Rect;
+  readonly tags: readonly string[];
   readonly aka: string | null;
   readonly ability: readonly string[];
   readonly flavor: readonly string[];
@@ -172,7 +186,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const endButton: Rect = {
     x: RAIL_PAD,
     y: GRID_H - S.md - BUTTON_H - LIP,
-    w: regions.rail.w - 2 * RAIL_PAD,
+    w: regions.rail.w - EDGE - 1 - 2 * RAIL_PAD,
     h: BUTTON_H,
   };
 
@@ -266,7 +280,18 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const width = POPUP_W - 2 * POPUP_PAD;
     const aka = card.aka.length > 0 ? (wrap(`AKA ${card.aka.join(', ')}`, width)[0] ?? null) : null;
     const ability = wrap(card.ability.text, width);
-    const fixed = 7 + 2 * (PIXEL_LINE + 2) + (aka ? PIXEL_LINE + 2 : 0) + STAT_H + 2 * S.sm + PIXEL_LINE + 2;
+    const tags = tagLines(card, width);
+    const fixed =
+      7 +
+      PIXEL_LINE +
+      2 +
+      tags.length * PIXEL_LINE +
+      2 +
+      (aka ? PIXEL_LINE + 2 : 0) +
+      STAT_H +
+      2 * S.sm +
+      PIXEL_LINE +
+      2;
     const buttons = S.sm + BUTTON_H + LIP + POPUP_PAD;
     const room = slot.y - 3 * S.sm - fixed - (1 + ability.length) * PIXEL_LINE - S.sm - buttons;
     const flavor = wrap(card.flavor, width).slice(0, Math.max(0, Math.floor(room / PIXEL_LINE)));
@@ -274,12 +299,17 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const rect = popupRect(slot, h);
     const play = { x: rect.x + POPUP_PAD, y: rect.y + h - POPUP_PAD - LIP - BUTTON_H, w: PLAY_W, h: BUTTON_H };
     const recycle = { ...play, x: play.x + PLAY_W + POPUP_PAD, w: width - PLAY_W - POPUP_PAD };
-    return { rect, aka, ability, flavor, play, recycle };
+    return { rect, tags, aka, ability, flavor, play, recycle };
   }
 
   function drawBackdrop(ctx: CanvasRenderingContext2D): void {
     const area = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
     fillRect(ctx, area, F.floor);
+    if (options.backdrop) {
+      const paint = options.backdrop;
+      clipTo(ctx, area, () => paint(ctx, area, now));
+      return;
+    }
     fillRect(ctx, { ...area, h: HORIZON }, F.sky);
     for (let star = 0; star < 46; star += 1) {
       fillRect(ctx, { x: area.x + ((star * 97) % area.w), y: (star * 37) % (HORIZON - 8), w: 1, h: 1 }, F.star);
@@ -341,6 +371,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const coverColor = doomed ? F.damage.light : F.cover.light;
     let y = rail.y + S.sm + 2;
     fillRect(ctx, rail, F.surface);
+    fillRect(ctx, { x: rail.x + rail.w - 1 - EDGE, y: rail.y, w: EDGE, h: rail.h }, F.frame.edge);
     fillRect(ctx, { x: rail.x + rail.w - 1, y: rail.y, w: 1, h: rail.h }, F.ink);
     drawText(ctx, `TURN ${fight.turn}`, rail.x + rail.w / 2, y, 'label', F.strong, 'center');
     y += LABEL + S.sm;
@@ -371,8 +402,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function drawIntel(ctx: CanvasRenderingContext2D, box: Rect): void {
     drawPanel(ctx, box, undefined, PANEL);
+    drawEdge(ctx, box);
     DAMAGE_TYPES.forEach((type, i) => {
-      const row = { x: box.x + 3, y: box.y + 3 + i * (BODY + INTEL_GAP), w: box.w - 6, h: BODY };
+      const row = { x: box.x + 4, y: box.y + 4 + i * (BODY + INTEL_GAP), w: box.w - 8, h: BODY };
       fillRect(ctx, row, F.ink);
       fillRect(ctx, { x: row.x, y: row.y, w: 4, h: row.h }, TYPE_COLORS[type]?.fill ?? F.line);
       drawText(ctx, TYPE_NAME.get(type) ?? type, row.x + 4 + S.sm, row.y, 'body', F.text);
@@ -394,9 +426,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function drawEnemy(ctx: CanvasRenderingContext2D, area: Rect): void {
-    const intelH = DAMAGE_TYPES.length * (BODY + INTEL_GAP) - INTEL_GAP + 6;
+    const intelH = DAMAGE_TYPES.length * (BODY + INTEL_GAP) - INTEL_GAP + 8;
     const intelBox = { x: area.x + area.w - S.md - INTEL_W, y: area.y + S.sm + 2, w: INTEL_W, h: intelH };
-    const mid = Math.round(area.x + (intelBox.x - area.x) / 2);
+    const mid = Math.round(area.x + area.w / 2);
     drawIntel(ctx, intelBox);
     drawIntent(ctx, mid, area.y + S.sm + 2);
 
@@ -413,6 +445,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
     const name = enemy.name.toUpperCase();
     const plate = { x: mid - 98, y: body.y + size + S.xs, w: 196, h: LABEL + S.sm + 6 + S.sm };
+    const frame = { x: plate.x - 4, y: plate.y - 4, w: plate.w + 8, h: plate.h + 8 };
+    fillRect(ctx, { x: frame.x - 1, y: frame.y - 1, w: frame.w + 2, h: frame.h + 2 }, F.ink);
+    fillRect(ctx, frame, F.ink);
+    drawEdge(ctx, frame);
     fillPanel(ctx, plate, F.ink);
     drawText(ctx, name, mid, plate.y, 'label', F.strong, 'center');
     const bar = { x: mid - 60, y: plate.y + LABEL + S.xs, w: 120, h: 6 };
@@ -499,6 +535,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function drawTable(ctx: CanvasRenderingContext2D, table: Rect): void {
     const panel = { x: table.x + S.md, y: table.y + S.md, w: table.w - 2 * S.md, h: table.h - 2 * S.md - LIP };
     drawPanel(ctx, panel, undefined, PANEL);
+    drawEdge(ctx, panel);
     const shown: Visual[] = [];
     let room = panel.h - 2 * S.sm;
     for (const visual of logVisuals(ctx, panel).reverse()) {
@@ -571,8 +608,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
     line(card.name, F.strong);
     y += 2;
-    pixelText(ctx, rarity.name, x, y, rarity.light);
-    line(`${card.family} ${card.specialty}`, F.muted, pixelWidth(`${rarity.name} `));
+    for (const [i, text] of layout.tags.entries()) {
+      if (i === 0) pixelText(ctx, rarity.name, x, y, rarity.light);
+      line(i === 0 ? text.slice(rarity.name.length) : text, F.muted, i === 0 ? pixelWidth(rarity.name) + 1 : 0);
+    }
     y += 2;
     if (layout.aka) {
       line(layout.aka, F.muted);
@@ -589,7 +628,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     fillRect(ctx, { x, y: y - 2, w: chipW, h: PIXEL_LINE + 2 }, type?.fill ?? F.line);
     pixelText(ctx, typeName, x + 3, y, type?.text ?? F.ink);
     drawMark(ctx, x + chipW + S.sm, y, matchup);
-    pixelText(ctx, matchup ? MATCHUP_TEXT[matchup] : 'NOT TRIED YET', x + chipW + S.sm + 11, y, matchupColor(matchup));
+    pixelText(ctx, matchup ? MATCHUP_LABEL[matchup] : MATCHUP_UNKNOWN, x + chipW + S.sm + 11, y, matchupColor(matchup));
     y += PIXEL_LINE + 2 + S.sm;
     line(card.ability.name, F.accent);
     for (const text of layout.ability) line(text, F.text);

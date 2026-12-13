@@ -27,6 +27,7 @@ export const F = {
   shield: { deep: P.navy, base: P.blue, light: P.periwinkle },
   cookies: { deep: P.amber, base: P.gold, light: P.lemon },
   warning: { deep: P.rust, base: P.orange, light: P.peach },
+  frame: { lit: P.grey, edge: P.graphite },
   floor: P.night,
   sky: P.void,
   grid: P.grape,
