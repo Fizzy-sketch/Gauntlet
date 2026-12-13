@@ -102,7 +102,7 @@ of one frame. `manifest.json` has one entry for each sheet:
 | `fps` | 8 for a loop, 12 for an action |
 | `anchor` | The pixel of the frame that stands on the ground point: `[x, y]`. For a tile, `[0, 0]` |
 | `holds` | Optional. How many ticks each frame stays, for example `[3, 1, 3, 1]` |
-| `on` | Optional, for an overlay: `ground` or `water`. Where the workbench puts it in the game frame |
+| `on` | Optional, for an overlay: `ground` or `water`. Where the workbench puts it in the game frame, and what must be under it on a drawn map |
 | `notes` | One or two sentences for the person who uses the asset |
 
 | Kind | What it is |
@@ -131,7 +131,8 @@ A biome that is drawn on the world map also has a file `map.json` in its folder:
 
 `npm run check` fails when:
 
-- A landmark does not stand on solid ground, or a thing for water is not on water.
+- A landmark does not stand on solid ground, an overlay for the ground is not
+  on ground, or an overlay for water is not on water.
 - A sprite covers the path, a stop or the name of the level.
 - Two sprites overlap. Only two plants can overlap, and then they share no more
   than half of the smaller one.
@@ -160,7 +161,7 @@ where a stop is 13x13 pixels. The big ones are for a battle.
 ## Null Route Wastes: what is drawn, and what is left
 
 Null Route Wastes is level 1 (DESIGN.md, Levels, D-45 and D-47). Its ground is
-one picture, `wastes-map-terrain`. It has no sprites yet. The words on it
+one picture, `wastes-map-terrain`, with sprites on it. The words on it
 (`words` in its `map.json`) are the words of the plan. They go when the art
 says the same thing without them.
 
@@ -169,7 +170,8 @@ What the ground picture shows:
 - **The Null Route.** The pit in the center. It is black inside: only its core
   glows. It pulls the land in: the ground is darker toward the rim, lines of
   slumped ground go around it, and cracks point at its core.
-- **The overpass.** The run starts on it at the west edge. It bends south,
+- **The overpass.** It is 15 pixels wide, so that lamps fit on its edge. The
+  run starts on it at the west edge. It bends south,
   goes over the riverbed, and has fallen into the basin. Its south end shows
   at the bottom of the map.
 - **The basin.** A wide, shallow hollow in the south-west. Battle 1 is in the
@@ -215,7 +217,7 @@ What the ground picture shows:
   the bend of the trail at battle 4 and leans toward the pit. There are no
   buildings there.
 - **The rack yard.** A paved lot in the north-west with rows of footings and
-  cable trenches. The racks themselves will be sprites that stand on it.
+  cable trenches. The racks are sprites that stand on it.
 - **The ground.** Moss on the shelf and ash on the low ground. Each has large
   soft patches of two or three tones. Where two tones meet, they mix in a
   checker for a few pixels. Do not fill ground with square blocks of color.
@@ -224,6 +226,34 @@ What the ground picture shows:
   These patches use no checker: tones meet along a ragged edge.
 - **The moat.** The water in the east (D-47). Its shore looks eaten, and
   stumps of the old neck of land stand in it.
+
+The sprites on the picture, and why each one is where it is:
+
+- **The pit at work** (`wastes-pit`). One overlay that lies on the pit of the
+  picture and fits only there. The walls catch the light of the orb, and
+  short runs of dust go straight into the orb. It is one sheet, because two
+  sprites cannot share a place. Its east tip is cut by 3 pixels, to keep
+  clear of the marker of battle 3.
+- **The racks.** Two rows of four in the rack yard, each rack with its foot
+  on a footing. Back row: the teal one that still blinks, a dead one, one
+  that leans, one that is gutted. Front row: one that lies in the aisle, a
+  block of three, the amber one, far from the teal one, and a gutted one.
+  One dead rack is outside the yard, on the cable trench that runs to the
+  pit: the pull has begun to take the yard.
+- **The dishes.** Three, around the pit. The big one stands on the rock west
+  of the pit and leans toward it: it is the first large thing that you see
+  from the overpass. One broken dish is on the south lip of the pit. One is
+  in the crater field in the south-east, where only the stump is left.
+- **The lamps.** Three, on the overpass: a dead one where the run starts,
+  one that still flickers just before the fall, and a dead one on the far
+  part in the south. A lamp is 4x9 with an outline. Its post stands on the
+  parapet of the deck and its head is over the kerb: a lamp is on the road,
+  not beside it. Beside the path a lamp fits only where the road runs
+  straight for 15 pixels.
+- **The size of a sprite.** About two thirds of the size at which it was
+  first drawn, decided for each object: a rack is 6x9, the big dish is 17x18
+  because it is the landmark of the west. Draw a small sprite again by hand.
+  Do not shrink a big one: it loses its outline.
 
 Where the stops are, and why:
 
@@ -245,12 +275,11 @@ What is left to do, in this order:
    as the highest (D-49), and continue the rivers of magma north up the
    valleys to it. The rough sketch of the ridge still has a green patch
    above the honeypot: remove it then.
-2. Draw the scenery: the racks of the rack yard as sprites, the broken
-   dishes, and the crater field.
+2. Draw the rest of the scenery: the crater field, the wrecks, the dead
+   trees and the vent.
 3. Decide if the dead highway stays.
-4. Make the sprites: the glow of the pit that lights the walls of the hole,
-   the debris that the pit pulls in, the pools of the riverbed, and lights on
-   the overpass.
+4. Make the sprites that are left: the pools of the riverbed and the pulse of
+   the magma.
 5. Remove the words of the plan, and find a calm place for the name of the
    level.
 6. The south arm of the Firewall, east of the moat, is still the old sketch.

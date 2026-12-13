@@ -1,12 +1,29 @@
 {
   "version": "0.1.0",
   "owner": "Tony",
-  "notes": "How Null Route Wastes is drawn on the world map (DESIGN.md, Levels, D-45). Every point is on the 640x360 grid. The fields are the same as in the map.json of the marsh, and docs/LEVEL_ART.md explains them. words are the words of the plan: the game writes them above the picture until the art is drawn. There are no sprites on it yet.",
+  "notes": "How Null Route Wastes is drawn on the world map (DESIGN.md, Levels, D-45). Every point is on the 640x360 grid. The fields are the same as in the map.json of the marsh, and docs/LEVEL_ART.md explains them. words are the words of the plan: the game writes them above the picture until the art is drawn. Each thing is placed by hand: the reasons are in docs/LEVEL_ART.md.",
   "at": [0, 132],
   "terrain": "wastes-map-terrain",
   "areas": {"asset": "wastes-map-areas", "ground": "#374e4a", "shallow": "#4d65b4", "deep": "#323353", "deck": "#ab947a"},
   "label": {"at": [92, 284], "box": [30, 281, 124, 26]},
   "plants": [],
   "words": [],
-  "things": []
+  "things": [
+    {"asset": "wastes-pit", "at": [81, 214]},
+    {"asset": "wastes-rack-blink", "at": [28, 154]},
+    {"asset": "wastes-rack-dead", "at": [36, 154]},
+    {"asset": "wastes-rack-lean", "at": [44, 154]},
+    {"asset": "wastes-rack-gutted", "at": [54, 154]},
+    {"asset": "wastes-rack-fallen", "at": [22, 163]},
+    {"asset": "wastes-rack-row", "at": [38, 166]},
+    {"asset": "wastes-rack-blink-amber", "at": [50, 166]},
+    {"asset": "wastes-rack-gutted", "at": [58, 166]},
+    {"asset": "wastes-rack-dead", "at": [46, 182]},
+    {"asset": "wastes-dish-big", "at": [17, 204]},
+    {"asset": "wastes-dish-broken-a", "at": [66, 259]},
+    {"asset": "wastes-dish-broken-b", "at": [140, 274]},
+    {"asset": "wastes-lamp-dead", "at": [5, 211]},
+    {"asset": "wastes-lamp-flicker", "at": [22, 249]},
+    {"asset": "wastes-lamp-dead", "at": [9, 304]}
+  ]
 }

@@ -1,4 +1,4 @@
-// Draws a biome that is drawn on the world map: its picture, then the sprites placed on it, the water first and the land back to front. Owner: Tony.
+// Draws a biome that is drawn on the world map: its picture, then the sprites placed on it, the flat things first and the standing things back to front. Owner: Tony.
 // The data is assets/<biome>/map.json. docs/LEVEL_ART.md explains it.
 import { assetsOf, drawFrame, drawSprite, frameAt, loadSprite, loopTicks, type MapFile, type Sprite } from './assets';
 

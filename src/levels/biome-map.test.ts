@@ -79,7 +79,9 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
     for (const thing of file.things) {
       const kind = byId.get(thing.asset)?.kind;
       const on = byId.get(thing.asset)?.on;
-      expect(kind === 'landmark' || (kind === 'overlay' && on === 'water'), thing.asset).toBe(true);
+      expect(kind === 'landmark' || (kind === 'overlay' && (on === 'water' || on === 'ground')), thing.asset).toBe(
+        true,
+      );
     }
   });
 
@@ -149,7 +151,7 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
     }
   });
 
-  it('stands every landmark on solid ground and floats every water thing on water', async () => {
+  it('stands every landmark on solid ground, lays every ground thing on ground and floats every water thing on water', async () => {
     const areas = await areasOf();
     for (const thing of file.things) {
       const asset = byId.get(thing.asset);
@@ -158,6 +160,8 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
       const where = `${thing.asset} at ${x},${y}`;
       if (asset.kind === 'landmark') {
         for (let dx = -1; dx <= 1; dx++) expect(areas.at(x + dx, y), where).toBe('ground');
+      } else if (asset.on === 'ground') {
+        expect(areas.at(x, y), where).toBe('ground');
       } else {
         expect(isWater(areas.at(x, y)), where).toBe(true);
       }
