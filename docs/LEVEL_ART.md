@@ -75,6 +75,11 @@ src/levels/assets/
     manifest.json
     marsh-hut-idle-28x30.png
     ...
+  wastes/
+    manifest.json
+    map.json
+    wastes-map-terrain-190x180.png
+    wastes-map-areas-190x180.png
   world/
     manifest.json
     world-map-sketch-640x360.png
@@ -151,6 +156,62 @@ is in a bad place. These are the rules for Proxy Marsh:
 The sheets whose id ends in `-small` are the landmarks at the size of the world
 map: about two thirds of the size of the big ones. Use them on the world map,
 where a stop is 13x13 pixels. The big ones are for a battle.
+
+## Null Route Wastes: what is drawn, and what is left
+
+Null Route Wastes is level 1 (DESIGN.md, Levels, D-45 and D-47). Its ground is
+one picture, `wastes-map-terrain`. It has no sprites yet. The words on it
+(`words` in its `map.json`) are the words of the plan. They go when the art
+says the same thing without them.
+
+What the ground picture shows:
+
+- **The Null Route.** The pit in the center. It is black inside: only its core
+  glows. It pulls the land in: the ground is darker toward the rim, lines of
+  slumped ground go around it, and cracks point at its core.
+- **The overpass.** The run starts on it at the west edge. It bends south,
+  goes over the riverbed, and has fallen into the basin. Its south end shows
+  at the bottom of the map.
+- **The basin.** A wide, shallow hollow in the south-west. Battle 1 is in the
+  middle of the collapse. A track climbs out of it to the riverbed.
+- **The dry riverbed.** It comes in at the west edge, goes under the overpass
+  and along the south of the pit, and then turns north into the pit. It has
+  four damp hollows. Each hollow is the place for a pool sprite.
+- **The dead highway.** It runs from the west edge to the west rim of the pit.
+- **The scarp.** A rock cliff from the west edge to the east shore. The pit
+  breaks it. The shelf is north of it and the low ground is south of it.
+- **The moat.** The water in the east (D-47). Its shore looks eaten, and
+  stumps of the old neck of land stand in it.
+
+Where the stops are, and why:
+
+| Stop | Place |
+| --- | --- |
+| Battle 1 | In the basin, in the middle of the collapse of the overpass |
+| Battle 2 | Where the riverbed ends and the cliff country starts |
+| Battle 3 | In the big crater east of the pit, near the narrow land between the pit and the shore |
+| Battle 4 | On the open shelf in the north-east, above the switchback |
+| Mini boss | The honeypot, at the west end of the shelf, past the racks |
+
+The track goes from battle 2 through the crater, climbs the scarp in a
+switchback, and then curves west along the shelf to the mini boss.
+
+What is left to do, in this order:
+
+1. Draw the border between Null Route Wastes and Firewall Ridge.
+2. Draw the scenery: the rack graveyard, the broken dishes, the crater field
+   and the lot of the honeypot.
+3. Decide if the dead highway stays.
+4. Make the sprites: the glow of the pit that lights the walls of the hole,
+   the debris that the pit pulls in, the pools of the riverbed, and lights on
+   the overpass.
+5. Remove the words of the plan, and find a calm place for the name of the
+   level.
+6. The south arm of the Firewall, east of the moat, is still the old sketch.
+   It is drawn again with Firewall Ridge.
+
+The marker of a stop and the pin of the player cover about 16x24 pixels. Do
+not put the most important art of a place under its stop.
 
 ## Add or change an asset
 
