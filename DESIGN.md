@@ -441,7 +441,8 @@ Three things are Gauntlet's own, and are where we leave Balatro behind:
 - **Attackers are animals, defenses are architecture.** Cards are warm,
   organic and asymmetric: a bear, a spider, a paper dossier. Enemies are cool,
   geometric and symmetric: firewalls, gateways, machines. The player should
-  feel like the living thing getting into the building.
+  feel like the living thing getting into the building. A level can also
+  have creatures among its enemies (D-61, in [Levels](#levels)).
 - **The dossier.** A card is a threat-intel file: a mugshot window on a neon
   grid, a stamped name, a rarity frame. The rest of the screen is the cold
   glow of a SOC at 3am.
@@ -1156,7 +1157,13 @@ the stops. The art will be redrawn (D-42).
   to the boss.
 - **Enemies are defenses**, and defenses are architecture: geometric,
   symmetric, cool or neutral in color, lit from within. They never look like
-  an animal or a person.
+  a person.
+- **A level can also have creatures** among its enemies (D-61): animals that
+  live in the place of the level. A creature is not a card: it keeps the
+  cool or neutral colors of an enemy, so the player does not take it for an
+  attacker. A mini boss and the boss are still defenses. The wastes have
+  two kinds: scavengers that live in the ruins, and things that the pit has
+  changed. The creatures of the other levels are not decided yet.
 - **Enemy sprites** are 48 dp, or 64 for an elite. Each needs five states:
   idle, telegraph, act, hit, down. A sixth, "shield broken", is needed for
   enemies that have a shield.
@@ -1321,6 +1328,7 @@ wait for them.
 | D-58 | The world map is the full screen between battles. A summary screen shows after each battle that the player wins. The shop opens from the map at any time. Answers O-14. Cameron (lead) builds the summary screen, and Cameron (aqua) decides when the shelf of the shop gets new cards | Tony | Set |
 | D-59 | Cookies drop after each wave that the player wins, with an amount that is rolled, and again when the battle is won. The amounts, the range of the roll and what a battle pays when the player wins it again are for Cameron (aqua) | Tony | Set for where the Cookies drop |
 | D-60 | The table of resisted and weak damage types for each level and the boss idea "Krampus, the Zero Trust Gatekeeper" in `docs/CARDS.md` wait. Tony decides them after the map sections are complete, when he designs the enemies and the bosses. Work on the placeholder enemies can start now | Tony | Set |
+| D-61 | A level can have creatures among its enemies: animals that live in the place of the level. This changes D-09 and the rule "enemies never look like an animal". A creature keeps the cool or neutral colors of an enemy, so it is not taken for a card. A mini boss and the boss are still defenses. Null Route Wastes has scavengers that live in the ruins and things that the pit has changed. The creatures of the other levels are open | Tony | Set; the look of the creatures is open |
 
 ## Open Decisions
 
