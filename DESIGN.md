@@ -1265,13 +1265,13 @@ wait for them.
 | D-02 | All design doctrine and decisions live in this one file | Tony | Set |
 | D-03 | Master palette is Resurrect 64; no color outside it | Tony | Proposed |
 | D-04 | Design grid is 640×360 with whole-number scaling, minimum 2 | Tony | Proposed; the minimum is replaced by D-52 |
-| D-05 | Low-res art, high-res motion; snap at rest | Tony | Proposed |
-| D-06 | Fonts are Departure Mono and Jersey 15, native sizes only | Tony | Proposed |
+| D-05 | Low-res art, high-res motion; snap at rest | Tony | Set |
+| D-06 | Fonts are Departure Mono and Jersey 15, native sizes only | Tony | Set |
 | D-07 | Glitch is reserved for player damage and the boss | Tony | Proposed |
-| D-08 | One CRT pass over everything, adjustable down to zero | Tony | Proposed |
+| D-08 | One CRT pass over everything, adjustable down to zero | Tony | Set |
 | D-09 | Attackers are animals, defenses are architecture | Tony | Proposed |
-| D-10 | Holiday content is a skin limited to shop, crates, foil and boss | Tony | Proposed |
-| D-11 | Values come from the token block; generated files are never edited by hand | Tony | Proposed |
+| D-10 | Holiday content is a skin limited to shop, crates, foil and boss | Tony | Proposed; set for one part: the skin can be switched off. Where it shows in the UI is O-20 |
+| D-11 | Values come from the token block; generated files are never edited by hand | Tony | Set |
 | D-12 | Stat role colors and their mapping to Cover, Bandwidth, Cookies, shields | Cameron (lead) | Set for the mapping; the hex values wait on O-10 |
 | D-13 | Default combat screen: 72 dp rail of icons and numbers, enemies, table, hand | Cameron (lead) | Set |
 | D-14 | Combat readability rules in [Combat](#combat) | Cameron (lead) | Proposed |
@@ -1336,6 +1336,7 @@ These are not decided. Nobody should build on a guess.
 | O-17 | The illusion of the honeypot. Tony proposes: the mini boss of level 1 is a fake way through, an open gateway across the path. Until the player beats it, the map shows only Null Route Wastes, at 2× and in the center of the screen, as an island in the sea. The win breaks the illusion: the gateway goes, the real way up to the ridge shows, and the map zooms out to the whole world. The magma at the north edge is real. It shows through the illusion because the honeypot is misconfigured. Questions: (1) The player does not see the world at the start. Is that good? (2) A map at 2× is against "one pixel density" in Layout. Is the map of level 1 an exception, or is there a different way to show only the wastes? (3) What is in the 130 dp on each side of the wastes: sea, or a panel? (4) Can the player see a sign that the map lies, before the fight? | Tony, with input from all |
 | O-18 | A leaderboard, and a way to watch the run of a different player. Tony wants the two. The leaderboard is first: a run sends one result at its end. The game is a static site, so each of them needs a server. Combat reports each change as an event (`src/combat/fight.ts`), so a view for a watcher can replay the events. Who owns this, and when is it built? No work waits for it. | Not assigned |
 | O-19 | A hardcore mode that the player can choose: a lost boss fight ends the run. The normal game has no such rule (D-54). This is an idea of Tony, not a decision. Does it apply to the mini bosses, to the boss, or to all of them? | Tony |
+| O-20 | Does the holiday skin of D-10 also show in the UI? Tony's first idea: on the start screen and on the summary screen after a battle (D-58), and not on the fight screen or the world map, where the player must read numbers and each level has its own colors. The skin can be switched off, so the game also works outside the season. Which screens, and who or what switches it off: the player, or the date? | Cameron (lead), Tony |
 
 Answered: O-3 by D-39, O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33.
 
