@@ -180,6 +180,14 @@ What the ground picture shows:
 - **The dead highway.** It runs from the west edge to the west rim of the pit.
 - **The scarp.** A rock cliff from the west edge to the east shore. The pit
   breaks it. The shelf is north of it and the low ground is south of it.
+- **The border with Firewall Ridge.** Five rivers of live magma come south
+  from the ridge into the wastes. Each is a thin channel that opens into a
+  round pool, bright in the middle, with a bank of black crust. Between the
+  ridge and the moss there is a burn band: the brown earth of the ridge, then
+  black char, then dead yellow moss, then live moss. The green never touches
+  the brown. The band also goes around each river, and its edge wanders. The
+  rivers keep off the path, the rack yard and the lot of the honeypot. The
+  path goes north through the gap behind the honeypot.
 - **The landslip.** North-east of the pit, by battle 4, the edge of the shelf
   has slipped toward the pit in three steps. One antenna mast stands at its
   head and leans toward the pit. There are no buildings there.
@@ -206,8 +214,10 @@ switchback, and then curves west along the shelf to the mini boss.
 
 What is left to do, in this order:
 
-1. Draw the border between Null Route Wastes and Firewall Ridge.
-   Then draw the area of the mini boss.
+1. Draw the area of the mini boss. The lot of the honeypot still ends in a
+   level line at the north edge of the picture.
+   When Firewall Ridge is drawn, its side of the border must continue the
+   rivers of magma north to the volcano that they came from (D-49).
 2. Draw the scenery: the racks of the rack yard as sprites, the broken
    dishes, the crater field and the lot of the honeypot.
 3. Decide if the dead highway stays.
