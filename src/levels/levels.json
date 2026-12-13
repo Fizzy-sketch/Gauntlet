@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
   "owner": "Tony",
-  "notes": "The four levels of a run (DESIGN.md, Levels, D-34 and D-39). The structure is set: four levels of five battles, and battle 5 of a level is its mini boss. Proxy Marsh and a firewall level are set; the other level names and the order are proposed. Every battle is a placeholder until Tony designs it. An entry with placeholder true will change.",
+  "notes": "The four levels of a run (DESIGN.md, Levels, D-34 and D-39). The structure is set: four levels of five battles, and battle 5 of a level is its mini boss. The four level names are set (D-39); the order is proposed. The vendors are in D-44. Every battle is a placeholder until Tony designs it. An entry with placeholder true will change.",
   "battlesPerLevel": 5,
   "miniBossBattle": 5,
   "levels": [
@@ -9,7 +9,7 @@
       "id": "level-1",
       "name": "Null Route Wastes",
       "biome": "wastes",
-      "theme": "The wasteland outside the city: dead racks, broken dishes, craters.",
+      "theme": "The wasteland outside the city, around the Null Route, a huge sinkhole: dead racks, broken dishes, craters. No vendor defends it. The mini boss is a honeypot.",
       "field": "moss",
       "battles": [
         { "id": "level-1-battle-1", "kind": "battle", "placeholder": true, "name": "Placeholder Battle 1-1" },
@@ -23,7 +23,7 @@
       "id": "level-2",
       "name": "Firewall Ridge",
       "biome": "ridge",
-      "theme": "A ridge of volcanoes that ends at the Firewall. The mini boss is the gate of the Firewall.",
+      "theme": "A ridge of volcanoes that ends at the Firewall. Fortinet holds it. The mini boss is the gate of the Firewall.",
       "field": "rust",
       "battles": [
         { "id": "level-2-battle-1", "kind": "battle", "placeholder": true, "name": "Placeholder Battle 2-1" },
@@ -51,7 +51,7 @@
       "id": "level-4",
       "name": "Subnet Sprawl",
       "biome": "city",
-      "theme": "The city on the headland, behind a canal.",
+      "theme": "The megacorp city on the headland, behind a canal. Two or more vendors defend it, each with a tower.",
       "field": "plum",
       "battles": [
         { "id": "level-4-battle-1", "kind": "battle", "placeholder": true, "name": "Placeholder Battle 4-1" },

@@ -1037,15 +1037,14 @@ the last fight of the run. On the map the boss is the world boss.
 `src/economy/economy.json` and the shop still say "round" for a level,
 "level" for a battle and "round boss" for a mini boss (O-15).
 
-**The levels** (D-39). Proxy Marsh and a firewall level are set. The other
-names and the order are proposed.
+**The levels** (D-39). The four names are set. The order is proposed.
 
 | Level | Name | Biome | Field |
 | --- | --- | --- | --- |
-| 1 | Null Route Wastes | The wasteland outside the city: dead racks, broken dishes, craters | `moss` |
-| 2 | Firewall Ridge | A ridge of volcanoes that ends at the Firewall | `rust` |
+| 1 | Null Route Wastes | The wasteland outside the city, around a huge sinkhole: dead racks, broken dishes, craters | `moss` |
+| 2 | Firewall Ridge | A ridge of volcanoes that ends at the Firewall. Fortinet holds it | `rust` |
 | 3 | Proxy Marsh | The delta at the head of the bay, crossed on boardwalks | `teal` |
-| 4 | Subnet Sprawl | The city on the headland, behind a canal | `plum` |
+| 4 | Subnet Sprawl | The megacorp city on the headland, behind a canal. The Firewall protects it | `plum` |
 | Boss | CCC Security Center | An island off the city, reached by a bridge | `wine` |
 
 The sea is `indigo`.
@@ -1076,6 +1075,35 @@ the stops. The art will be redrawn (D-42).
 - **The Firewall** (D-40) is a wall with fire on top. It closes each neck of
   land between the outer levels (1 and 2) and the inner levels (3 and 4). The
   mini boss of level 2 is the gate of the Firewall.
+- **Vendors** (D-44). The defenses of a level are the products of a security
+  vendor, and the vendor of a level shows in its landmark. The names are the
+  real names for now and can change. The art is our own: no vendor logo and
+  no vendor artwork, as in [Voice](#voice--content-strategy).
+
+  | Level | Vendor | Landmark |
+  | --- | --- | --- |
+  | 1 | None. Nobody defends the wastes | The Null Route (D-45) |
+  | 2 | Fortinet | The Firewall, made more prominent, and its gate |
+  | 3 | None for now. This can change | The delta and its boardwalks |
+  | 4 | Two or more. Proposed: Microsoft, CrowdStrike and Cisco | Two or three towers, one for each vendor, above a cyberpunk city |
+
+- **The run goes from the outside in** (D-46, proposed): the open internet
+  in the wastes, the perimeter at the ridge, the gateways in the marsh, the
+  inside network in the city (endpoints, servers, identity, Active
+  Directory), then the security center. In a level with a vendor, battles 1
+  to 4 are four products of that layer and the mini boss is the main product
+  of the vendor. A mini boss is still a defense: a building or a machine,
+  never a mascot or a person.
+- **The Null Route** (D-45) is the landmark of level 1: a huge sinkhole in
+  the middle of the wastes, about 88 by 60 dp. Old roads and cables run to
+  its edge and stop. Debris drifts down into it, and a faint light shows far
+  below. The wastes have two heights: a low basin in the south and a high
+  shelf in the north, with a scarp between them that the sinkhole breaks.
+  The path is straight runs with sharp turns, not one curve: it leaves the
+  dead highway at the rim, takes a low road by the sea around the sinkhole,
+  then climbs the scarp in switchbacks to the high shelf. Fields of dead racks and broken dishes are the
+  scenery around it. The mini boss of level 1 is a honeypot: the one
+  building in the wastes that still has its lights on.
 - **Each level is a biome** with its own theme, so each part of the world
   map looks different from the others.
 - **Each level has one field.** The field is the color of the biome on the
@@ -1242,11 +1270,14 @@ wait for them.
 | D-36 | A mini boss uses the elite size (64 dp), keeps the field of its level and does not touch the interface | Tony | Proposed |
 | D-37 | Screens draw with the 2D canvas API onto one frame canvas; one WebGL pass fits it to the window and adds the CRT. No rendering library. Answers O-5 | Cameron (lead) | Set |
 | D-38 | The world map is an illustrated overworld of a cyberpunk coast, with ground seen from above and side-on landmarks. The coast is irregular and is never a plain oval | Tony | Set |
-| D-39 | The levels are Null Route Wastes (`moss`), Firewall Ridge (`rust`), Proxy Marsh (`teal`) and Subnet Sprawl (`plum`). The sea is `indigo`. Answers O-3 | Tony | Set for Proxy Marsh and a firewall level; the other names and the order are proposed |
+| D-39 | The levels are Null Route Wastes (`moss`), Firewall Ridge (`rust`), Proxy Marsh (`teal`) and Subnet Sprawl (`plum`). The sea is `indigo`. Answers O-3 | Tony | Set for the four names; the order is proposed |
 | D-40 | The Firewall is a wall across each neck of land between the outer and the inner levels. The mini boss of level 2 is its gate | Tony | Proposed |
 | D-41 | The world boss is at the CCC Security Center. The map shows and names the building. The boss stays hidden, with a name that glitches, until the player reaches it | Tony | Set |
 | D-42 | World map art keeps hard pixels and gets richer: ramps that change hue, warm light on cool shadow, rim light, and animated fire, water and trees | Tony | Set for the direction; the rules in [Levels](#levels) are proposed |
 | D-43 | Cards in the hand never overlap. A hand that is wider than its area scrolls sideways and is cut at the edges, with a count of the cut cards. While the details panel is open, the selected card is centred and the other cards are dimmed | Cameron (lead) | Set |
+| D-44 | The defenses of a level are the products of a security vendor, with real names for now and our own art. Level 1 has no vendor, level 2 is Fortinet, level 3 has none for now, level 4 has two or more | Tony | Set; the vendors of level 4 are proposed |
+| D-45 | The landmark of level 1 is the Null Route, a huge sinkhole. Dead racks and broken dishes are the scenery, and the mini boss is a honeypot | Tony | Set |
+| D-46 | The run goes from the outside in: open internet, perimeter, gateways, inside network, security center. Battles 1 to 4 of a vendor level are products of that layer, and the mini boss is the main product of the vendor | Tony | Proposed |
 
 ## Open Decisions
 
@@ -1260,6 +1291,7 @@ These are not decided. Nobody should build on a guess.
 | O-12 | Cards are 100 wide, so four fit the hand area without overlap, not six. What is the hand size, and does combat show cards at 1× or 2×? | Cameron (lead) |
 | O-13 | Small windows. The game must run on every device from a phone to a desktop, but D-04 refuses to run below scale 2 (1280×720), and a 1366×768 laptop has about 650 px of height inside the browser. Cameron (lead) proposes: draw the frame at the next whole-number scale up, then shrink it smoothly to fit the window, with no minimum scale. This would amend D-04, `gauntlet.grid.min-scale` and the minimum size rule in Accessibility. | Tony |
 | O-14 | Is the world map a full screen between battles, and where does the shop sit on it? | Tony, Cameron (lead) |
+| O-16 | The vendors of level 4 (proposed: Microsoft, CrowdStrike, Cisco) and the outside-in order of D-46 are open for the team's thoughts. Which vendors, and which products for the battles? | Tony, with input from all |
 | O-15 | The economy data, the shop and their docs say "round", "level" and "round boss" where this document says "level", "battle" and "mini boss". Which words does the code use? The reward tables have no amount for the boss. | Cameron (aqua), Tony |
 
 Answered: O-3 by D-39, O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33.
