@@ -8,6 +8,8 @@ import { createWorldMap } from './world-map';
 export interface RunOptions {
   readonly announcer: Announcer;
   readonly startAt?: number;
+  // Every stop can be entered from the map. The default is on in the dev server and off in the built game.
+  readonly unlockAll?: boolean;
 }
 
 // Until the shop and the run share one deck, every fight uses the proposed starter deck (docs/CARDS.md).
@@ -25,6 +27,7 @@ export function createRunScreens(options: RunOptions): Screen {
   const map = createWorldMap({
     announcer: options.announcer,
     position: () => position,
+    unlocked: options.unlockAll ?? import.meta.env.DEV,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
       shown = createBattleScreen({
@@ -33,7 +36,7 @@ export function createRunScreens(options: RunOptions): Screen {
         enemy: standInEnemy(stop),
         field: stop.field,
         onWin() {
-          position = index + 1;
+          if (index === position) position = index + 1;
           shown = map;
           map.arrive(index);
         },

@@ -65,6 +65,8 @@ export interface WorldMapOptions {
   readonly announcer: Announcer;
   readonly position: () => number;
   readonly onEnter: (stop: Stop, index: number) => void;
+  // For the developers: the player can enter the stop that is selected, not only the next fight.
+  readonly unlocked?: boolean;
   readonly onNewRun: () => void;
 }
 
@@ -106,6 +108,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   });
   const here = (): number => Math.min(options.position(), last);
   const done = (): boolean => options.position() > last;
+  const target = (): number => (options.unlocked ? selected : here());
   let selected = here();
   let hovered = -1;
   let overButton = false;
@@ -130,7 +133,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
 
   function describe(index: number): { head: string; line: string; state: string } {
     const stop = STOPS[index];
-    const state = { cleared: 'WON', current: 'NEXT FIGHT', locked: 'LOCKED' }[stateOf(index)];
+    const locked = options.unlocked ? 'OPEN FOR DEVELOPERS' : 'LOCKED';
+    const state = { cleared: 'WON', current: 'NEXT FIGHT', locked }[stateOf(index)];
     if (!stop) return { head: '', line: '', state };
     if (stop.level === null) {
       const known = options.position() >= last;
@@ -155,7 +159,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   function buttonLabel(): string {
     if (done()) return 'Start a new run';
     return { battle: 'Enter battle', 'mini-boss': 'Fight mini boss', boss: 'Fight world boss' }[
-      STOPS[here()]?.kind ?? 'battle'
+      STOPS[target()]?.kind ?? 'battle'
     ];
   }
 
@@ -170,8 +174,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       selected = here();
       return;
     }
-    const stop = STOPS[here()];
-    if (stop) options.onEnter(stop, here());
+    const stop = STOPS[target()];
+    if (stop) options.onEnter(stop, target());
   }
 
   function select(index: number): void {
