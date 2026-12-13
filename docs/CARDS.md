@@ -121,6 +121,28 @@ The currency is **Cookies**. It exists only in the game, with no real money. Eve
 
 A full run pays about 1,700 Cookies to spend before those bonuses. Tony decides where in a battle the Cookies drop; these are the amounts.
 
+### What a run buys (simulated)
+`src/economy/simulate.ts` plays the money side of a whole run: every wave drop, every win and a shop visit after each battle. These are averages over 4,000 runs for each spending habit, with a modest bonus of 2 cards left in hand and 1 unspent Bandwidth per win.
+
+| Spending habit | Cookies earned | Crates opened | Cards bought | New cards | Different cards | Runs with a crate-only card | Runs with a Zero-Day |
+|---|---|---|---|---|---|---|---|
+| Market only | 1,922 | 0 | 36.5 | 36.5 | 15.8 | 0% | 0% |
+| Mixed (a typical player) | 1,922 | 10.0 | 10.0 | 20.0 | 14.0 | 32% | 3.7% |
+| Stocking Stuffers only | 1,922 | 33.0 | 0 | 33.0 | 15.9 | 43% | 5.5% |
+| Holiday Hauls only | 1,922 | 13.0 | 0 | 13.0 | 10.5 | 50% | 6.7% |
+| Krampus Crates only | 1,923 | 6.0 | 0 | 6.0 | 5.5 | 63% | 17% |
+| Nightmare Eclipses only | 1,924 | 4.0 | 0 | 4.0 | 3.7 | 81% | 26% |
+
+What it shows:
+
+- **Cheap crates give volume, dear crates give the chase.** Stocking Stuffers give the most cards; saving for Nightmare Eclipses gives the best chance at a crate-only card. Neither is simply better.
+- **A typical player ends a run with about 20 new cards,** roughly 14 of them different, and about one player in three pulls a crate-only card.
+- **In a room of 20 players** about six pull a crate-only card and there is roughly an even chance that someone pulls a Zero-Day. The jackpot (a foil Zero-Day) shows up for about one room in thirty.
+- **With no bonus a run pays 1,622.** The modest bonus above adds 300.
+- **Stalling doubles a run's income.** A player who waits for a full hand and full Bandwidth before every win earns 3,222. This is why the stockpile bonus is under review.
+
+A test (`src/economy/simulate.test.ts`) holds the main results inside a range, so a change to prices or rewards that breaks the balance fails the check.
+
 ### The shop
 The shop has two halves.
 
