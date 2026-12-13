@@ -53,6 +53,8 @@ const BOSS_NAME_AT = { x: 590, y: 134 };
 const SKETCH_NOTE = 'ROUGH SKETCH';
 const BUTTON: Rect = { x: GRID_W - S.md - 152, y: AREA.y + AREA.h + 12, w: 152, h: BUTTON_H };
 const DETAILS: Rect = { x: S.md, y: AREA.y + AREA.h + 8, w: BUTTON.x - 2 * S.md, h: 32 };
+// A stop that the player is not on and does not point at is faint, so the stand-in markers do not hide the map (Tony).
+const QUIET_STOP = 0.35;
 const SPRITE_OF: Readonly<Record<Stop['kind'], string>> = {
   battle: 'world-stop-battle',
   'mini-boss': 'world-stop-mini-boss',
@@ -195,6 +197,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       const state = stateOf(index);
       const box = boxOf(index, index === hovered ? HOVER_LIFT : 0);
       const rest = boxOf(index);
+      const quiet = state !== 'current' && index !== hovered && index !== selected;
+      ctx.globalAlpha = quiet ? QUIET_STOP : 1;
       fillRect(ctx, { x: rest.x + 1, y: rest.y + rest.h, w: rest.w - 2, h: tokens.shadow.rest }, C.ink);
       drawFrame(ctx, sprite, STATE_FRAME[state], box.x, box.y);
       if (stop.kind === 'battle' && state !== 'cleared') {
@@ -215,6 +219,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
         ctx.strokeRect(box.x - grow + 0.5, box.y - grow + 0.5, box.w + grow * 2 - 1, box.h + grow * 2 - 1);
       }
       if (index === selected && (keyboard || selected !== here())) drawFocusRing(ctx, box);
+      ctx.globalAlpha = 1;
     });
   }
 
