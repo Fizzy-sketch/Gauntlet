@@ -98,6 +98,22 @@ dependency.
 - Format: `Name: what changed`. Example: `Cameron (aqua): add shop prices`.
 - An agent uses the name of the person it works for.
 - One topic for each commit. Commit small and push often.
+- The first line has 72 characters at most.
+- If the change needs more than the first line, add an empty line and then no
+  more than five bullets of one line each. Do not write paragraphs.
+- A bullet says what a teammate must know: what changed for the player, a rule
+  or a check that changed, and what the other owners must do.
+- If the commit changes a shared file, one bullet says so:
+  `Shared file: src/main.ts, one new screen`.
+- Do not list each file. `git show --stat` does that.
+
+```text
+Tony: place the Proxy Marsh sprites by hand
+
+- Flares mark the stops, lamps mark the boardwalk ends
+- Only plants can overlap, and by half at most
+- docs/LEVEL_ART.md lists the placement rules
+```
 
 ## What the machine checks
 
