@@ -161,9 +161,8 @@ where a stop is 13x13 pixels. The big ones are for a battle.
 ## Null Route Wastes: what is drawn, and what is left
 
 Null Route Wastes is level 1 (DESIGN.md, Levels, D-45 and D-47). Its ground is
-one picture, `wastes-map-terrain`, with sprites on it. The words on it
-(`words` in its `map.json`) are the words of the plan. They go when the art
-says the same thing without them.
+one picture, `wastes-map-terrain`, with sprites on it. It has no words of the plan
+now (`words` in its `map.json` is empty): the art says what they said.
 
 What the ground picture shows:
 
@@ -181,7 +180,6 @@ What the ground picture shows:
   trail walks down its middle, and a sprite needs 3 pixels of room from the
   trail. So the south bank is cut back into two round bays with a dark
   floor, and a pool lies in each bay, beside the trail.
-- **The dead highway.** It runs from the west edge to the west rim of the pit.
 - **The scarp.** A rock cliff from the west edge to the east shore. The pit
   breaks it. The shelf is north of it and the low ground is south of it.
 - **The border with Firewall Ridge.** A low, broken slope of dark rock along
@@ -287,7 +285,7 @@ The sprites on the picture, and why each one is where it is:
 - **The wrecks.** A semi stands on the moss south-west of the rack yard,
   with its nose toward the yard: it came to serve the racks and never left.
   Three cars, each a different color and each landed a different way. A
-  burnt one on its wheels is on what is left of the dead highway. A white
+  burnt one on its wheels is on burnt ground beside the overpass. A white
   one went off the east side of the overpass and lies nose down below it. A
   blue one is on its roof on the south lip of the pit, and the pit pulls
   at it. No wreck is on the
@@ -349,12 +347,12 @@ What is left to do, in this order:
    as the highest (D-49), and continue the rivers of magma north up the
    valleys to it. The rough sketch of the ridge still has a green patch
    above the honeypot: remove it then.
-2. Decide if the dead highway stays.
-3. Make the sprite that is left: the pulse of the magma.
-4. Remove the words of the plan, and find a calm place for the name of the
-   level.
-5. The south arm of the Firewall, east of the moat, is still the old sketch.
-   It is drawn again with Firewall Ridge.
+
+Not part of this level's work:
+
+- The pulse of the magma is made with Firewall Ridge.
+- The south arm of the Firewall, east of the moat, is still the old sketch.
+  It is drawn again with the Firewall.
 
 The marker of a stop and the pin of the player cover about 16x24 pixels. Do
 not put the most important art of a place under its stop.
