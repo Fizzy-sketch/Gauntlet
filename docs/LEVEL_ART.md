@@ -180,14 +180,22 @@ What the ground picture shows:
 - **The dead highway.** It runs from the west edge to the west rim of the pit.
 - **The scarp.** A rock cliff from the west edge to the east shore. The pit
   breaks it. The shelf is north of it and the low ground is south of it.
-- **The border with Firewall Ridge.** Five rivers of live magma come south
-  from the ridge into the wastes. Each is a thin channel that opens into a
-  round pool, bright in the middle, with a bank of black crust. Between the
-  ridge and the moss there is a burn band: the brown earth of the ridge, then
-  black char, then dead yellow moss, then live moss. The green never touches
-  the brown. The band also goes around each river, and its edge wanders. The
-  rivers keep off the path, the rack yard and the lot of the honeypot. The
-  path goes north through the gap behind the honeypot.
+- **The border with Firewall Ridge.** A low, broken slope of dark rock along
+  the north edge is the foot of the ridge. Five rivers of magma pour over it
+  into the wastes. The magma looks as real lava does: plates of black-red
+  crust, with bright veins in the cracks between them. The heat goes down in
+  steps from a crack: yellow, orange, red, dark red, black. Each river opens
+  into a wide pool, because the magma has spilled for a long time. The pulse
+  of the heat comes later, as a sprite.
+  Below the rock there is a burn band: the brown earth of the ridge, then
+  black char, then dead yellow moss, then live moss. Each band is one flat
+  tone with a clean edge that wanders, and the moss beside the band is calm.
+  The green never touches the brown.
+- **The honeypot.** The area of the mini boss, at the west end of the shelf.
+  It is a lure: one clean, lit building on a green fenced lawn, where all
+  around is burnt. It stands west of the stop. East of it, behind the stop,
+  stairs go up through a notch between two spurs of rock. That is the way to
+  Firewall Ridge.
 - **The landslip.** North-east of the pit, by battle 4, the edge of the shelf
   has slipped toward the pit in three steps. One antenna mast stands at its
   head and leans toward the pit. There are no buildings there.
@@ -214,12 +222,12 @@ switchback, and then curves west along the shelf to the mini boss.
 
 What is left to do, in this order:
 
-1. Draw the area of the mini boss. The lot of the honeypot still ends in a
-   level line at the north edge of the picture.
-   When Firewall Ridge is drawn, its side of the border must continue the
-   rivers of magma north to the volcano that they came from (D-49).
+1. When Firewall Ridge is drawn, give it a spine of peaks with the volcano
+   as the highest (D-49), and continue the rivers of magma north up the
+   valleys to it. The rough sketch of the ridge still has a green patch
+   above the honeypot: remove it then.
 2. Draw the scenery: the racks of the rack yard as sprites, the broken
-   dishes, the crater field and the lot of the honeypot.
+   dishes, and the crater field.
 3. Decide if the dead highway stays.
 4. Make the sprites: the glow of the pit that lights the walls of the hole,
    the debris that the pit pulls in, the pools of the riverbed, and lights on
