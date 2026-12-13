@@ -1033,6 +1033,7 @@ That is 16 regular battles, 4 mini bosses and 1 boss: 21 fights.
 Use these words: a **level** is one of the four stages, a **battle** is one
 fight in a level, a **mini boss** is battle 5 of a level, and the **boss** is
 the last fight of the run. On the map the boss is the world boss.
+A **wave** is one group of enemies in a battle (D-57).
 `src/economy/economy.json` and the shop still say "round" for a level,
 "level" for a battle and "round boss" for a mini boss (O-15).
 
@@ -1047,6 +1048,24 @@ the last fight of the run. On the map the boss is the world boss.
 | Boss | CCC Security Center | An island off the city, reached by a bridge | `wine` |
 
 The sea is `indigo`.
+
+**Waves** (D-53). A regular battle is three waves. A **wave** is one group of
+one to four enemies, and each level can have groups of each size. A mini boss
+and the boss are one long wave, and they fight alone.
+
+**A loss** (D-54) does not end the run. A player who loses in a battle starts
+that battle again at wave 1. A player who loses to a mini boss or to the boss
+fights it again. The player keeps the cards and the Cookies of the try that
+failed. The difficulty targets in `docs/COMBAT.md` are the starting values
+for the first playtest, one target for each battle (D-55).
+
+**Between battles** (D-58). The world map is the full screen between battles.
+A summary screen shows after each battle that the player wins. The shop opens
+from the map at any time.
+
+**Cookies** (D-59) drop after each wave that the player wins, with an amount
+that is rolled, and again when the battle is won. Cameron (aqua) owns the
+amounts.
 
 **Placeholders.** The battles, the mini bosses and the boss are placeholders
 until Tony designs each one. A placeholder has its final place in the run and
@@ -1245,7 +1264,7 @@ wait for them.
 | D-01 | Balatro is the soul: the five pillars in the Overview | Tony | Set |
 | D-02 | All design doctrine and decisions live in this one file | Tony | Set |
 | D-03 | Master palette is Resurrect 64; no color outside it | Tony | Proposed |
-| D-04 | Design grid is 640×360 with whole-number scaling, minimum 2 | Tony | Proposed |
+| D-04 | Design grid is 640×360 with whole-number scaling, minimum 2 | Tony | Proposed; the minimum is replaced by D-52 |
 | D-05 | Low-res art, high-res motion; snap at rest | Tony | Proposed |
 | D-06 | Fonts are Departure Mono and Jersey 15, native sizes only | Tony | Proposed |
 | D-07 | Glitch is reserved for player damage and the boss | Tony | Proposed |
@@ -1271,7 +1290,7 @@ wait for them.
 | D-27 | Rarity's second signal is its name, not pips. Damage types show their name until icons are drawn | Cameron (aqua) | Set |
 | D-28 | Cookies and buy buttons are the card palette's gold; the `currency` token holds that value | Cameron (aqua) | Set |
 | D-29 | In combat a selected card opens a details popup above the card, with the Play button in it, an edge in the rarity color of the card, and the rest of the play area dark. Tooltips are for small HUD items only | Cameron (lead) | Set |
-| D-30 | An enemy's weak and resisted badges start hidden and turn over when found. Answers O-4 | Cameron (lead) | Set; Tony to confirm for levels and bosses |
+| D-30 | An enemy's weak and resisted badges start hidden and turn over when found. Answers O-4 | Cameron (lead) | Set; Tony confirmed it for levels, mini bosses and the boss |
 | D-31 | One landscape layout for every device first; an upright phone layout may follow | Cameron (lead) | Set |
 | D-32 | Touch input is supported; targets are at least 24 dp. Answers O-6 | Cameron (lead) | Set |
 | D-33 | A hidden live text region mirrors combat events for screen readers. Answers O-7 | Cameron (lead) | Set |
@@ -1293,6 +1312,15 @@ wait for them.
 | D-49 | A massive volcano is a landmark of level 2, with the Firewall. It blocks the direct way: the path bends around it to the gate of the Firewall, and then goes into Proxy Marsh | Tony | Set |
 | D-50 | In a fight a card is drawn compact, 76×96: the frame, picture and colors of the D-16 card, with the Bandwidth cost and the damage as a colored icon and number on the top corners, the damage type, the name, the family and the weak or resist mark. The rest is in the details popup (D-29). The shop keeps the D-16 card | Cameron (lead) | Set; Cameron (aqua) to confirm |
 | D-51 | The fight screen takes its colors from the card palette (D-22). Damage keeps the red of D-12. The Cover icon is an hourglass, because Cover is a timer: the sand is on top at full Cover and moves down one step for each third that is lost | Cameron (lead) | Set |
+| D-52 | Small windows: the frame is drawn at the next whole-number scale up and then shrunk smoothly to fit the window. There is no minimum scale. Answers O-13 and replaces the minimum of D-04. Cameron (lead) changes `gauntlet.grid.min-scale`, Layout and Accessibility together with the shell | Tony | Set |
+| D-53 | A regular battle is three waves. A wave is one group of one to four enemies, and each level can have groups of each size. A mini boss and the boss are one long wave, and they fight alone. Answers question 2 of `docs/COMBAT.md` | Tony | Set |
+| D-54 | A loss does not end the run. A player who loses in a battle starts that battle again at wave 1. A player who loses to a mini boss or to the boss fights it again. The player keeps the cards and the Cookies of the try that failed | Tony | Set |
+| D-55 | The difficulty targets in `docs/COMBAT.md` are the starting values for the first playtest. A target is for one battle with its three waves, and it is tuned against D-54. Answers question 1 of `docs/COMBAT.md` | Tony | Set for the first playtest |
+| D-56 | There is no room display. What a room would show is part of the view of each player. Answers O-9 | Tony | Set |
+| D-57 | The words of D-34 stay: level, battle, mini boss, boss. One word is new: a **wave** is one group of enemies in a battle (D-53). The code, the data and the docs of each area use these words. Answers the words of O-15 | Tony | Set |
+| D-58 | The world map is the full screen between battles. A summary screen shows after each battle that the player wins. The shop opens from the map at any time. Answers O-14. Cameron (lead) builds the summary screen, and Cameron (aqua) decides when the shelf of the shop gets new cards | Tony | Set |
+| D-59 | Cookies drop after each wave that the player wins, with an amount that is rolled, and again when the battle is won. The amounts, the range of the roll and what a battle pays when the player wins it again are for Cameron (aqua) | Tony | Set for where the Cookies drop |
+| D-60 | The table of resisted and weak damage types for each level and the boss idea "Krampus, the Zero Trust Gatekeeper" in `docs/CARDS.md` wait. Tony decides them after the map sections are complete, when he designs the enemies and the bosses. Work on the placeholder enemies can start now | Tony | Set |
 
 ## Open Decisions
 
@@ -1301,24 +1329,24 @@ These are not decided. Nobody should build on a guess.
 | # | Question | Decides |
 | --- | --- | --- |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
-| O-9 | Is the room display a separate screen or part of each player's view? | Tony |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
 | O-12 | Cards are 100 wide, so four fit the hand area without overlap, not six. What is the hand size, and does combat show cards at 1× or 2×? | Cameron (lead) |
-| O-13 | Small windows. The game must run on every device from a phone to a desktop, but D-04 refuses to run below scale 2 (1280×720), and a 1366×768 laptop has about 650 px of height inside the browser. Cameron (lead) proposes: draw the frame at the next whole-number scale up, then shrink it smoothly to fit the window, with no minimum scale. This would amend D-04, `gauntlet.grid.min-scale` and the minimum size rule in Accessibility. | Tony |
-| O-14 | Is the world map a full screen between battles, and where does the shop sit on it? | Tony, Cameron (lead) |
 | O-16 | The vendors of level 4 (proposed: Microsoft, CrowdStrike, Cisco) and the outside-in order of D-46 are open for the team's thoughts. Which vendors, and which products for the battles? | Tony, with input from all |
-| O-15 | The economy data, the shop and their docs say "round", "level" and "round boss" where this document says "level", "battle" and "mini boss". Which words does the code use? The reward tables have no amount for the boss. | Cameron (aqua), Tony |
+| O-15 | The words are answered by D-57. Still open: the economy data, the shop and their docs must change "round" to "level", "level" to "battle" and "round boss" to "mini boss". The reward tables have no amount for the boss, for a wave, or for a battle that the player wins again (D-59). | Cameron (aqua) |
 | O-17 | The illusion of the honeypot. Tony proposes: the mini boss of level 1 is a fake way through, an open gateway across the path. Until the player beats it, the map shows only Null Route Wastes, at 2× and in the center of the screen, as an island in the sea. The win breaks the illusion: the gateway goes, the real way up to the ridge shows, and the map zooms out to the whole world. The magma at the north edge is real. It shows through the illusion because the honeypot is misconfigured. Questions: (1) The player does not see the world at the start. Is that good? (2) A map at 2× is against "one pixel density" in Layout. Is the map of level 1 an exception, or is there a different way to show only the wastes? (3) What is in the 130 dp on each side of the wastes: sea, or a panel? (4) Can the player see a sign that the map lies, before the fight? | Tony, with input from all |
+| O-18 | A leaderboard, and a way to watch the run of a different player. Tony wants the two. The leaderboard is first: a run sends one result at its end. The game is a static site, so each of them needs a server. Combat reports each change as an event (`src/combat/fight.ts`), so a view for a watcher can replay the events. Who owns this, and when is it built? No work waits for it. | Not assigned |
+| O-19 | A hardcore mode that the player can choose: a lost boss fight ends the run. The normal game has no such rule (D-54). This is an idea of Tony, not a decision. Does it apply to the mini bosses, to the boss, or to all of them? | Tony |
 
 Answered: O-3 by D-39, O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33.
 
 Answered: O-11 by D-34. A run is four levels, then one boss fight. Each
 level is five battles, and battle 5 is a mini boss.
 
-Input on O-9 from Cameron (lead): each player runs a separate session on a
-static site, so there is no shared screen today and a "room" banner shows on
-that player's screen only. Linking sessions to project a leaderboard or
-progress view is an idea for later, not planned work.
+Answered: O-9 by D-56, with the input of Cameron (lead): each player runs a
+separate session on a static site, so there is no shared screen. The
+leaderboard and the view for a watcher are O-18.
+
+Answered: O-13 by D-52. O-14 by D-58. The words of O-15 by D-57.
 
 Answered: O-2. The reel is honest: every card on it is rolled at the crate's
 real odds, with no staged near-misses (`src/shop/shop-logic.ts`).
