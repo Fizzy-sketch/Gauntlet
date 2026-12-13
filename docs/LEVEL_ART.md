@@ -242,10 +242,13 @@ What the ground picture shows:
   - Seeps. The teal ovals on the east shore are pits with a cold seep in
     them. A bubble comes up in each one, swells and breaks. Each seep has
     its own time.
-  - Clouds. Seven low clouds over the south shore and the bay. Each has
-    round tops, a flat grey underside, and a shadow on the ground or the
+  - Clouds. Seven low clouds over the south shore and the bay, 9 to 18
+    pixels wide. Each has two or three round heads, a grey fold under the
+    biggest head, a grey underside, and a shadow on the ground or the
     water 3 pixels below it. A cloud grows out of a small puff, goes 8
     pixels west and 2 north, and thins away. No cloud goes over the trail.
+    One solid bank of cloud was too much, and clouds that went across in
+    lanes were a stamped pattern.
 - **The moat.** The water in the east (D-47). Its shore looks eaten, and
   stumps of the old neck of land stand in it.
 
