@@ -7,6 +7,6 @@
   "areas": {"asset": "wastes-map-areas", "ground": "#374e4a", "shallow": "#4d65b4", "deep": "#323353", "deck": "#ab947a"},
   "label": {"at": [92, 284], "box": [30, 281, 124, 26]},
   "plants": [],
-  "words": [{"text": "HONEYPOT", "at": [28, 138]}, {"text": "RACKS", "at": [28, 162]}, {"text": "SHELF", "at": [92, 164]}, {"text": "RAMPS", "at": [168, 170]}, {"text": "SCARP", "at": [166, 192]}, {"text": "THE NULL ROUTE", "at": [80, 204]}, {"text": "ROAD", "at": [20, 217]}, {"text": "CRATERS", "at": [112, 236]}, {"text": "BASIN", "at": [26, 276]}, {"text": "LOW ROAD", "at": [78, 248]}, {"text": "MOAT", "at": [183, 226]}],
+  "words": [{"text": "HONEYPOT", "at": [28, 138]}, {"text": "RACKS", "at": [28, 162]}, {"text": "SHELF", "at": [92, 164]}, {"text": "RAMPS", "at": [168, 170]}, {"text": "SCARP", "at": [166, 192]}, {"text": "THE NULL ROUTE", "at": [80, 204]}, {"text": "ROAD", "at": [20, 217]}, {"text": "CRATERS", "at": [112, 236]}, {"text": "BASIN", "at": [26, 276]}, {"text": "RIVERBED", "at": [56, 254]}, {"text": "MOAT", "at": [183, 226]}],
   "things": []
 }
