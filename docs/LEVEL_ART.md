@@ -191,19 +191,37 @@ What the ground picture shows:
   black char, then dead yellow moss, then live moss. Each band is one flat
   tone with a clean edge that wanders, and the moss beside the band is calm.
   The green never touches the brown.
-- **The honeypot.** The area of the mini boss, at the west end of the shelf.
-  It is a lure: one clean, lit building on a green fenced lawn, where all
-  around is burnt. It stands west of the stop. East of it, behind the stop,
-  stairs go up through a notch between two spurs of rock. That is the way to
-  Firewall Ridge.
+- **The honeypot.** The area of the mini boss, in the west of the shelf. A
+  honeypot is bait, so it is the easy way through: one gatehouse that is
+  whole and lit, where all around is broken. It is drawn as the map draws
+  buildings: a pale roof from above, a front wall, and a shadow. Its doorway
+  is wide and full of warm light, and nothing shows through it. There is no
+  road: the trail of the player curves in from the east and goes into the
+  doorway. The stairs up to Firewall Ridge are behind the gatehouse.
+  Open question O-17 in DESIGN.md decides what the player sees before the
+  win.
+- **The trail.** One flat pale tone (`ab947a`) that no ground uses, three
+  pixels wide everywhere. Its brown shade is outside it, on the south and
+  the east. Where it climbs the scarp it is a stair cut into the rock: a
+  riser on every third row, a lit wall of cut rock on the west and a dark
+  one on the east. On the way up to battle 4 the low side of the trail is
+  darker green and the high side has a light edge. Do not draw a trail in
+  the browns or olives of the ground.
+- **The north wall of the pit.** The shelf ends at a lit lip, and a face of
+  rock goes down from it into the dark. It says that the shelf is higher
+  than the pit. The other sides of the pit have no wall.
 - **The landslip.** North-east of the pit, by battle 4, the edge of the shelf
-  has slipped toward the pit in three steps. One antenna mast stands at its
-  head and leans toward the pit. There are no buildings there.
+  has slipped toward the pit in three steps. One antenna mast stands inside
+  the bend of the trail at battle 4 and leans toward the pit. There are no
+  buildings there.
 - **The rack yard.** A paved lot in the north-west with rows of footings and
   cable trenches. The racks themselves will be sprites that stand on it.
 - **The ground.** Moss on the shelf and ash on the low ground. Each has large
   soft patches of two or three tones. Where two tones meet, they mix in a
   checker for a few pixels. Do not fill ground with square blocks of color.
+- **The dry grass.** Between the gatehouse and battle 4 the moss is calm,
+  with a few small patches of dry olive grass and clumps of lighter yellow.
+  These patches use no checker: tones meet along a ragged edge.
 - **The moat.** The water in the east (D-47). Its shore looks eaten, and
   stumps of the old neck of land stand in it.
 
@@ -215,10 +233,11 @@ Where the stops are, and why:
 | Battle 2 | Where the riverbed ends and the cliff country starts |
 | Battle 3 | In the big crater east of the pit, near the narrow land between the pit and the shore |
 | Battle 4 | On the open shelf in the north-east, above the switchback |
-| Mini boss | The honeypot, at the west end of the shelf, past the racks |
+| Mini boss | On the trail in front of the doorway of the honeypot, in the west of the shelf |
 
-The track goes from battle 2 through the crater, climbs the scarp in a
-switchback, and then curves west along the shelf to the mini boss.
+The track goes from battle 2 through the crater and climbs the scarp in a
+switchback. From battle 4 it goes west through the middle of the shelf, away
+from the magma, and curves into the doorway of the honeypot.
 
 What is left to do, in this order:
 
