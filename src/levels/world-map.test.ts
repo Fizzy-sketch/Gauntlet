@@ -4,7 +4,7 @@ import { runPath } from './run';
 import { buildTrack } from './track';
 import mapFile from './world-map.json';
 
-const { area, path, stops } = mapFile;
+const { area, names, path, stops } = mapFile;
 const MAX_STEP = 8;
 
 describe('world-map.json', () => {
@@ -30,6 +30,15 @@ describe('world-map.json', () => {
       const [beforeX = x, beforeY = y] = path[i - 1] ?? [];
       expect(Math.hypot(x - beforeX, y - beforeY), `point ${i}`).toBeLessThanOrEqual(MAX_STEP);
     });
+  });
+
+  it('gives the name of each level one place, and keeps every name inside the map area', () => {
+    const levels = names.flatMap((name) => (name.level === undefined ? [] : [name.level]));
+    expect(levels).toEqual([1, 2, 3, 4]);
+    for (const { at } of names) {
+      const [x = -1, y = -1] = at;
+      expect(x >= area.x && x <= area.x + area.w && y >= area.y && y <= area.y + area.h, `${x},${y}`).toBe(true);
+    }
   });
 
   it('ends at the world boss', () => {

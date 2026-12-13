@@ -50,6 +50,7 @@ export interface MapFile {
   };
   readonly label: { readonly at: readonly number[]; readonly box: readonly number[] };
   readonly plants: readonly string[];
+  readonly words?: readonly { readonly text: string; readonly at: readonly number[] }[];
   readonly things: readonly Placed[];
 }
 

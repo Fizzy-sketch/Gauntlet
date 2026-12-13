@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "owner": "Tony",
-  "notes": "Where the path of the world map runs and where each stop is, in design pixels on the 640x360 grid (DESIGN.md, Levels, D-35 and D-38). The values come from the sketch in docs/design/world-map-sketch. path is a list of [x, y] points in order. A stop gives the id of a stop of the run and the index of its point in path.",
+  "notes": "Where the path of the world map runs and where each stop is, in design pixels on the 640x360 grid (DESIGN.md, Levels, D-35 and D-38). The values come from the sketch in docs/design/world-map-sketch. path is a list of [x, y] points in order. A stop gives the id of a stop of the run and the index of its point in path. names is the text that the game writes on the map, above every picture: at is the center of the top of the text. An entry with level is the place of the name of that level, and the map.json of a drawn biome can move it. An entry with text is the name of a place.",
   "area": { "x": 0, "y": 22, "w": 640, "h": 290 },
   "path": [
     [0,232], [4,232], [7,232], [11,232], [15,232], [18,232], [22,232], [23,236], [24,239], [25,243], [27,247], [28,251],
@@ -34,6 +34,15 @@
     [511,192], [514,197], [516,201], [519,205], [522,208], [526,210], [530,212], [534,213], [538,214], [543,214], [548,214], [552,214],
     [556,214], [560,214], [564,214], [568,214], [572,213], [576,213], [580,212], [583,211], [587,209], [590,207], [592,204], [594,201],
     [595,198], [596,196]
+  ],
+  "names": [
+    {"level": 1, "at": [72, 284]},
+    {"level": 2, "at": [168, 124]},
+    {"level": 3, "at": [322, 218]},
+    {"level": 4, "at": [484, 230]},
+    {"text": "THE FIREWALL", "at": [318, 140]},
+    {"text": "CCC SECURITY", "at": [590, 108]},
+    {"text": "CENTER", "at": [590, 120]}
   ],
   "stops": [
     {"id": "level-1-battle-1", "point": 13},

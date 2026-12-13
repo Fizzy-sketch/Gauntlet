@@ -1109,6 +1109,9 @@ the stops. The art will be redrawn (D-42).
   then climbs the scarp in switchbacks to the high shelf. Fields of dead racks and broken dishes are the
   scenery around it. The mini boss of level 1 is a honeypot: the one
   building in the wastes that still has its lights on.
+- **The text of the map is one layer** (D-48). The names of the levels and
+  of the places are written by the game above every picture. No picture of
+  the map has text in it, so a picture never cuts a word.
 - **Each level is a biome** with its own theme, so each part of the world
   map looks different from the others.
 - **Each level has one field.** The field is the color of the biome on the
@@ -1284,6 +1287,7 @@ wait for them.
 | D-45 | The landmark of level 1 is the Null Route, a huge sinkhole. Dead racks and broken dishes are the scenery, and the mini boss is a honeypot | Tony | Set |
 | D-46 | The run goes from the outside in: open internet, perimeter, gateways, inside network, security center. Battles 1 to 4 of a vendor level are products of that layer, and the mini boss is the main product of the vendor | Tony | Proposed |
 | D-47 | The wastes do not touch Proxy Marsh: a moat and the south arm of the Firewall close that neck. The only way in is the gate on the ridge, then through the marsh | Tony | Set |
+| D-48 | All the text of the world map is one layer above every picture. The pictures have no text in them | Tony | Set |
 
 ## Open Decisions
 

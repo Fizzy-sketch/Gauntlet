@@ -98,11 +98,9 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   }
 
   const last = STOPS.length - 1;
-  const drawn = LEVELS.flatMap((level, index) => {
+  const drawn = LEVELS.flatMap((level) => {
     const file = mapOf(level.biome);
-    return file
-      ? [{ file, number: index + 1, name: level.name.toUpperCase(), map: createBiomeMap(level.biome, file) }]
-      : [];
+    return file ? [{ file, map: createBiomeMap(level.biome, file) }] : [];
   });
   const here = (): number => Math.min(options.position(), last);
   const done = (): boolean => options.position() > last;
@@ -301,12 +299,25 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       const backdrop = sprites.get('world-map-sketch');
       fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, C.ink);
       if (backdrop) drawFrame(ctx, backdrop, 0, 0, 0);
-      for (const { file, number, name, map } of drawn) {
-        map.draw(ctx, still ? 0 : timeMs);
+      for (const { map } of drawn) map.draw(ctx, still ? 0 : timeMs);
+      // All the text of the map is one layer above every picture, so no picture cuts a word (DESIGN.md, Levels, D-48).
+      for (const { file, map } of drawn) {
         if (!map.ready) continue;
-        const [x = 0, y = 0] = file.label.at;
-        drawShadowText(ctx, `LEVEL ${number}`, x, y, 'body', C['text-muted'], 'center');
-        drawShadowText(ctx, name, x, y + lineHeight('body') - 2, 'body', C['text-strong'], 'center');
+        for (const word of file.words ?? []) {
+          const [x = 0, y = 0] = word.at;
+          drawShadowText(ctx, word.text, x, y, 'label', C['text-muted'], 'center');
+        }
+      }
+      for (const { level, text, at } of mapFile.names) {
+        const [x = 0, y = 0] =
+          (level === undefined ? undefined : mapOf(LEVELS[level - 1]?.biome ?? '')?.label.at) ?? at;
+        if (level === undefined) {
+          drawShadowText(ctx, text ?? '', x, y, 'body', C['text-strong'], 'center');
+          continue;
+        }
+        drawShadowText(ctx, `LEVEL ${level}`, x, y, 'body', C['text-muted'], 'center');
+        const title = (LEVELS[level - 1]?.name ?? '').toUpperCase();
+        drawShadowText(ctx, title, x, y + lineHeight('body') - 2, 'body', C['text-strong'], 'center');
       }
 
       const current = here();

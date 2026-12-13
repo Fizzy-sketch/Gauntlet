@@ -119,8 +119,9 @@ A biome that is drawn on the world map also has a file `map.json` in its folder:
 | `at` | The top left corner of the picture on the 640x360 map |
 | `terrain` | The id of the picture of kind `terrain` |
 | `areas` | The id of the picture of kind `areas`, and the color of each area in it |
-| `label` | Where the game writes the name of the level. `at` is the center of the top line, and `box` is the calm area that the name needs |
+| `label` | Where the game writes the name of the level, above every picture. `at` is the center of the top line, and `box` is the calm area that the name needs |
 | `plants` | The ids of the sprites that grow together. Two of them can overlap |
+| `words` | Not needed. Words that the game writes on the picture, each with `text` and `at` (the center of its top). They are for a stand-in picture: they say what will be drawn where |
 | `things` | Each sprite on the picture: `asset`, `at` (the point where its anchor goes), and `flip` set to `true` to mirror it |
 
 `npm run check` fails when:

@@ -732,30 +732,7 @@ window.CONCEPT = (() => {
       c.drawImage(post, GATE[0] - 19, GATE[1] - 9);
       c.drawImage(post, GATE[0] + 12, GATE[1] - 9);
 
-      // ---- lettering, on the land like a drawn map, with an outline so it reads on any ground
-      const letter = (str, x, y, color, spacing) => {
-        for (const [dx, dy] of [
-          [-1, 0],
-          [1, 0],
-          [0, -1],
-          [0, 1],
-          [-1, -1],
-          [1, -1],
-          [-1, 1],
-          [1, 1],
-          [0, 2],
-        ]) {
-          a.text(c, str, x + dx, y + dy, { color: K.ink, align: 'center', spacing });
-        }
-        a.text(c, str, x, y, { color, align: 'center', spacing });
-      };
-      LABELS.forEach((l, k) => {
-        letter(`LEVEL ${k + 1}`, l.x, l.y, K['text-muted'], 1);
-        letter(LEVELS[k], l.x, l.y + 12, K['text-strong'], 0);
-      });
-      letter('THE FIREWALL', GATE[0] + 52, GATE[1] - 26, P('fbb954'), 0);
-      letter('CCC SECURITY', BOSS.x - 6, 108, K['text-strong'], 0);
-      letter('CENTER', BOSS.x - 6, 120, K['text-strong'], 0);
+      // The lettering is not in this picture. names() draws it above the picture, as its own layer (DESIGN.md, Levels, D-48).
 
       // ---- things that move
       FLAME = [ART.flameA, ART.flameB].map((r) => a.bake(r, { o: P('ea4f36'), y: P('f9c22b'), w: P('fbff86') }));
@@ -787,7 +764,36 @@ window.CONCEPT = (() => {
       ];
     },
 
+    names(c, a) {
+      const { K, P } = a;
+      // ---- lettering, on the land like a drawn map, with an outline so it reads on any ground
+      const letter = (str, x, y, color, spacing) => {
+        for (const [dx, dy] of [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+          [-1, -1],
+          [1, -1],
+          [-1, 1],
+          [1, 1],
+          [0, 2],
+        ]) {
+          a.text(c, str, x + dx, y + dy, { color: K.ink, align: 'center', spacing });
+        }
+        a.text(c, str, x, y, { color, align: 'center', spacing });
+      };
+      LABELS.forEach((l, k) => {
+        letter(`LEVEL ${k + 1}`, l.x, l.y, K['text-muted'], 1);
+        letter(LEVELS[k], l.x, l.y + 12, K['text-strong'], 0);
+      });
+      letter('THE FIREWALL', GATE[0] + 52, GATE[1] - 26, P('fbb954'), 0);
+      letter('CCC SECURITY', BOSS.x - 6, 108, K['text-strong'], 0);
+      letter('CENTER', BOSS.x - 6, 120, K['text-strong'], 0);
+    },
+
     live(c, now, view, a) {
+      window.CONCEPT.names(c, a);
       const { K, P, FIELDS } = a;
       const t = view.reduced ? 0 : now;
       const fill = (x, y, w, h, color) => {
