@@ -49,6 +49,7 @@ export interface MapFile {
     readonly deck: string;
   };
   readonly label: { readonly at: readonly number[]; readonly box: readonly number[] };
+  readonly plants: readonly string[];
   readonly things: readonly Placed[];
 }
 

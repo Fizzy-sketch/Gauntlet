@@ -16,6 +16,7 @@ interface Box {
 const PATH_ROOM = 3;
 const STOP_ROOM = 2;
 const OPAQUE = 255;
+const SHARED_MOST = 0.5;
 const pictures = import.meta.glob<string>('./assets/*/*.png', { eager: true, query: '?inline', import: 'default' });
 const MARKER: Readonly<Record<string, string>> = {
   battle: 'world-stop-battle',
@@ -53,6 +54,11 @@ const grown = (box: Box, room: number): Box => ({
   h: box.h + 2 * room,
 });
 const overlaps = (a: Box, b: Box): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const sharedPart = (a: Box, b: Box): number => {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return (Math.max(w, 0) * Math.max(h, 0)) / Math.min(a.w * a.h, b.w * b.h);
+};
 const solid = (area: string | null): boolean => area === 'ground' || area === 'deck';
 
 describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
@@ -158,10 +164,16 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
     }
   });
 
-  it('lets no two sprites overlap', () => {
+  it('names only its own landmarks as plants', () => {
+    for (const id of file.plants) expect(byId.get(id)?.kind, id).toBe('landmark');
+  });
+
+  it('lets only plants overlap, and no plant hide more than half of another', () => {
+    const plants = new Set(file.plants);
     for (const [index, first] of things.entries()) {
       for (const second of things.slice(index + 1)) {
-        expect(overlaps(first.box, second.box), `${first.id} and ${second.id}`).toBe(false);
+        const most = plants.has(first.id) && plants.has(second.id) ? SHARED_MOST : 0;
+        expect(sharedPart(first.box, second.box), `${first.id} and ${second.id}`).toBeLessThanOrEqual(most);
       }
     }
   });

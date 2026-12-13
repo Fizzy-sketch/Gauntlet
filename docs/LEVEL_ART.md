@@ -120,14 +120,32 @@ A biome that is drawn on the world map also has a file `map.json` in its folder:
 | `terrain` | The id of the picture of kind `terrain` |
 | `areas` | The id of the picture of kind `areas`, and the color of each area in it |
 | `label` | Where the game writes the name of the level. `at` is the center of the top line, and `box` is the calm area that the name needs |
+| `plants` | The ids of the sprites that grow together. Two of them can overlap |
 | `things` | Each sprite on the picture: `asset`, `at` (the point where its anchor goes), and `flip` set to `true` to mirror it |
 
 `npm run check` fails when:
 
 - A landmark does not stand on solid ground, or a thing for water is not on water.
 - A sprite covers the path, a stop or the name of the level.
-- Two sprites overlap.
+- Two sprites overlap. Only two plants can overlap, and then they share no more
+  than half of the smaller one.
 - A stop of the level has no solid ground to stand on.
+
+Place each sprite by hand, for a reason. The checks do not find a sprite that
+is in a bad place. These are the rules for Proxy Marsh:
+
+- Lamps and flares stand beside the path, on its far side. A flare marks a
+  stop. A lamp marks the end of a boardwalk or a long walk.
+- Huts stand together on a shore, with their skiff on the water beside them.
+- Pylons stand in one line.
+- Mangroves grow in stands of two or three, as in a real swamp. Their crowns
+  can overlap. No more than a third of the base of a mangrove reaches over
+  shallow water, and none of it over deep water.
+- Reeds and glowcaps have their whole base on the ground. Reeds grow in beds
+  beside calm water. A glowcap grows beside a plant.
+- Lily pads float in shallow water near a shore. Glints are for open water.
+- The wreck stands in the deep water in the center, under the name of the level.
+- No sprite covers a name that is written on the map.
 
 The sheets whose id ends in `-small` are the landmarks at the size of the world
 map: about two thirds of the size of the big ones. Use them on the world map,
