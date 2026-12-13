@@ -1075,6 +1075,9 @@ the stops. The art will be redrawn (D-42).
 - **The Firewall** (D-40) is a wall with fire on top. It closes each neck of
   land between the outer levels (1 and 2) and the inner levels (3 and 4). The
   mini boss of level 2 is the gate of the Firewall.
+- **The volcano** (D-49) is the landmark of level 2, with the Firewall. It is
+  massive and it blocks the direct way. The path bends around it to the gate
+  of the Firewall, and from the gate it goes on into Proxy Marsh.
 - **The wastes do not touch the marsh** (D-47). A moat cuts the neck of land
   between them, and the south arm of the Firewall stands on its far side.
   Nobody can cross there. The only way in is through the gate of the Firewall
@@ -1088,7 +1091,7 @@ the stops. The art will be redrawn (D-42).
   | Level | Vendor | Landmark |
   | --- | --- | --- |
   | 1 | None. Nobody defends the wastes | The Null Route (D-45) |
-  | 2 | Fortinet | The Firewall, made more prominent, and its gate |
+  | 2 | Fortinet | A massive volcano (D-49), and the Firewall, made more prominent, with its gate |
   | 3 | None for now. This can change | The delta and its boardwalks |
   | 4 | Two or more. Proposed: Microsoft, CrowdStrike and Cisco | Two or three towers, one for each vendor, above a cyberpunk city |
 
@@ -1288,6 +1291,7 @@ wait for them.
 | D-46 | The run goes from the outside in: open internet, perimeter, gateways, inside network, security center. Battles 1 to 4 of a vendor level are products of that layer, and the mini boss is the main product of the vendor | Tony | Proposed |
 | D-47 | The wastes do not touch Proxy Marsh: a moat and the south arm of the Firewall close that neck. The only way in is the gate on the ridge, then through the marsh | Tony | Set |
 | D-48 | All the text of the world map is one layer above every picture. The pictures have no text in them | Tony | Set |
+| D-49 | A massive volcano is a landmark of level 2, with the Firewall. It blocks the direct way: the path bends around it to the gate of the Firewall, and then goes into Proxy Marsh | Tony | Set |
 
 ## Open Decisions
 
