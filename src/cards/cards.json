@@ -435,7 +435,7 @@
       "ability": {
         "id": "help-desk-call",
         "name": "Help-desk call",
-        "text": "Bypasses shields. Steal 1 Bandwidth from the enemy (+1 for you next turn)."
+        "text": "Bypasses shields. +1 Bandwidth next turn."
       },
       "flavor": "Called the help desk and got the keys: MGM Resorts and Caesars, 2023.",
       "sources": []
@@ -840,7 +840,7 @@
       "ability": {
         "id": "air-gap-jumper",
         "name": "Air-gap jumper",
-        "text": "Can't be blocked, even by the boss. Deals 8 damage each turn for 3 turns."
+        "text": "Can't be blocked. Deals 8 damage each turn for 3 turns."
       },
       "flavor": "Found in 2010: it crossed an air gap to sabotage centrifuges. Widely attributed to the US and Israel.",
       "sources": []

@@ -14,6 +14,7 @@ export const CARD_W = 100;
 export const CARD_H = 124;
 export const MINI_W = 28;
 export const MINI_H = 38;
+export const HOLO_STEP_MS = 110;
 
 export interface CardLook {
   /** Time in ms, for holo frames and the foil shine. */
@@ -46,7 +47,7 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
 /** Frame color for row `row` of the card: flat for most rarities, a moving holo band for Zero-Day. */
 function frameColor(r: Rarity, row: number, t: number): string {
   if (!('holo' in r)) return r.color;
-  return HOLO[(Math.floor(t / 110) + Math.floor(row / 5)) % HOLO.length] ?? r.color;
+  return HOLO[(Math.floor(t / HOLO_STEP_MS) + Math.floor(row / 5)) % HOLO.length] ?? r.color;
 }
 
 function drawFrame(

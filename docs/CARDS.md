@@ -31,11 +31,11 @@ Adversary cards use CrowdStrike's naming: the animal tells you where the attacke
 
 | Animal | Means | Combo (2+ in one turn) |
 |---|---|---|
-| BEAR | Russia | **Pack hunt:** +3 damage to each BEAR |
+| BEAR | Russia | **Pack hunt:** each BEAR after the first gets +3 damage |
 | PANDA | China | **Patience:** damage-over-time lasts 1 extra turn |
 | CHOLLIMA | North Korea | **Revenue:** +25 Cookies on a kill |
 | KITTEN | Iran | **Lure:** Phish cards cost 1 less |
-| SPIDER | eCrime | **Web:** each SPIDER adds +1 damage to the next card |
+| SPIDER | eCrime | **Web:** each SPIDER already played adds +1 damage to every card after it (works from the first SPIDER) |
 | JACKAL | Hacktivist | **Mob:** next card hits all enemies |
 
 Tools, insiders and zero-days keep plain names, because CrowdStrike only names adversary groups. ShinyHunters also keeps its common name: CrowdStrike has no public name for it, so its family is WILDCARD.
@@ -99,7 +99,7 @@ Rules the tests enforce: every tool is Commodity, and every BEAR, PANDA and CHOL
 | PRESSURE CHOLLIMA | part of Lazarus | Persistent | Fixer | Credential | 3 | 12 | Heist: gain Cookies equal to damage |
 | Log4Shell | CVE-2021-44228 | Zero-Day | Bruiser | Injection | 2 | 15 | Hits all enemies, ignores WAF resistance |
 | EternalBlue | MS17-010 | Zero-Day | Swarm | Exploit | 3 | 12 | Wormable: plays every Exploit card in hand free |
-| Stuxnet |  | Zero-Day | Infiltrator | Stealth | 4 | 8 × 3 turns | Air-gap jumper: unblockable, even by the boss |
+| Stuxnet |  | Zero-Day | Infiltrator | Stealth | 4 | 8 × 3 turns | Air-gap jumper: can't be blocked |
 
 ## Market
 ### How a run pays out
@@ -190,7 +190,7 @@ Every player starts with the same ten cards, and the shop adds to them. The deck
 It uses Commodity and Opportunistic cards only. `deckOf` in `src/shop/shop-logic.ts` adds every card bought or pulled to it.
 
 ## Open questions (cards and market)
-1. **Type spread:** Injection has only 2 cards. Consider one more.
+1. **Type spread:** Exploit and Phish have 9 cards each, Credential and Flood 5, Injection and Stealth 4. The starter deck has one Injection and one Stealth card. Consider more of those two.
 2. **Fixed or rolled rarity?** `CONCEPT.md` says RNG decides each dropped card's rarity and stats. Here each card has a fixed rarity, so collecting a famous group stays special. One way to keep both: rarity stays fixed, and each drop also rolls a small stat bonus (for example, 0 to +2 damage) on top of foil and star levels.
 3. **Specialty passives?** Specialties are labels for now. Each could get its own bonus, for example Bruiser: 20% chance of 1.5× damage; Fixer: +5 Cookies when played.
 

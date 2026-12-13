@@ -124,7 +124,7 @@
       "meaning": "Russia (nation-state)",
       "combo": {
         "name": "Pack hunt",
-        "text": "2+ BEARs in one turn: +3 damage to each BEAR."
+        "text": "Each BEAR played after the first in a turn gets +3 damage."
       }
     },
     {
@@ -156,7 +156,7 @@
       "meaning": "eCrime (money-motivated)",
       "combo": {
         "name": "Web",
-        "text": "Each SPIDER played this turn adds +1 damage to the next card."
+        "text": "Each SPIDER already played this turn adds +1 damage to every card you play after it."
       }
     },
     {

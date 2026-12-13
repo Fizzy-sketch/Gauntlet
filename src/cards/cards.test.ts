@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import rules from './card-rules.json';
 import cardsFile from './cards.json';
+import { TYPE_COLORS } from './palette';
 
 const { cards } = cardsFile;
 const idsOf = (list: readonly { id: string }[]) => new Set(list.map((x) => x.id));
@@ -50,6 +51,18 @@ describe('cards.json', () => {
         expect(rank.get(c.rarity) ?? 0, `${c.id} is ${c.rarity}`).toBeGreaterThanOrEqual(advanced);
       }
     }
+  });
+
+  it('states the same damage and turns in the text of a card that lasts more than one turn', () => {
+    for (const c of cards) {
+      if (c.turns <= 1) continue;
+      expect(c.ability.text, c.id).toContain(`${c.damage} damage`);
+      expect(c.ability.text, c.id).toMatch(new RegExp(`${c.turns} turns|again next turn`));
+    }
+  });
+
+  it('has a chip color for every damage type', () => {
+    for (const type of damageTypes) expect(Object.keys(TYPE_COLORS), type).toContain(type);
   });
 
   it('starts every player with ten basic cards that cover every damage type', () => {

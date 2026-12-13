@@ -1,10 +1,18 @@
 // Draws cards and sprites from bitmaps rendered once, so screens stay smooth. Owner: Cameron (aqua).
-import { CARD_H, CARD_W, type Card, type CardLook, drawCard, drawMiniCard, MINI_H, MINI_W, rarityOf } from './card-art';
+import {
+  CARD_H,
+  CARD_W,
+  type Card,
+  type CardLook,
+  drawCard,
+  drawMiniCard,
+  HOLO_STEP_MS,
+  MINI_H,
+  MINI_W,
+  rarityOf,
+} from './card-art';
 import { HOLO } from './palette';
 import { drawSprite, type Sprite } from './sprites';
-
-// Must match the Zero-Day frame timing in card-art.ts.
-const HOLO_STEP_MS = 110;
 
 const bitmaps = new Map<string, HTMLCanvasElement>();
 const spriteBitmaps = new WeakMap<Sprite, Map<number, HTMLCanvasElement>>();
