@@ -1,12 +1,21 @@
-// The run as one screen: the world map, and a fight for each stop. It keeps where the player is on the path. Owner: Tony.
-import type { Announcer, Screen } from '../ui';
-import { createBattleStandIn } from './battle-stand-in';
-import { runPath } from './run';
+// The run as one screen: the world map, and the fight screen of src/ui for each stop. It keeps where the player is on the path. Owner: Tony.
+import rules from '../cards/card-rules.json';
+import { cardById, type EnemyDef, enemyById } from '../combat';
+import { type Announcer, createBattleScreen, type Screen } from '../ui';
+import { runPath, type Stop } from './run';
 import { createWorldMap } from './world-map';
 
 export interface RunOptions {
   readonly announcer: Announcer;
   readonly startAt?: number;
+}
+
+// Until the shop and the run share one deck, every fight uses the proposed starter deck (docs/CARDS.md).
+const STARTER_DECK = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
+
+// Real enemies are not designed yet. Every stop borrows the numbers of one stand-in enemy and keeps its own name.
+function standInEnemy(stop: Stop): EnemyDef {
+  return { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true };
 }
 
 export function createRunScreens(options: RunOptions): Screen {
@@ -18,7 +27,11 @@ export function createRunScreens(options: RunOptions): Screen {
     position: () => position,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
-      shown = createBattleStandIn(stop, {
+      shown = createBattleScreen({
+        announcer: options.announcer,
+        deck: STARTER_DECK.map(cardById),
+        enemy: standInEnemy(stop),
+        field: stop.field,
         onWin() {
           position = index + 1;
           shown = map;
@@ -42,5 +55,6 @@ export function createRunScreens(options: RunOptions): Screen {
     draw: (ctx, timeMs) => shown.draw(ctx, timeMs),
     pointer: (input) => shown.pointer?.(input),
     key: (key) => shown.key?.(key) ?? false,
+    scroll: (input) => shown.scroll?.(input) ?? false,
   };
 }
