@@ -180,6 +180,14 @@ What the ground picture shows:
 - **The dead highway.** It runs from the west edge to the west rim of the pit.
 - **The scarp.** A rock cliff from the west edge to the east shore. The pit
   breaks it. The shelf is north of it and the low ground is south of it.
+- **The landslip.** North-east of the pit, by battle 4, the edge of the shelf
+  has slipped toward the pit in three steps. One antenna mast stands at its
+  head and leans toward the pit. There are no buildings there.
+- **The rack yard.** A paved lot in the north-west with rows of footings and
+  cable trenches. The racks themselves will be sprites that stand on it.
+- **The ground.** Moss on the shelf and ash on the low ground. Each has large
+  soft patches of two or three tones. Where two tones meet, they mix in a
+  checker for a few pixels. Do not fill ground with square blocks of color.
 - **The moat.** The water in the east (D-47). Its shore looks eaten, and
   stumps of the old neck of land stand in it.
 
@@ -199,8 +207,9 @@ switchback, and then curves west along the shelf to the mini boss.
 What is left to do, in this order:
 
 1. Draw the border between Null Route Wastes and Firewall Ridge.
-2. Draw the scenery: the rack graveyard, the broken dishes, the crater field
-   and the lot of the honeypot.
+   Then draw the area of the mini boss.
+2. Draw the scenery: the racks of the rack yard as sprites, the broken
+   dishes, the crater field and the lot of the honeypot.
 3. Decide if the dead highway stays.
 4. Make the sprites: the glow of the pit that lights the walls of the hole,
    the debris that the pit pulls in, the pools of the riverbed, and lights on
