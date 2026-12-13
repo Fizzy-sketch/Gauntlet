@@ -1075,6 +1075,11 @@ the stops. The art will be redrawn (D-42).
 - **The Firewall** (D-40) is a wall with fire on top. It closes each neck of
   land between the outer levels (1 and 2) and the inner levels (3 and 4). The
   mini boss of level 2 is the gate of the Firewall.
+- **The wastes do not touch the marsh** (D-47). A moat cuts the neck of land
+  between them, and the south arm of the Firewall stands on its far side.
+  Nobody can cross there. The only way in is through the gate of the Firewall
+  on the ridge, and from there the run goes around the city through Proxy
+  Marsh.
 - **Vendors** (D-44). The defenses of a level are the products of a security
   vendor, and the vendor of a level shows in its landmark. The names are the
   real names for now and can change. The art is our own: no vendor logo and
@@ -1278,6 +1283,7 @@ wait for them.
 | D-44 | The defenses of a level are the products of a security vendor, with real names for now and our own art. Level 1 has no vendor, level 2 is Fortinet, level 3 has none for now, level 4 has two or more | Tony | Set; the vendors of level 4 are proposed |
 | D-45 | The landmark of level 1 is the Null Route, a huge sinkhole. Dead racks and broken dishes are the scenery, and the mini boss is a honeypot | Tony | Set |
 | D-46 | The run goes from the outside in: open internet, perimeter, gateways, inside network, security center. Battles 1 to 4 of a vendor level are products of that layer, and the mini boss is the main product of the vendor | Tony | Proposed |
+| D-47 | The wastes do not touch Proxy Marsh: a moat and the south arm of the Firewall close that neck. The only way in is the gate on the ridge, then through the marsh | Tony | Set |
 
 ## Open Decisions
 
