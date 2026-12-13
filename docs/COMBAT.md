@@ -19,7 +19,7 @@ All numbers are starting values for playtesting.
 
 1. **Start of turn.** Gain 2 Bandwidth and draw 2 cards. A fight opens with 3 Bandwidth and 5 cards.
 2. **Play cards.** Each card costs Bandwidth and takes effect at once, so the order of cards matters. An earlier card can make a later one cheaper or stronger.
-3. **Or hold back.** Unspent Bandwidth stays, up to 8. Unplayed cards stay in the hand, up to 8.
+3. **Or hold back.** Unspent Bandwidth stays, up to 8. Unplayed cards stay in the hand, up to 8. The limit of 8 was confirmed on 2026-12-13 after simulating 6, 7, 8 and 10: the limit does not change the clear rate, a limit of 6 makes a player who plays two cards a turn lose draws, and a limit of 10 only pays more Cookies to a player who hoards.
 4. **Recycle.** Once a turn, swap one card from the hand for a new card. The old card goes to the used pile.
 5. **End turn.** The enemy does the move it showed. Then the next turn starts.
 
@@ -38,7 +38,7 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 
 - Matchups start hidden. The player finds one with the first hit of that type, or with a card that reveals weaknesses, such as Port Scanner.
 - The Bandwidth cost of a card is never hidden.
-- A fight can be given an `intel` set to remember what was found in an earlier fight. Whether intel carries over between fights is not decided.
+- Intel does not carry over. Every fight starts with all matchups hidden, also against an enemy the player has met before. Decided by Cameron (lead) on 2026-12-13: keeping it would undo the point of hiding it.
 
 ## Not built yet
 
@@ -84,6 +84,5 @@ The starter deck is all Exploit and Flood. It cannot beat an enemy that resists 
 
 ## Open questions
 
-1. **Intel between fights.** Does a matchup stay known the next time the player meets the same kind of enemy? Cameron (lead), Tony.
-2. **Difficulty targets.** Are the rates above right? Tony.
-3. **More than one enemy.** Does any fight have two enemies? Four cards and one family combo depend on it. Tony.
+1. **Difficulty targets.** Are the rates above right? Tony.
+2. **More than one enemy.** Does any fight have two enemies? Four cards and one family combo depend on it. Tony.

@@ -7,7 +7,7 @@ Who owns what on Gauntlet, and how three people share one branch.
 | Person | Owns | GitHub |
 | --- | --- | --- |
 | Tony | Level design, boss fights and boss design | Fizzy-sketch |
-| Cameron (lead) | UI, combat | to be added |
+| Cameron (lead) | UI, combat | cameronaw13 |
 | Cameron (aqua) | Card design, market and economy, shop | to be added |
 
 There are two Camerons. Always write the label, "Cameron (lead)" or
