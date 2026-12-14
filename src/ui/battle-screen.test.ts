@@ -3,6 +3,8 @@ import cardsFile from '../cards/cards.json';
 import { cardById, ENEMIES, PLAYER } from '../combat';
 import { createBattleScreen } from './battle-screen';
 import { checkFit, type FitReport } from './fit-check';
+import { createHandStrip } from './hand-strip';
+import { combatRegions, stageLanes } from './layout';
 import type { Screen } from './shell';
 
 const silent = { say: () => undefined, remove: () => undefined };
@@ -160,5 +162,98 @@ describe('a turn on the stage', () => {
     expect(shows(intel, 'INTEL')).toBe(true);
     expect(shows(intel, 'MOVES SEEN')).toBe(true);
     expect(problems(intel)).toEqual([]);
+  });
+});
+
+describe('playing a card with the pointer', () => {
+  const enemy = ENEMIES[0];
+  if (!enemy) throw new Error('combat.json has no enemy');
+  const make = () => createBattleScreen({ announcer: silent, deck: [cardById('booter-service')], enemy });
+  const regions = combatRegions();
+  const slot = createHandStrip(() => ({ count: 1, hand: regions.hand })).slots()[0];
+  if (!slot) throw new Error('The hand has no slot');
+  const card = { x: slot.x + 10, y: slot.y + 10 };
+  const lane = stageLanes(regions.table).attacks;
+  const stage = { x: lane.x + lane.w / 2, y: lane.y + lane.h / 2 };
+  const click = (screen: Screen, at: { x: number; y: number }) => {
+    screen.pointer?.({ kind: 'down', ...at });
+    screen.pointer?.({ kind: 'up', ...at });
+  };
+  const endsWithHit = (screen: Screen) => {
+    endTurnNow(screen);
+    return !draw(screen).texts.some((drawn) => drawn.text === `${enemy.hp}`);
+  };
+
+  it('opens the details on a click and closes them on a second click, with no card played', () => {
+    const screen = make();
+    draw(screen);
+    click(screen, card);
+    expect(shows(draw(screen), 'RECYCLE')).toBe(true);
+    click(screen, card);
+    expect(shows(draw(screen), 'RECYCLE')).toBe(false);
+    expect(endsWithHit(screen)).toBe(false);
+  });
+
+  it('plays a card that is dragged to the stage, and says so while it is over the stage', () => {
+    const screen = make();
+    draw(screen);
+    screen.pointer?.({ kind: 'down', ...card });
+    screen.pointer?.({ kind: 'move', x: card.x, y: card.y - 40 });
+    screen.pointer?.({ kind: 'move', ...stage });
+    const over = draw(screen);
+    expect(shows(over, 'DROP TO PLAY')).toBe(true);
+    expect(problems(over)).toEqual([]);
+    screen.pointer?.({ kind: 'up', ...stage });
+    expect(endsWithHit(screen)).toBe(true);
+  });
+
+  it('puts a card back that is dropped outside the stage', () => {
+    const screen = make();
+    draw(screen);
+    screen.pointer?.({ kind: 'down', ...card });
+    screen.pointer?.({ kind: 'move', x: card.x + 60, y: card.y });
+    screen.pointer?.({ kind: 'up', x: card.x + 60, y: card.y });
+    expect(endsWithHit(screen)).toBe(false);
+  });
+});
+
+describe('the focus of the keyboard', () => {
+  const enemy = ENEMIES[0];
+  if (!enemy) throw new Error('combat.json has no enemy');
+  const make = () => createBattleScreen({ announcer: silent, deck: [cardById('booter-service')], enemy });
+
+  it('reaches the terminal key, the intel key and End turn with the arrow keys', () => {
+    const screen = make();
+    draw(screen);
+    screen.key?.('ArrowRight');
+    screen.key?.('Enter');
+    expect(shows(draw(screen), 'TERMINAL')).toBe(true);
+    screen.key?.('Enter');
+    screen.key?.('ArrowUp');
+    screen.key?.('Enter');
+    expect(shows(draw(screen), 'MOVES SEEN')).toBe(true);
+    screen.key?.('Enter');
+    screen.key?.('ArrowRight');
+    screen.key?.('Enter');
+    screen.key?.('Enter');
+    expect(shows(draw(screen), 'TURN 2')).toBe(true);
+  });
+
+  it('moves between Play and Recycle while the details popup is open', () => {
+    const deck = Array.from({ length: PLAYER.openingHand + 1 }, () => cardById('booter-service'));
+    const screen = createBattleScreen({ announcer: silent, deck, enemy });
+    draw(screen);
+    screen.key?.('Enter');
+    screen.key?.('ArrowRight');
+    screen.key?.('Enter');
+    const report = draw(screen);
+    expect(shows(report, 'RECYCLE')).toBe(false);
+    expect(shows(report, 'TERMINAL')).toBe(false);
+    screen.key?.('Enter');
+    screen.key?.('ArrowLeft');
+    screen.key?.('ArrowLeft');
+    screen.key?.('Enter');
+    endTurnNow(screen);
+    expect(draw(screen).texts.some((drawn) => drawn.text === `${enemy.hp}`)).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-// The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal and intel (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67). Owner: Cameron (lead).
+// The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal and intel (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
 import rules from '../cards/card-rules.json';
 import { TYPE_COLORS } from '../cards/palette';
@@ -131,6 +131,9 @@ const ACT_DROP = 8;
 const HEAD_H = 30;
 const BAR_W = 8;
 const WHEEL_STEP = 1;
+const DRAG_SLOP = 4;
+const DROP_ALPHA = 0.35;
+const HELD_LIFT = 2;
 const TERMINAL: Rect = { x: 136, y: 30, w: 440, h: 290 };
 const INTEL_W = 300;
 const INTEL_GAP = 2;
@@ -205,6 +208,17 @@ interface Toast {
   readonly color: string;
   readonly side: Side;
   readonly at: number;
+}
+
+type Spot = 'hand' | 'end' | 'terminal' | 'intel';
+type Choice = 'play' | 'recycle';
+
+// A card of the hand under the pointer. It is held once the pointer has moved far enough to be a drag.
+interface Grab {
+  readonly index: number;
+  readonly from: { readonly x: number; readonly y: number };
+  readonly offset: { readonly x: number; readonly y: number };
+  held: boolean;
 }
 
 interface Step {
@@ -300,6 +314,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let toasts: Toast[] = [];
   let selected = -1;
   let focused = 0;
+  let spot: Spot = 'hand';
+  let choice: Choice = 'play';
+  let grab: Grab | null = null;
   let hovered = -1;
   let pressed: string | null = null;
   let mouse = { x: -1, y: -1 };
@@ -349,6 +366,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     steps = [];
     flight = null;
     open = null;
+    grab = null;
   }
 
   function boxOf(entry: Staged): Box {
@@ -395,6 +413,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (!force && now < endLockedUntil) return;
     endLockedUntil = now + END_LOCK_MS;
     selected = -1;
+    grab = null;
     busy = true;
     nextStrike(now);
   }
@@ -413,12 +432,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
     left = fight.cover;
     selected = -1;
     focused = 0;
+    spot = 'hand';
+    grab = null;
     pop = null;
     announcer.say(`A fight against ${enemy.name} starts. Each turn lasts ${fight.cover} seconds.`);
   }
 
   function select(index: number): void {
     selected = index === selected ? -1 : index;
+    choice = 'play';
     strip.reveal(selected);
     const card = fight.hand[selected];
     if (!card) return;
@@ -435,16 +457,40 @@ export function createBattleScreen(options: BattleOptions): Screen {
     else announcer.say('You have already recycled a card this turn.');
   }
 
-  function playSelected(): void {
-    const from = slotOf(selected);
-    if (!canPlay(fight, selected)) {
+  function playFrom(index: number, from: { readonly x: number; readonly y: number } | null): void {
+    if (!canPlay(fight, index)) {
       announcer.say('That card cannot be placed now.');
       return;
     }
-    const events = playCard(fight, selected);
+    const events = playCard(fight, index);
     const entry = fight.stage.at(-1);
     if (entry && from) arrivals.set(entry, { from: { x: from.x, y: from.y, scale: 1 }, at: now });
     apply(events, 'you', now);
+  }
+
+  function playSelected(): void {
+    playFrom(selected, slotOf(selected));
+  }
+
+  function heldBox(held: Grab): Box {
+    return { x: mouse.x - held.offset.x, y: mouse.y - held.offset.y - HELD_LIFT, scale: 1 };
+  }
+
+  // Where a card would land: the next free slot of its lane.
+  function landing(card: Card): { readonly lane: Rect; readonly slot: Rect } {
+    const status = isStatus(card);
+    const taken = fight.stage.filter((entry) => entry.status === status).length;
+    return status
+      ? { lane: lanes.status, slot: statusSlot(lanes.status, taken) }
+      : { lane: lanes.attacks, slot: attackSlot(lanes.attacks, taken) };
+  }
+
+  function overStage(): boolean {
+    return contains(lanes.panel, mouse.x, mouse.y);
+  }
+
+  function drop(held: Grab): void {
+    if (overStage()) playFrom(held.index, heldBox(held));
   }
 
   function takeBackLast(): void {
@@ -582,9 +628,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
     return contains(rect, mouse.x, mouse.y) ? 'hover' : 'idle';
   }
 
+  // The focus of the keyboard is in the open popout or details popup, when there is one, and nowhere else.
+  function ringOn(where: Spot): boolean {
+    return spot === where && !open && selected < 0 && !busy;
+  }
+
   function drawIconKey(ctx: CanvasRenderingContext2D, rect: Rect, id: string, icon: IconName, color: string): void {
     const face = drawKey(ctx, rect, keyState(id, rect));
     drawIcon(ctx, icon, face.x + (face.w - ICON_SIZE) / 2, face.y + (face.h - ICON_SIZE) / 2, color);
+    if (id === 'close' || ((id === 'intel' || id === 'terminal') && ringOn(id))) drawFocusRing(ctx, face);
   }
 
   function drawRail(ctx: CanvasRenderingContext2D, rail: Rect): void {
@@ -602,7 +654,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
     fillRect(ctx, { x: railX - 1, y, w: railW + 2, h: 22 }, hurt ? F.damage.deep : F.ink);
     drawIcon(ctx, 'hourglass', railX + 3, y + 5, timeColor);
-    drawIcon(ctx, sandIcon(fight.cover, PLAYER.cover), railX + 3, y + 5, F.sand);
+    drawIcon(ctx, sandIcon(shownSeconds(), fight.cover), railX + 3, y + 5, F.sand);
     pixelText(ctx, `${Math.ceil(shownSeconds())}`, numberX, y + 4, timeColor, 2);
     y += 22 + S.sm;
     drawTimeBar(ctx, { x: railX, y, w: railW, h: 6 });
@@ -625,6 +677,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const face = drawKey(ctx, endButton, keyState('end', endButton, ready));
     const top = face.y + Math.round((face.h - BODY) / 2);
     drawText(ctx, 'END TURN', face.x + face.w / 2, top, 'body', ready ? F.key.text : F.key.offText, 'center');
+    if (ringOn('end')) drawFocusRing(ctx, face);
   }
 
   function drawIntent(ctx: CanvasRenderingContext2D, center: number, y: number): void {
@@ -752,6 +805,44 @@ export function createBattleScreen(options: BattleOptions): Screen {
       const gone = entry.done && !entry.status;
       if (!gone && flight?.entry !== entry) drawStaged(ctx, entry);
     }
+  }
+
+  // While a card is held, its lane lights up. Over the stage, the slot it would take shows, with a few words on what a drop does.
+  function drawDropTarget(ctx: CanvasRenderingContext2D, held: Grab): void {
+    const card = fight.hand[held.index];
+    if (!card) return;
+    const able = canPlay(fight, held.index);
+    const cost = costOf(fight, card);
+    const color = !able ? F.muted : isStatus(card) ? F.cookies.base : F.damage.base;
+    const { lane, slot } = landing(card);
+    outline(ctx, lane, color);
+    outline(ctx, grown(lane, -1), color);
+    if (!overStage()) return;
+    const label = able ? `DROP TO PLAY FOR ${cost}` : cost > fight.bandwidth ? `NEEDS ${cost} BANDWIDTH` : 'STAGE FULL';
+    const w = textWidth(label, 'body') + 2 * S.md;
+    const chip = {
+      x: lanes.panel.x + Math.round((lanes.panel.w - w) / 2),
+      y: lanes.panel.y - BODY - S.sm,
+      w,
+      h: BODY + 2,
+    };
+    if (able) {
+      ctx.globalAlpha = DROP_ALPHA;
+      fillRect(ctx, slot, color);
+      ctx.globalAlpha = 1;
+      outline(ctx, slot, F.strong, DASH);
+    }
+    fillRect(ctx, grown(chip, 1), F.ink);
+    fillPanel(ctx, chip, able ? color : F.raised);
+    drawText(ctx, label, chip.x + chip.w / 2, chip.y + 1, 'body', able ? F.ink : F.text, 'center');
+  }
+
+  function drawHeld(ctx: CanvasRenderingContext2D, held: Grab): void {
+    const card = fight.hand[held.index];
+    if (!card) return;
+    const box = heldBox(held);
+    fillRect(ctx, { x: box.x, y: box.y + HELD_LIFT, w: FIGHT_CARD.w, h: FIGHT_CARD.h + tokens.shadow.rest }, F.ink);
+    drawFightCard(ctx, card, box.x, box.y, cardState(card));
   }
 
   function drawFlight(ctx: CanvasRenderingContext2D): void {
@@ -944,9 +1035,13 @@ export function createBattleScreen(options: BattleOptions): Screen {
         const rect = slotOf(i);
         const card = fight.hand[i];
         if (!rect || !card) continue;
+        if (grab?.held && grab.index === i) {
+          outline(ctx, rect, F.muted, DASH);
+          continue;
+        }
         fillRect(ctx, { ...rect, y: strip.slots()[i]?.y ?? rect.y, h: rect.h + tokens.shadow.rest }, F.ink);
         drawFightCard(ctx, card, rect.x, rect.y, cardState(card));
-        if (i === focused) drawFocusRing(ctx, rect);
+        if (i === focused && ringOn('hand')) drawFocusRing(ctx, rect);
       }
     });
     const more = strip.more();
@@ -973,7 +1068,6 @@ export function createBattleScreen(options: BattleOptions): Screen {
     dimRect(ctx, play, SCRIM);
     if (slot) {
       drawFightCard(ctx, card, slot.x, slot.y, cardState(card));
-      if (selected === focused) drawFocusRing(ctx, slot);
     }
     fillRect(ctx, grown(rect, POPUP_EDGE + 1), F.ink);
     const edge = grown(rect, POPUP_EDGE);
@@ -1028,6 +1122,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const swapState = !canRecycle(fight) ? 'disabled' : pressed === 'recycle' ? 'pressed' : 'idle';
     drawButton(ctx, layout.play, label, 'confirm', playState, FIGHT_BUTTONS.confirm);
     drawButton(ctx, layout.recycle, 'Recycle', 'neutral', swapState, FIGHT_BUTTONS.neutral);
+    drawFocusRing(ctx, choice === 'play' ? layout.play : layout.recycle);
   }
 
   function drawOutcome(ctx: CanvasRenderingContext2D): void {
@@ -1137,10 +1232,32 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (id === 'back') takeBackLast();
   }
 
+  // A click on a card opens its details, and a second click closes them. A card is played with the Play button or by a drag to the stage.
   function tap(index: number): void {
     focused = index;
-    if (index === selected && canPlay(fight, index)) playSelected();
-    else select(index);
+    spot = 'hand';
+    select(index);
+  }
+
+  // A sideways drag scrolls a hand that is cut at its edges, so only an upward drag takes a card out of that hand.
+  function takeHold(input: PointerInput): void {
+    if (!grab || grab.held) return;
+    const dx = input.x - grab.from.x;
+    const dy = input.y - grab.from.y;
+    const cut = strip.more().left + strip.more().right > 0;
+    const far = Math.hypot(dx, dy) > DRAG_SLOP;
+    if (!far || (cut && Math.abs(dx) >= -dy)) return;
+    grab.held = true;
+    selected = -1;
+    hovered = -1;
+    strip.pointer({ kind: 'leave', x: input.x, y: input.y });
+  }
+
+  function grabAt(input: PointerInput): Grab | null {
+    const index = strip.cardAt(input.x, input.y);
+    const slot = slotOf(index);
+    if (!slot) return null;
+    return { index, from: input, offset: { x: input.x - slot.x, y: input.y - slot.y }, held: false };
   }
 
   function fightPointer(input: PointerInput): void {
@@ -1153,18 +1270,28 @@ export function createBattleScreen(options: BattleOptions): Screen {
       popoutPointer(input);
       return;
     }
+    if (grab?.held) {
+      const held = grab;
+      if (input.kind === 'up' || input.kind === 'leave') grab = null;
+      if (input.kind === 'up') drop(held);
+      return;
+    }
     const popup = popupLayout();
     const tapped = strip.pointer(input);
     if (input.kind === 'leave') {
       hovered = -1;
       pressed = null;
+      grab = null;
     } else if (input.kind === 'move') {
-      hovered = strip.dragging ? -1 : strip.cardAt(input.x, input.y);
+      takeHold(input);
+      hovered = strip.dragging || grab?.held ? -1 : strip.cardAt(input.x, input.y);
     } else if (input.kind === 'down') {
       pressed = pressAt(input, popup);
+      grab = pressed ? null : grabAt(input);
       const inHand = contains(regions.hand, input.x, input.y);
       if (!pressed && !inHand && popup && !contains(popup.rect, input.x, input.y)) selected = -1;
     } else {
+      grab = null;
       if (tapped !== null && tapped >= 0) tap(tapped);
       const held = pressed;
       pressed = null;
@@ -1183,23 +1310,54 @@ export function createBattleScreen(options: BattleOptions): Screen {
     return true;
   }
 
-  function handKey(key: string): boolean {
-    const count = fight.hand.length;
-    const confirm = key === 'Enter' || key === ' ';
+  function shortcut(key: string): boolean {
     const letter = key.toLowerCase();
-    if (key === 'ArrowRight' && count > 0) focused = (focused + 1) % count;
-    else if (key === 'ArrowLeft' && count > 0) focused = (focused + count - 1) % count;
-    else if (confirm && focused === selected) playSelected();
-    else if (confirm && count > 0) select(focused);
-    else if (key === 'Escape' && selected >= 0) selected = -1;
-    else if (key === 'Escape' && options.onBack) options.onBack();
-    else if (letter === 'e') finishTurn();
+    if (letter === 'e') finishTurn();
     else if (letter === 'r' && selected >= 0) recycle();
     else if (letter === 't') show('terminal');
     else if (letter === 'i') show('intel');
     else if (key === 'Backspace' && canTakeBack(fight)) takeBackLast();
     else return false;
-    strip.reveal(selected >= 0 ? selected : focused, selected >= 0);
+    return true;
+  }
+
+  // While the details popup is open, the arrow keys move between its two buttons.
+  function popupKey(key: string): boolean {
+    if (key === 'ArrowRight' || key === 'ArrowLeft') choice = choice === 'play' ? 'recycle' : 'play';
+    else if (key === 'Enter' || key === ' ') fire(choice);
+    else if (key === 'Escape') selected = -1;
+    else return shortcut(key);
+    return true;
+  }
+
+  // Left and right go round End turn, the cards of the hand, the terminal key and the intel key, in that order.
+  function moveFocus(by: number): void {
+    const cards = fight.hand.map((_, index) => ({ spot: 'hand' as Spot, index }));
+    const ring = [
+      { spot: 'end' as Spot, index: 0 },
+      ...cards,
+      { spot: 'terminal' as Spot, index: 0 },
+      { spot: 'intel' as Spot, index: 0 },
+    ];
+    const at = ring.findIndex((stop) => stop.spot === spot && (spot !== 'hand' || stop.index === focused));
+    const next = ring[(Math.max(0, at) + by + ring.length) % ring.length];
+    if (!next) return;
+    spot = next.spot;
+    if (next.spot === 'hand') focused = next.index;
+  }
+
+  function handKey(key: string): boolean {
+    if (selected >= 0) return popupKey(key);
+    const confirm = key === 'Enter' || key === ' ';
+    if (key === 'ArrowRight') moveFocus(1);
+    else if (key === 'ArrowLeft') moveFocus(-1);
+    else if (key === 'ArrowUp' && spot === 'terminal') spot = 'intel';
+    else if (key === 'ArrowDown' && spot === 'intel') spot = 'terminal';
+    else if (confirm && spot === 'hand' && fight.hand.length > 0) select(focused);
+    else if (confirm && spot !== 'hand') fire(spot);
+    else if (key === 'Escape' && options.onBack) options.onBack();
+    else return shortcut(key);
+    if (spot === 'hand') strip.reveal(focused);
     return true;
   }
 
@@ -1239,7 +1397,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
       drawToasts(ctx);
       drawIconKey(ctx, intelKey, 'intel', 'detect', F.cookies.base);
       drawIconKey(ctx, termKey, 'terminal', 'terminal', F.bandwidth.light);
+      if (grab?.held) drawDropTarget(ctx, grab);
       if (card && popup) drawPopup(ctx, card, popup);
+      if (grab?.held) drawHeld(ctx, grab);
       drawFlight(ctx);
       if (open === 'terminal') drawTerminal(ctx);
       if (open === 'intel') drawIntel(ctx);
