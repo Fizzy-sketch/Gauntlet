@@ -990,253 +990,732 @@ function sentinelLabs(): Sprite {
   return p.done();
 }
 
-// Subnet Sprawl: the megacorp city, where each security team fields its own mechs in its own colors.
-const MECH = 72;
+// Subnet Sprawl: the megacorp city, where each security team fields its own war mechs in its own colors.
 const CITY = {
   field: C.field['plum-dark'],
   ink: C.ink,
   frame: P.dusk,
   joint: P.graphite,
-  glass: P.aqua,
   white: C['text-strong'],
+  cable: P.grape,
+  cableLit: P.navy,
 };
+const GREASE = tone(CITY.joint, CITY.frame, CITY.ink);
+const CHROME = tone(P.silver, P.grey, P.graphite);
 
 interface Livery {
   armor: Tone;
   trims: readonly [string, string, string, string];
-  visor: string;
+  glow: string;
+  glass: string;
 }
 
-type Head = 'crest' | 'twin' | 'mono' | 'dome' | 'horn';
-type Hand = 'rifle' | 'shield' | 'cannon' | 'blade' | 'fist';
-type Pack = 'thrusters' | 'radar' | 'cannons' | 'fins';
+type Hand = 'rifle' | 'cannon' | 'gatling' | 'blade' | 'shield' | 'claw';
 
 interface MechSpec {
+  size: number;
   livery: Livery;
-  head: Head;
+  heavy: boolean;
+  head: 'horn' | 'visor' | 'crest' | 'mono' | 'jaw' | 'falcon';
+  shoulders: 'slab' | 'spike' | 'wheel' | 'stack' | 'round';
+  chest: 'core' | 'glass' | 'grille';
+  back: 'wings' | 'stacks' | 'radar' | 'fins' | 'blades';
   right: Hand;
   left: Hand;
-  pack: Pack;
-  heavy: boolean;
   decal?: readonly string[];
 }
+
+type Pt = readonly [number, number];
 
 const LIVERY = {
   unit42: {
     armor: tone(C['text-muted'], C.line, C['surface-raised']),
     trims: [C.warning.base, C.warning.base, C.warning.base, C.warning.base],
-    visor: C.warning.light,
+    glow: C.warning.light,
+    glass: C.warning.base,
   },
   xforce: {
     armor: tone(P.denim, P.cobalt, P.sapphire),
     trims: [P.mist, P.mist, P.mist, P.mist],
-    visor: P.cyan,
+    glow: P.cyan,
+    glass: P.aqua,
   },
   google: {
     armor: tone(P.mist, P.silver, P.grey),
     trims: [C.shield.base, C.damage.base, C.currency.base, C.health.base],
-    visor: C.shield.base,
+    glow: C.shield.light,
+    glass: C.shield.base,
   },
   mandiant: {
     armor: tone(C.damage.light, C.damage.base, C.damage.deep),
     trims: [P.mist, P.mist, P.mist, P.mist],
-    visor: P.mist,
+    glow: P.ice,
+    glass: P.ice,
+  },
+  crowdstrike: {
+    armor: tone(P.grey, P.graphite, P.dusk),
+    trims: [C.damage.base, C.damage.base, C.damage.base, C.damage.base],
+    glow: C.damage.base,
+    glass: C.damage.light,
   },
 } as const satisfies Record<string, Livery>;
 
-function mech(spec: MechSpec): Sprite {
-  const p = new Pen(MECH, MECH);
-  const { armor, trims, visor } = spec.livery;
-  const w = spec.heavy ? 2 : 0;
-  const shoulderX = (side: number) => 36 + side * (16 + w);
-  p.ell(36, 69, 25, 2.5, flat(CITY.frame));
-  if (spec.pack === 'thrusters') {
-    for (const x of [22, 42]) roundBox(p, x, 10, 8, 16, 3, CITY.frame);
-  } else if (spec.pack === 'radar') {
-    p.box(35, 4, 2, 8, CITY.joint);
-    p.ell(36, 4, 14, 4, armor);
-  } else if (spec.pack === 'cannons') {
-    for (const x of [21, 47]) {
-      p.box(x, 1, 4, 24, CITY.frame);
-      p.box(x, 1, 4, 2, CITY.joint);
-    }
-  } else {
-    for (const side of [-1, 1]) p.tri(36 + side * 6, 22, 36 + side * 30, 3, 36 + side * 12, 26, armor);
+function inside(pts: readonly Pt[], x: number, y: number): boolean {
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i] as Pt;
+    const [xj, yj] = pts[j] as Pt;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
   }
-  for (const side of [-1, 1]) {
-    const x = 36 + side * 7;
-    roundBox(p, x - 3, 38, 7, 12, 2, CITY.joint);
-    roundBox(p, x - 5 - w / 2, 49, 10 + w, 15, 3, armor[1]);
-    p.box(x - 4 - w / 2, 50, 2, 13, armor[0]);
-    p.box(x + 3 + w / 2, 50, 1, 13, armor[2]);
-    p.ell(x, 50, 4, 3, armor);
-    roundBox(p, x - 6 - w / 2, 63, 12 + w, 6, 2, armor[1]);
-    p.box(x - 6 - w / 2, 67, 12 + w, 2, armor[2]);
-  }
-  roundBox(p, 27, 34, 18, 6, 2, armor[1]);
-  for (const x of [27, 37]) roundBox(p, x, 37, 8, 8, 2, armor[1]);
-  p.box(34, 36, 4, 7, CITY.joint);
-  p.box(30, 32, 12, 4, CITY.joint);
-  roundBox(p, 25 - w, 17, 22 + w * 2, 17, 5, armor[1]);
-  p.box(26 - w, 19, 3, 12, armor[0]);
-  p.box(44 + w, 19, 2, 12, armor[2]);
-  p.ell(31, 23, 5, 4, armor);
-  p.ell(41, 23, 5, 4, armor);
-  p.box(34, 14, 4, 5, CITY.joint);
-  p.ell(36, 11, 5, 5, armor);
-  for (const side of [-1, 1]) {
-    const x = shoulderX(side);
-    p.box(x - 3, 24, 6, 8, CITY.joint);
-    roundBox(p, x - 4, 31, 8, 11, 2, armor[1]);
-    p.box(x - 4, 32, 2, 9, armor[0]);
-    roundBox(p, x - 3, 41, 6, 5, 2, CITY.joint);
-    p.ell(x, 20, 8 + w, 7, armor);
-  }
-  for (const [side, hand] of [
-    [-1, spec.right],
-    [1, spec.left],
-  ] as const) {
-    const x = shoulderX(side);
-    if (hand === 'rifle') {
-      roundBox(p, x - 4 + side * 4 - 6, 40, 16, 5, 1, CITY.frame);
-      p.box(side < 0 ? x - 18 : x + 10, 41, 8, 2, CITY.joint);
-      p.box(x - 2, 44, 4, 4, CITY.frame);
-    } else if (hand === 'shield') {
-      roundBox(p, x - 7, 26, 14, 26, 5, armor[1]);
-      p.box(x - 6, 28, 3, 21, armor[0]);
-      p.box(x + 4, 28, 2, 21, armor[2]);
-    } else if (hand === 'cannon') {
-      roundBox(p, x - 5, 36, 10, 14, 2, CITY.frame);
-      p.box(x - 3, 49, 6, 6, CITY.joint);
-    } else if (hand === 'blade') {
-      p.tri(x - 3, 45, x + 3, 45, x, 67, tone(CITY.white, P.silver, P.grey));
-      p.box(x - 4, 44, 8, 2, CITY.joint);
-    }
-  }
-  p.outline(CITY.ink);
-  for (const side of [-1, 1]) {
-    const x = shoulderX(side);
-    const trim = side < 0 ? trims[0] : trims[1];
-    p.box(x - 6 - w, 24, 12 + w * 2, 2, trim);
-    p.box(36 + side * 7 - 3, 55, 6, 2, side < 0 ? trims[2] : trims[3]);
-    p.line(36 + side * 7 - 4, 63, 36 + side * 7 + 4, 63, armor[0]);
-  }
-  for (const [side, hand] of [
-    [-1, spec.right],
-    [1, spec.left],
-  ] as const) {
-    const x = shoulderX(side);
-    if (hand === 'shield') {
-      p.ring(x, 39, 4, 6, side < 0 ? trims[0] : trims[1]);
-      p.box(x - 1, 37, 2, 4, visor);
-    } else if (hand === 'cannon') {
-      p.box(x - 2, 52, 4, 2, visor);
-    } else if (hand === 'rifle') {
-      p.box(side < 0 ? x - 10 : x + 2, 41, 6, 1, trims[side < 0 ? 0 : 1]);
-    }
-  }
-  if (spec.pack === 'thrusters') {
-    for (const x of [24, 44]) p.box(x, 8, 4, 2, visor);
-  } else if (spec.pack === 'radar') {
-    p.ring(36, 4, 9, 2, trims[0]);
-  } else if (spec.pack === 'cannons') {
-    for (const x of [22, 48]) p.box(x, 0, 2, 2, visor);
-  }
-  roundBox(p, 32, 20, 8, 7, 2, CITY.frame);
-  roundBox(p, 33, 21, 6, 5, 2, visor);
-  p.box(34, 22, 2, 1, CITY.white);
-  for (const x of [28, 41]) p.box(x, 29, 3, 1, armor[2]);
-  if (spec.head === 'crest') {
-    p.tri(35, 7, 37, 7, 36, 0, flat(trims[0]));
-    p.box(32, 10, 8, 2, visor);
-  } else if (spec.head === 'twin') {
-    p.line(34, 7, 30, 1, trims[0]);
-    p.line(38, 7, 42, 1, trims[1]);
-    p.box(32, 11, 3, 2, visor);
-    p.box(37, 11, 3, 2, visor);
-  } else if (spec.head === 'mono') {
-    p.box(31, 10, 10, 3, CITY.frame);
-    p.box(36, 10, 2, 3, visor);
-    p.set(37, 10, CITY.white);
-  } else if (spec.head === 'dome') {
-    p.ring(36, 11, 5, 5, armor[0], 0, Math.PI, Math.PI * 1.6);
-    p.box(32, 11, 8, 1, visor);
-    p.box(35, 11, 2, 4, visor);
-  } else {
-    for (const side of [-1, 1]) p.tri(36 + side * 3, 8, 36 + side * 6, 8, 36 + side * 8, 1, flat(trims[0]));
-    p.box(32, 10, 8, 2, visor);
-  }
-  spec.decal?.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) if (row[x] !== '.') p.set(shoulderX(1) - 3 + x, 17 + y, trims[1]);
-  });
-  return p.done();
+  return hit;
 }
 
-function overwatch(): Sprite {
-  const p = new Pen(BOSS, BOSS);
-  const armor = tone(P.graphite, P.dusk, P.night);
-  const red = C.damage.base;
-  const feathers: (readonly [number, number, number, number])[] = [];
-  p.ell(48, 93, 36, 3, flat(P.deep));
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 5; i++) {
-      const t = 0.55 + i * 0.3;
-      const len = 46 - i * 5;
-      const ax = 48 + side * 14;
-      const ay = 30 + i * 3;
-      const tx = ax + side * Math.sin(t) * len;
-      const ty = ay - Math.cos(t) * len;
-      p.tri(ax, ay - 5, ax, ay + 9, tx, ty, armor);
-      p.tri(ax, ay + 9, tx, ty, tx - side * 3, ty + 6, armor);
-      feathers.push([ax, ay - 5, tx, ty]);
+// A beveled armor plate: lit on its top and left edges, shaded two pixels deep on its bottom and right.
+function plate(p: Pen, pts: readonly Pt[], t: Tone): void {
+  const xs = pts.map(([x]) => x);
+  const ys = pts.map(([, y]) => y);
+  const on = (x: number, y: number) => inside(pts, x + 0.5, y + 0.5);
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+    for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++) {
+      if (!on(x, y)) continue;
+      const lit = !on(x, y - 1) || !on(x - 1, y);
+      const dim = !on(x, y + 1) || !on(x + 1, y) || !on(x + 2, y) || !on(x, y + 2);
+      p.set(x, y, lit ? t[0] : dim ? t[2] : t[1]);
     }
   }
-  for (const side of [-1, 1]) {
-    const x = 48 + side * 10;
-    roundBox(p, x - 4, 54, 9, 15, 3, CITY.joint);
-    roundBox(p, x - 6, 66, 12, 17, 4, armor[1]);
-    p.box(x - 5, 67, 2, 15, armor[0]);
-    p.ell(x, 67, 5, 4, armor);
-    for (const d of [-5, 0, 5]) p.tri(x + d - 2, 82, x + d + 2, 82, x + d * 1.3, 92, flat(P.graphite));
+}
+
+const rect = (x: number, y: number, w: number, h: number): readonly Pt[] => [
+  [x, y],
+  [x + w, y],
+  [x + w, y + h],
+  [x, y + h],
+];
+
+// Every mech is drawn in a 144 by 144 design space and scaled to its size. Parts are given for the
+// left side of the picture and mirrored to the right.
+function mech(spec: MechSpec): Sprite {
+  const k = spec.size / 144;
+  const p = new Pen(spec.size, spec.size);
+  const { armor, trims, glow, glass } = spec.livery;
+  const h = spec.heavy ? 4 : 0;
+  type Mx = (v: number) => number;
+  const mid: Mx = (v) => v * k;
+  const sides: readonly (readonly [Mx, number])[] = [
+    [(v) => v * k, 0],
+    [(v) => (144 - v) * k, 1],
+  ];
+  const part = (x: Mx, pts: readonly Pt[], t: Tone) =>
+    plate(
+      p,
+      pts.map(([a, b]) => [x(a), b * k] as const),
+      t,
+    );
+  const ln = (x: Mx, x0: number, y0: number, x1: number, y1: number, c: string) =>
+    p.line(x(x0), y0 * k, x(x1), y1 * k, c);
+  const dot = (x: Mx, a: number, b: number, c: string) => p.set(x(a), b * k, c);
+  const wheel = (x: Mx, cx: number, cy: number, r: number) => {
+    p.ell(x(cx), cy * k, r * k, r * k, GREASE);
+    p.ell(x(cx), cy * k, r * 0.6 * k, r * 0.6 * k, CHROME);
+    p.ell(x(cx), cy * k, r * 0.25 * k, r * 0.25 * k, armor);
+  };
+  const hands = [spec.right, spec.left] as const;
+  const wingEdges: [Mx, number, number, number, number][] = [];
+
+  p.ell(72 * k, 139 * k, 56 * k, 3 * k, flat(CITY.frame));
+  for (const [x] of sides) {
+    if (spec.back === 'wings') {
+      for (let i = 0; i < 6; i++) {
+        const t = 0.75 + i * 0.28;
+        const len = 56 - i * 7;
+        const ay = 40 + i * 3;
+        const tx = 50 - Math.sin(t) * len;
+        const ty = ay - Math.cos(t) * len;
+        part(
+          x,
+          [
+            [54, ay - 4],
+            [54, ay + 10],
+            [tx + 9, ty + 12],
+            [tx, ty],
+          ],
+          armor,
+        );
+        wingEdges.push([x, 54, ay - 4, tx, ty]);
+      }
+    } else if (spec.back === 'fins') {
+      part(
+        x,
+        [
+          [54, 42],
+          [60, 36],
+          [20, 6],
+          [30, 30],
+        ],
+        armor,
+      );
+    } else if (spec.back === 'blades') {
+      for (let i = 0; i < 3; i++) {
+        part(
+          x,
+          [
+            [56, 38 + i * 4],
+            [60, 46 + i * 4],
+            [22 - i * 6, 4 + i * 16],
+          ],
+          armor,
+        );
+      }
+    } else if (spec.back === 'stacks') {
+      for (const sx of [38, 46]) part(x, rect(sx - h, 12 + (sx - 38), 7, 30), CHROME);
+    }
   }
-  roundBox(p, 35, 49, 26, 8, 3, armor[1]);
-  roundBox(p, 31, 24, 34, 27, 8, armor[1]);
-  p.box(33, 28, 3, 18, armor[0]);
-  p.ell(40, 34, 7, 6, armor);
-  p.ell(56, 34, 7, 6, armor);
-  for (const side of [-1, 1]) {
-    const x = 48 + side * 23;
-    p.box(x - 4, 34, 8, 10, CITY.joint);
-    roundBox(p, x - 6, 43, 12, 15, 4, armor[1]);
-    p.box(x - 5, 44, 2, 13, armor[0]);
-    for (const d of [-4, 0, 4]) p.tri(x + d - 2, 57, x + d + 2, 57, x + d * 1.4, 66, flat(P.graphite));
-    p.ell(x, 30, 11, 9, armor);
+  if (spec.back === 'radar') {
+    part(mid, rect(70, 4, 4, 18), GREASE);
+    p.ell(72 * k, 10 * k, 34 * k, 8 * k, armor);
   }
-  p.box(45, 18, 6, 8, CITY.joint);
-  for (const side of [-1, 1]) p.tri(48 + side * 3, 10, 48 + side * 14, 2, 48 + side * 6, 16, armor);
-  p.ell(48, 14, 9, 8, armor);
+
+  for (const [x, side] of sides) {
+    part(
+      x,
+      [
+        [58, 86],
+        [68, 86],
+        [67, 116],
+        [59, 116],
+      ],
+      GREASE,
+    );
+    part(
+      x,
+      [
+        [52 - h, 86],
+        [64, 86],
+        [63, 104],
+        [54 - h, 106],
+      ],
+      armor,
+    );
+    part(
+      x,
+      [
+        [50 - h, 114],
+        [66, 114],
+        [68, 131],
+        [46 - h, 133],
+      ],
+      armor,
+    );
+    part(x, rect(53 - h, 116, 10, 3), armor);
+    part(
+      x,
+      [
+        [51 - h, 106],
+        [66, 104],
+        [68, 112],
+        [60, 118],
+        [52 - h, 114],
+      ],
+      armor,
+    );
+    part(x, rect(54, 130, 10, 4), GREASE);
+    part(
+      x,
+      [
+        [44 - h, 133],
+        [68, 133],
+        [70, 140],
+        [38 - h, 140],
+      ],
+      armor,
+    );
+    if (spec.shoulders === 'wheel') wheel(x, 46 - h, 122, 7);
+    void side;
+  }
+
+  part(
+    mid,
+    [
+      [60, 72],
+      [84, 72],
+      [82, 88],
+      [62, 88],
+    ],
+    GREASE,
+  );
+  for (const [x] of sides) {
+    part(
+      x,
+      [
+        [48 - h, 82],
+        [62, 82],
+        [61, 100],
+        [50 - h, 98],
+      ],
+      armor,
+    );
+  }
+  part(
+    mid,
+    [
+      [64, 82],
+      [80, 82],
+      [77, 98],
+      [67, 98],
+    ],
+    armor,
+  );
+  part(
+    mid,
+    [
+      [50 - h, 38],
+      [72, 34],
+      [94 + h, 38],
+      [92 + h, 62],
+      [82, 76],
+      [62, 76],
+      [52 - h, 62],
+    ],
+    armor,
+  );
+  for (const [x] of sides) {
+    part(
+      x,
+      [
+        [54 - h, 42],
+        [70, 40],
+        [70, 56],
+        [58 - h, 58],
+      ],
+      armor,
+    );
+  }
+  for (let r = 0; r < 3; r++) {
+    part(
+      mid,
+      [
+        [64, 60 + r * 5],
+        [80, 60 + r * 5],
+        [79, 64 + r * 5],
+        [65, 64 + r * 5],
+      ],
+      armor,
+    );
+  }
+  part(mid, rect(66, 26, 12, 12), GREASE);
+  part(
+    mid,
+    [
+      [62, 32],
+      [82, 32],
+      [80, 40],
+      [64, 40],
+    ],
+    GREASE,
+  );
+
+  for (const [x, side] of sides) {
+    const hand = hands[side] ?? 'claw';
+    part(x, rect(36 - h, 54, 12, 26), GREASE);
+    part(
+      x,
+      [
+        [34 - h, 76],
+        [50 - h, 76],
+        [48 - h, 84],
+        [36 - h, 84],
+      ],
+      armor,
+    );
+    if (hand === 'cannon') {
+      part(x, rect(24 - h, 74, 26, 40), GREASE);
+      part(x, rect(22 - h, 80, 30, 10), armor);
+      part(x, rect(26 - h, 114, 22, 6), CHROME);
+    } else {
+      part(
+        x,
+        [
+          [30 - h * 1.5, 82],
+          [50 - h, 82],
+          [50 - h, 104],
+          [28 - h * 1.5, 104],
+        ],
+        armor,
+      );
+      part(x, rect(32 - h, 104, 14, 8), GREASE);
+    }
+    if (hand === 'rifle') {
+      part(x, rect(4, 98, 38 - h, 10), GREASE);
+      part(x, rect(0, 100, 6, 4), CHROME);
+      part(x, rect(16, 93, 14, 5), GREASE);
+      part(
+        x,
+        [
+          [24, 108],
+          [30, 108],
+          [29, 118],
+          [24, 118],
+        ],
+        GREASE,
+      );
+    } else if (hand === 'gatling') {
+      part(x, rect(28 - h, 100, 22, 10), GREASE);
+      for (let i = 0; i < 4; i++) part(x, rect(30 - h + i * 5, 110, 3, 24), CHROME);
+      part(x, rect(29 - h, 120, 20, 3), GREASE);
+    } else if (hand === 'blade') {
+      part(x, rect(33 - h, 108, 12, 4), GREASE);
+      part(
+        x,
+        [
+          [35 - h, 112],
+          [43 - h, 112],
+          [40 - h, 140],
+          [38 - h, 140],
+        ],
+        tone(CITY.white, P.silver, P.grey),
+      );
+    } else if (hand === 'shield') {
+      part(
+        x,
+        [
+          [14 - h, 58],
+          [44 - h, 54],
+          [46 - h, 108],
+          [30 - h, 124],
+          [12 - h, 108],
+        ],
+        armor,
+      );
+      part(
+        x,
+        [
+          [20 - h, 64],
+          [40 - h, 61],
+          [41 - h, 104],
+          [30 - h, 115],
+          [18 - h, 104],
+        ],
+        armor,
+      );
+    } else if (hand === 'claw') {
+      for (const d of [-6, 0, 6]) {
+        part(
+          x,
+          [
+            [36 - h + d, 110],
+            [42 - h + d, 110],
+            [39 - h + d * 1.5, 130],
+          ],
+          CHROME,
+        );
+      }
+    }
+    if (spec.shoulders === 'round') {
+      p.ell(x(40 - h), 46 * k, (17 + h) * k, 14 * k, armor);
+    } else {
+      const top = spec.shoulders === 'wheel' ? 40 : 36;
+      part(
+        x,
+        [
+          [24 - h, top + 4],
+          [50, top - 2],
+          [58, top + 4],
+          [56, 58],
+          [26 - h, 60],
+        ],
+        armor,
+      );
+      part(
+        x,
+        [
+          [28 - h, top + 8],
+          [48, top + 4],
+          [52, top + 10],
+          [30 - h, top + 14],
+        ],
+        armor,
+      );
+    }
+    if (spec.shoulders === 'spike') {
+      part(
+        x,
+        [
+          [30 - h, 40],
+          [38 - h, 38],
+          [20 - h, 14],
+        ],
+        armor,
+      );
+      part(
+        x,
+        [
+          [40 - h, 37],
+          [46 - h, 36],
+          [36 - h, 20],
+        ],
+        armor,
+      );
+    } else if (spec.shoulders === 'stack') {
+      part(x, rect(30 - h, 18, 5, 22), CHROME);
+      part(x, rect(38 - h, 24, 5, 16), CHROME);
+    } else if (spec.shoulders === 'wheel') {
+      wheel(x, 30 - h, 50, 9);
+    }
+  }
+
+  part(
+    mid,
+    [
+      [62, 14],
+      [82, 14],
+      [84, 26],
+      [78, 34],
+      [66, 34],
+      [60, 26],
+    ],
+    armor,
+  );
+  if (spec.head === 'horn') {
+    part(
+      mid,
+      [
+        [69, 16],
+        [75, 16],
+        [72, 0],
+      ],
+      armor,
+    );
+    for (const [x] of sides) {
+      part(
+        x,
+        [
+          [60, 20],
+          [64, 18],
+          [56, 10],
+        ],
+        armor,
+      );
+    }
+  } else if (spec.head === 'visor') {
+    part(
+      mid,
+      [
+        [58, 18],
+        [86, 18],
+        [86, 30],
+        [79, 37],
+        [65, 37],
+        [58, 30],
+      ],
+      armor,
+    );
+    part(
+      mid,
+      [
+        [56, 13],
+        [88, 13],
+        [85, 19],
+        [59, 19],
+      ],
+      armor,
+    );
+  } else if (spec.head === 'crest') {
+    const crest = flat(trims[0]);
+    part(
+      mid,
+      [
+        [70, 14],
+        [74, 14],
+        [72, 1],
+      ],
+      crest,
+    );
+    for (const [x] of sides) {
+      part(
+        x,
+        [
+          [64, 16],
+          [69, 14],
+          [52, 3],
+        ],
+        crest,
+      );
+    }
+  } else if (spec.head === 'mono') {
+    p.ell(72 * k, 22 * k, 13 * k, 12 * k, armor);
+  } else if (spec.head === 'jaw') {
+    part(
+      mid,
+      [
+        [64, 8],
+        [80, 8],
+        [83, 28],
+        [77, 40],
+        [67, 40],
+        [61, 28],
+      ],
+      armor,
+    );
+    part(
+      mid,
+      [
+        [70, 9],
+        [74, 9],
+        [72, 0],
+      ],
+      armor,
+    );
+  } else {
+    for (const [x] of sides) {
+      part(
+        x,
+        [
+          [61, 20],
+          [67, 12],
+          [46, 2],
+        ],
+        armor,
+      );
+      part(
+        x,
+        [
+          [62, 26],
+          [64, 20],
+          [50, 16],
+        ],
+        armor,
+      );
+    }
+  }
+
   p.outline(CITY.ink);
-  for (const [ax, ay, tx, ty] of feathers) {
-    p.line(ax + (tx - ax) * 0.35, ay + (ty - ay) * 0.35, tx, ty, red);
-    p.line(ax + (tx - ax) * 0.35, ay + (ty - ay) * 0.35 + 1, tx, ty + 1, armor[0]);
+
+  for (const [x, ax, ay, tx, ty] of wingEdges) {
+    ln(x, ax - (ax - tx) * 0.3, ay - (ay - ty) * 0.3, tx, ty, trims[0]);
   }
-  for (const side of [-1, 1]) {
-    const x = 48 + side * 23;
-    p.box(x - 9, 34, 18, 2, red);
-    p.box(x - 4, 50, 8, 2, red);
-    p.box(48 + side * 10 - 4, 74, 8, 2, red);
+  if (spec.back === 'fins') {
+    for (const [x] of sides) ln(x, 52, 38, 24, 10, glow);
+  } else if (spec.back === 'stacks') {
+    for (const [x] of sides) {
+      for (const sx of [38, 46]) {
+        part(x, rect(sx - h + 1, 12 + (sx - 38), 5, 2), flat(glow));
+        ln(x, sx - h, 20 + (sx - 38), sx - h + 6, 20 + (sx - 38), CITY.frame);
+      }
+    }
+  } else if (spec.back === 'radar') {
+    p.ring(72 * k, 10 * k, 24 * k, 5 * k, trims[0]);
+    p.ring(72 * k, 10 * k, 12 * k, 2.5 * k, glow);
   }
-  p.tri(44, 16, 52, 16, 48, 25, tone(C.currency.light, C.currency.base, C.currency.deep));
-  for (const d of [0, 1]) {
-    p.line(40, 11 + d, 45, 13 + d, red);
-    p.line(56, 11 + d, 51, 13 + d, red);
+
+  for (const [x, side] of sides) {
+    const trim = side ? trims[1] : trims[0];
+    const legTrim = side ? trims[3] : trims[2];
+    const hand = hands[side] ?? 'claw';
+    part(x, rect(27 - h, 53, 28, 2), flat(trim));
+    part(x, rect(50 - h, 122, 15, 2), flat(legTrim));
+    part(x, rect(53 - h, 92, 9, 2), flat(legTrim));
+    ln(x, 51 - h, 116, 48 - h, 130, glow);
+    ln(x, 61, 90, 63, 113, P.silver);
+    ln(x, 62, 90, 64, 113, CITY.joint);
+    ln(x, 40 - h, 56, 42 - h, 78, P.silver);
+    for (const [a, b] of [
+      [30 - h, 44],
+      [46, 40],
+      [32 - h, 56],
+      [54, 56],
+    ] as const) {
+      dot(x, a, b, armor[0]);
+    }
+    if (hand !== 'cannon') ln(x, 32 - h, 86, 30 - h, 100, glow);
+    for (const fx of [34, 38, 42]) ln(x, fx - h, 106, fx - h, 111, CITY.joint);
+    if (hand === 'rifle') {
+      part(x, rect(17, 94, 4, 3), flat(glow));
+      ln(x, 8, 102, 40 - h, 102, trim);
+    } else if (hand === 'cannon') {
+      p.ell(x(37 - h), 117 * k, 6 * k, 2 * k, flat(glow));
+      for (const cy of [96, 104]) ln(x, 24 - h, cy, 50 - h, cy, CITY.frame);
+      ln(x, 22 - h, 85, 52 - h, 85, trim);
+    } else if (hand === 'gatling') {
+      for (let i = 0; i < 4; i++) dot(x, 31 - h + i * 5, 134, glow);
+    } else if (hand === 'blade') {
+      ln(x, 36 - h, 113, 38.5 - h, 139, glow);
+    } else if (hand === 'shield') {
+      p.ring(x(30 - h), 86 * k, 7 * k, 10 * k, trim);
+      part(x, rect(28 - h, 82, 4, 8), flat(glow));
+    }
+    for (let cy = 0; cy < 3; cy++) ln(x, 63 + cy * 2, 73, 66 + cy * 2, 87, cy % 2 ? CITY.cableLit : CITY.cable);
   }
-  p.set(42, 12, CITY.white);
-  p.set(54, 12, CITY.white);
-  roundBox(p, 42, 30, 12, 10, 3, CITY.frame);
-  roundBox(p, 44, 32, 8, 6, 2, red);
-  p.box(45, 33, 3, 1, CITY.white);
-  for (let y = 42; y < 49; y += 3) p.box(42, y, 12, 1, armor[2]);
+
+  if (spec.chest === 'core') {
+    p.ell(72 * k, 50 * k, 8 * k, 7 * k, GREASE);
+    p.ell(72 * k, 50 * k, 5 * k, 4.5 * k, tone(CITY.white, glow, glow));
+  } else if (spec.chest === 'glass') {
+    for (const [x] of sides) {
+      part(
+        x,
+        [
+          [56 - h, 43],
+          [69, 41],
+          [69, 53],
+          [59 - h, 55],
+        ],
+        tone(CITY.white, glass, CITY.frame),
+      );
+      ln(x, 60 - h, 45, 66, 44, CITY.white);
+    }
+  } else {
+    part(mid, rect(60, 42, 24, 16), GREASE);
+    for (let gy = 44; gy < 57; gy += 3) ln(mid, 62, gy, 82, gy, CITY.frame);
+    for (const gx of [64, 72, 80]) dot(mid, gx, 50, glow);
+  }
+
+  if (spec.head === 'horn' || spec.head === 'jaw') {
+    for (const [x] of sides) {
+      ln(x, 64, 21, 69, 24, glow);
+      ln(x, 64, 22, 69, 25, glow);
+    }
+  }
+  if (spec.head === 'jaw') {
+    part(mid, rect(65, 30, 14, 6), flat(CITY.ink));
+    for (let tx = 66; tx < 79; tx += 2) {
+      dot(mid, tx, 30, CITY.white);
+      dot(mid, tx + 1, 35, CITY.white);
+    }
+  } else if (spec.head === 'horn') {
+    for (const vx of [66, 70, 74, 78]) ln(mid, vx, 28, vx, 32, CITY.frame);
+  } else if (spec.head === 'visor') {
+    part(mid, rect(60, 23, 24, 3), flat(CITY.ink));
+    part(mid, rect(61, 24, 22, 1), flat(glow));
+    dot(mid, 72, 24, CITY.white);
+    for (const vy of [29, 32]) ln(mid, 66, vy, 78, vy, CITY.frame);
+  } else if (spec.head === 'crest') {
+    for (const [x] of sides) part(x, rect(64, 21, 5, 2), flat(glow));
+    ln(mid, 69, 30, 75, 30, CITY.frame);
+  } else if (spec.head === 'mono') {
+    part(mid, rect(60, 20, 24, 4), flat(CITY.ink));
+    part(mid, rect(70, 21, 4, 2), flat(glow));
+    dot(mid, 71, 21, CITY.white);
+  } else if (spec.head === 'falcon') {
+    part(
+      mid,
+      [
+        [67, 24],
+        [77, 24],
+        [72, 36],
+      ],
+      tone(C.currency.light, C.currency.base, C.currency.deep),
+    );
+    for (const [x] of sides) {
+      ln(x, 62, 19, 69, 22, glow);
+      ln(x, 62, 20, 69, 23, glow);
+    }
+  }
+
+  spec.decal?.forEach((row, ry) => {
+    for (let rx = 0; rx < row.length; rx++) {
+      if (row[rx] !== '.') dot((v) => (144 - v) * k, 44 - rx, 44 + ry, trims[1]);
+    }
+  });
   return p.done();
 }
 
@@ -1617,15 +2096,18 @@ const PAGES: readonly Page[] = [
     cast: [
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.unit42,
-          head: 'crest',
-          right: 'rifle',
-          left: 'fist',
-          pack: 'thrusters',
           heavy: false,
-          decal: ['x.x.xx.', 'x.x..x.', 'xxx.xx.', '..x.x..', '..x.xx.'],
+          head: 'crest',
+          shoulders: 'slab',
+          chest: 'core',
+          back: 'fins',
+          right: 'rifle',
+          left: 'claw',
+          decal: ['x.x.xxx', 'x.x...x', 'xxx.xxx', '..x.x..', '..x.xxx'],
         }),
-        scale: 2,
+        scale: 1,
         name: 'CORTEX XDR',
         kind: 'BATTLE 1 UNIT 42',
         hp: 48,
@@ -1636,34 +2118,40 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.unit42,
+          heavy: false,
           head: 'horn',
+          shoulders: 'spike',
+          chest: 'glass',
+          back: 'blades',
           right: 'blade',
           left: 'shield',
-          pack: 'fins',
-          heavy: false,
-          decal: ['x.x.xx.', 'x.x..x.', 'xxx.xx.', '..x.x..', '..x.xx.'],
+          decal: ['x.x.xxx', 'x.x...x', 'xxx.xxx', '..x.x..', '..x.xxx'],
         }),
-        scale: 2,
+        scale: 1,
         name: 'PRISMA CLOUD',
         kind: 'BATTLE 1 UNIT 42',
         hp: 46,
         weak: 'STEALTH',
         resist: 'INJECTION',
         moves: ['GUARD THE CLOUD: SHIELD 9', 'SLASH: DETECT 6', 'POSTURE CHECK: DETECT 10'],
-        note: 'A CLOUD GUARD WITH A SHIELD AND A BLADE. IT CHECKS WHAT IT CAN SEE.',
+        note: 'A HORNED CLOUD GUARD WITH A SHIELD AND A BLADE. IT CHECKS WHAT IT CAN SEE.',
       },
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.xforce,
-          head: 'mono',
-          right: 'cannon',
-          left: 'cannon',
-          pack: 'radar',
           heavy: true,
+          head: 'mono',
+          shoulders: 'stack',
+          chest: 'grille',
+          back: 'radar',
+          right: 'gatling',
+          left: 'cannon',
           decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
         }),
-        scale: 2,
+        scale: 1,
         name: 'QRADAR',
         kind: 'BATTLE 2 X-FORCE',
         hp: 52,
@@ -1674,15 +2162,18 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.xforce,
-          head: 'dome',
-          right: 'fist',
-          left: 'shield',
-          pack: 'thrusters',
           heavy: true,
+          head: 'visor',
+          shoulders: 'round',
+          chest: 'core',
+          back: 'stacks',
+          right: 'cannon',
+          left: 'shield',
           decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
         }),
-        scale: 2,
+        scale: 1,
         name: 'GUARDIUM',
         kind: 'BATTLE 2 X-FORCE',
         hp: 54,
@@ -1700,14 +2191,17 @@ const PAGES: readonly Page[] = [
     cast: [
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.google,
-          head: 'twin',
+          heavy: false,
+          head: 'crest',
+          shoulders: 'wheel',
+          chest: 'glass',
+          back: 'fins',
           right: 'rifle',
           left: 'shield',
-          pack: 'fins',
-          heavy: false,
         }),
-        scale: 2,
+        scale: 1,
         name: 'SECOPS',
         kind: 'BATTLE 3 GOOGLE',
         hp: 56,
@@ -1718,14 +2212,17 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.google,
-          head: 'crest',
-          right: 'fist',
-          left: 'cannon',
-          pack: 'radar',
-          heavy: false,
+          heavy: true,
+          head: 'mono',
+          shoulders: 'slab',
+          chest: 'grille',
+          back: 'radar',
+          right: 'gatling',
+          left: 'claw',
         }),
-        scale: 2,
+        scale: 1,
         name: 'VIRUSTOTAL',
         kind: 'BATTLE 3 GOOGLE',
         hp: 54,
@@ -1736,32 +2233,38 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.mandiant,
-          head: 'horn',
-          right: 'blade',
-          left: 'fist',
-          pack: 'thrusters',
           heavy: true,
+          head: 'jaw',
+          shoulders: 'spike',
+          chest: 'core',
+          back: 'stacks',
+          right: 'blade',
+          left: 'claw',
         }),
-        scale: 2,
+        scale: 1,
         name: 'MANAGED DEFENSE',
         kind: 'BATTLE 4 MANDIANT',
         hp: 58,
         weak: 'FLOOD',
         resist: 'CREDENTIAL',
         moves: ['RESPOND: DETECT 9', 'CONTAIN: SHIELD 12', 'EVICT: DETECT 13'],
-        note: 'THE INCIDENT RESPONSE MECH. IT ARRIVES AFTER THE BREACH, BLADE FIRST.',
+        note: 'THE INCIDENT RESPONSE MECH. IT ARRIVES AFTER THE BREACH, JAW OPEN, BLADE FIRST.',
       },
       {
         sprite: mech({
+          size: 144,
           livery: LIVERY.mandiant,
-          head: 'mono',
+          heavy: false,
+          head: 'visor',
+          shoulders: 'wheel',
+          chest: 'glass',
+          back: 'blades',
           right: 'rifle',
           left: 'rifle',
-          pack: 'cannons',
-          heavy: false,
         }),
-        scale: 2,
+        scale: 1,
         name: 'ADVANTAGE',
         kind: 'BATTLE 4 MANDIANT',
         hp: 56,
@@ -1778,8 +2281,18 @@ const PAGES: readonly Page[] = [
     field: CITY.field,
     cast: [
       {
-        sprite: overwatch(),
-        scale: 2,
+        sprite: mech({
+          size: 192,
+          livery: LIVERY.crowdstrike,
+          heavy: true,
+          head: 'falcon',
+          shoulders: 'spike',
+          chest: 'core',
+          back: 'wings',
+          right: 'claw',
+          left: 'claw',
+        }),
+        scale: 1,
         name: 'OVERWATCH',
         kind: 'CROWDSTRIKE MINI BOSS',
         hp: 130,

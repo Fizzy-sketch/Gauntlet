@@ -175,7 +175,7 @@ The numbers are starting values to tune. SentinelOne protects endpoints, not gat
 
 ## Level 4: Subnet Sprawl, five teams (proposal)
 
-Each team fields its own mechs in its own colors: our own mecha designs, no vendor logos. The battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike. Every mech is named after a product of its team's company. The pool of a battle is the two mechs of that team. HP is a step above level 3.
+Each team fields its own war mechs in its own colors: our own mecha designs, no vendor logos. The battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike. Every mech is named after a product of its team's company. The pool of a battle is the two mechs of that team. HP is a step above level 3.
 
 | Battle | Team | Pool | HP | Weak to | Resists |
 |---|---|---|---|---|---|
@@ -190,7 +190,7 @@ Each team fields its own mechs in its own colors: our own mecha designs, no vend
 
 Colors: Unit 42 is charcoal with orange, X-Force is blue with white, Google is white with blue, red, yellow and green trim, and Mandiant is red with white, each the nearest color of the game palette.
 
-**OverWatch**, the mini boss, named after CrowdStrike Falcon Adversary OverWatch, the threat hunting team of CrowdStrike. It is a black falcon mech with blade wings edged in red, a gold beak, and talons on its hands and feet.
+**OverWatch**, the mini boss, named after CrowdStrike Falcon Adversary OverWatch, the threat hunting team of CrowdStrike. It is a black falcon mech with blade wings edged in red, a gold beak, red optics and talon hands.
 
 | | |
 |---|---|
@@ -200,4 +200,4 @@ Colors: Unit 42 is charcoal with orange, X-Force is blue with white, Google is w
 | Moves | Wings up: shield 14. Hunt from above: detect 10. Talon strike: detect 13. Stoop: detect 16 |
 | Sprite | 96 pixels, drawn at scale 2 |
 
-The mechs are 72 pixels, drawn at scale 2. This answers questions 2 and 3 of the list for Tony with a proposal: the order above, and mechs, not towers.
+The mechs are 144 pixels and the mini boss 192, drawn at scale 1 for the detail of war mechs: beveled armor plates, pistons, cables, exhausts and glowing optics. The style mixes cyberpunk cyborgs, real-robot mecha, vehicle robots and lean biomechanical giants, in designs of our own. This answers questions 2 and 3 of the list for Tony with a proposal: the order above, and mechs, not towers.
