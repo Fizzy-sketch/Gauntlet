@@ -161,7 +161,7 @@ Every machine has the real name of a SentinelOne product, and the creature of th
 
 Every enemy has three moves, a shield and two detects, with hits from 5 to 11.
 
-**SentinelLabs**, the mini boss, named after SentinelLabs, the threat research team of SentinelOne. It is a lab on stilts that walks the marsh: one huge purple eye, sample tanks on its sides, and legs of boardwalk timber.
+**SentinelLabs**, the mini boss, named after SentinelLabs, the threat research team of SentinelOne. It is a storm cloud over the marsh with one giant eye in it, the eye of the Ranger grown huge, glaring down at the player. Radar pulses ring the eye, an acid-green scan beam sweeps the water below, and lightning falls from the cloud. Its colors are SentinelOne's (Sentinel Purple, deep purple, acid green and cloud), mapped to the nearest colors of the game palette.
 
 | | |
 |---|---|

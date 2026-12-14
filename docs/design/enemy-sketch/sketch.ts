@@ -80,6 +80,16 @@ const MARSH = {
   bone: C.text,
 };
 const STEEL = tone(MARSH.light, MARSH.base, MARSH.shade);
+// SentinelOne's colors, mapped to the nearest of the game palette: purple, deep purple, acid green and cloud.
+const S1 = {
+  purple: P.violet,
+  deep: P.plum,
+  night: P.night,
+  acid: C.health.light,
+  acidDeep: C.health.base,
+  cloud: P.lilac,
+  white: C['text-strong'],
+};
 const VIOLET = tone(MARSH.purpleLit, MARSH.purple, MARSH.purpleDeep);
 
 function ripples(p: Pen, y: number, spots: readonly (readonly [number, number])[]): void {
@@ -890,72 +900,77 @@ function purpleGator(): Sprite {
 
 function sentinelLabs(): Sprite {
   const p = new Pen(BOSS, BOSS);
-  for (const [top, knee, foot] of [
-    [22, 6, 12],
-    [36, 28, 32],
-    [60, 68, 64],
-    [74, 90, 84],
+  const cloud = tone(S1.white, S1.cloud, S1.purple);
+  for (const [cx, cy, rx, ry] of [
+    [20, 30, 15, 12],
+    [38, 18, 17, 15],
+    [60, 16, 18, 15],
+    [79, 28, 15, 12],
+    [10, 42, 10, 8],
+    [87, 42, 9, 8],
+    [48, 40, 39, 15],
   ] as const) {
-    for (const d of [0, 1, 2]) {
-      p.line(top + d, 60, knee + d, 76, d === 2 ? MARSH.wood : MARSH.woodLit);
-      p.line(knee + d, 76, foot + d, 91, d === 2 ? MARSH.wood : MARSH.woodLit);
+    p.ell(cx, cy, rx, ry, cloud);
+  }
+  p.ell(48, 51, 41, 6, tone(S1.purple, S1.deep, S1.night));
+  p.outline(S1.night);
+  for (const [x, y, w] of [
+    [24, 7, 7],
+    [46, 3, 9],
+    [68, 4, 6],
+  ] as const) {
+    p.box(x, y, w, 1, S1.white);
+  }
+  p.ell(48, 37, 25, 18, STEEL);
+  p.ell(48, 37, 21, 14, flat(S1.night));
+  p.ell(48, 38, 19, 12, tone(S1.white, S1.white, S1.cloud));
+  p.ell(48, 42, 12, 9, tone(S1.cloud, S1.purple, S1.deep));
+  p.ring(48, 42, 9, 7, S1.cloud, 0, Math.PI, Math.PI * 1.5);
+  p.ell(48, 44, 2.5, 6, flat(S1.night));
+  p.box(42, 36, 4, 3, S1.white);
+  for (let d = 0; d < 7; d++) {
+    p.line(22, 15 + d, 47, 27 + d, d < 2 ? S1.purple : S1.deep);
+    p.line(74, 15 + d, 49, 27 + d, d < 2 ? S1.purple : S1.deep);
+  }
+  p.line(22, 22, 47, 34, S1.night);
+  p.line(74, 22, 49, 34, S1.night);
+  for (const r of [29, 35]) {
+    p.ring(48, 37, r, r * 0.68, S1.acid, 0, -0.42, 0.42);
+    p.ring(48, 37, r, r * 0.68, S1.acid, 0, Math.PI - 0.42, Math.PI + 0.42);
+  }
+  for (let y = 62; y < 90; y += 6) {
+    const spread = (y - 54) * 0.75;
+    for (let x = Math.ceil(48 - spread) + 2; x < 47 + spread; x += 3) p.set(x, y, S1.acidDeep);
+  }
+  for (const d of [0, 1]) {
+    p.line(38 + d, 58, 15 + d, 90, S1.acid);
+    p.line(57 + d, 58, 80 + d, 90, S1.acid);
+  }
+  for (const [x0, flip] of [
+    [15, -1],
+    [81, 1],
+  ] as const) {
+    for (const d of [0, 1]) {
+      p.line(x0 + d, 55, x0 + d - 4 * flip, 63, S1.acid);
+      p.line(x0 + d - 4 * flip, 63, x0 + d + 2 * flip, 65, S1.acid);
+      p.line(x0 + d + 2 * flip, 65, x0 + d - 3 * flip, 77, S1.acid);
     }
   }
-  p.line(30, 70, 66, 70, MARSH.wood);
-  roundBox(p, 8, 56, 80, 7, 3, MARSH.woodLit);
-  p.box(10, 61, 76, 2, MARSH.wood);
-  for (const x of [3, 87]) {
-    p.line(x + 3, 30, x + 3, 38, MARSH.shade);
-    p.ell(x + 3, 46, 6, 9, tone(MARSH.mintLit, MARSH.mint, MARSH.water));
-  }
-  p.box(46, 3, 3, 12, MARSH.shade);
-  p.box(28, 8, 2, 10, MARSH.shade);
-  p.ell(28, 8, 5, 3, STEEL);
-  roundBox(p, 36, 10, 24, 10, 4, MARSH.shade);
-  roundBox(p, 14, 16, 68, 41, 16, MARSH.base);
-  for (let y = 18; y < 56; y++) {
-    for (let x = 14; x < 82; x++) {
-      const t = (x - 48) / 34;
-      const lit = t < -0.72 ? MARSH.light : t > 0.6 ? MARSH.shade : null;
-      const dx = Math.max(16 - (x - 14) - 0.5, x - 14 + 0.5 - 52, 0);
-      const dy = Math.max(16 - (y - 16) - 0.5, y - 16 + 0.5 - 25, 0);
-      if (lit && dx * dx + dy * dy <= 240) p.set(x, y, lit);
-    }
-  }
-  p.outline(MARSH.ink);
-  p.ring(48, 36, 32, 19, MARSH.shade, 0, Math.PI * 1.1, Math.PI * 1.9);
-  p.ell(48, 36, 22, 14, flat(MARSH.ink));
-  p.ell(48, 37, 19, 11, flat(MARSH.white));
-  p.ell(48, 37, 11, 11, VIOLET);
-  p.ring(48, 37, 8, 8, MARSH.purpleLit, 0, Math.PI, Math.PI * 1.6);
-  p.ell(48, 37, 4, 7, flat(MARSH.ink));
-  p.box(44, 32, 3, 3, MARSH.white);
-  for (const d of [0, 1, 2, 3, 4]) {
-    p.line(24, 20 + d, 48, 27 + d, MARSH.ink);
-    p.line(72, 20 + d, 48, 27 + d, MARSH.ink);
-  }
-  p.line(24, 19, 47, 26, MARSH.light);
-  p.line(72, 19, 49, 26, MARSH.base);
-  for (let x = 30; x < 66; x += 6) roundBox(p, x, 51, 4, 4, 1, MARSH.purpleLit);
-  p.box(46, 1, 3, 3, MARSH.mintLit);
-  p.box(40, 13, 16, 3, MARSH.purple);
-  for (const x of [6, 90]) {
-    p.ring(x, 46, 6, 9, MARSH.mintLit, 0, Math.PI * 0.9, Math.PI * 1.5);
-    p.box(x - 1, 46, 3, 5, MARSH.purpleDeep);
-    p.box(x - 2, 47, 5, 1, MARSH.purpleDeep);
-    p.set(x, 45, MARSH.purpleLit);
-  }
-  reeds(p, [3, 8, 46, 50, 88, 93], 93);
-  for (const [x, rx] of [
-    [12, 10],
-    [32, 7],
-    [64, 7],
-    [84, 10],
-    [48, 9],
+  for (const [x, y] of [
+    [27, 62],
+    [32, 72],
+    [64, 64],
+    [68, 74],
+    [7, 66],
+    [90, 62],
+    [24, 82],
+    [73, 84],
   ] as const) {
-    p.ring(x, 92, rx, 2, MARSH.water);
-    p.box(x - 2, 90, 4, 1, MARSH.mint);
+    p.line(x, y, x - 1, y + 3, S1.cloud);
   }
+  p.ring(48, 90, 26, 3, S1.acid);
+  p.ring(48, 90, 16, 2, S1.acidDeep);
+  reeds(p, [3, 7, 89, 93], 93);
   return p.done();
 }
 
@@ -1324,7 +1339,7 @@ const PAGES: readonly Page[] = [
           'HUNT QUERY: DETECT 11',
           'PUBLISH THE REPORT: DETECT 14',
         ],
-        note: 'A LAB ON STILTS THAT WALKS THE MARSH. ONE PURPLE EYE, SAMPLES IN ITS TANKS. IT STUDIES WHAT IT CAN SEE, SO STAY UNSEEN.',
+        note: 'A STORM CLOUD WITH ONE GIANT RANGER EYE. IT HANGS OVER THE MARSH AND SCANS EVERYTHING BELOW. IT STUDIES WHAT IT CAN SEE, SO STAY UNSEEN.',
       },
     ],
   },
