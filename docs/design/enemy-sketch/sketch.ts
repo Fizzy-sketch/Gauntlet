@@ -1345,19 +1345,129 @@ function mech(spec: MechSpec): Sprite {
       part(x, rect(32 - h, 104, 14, 8), GREASE);
     }
     if (hand === 'rifle') {
-      part(x, rect(4, 98, 38 - h, 10), GREASE);
-      part(x, rect(0, 100, 6, 4), CHROME);
-      part(x, rect(16, 93, 14, 5), GREASE);
       part(
         x,
         [
-          [24, 108],
-          [30, 108],
-          [29, 118],
-          [24, 118],
+          [8, 100],
+          [26, 100],
+          [30 - h, 101],
+          [30 - h, 105],
+          [26, 106],
+          [8, 105],
         ],
         GREASE,
       );
+      part(
+        x,
+        [
+          [10, 101],
+          [25, 101],
+          [28 - h, 102],
+          [25, 104],
+          [10, 104],
+        ],
+        CHROME,
+      );
+      part(
+        x,
+        [
+          [4, 99],
+          [8, 99],
+          [8, 101],
+          [10, 101],
+          [10, 105],
+          [8, 105],
+          [8, 107],
+          [4, 107],
+          [4, 105],
+          [6, 105],
+          [6, 101],
+          [4, 101],
+        ],
+        CHROME,
+      );
+      part(
+        x,
+        [
+          [24, 102],
+          [30 - h, 97],
+          [39 - h, 96],
+          [47 - h, 101],
+          [44 - h, 106],
+          [38 - h, 110],
+          [30 - h, 109],
+          [25, 105],
+        ],
+        armor,
+      );
+      part(
+        x,
+        [
+          [40 - h, 103],
+          [47 - h, 102],
+          [53 - h, 108],
+          [49 - h, 115],
+          [45 - h, 112],
+          [39 - h, 108],
+        ],
+        CHROME,
+      );
+      part(
+        x,
+        [
+          [29 - h, 106],
+          [37 - h, 107],
+          [36 - h, 113],
+          [31 - h, 120],
+          [26 - h, 119],
+          [28 - h, 113],
+        ],
+        GREASE,
+      );
+      part(
+        x,
+        [
+          [18, 103],
+          [24, 103],
+          [22, 111],
+          [19, 115],
+          [16, 114],
+        ],
+        CHROME,
+      );
+      part(
+        x,
+        [
+          [24, 92],
+          [28, 92],
+          [29, 100],
+          [25, 103],
+        ],
+        GREASE,
+      );
+      part(
+        x,
+        [
+          [32 - h, 92],
+          [36 - h, 92],
+          [38 - h, 100],
+          [33 - h, 101],
+        ],
+        CHROME,
+      );
+      part(
+        x,
+        [
+          [18, 92],
+          [21, 89],
+          [34 - h, 89],
+          [38 - h, 91],
+          [37 - h, 94],
+          [21, 94],
+        ],
+        GREASE,
+      );
+      part(x, rect(22, 90, 12 - h, 2), CHROME);
     } else if (hand === 'gatling') {
       part(x, rect(28 - h, 100, 22, 10), GREASE);
       for (let i = 0; i < 4; i++) part(x, rect(30 - h + i * 5, 110, 3, 24), CHROME);
@@ -1629,8 +1739,19 @@ function mech(spec: MechSpec): Sprite {
     if (hand !== 'cannon') ln(x, 32 - h, 86, 30 - h, 100, glow);
     for (const fx of [34, 38, 42]) ln(x, fx - h, 106, fx - h, 111, CITY.joint);
     if (hand === 'rifle') {
-      part(x, rect(17, 94, 4, 3), flat(glow));
-      ln(x, 8, 102, 40 - h, 102, trim);
+      dot(x, 20, 91, glow);
+      dot(x, 21, 90, CITY.white);
+      ln(x, 9, 102, 24, 102, glow);
+      ln(x, 11, 104, 22, 104, CITY.frame);
+      ln(x, 29 - h, 100, 40 - h, 99, trim);
+      ln(x, 28 - h, 104, 32 - h, 107, CITY.frame);
+      ln(x, 35 - h, 103, 42 - h, 102, CITY.frame);
+      ln(x, 33 - h, 106, 38 - h, 106, CITY.frame);
+      ln(x, 45 - h, 109, 49 - h, 111, CITY.frame);
+      ln(x, 30 - h, 113, 29 - h, 118, CITY.frame);
+      ln(x, 19, 109, 18, 113, CITY.frame);
+      dot(x, 4, 100, CITY.joint);
+      dot(x, 4, 106, CITY.joint);
     } else if (hand === 'cannon') {
       p.ell(x(37 - h), 117 * k, 6 * k, 2 * k, flat(glow));
       for (const cy of [96, 104]) ln(x, 24 - h, cy, 50 - h, cy, CITY.frame);
