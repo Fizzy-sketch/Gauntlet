@@ -1,4 +1,5 @@
 // What each card ability does in a fight, keyed by the ability id in src/cards/cards.json. Owner: Cameron (lead).
+// An ability with status true makes its card a status card: it acts when it is placed and deals no damage (docs/COMBAT.md).
 import type { Fight } from './fight';
 
 export interface Pending {
@@ -8,6 +9,7 @@ export interface Pending {
 }
 
 export interface Ability {
+  readonly status?: boolean;
   readonly bonus?: (fight: Fight) => number;
   readonly draw?: number;
   readonly reveal?: boolean;
@@ -38,16 +40,16 @@ const atFullHp = (fight: Fight) => fight.hp === fight.enemy.hp;
 
 export const ABILITIES: Readonly<Record<string, Ability>> = {
   'copy-paste': { bonus: (fight) => fight.playedThisFight.filter((card) => card.id === 'exploit-kit').length },
-  recon: { reveal: true, draw: 1 },
+  recon: { status: true, reveal: true, draw: 1 },
   infect: { bonus: (fight) => 2 * floodThisTurn(fight) },
   'crowdsourced-ddos': { bonus: floodThisTurn },
   'ddos-for-hire': { loseCover: 1 },
   loader: { next: NEXT_CARD_CHEAPER },
-  broker: { next: NEXT_CARD_CHEAPER },
+  broker: { status: true, next: NEXT_CARD_CHEAPER },
   'lure-campaign': HITS_ALL,
-  'leak-channel': { draw: 2 },
+  'leak-channel': { status: true, draw: 2 },
   'badge-access': { ignoreResist: 'always' },
-  'data-dump': { cookies: 15, draw: 1 },
+  'data-dump': { status: true, cookies: 15, draw: 1 },
   'christmas-raid': { bonus: (fight) => (atFullHp(fight) ? 3 : 0) },
   'quiet-loader': { bypass: true },
   'cash-out': { bandwidthNext: 1 },

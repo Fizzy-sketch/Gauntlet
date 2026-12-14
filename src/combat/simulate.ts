@@ -8,6 +8,7 @@ import {
   type EnemyDef,
   endTurn,
   type Fight,
+  isStatus,
   knownMatchup,
   playCard,
   type Rng,
@@ -24,9 +25,12 @@ export interface ClearRate {
 
 const MAX_TURNS = 100;
 const FACTOR = { weak: 2, resist: 0.5, normal: 1 };
+// A status card deals no damage. The auto-player rates it like a small hit, so it plays one when it is cheap.
+const STATUS_WORTH = 3;
 
 // The auto-player values a card by its damage for each Bandwidth, using only the matchups it has found so far.
 function worth(fight: Fight, card: Card): number {
+  if (isStatus(card)) return STATUS_WORTH / (costOf(fight, card) + 0.5);
   const matchup = knownMatchup(fight, card.damageType) ?? 'normal';
   return (card.damage * card.turns * FACTOR[matchup]) / (costOf(fight, card) + 0.5);
 }

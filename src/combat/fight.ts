@@ -1,4 +1,4 @@
-// The rules of one fight. It draws nothing, and every change is reported as an event (DESIGN.md, D-33). Owner: Cameron (lead).
+// The rules of one fight. It draws nothing, and every change is reported as an event (DESIGN.md, D-33, D-66). Owner: Cameron (lead).
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
 import { ABILITIES, type Ability, type Pending } from './abilities';
@@ -32,7 +32,8 @@ export interface Bonus {
 }
 
 export type FightEvent =
-  | { readonly kind: 'played'; readonly card: Card; readonly cost: number }
+  | { readonly kind: 'played'; readonly card: Card; readonly cost: number; readonly status: boolean }
+  | { readonly kind: 'returned'; readonly card: Card }
   | {
       readonly kind: 'hit';
       readonly card: Card;
@@ -59,6 +60,16 @@ interface Dot {
   turnsLeft: number;
 }
 
+// A card on the stage. A status card is done when it lands; an attack card waits for the end of the turn.
+export interface Staged {
+  readonly card: Card;
+  readonly cost: number;
+  readonly status: boolean;
+  readonly setup: readonly Pending[];
+  readonly gave: Pending | null;
+  done: boolean;
+}
+
 export interface Fight {
   readonly enemy: EnemyDef;
   readonly known: Set<string>;
@@ -74,6 +85,9 @@ export interface Fight {
   drawPile: Card[];
   hand: Card[];
   discard: Card[];
+  stage: Staged[];
+  striking: boolean;
+  freePlayed: Card[];
   playedThisTurn: Card[];
   playedThisFight: Card[];
   pending: Pending[];
@@ -143,8 +157,16 @@ function shuffled(cards: readonly Card[], rng: Rng): Card[] {
   return pile;
 }
 
+export function isStatus(card: Card): boolean {
+  return abilityOf(card).status === true;
+}
+
 function familyCount(fight: Fight, family: string): number {
   return fight.playedThisTurn.filter((card) => card.family === family).length;
+}
+
+function staged(fight: Fight, status: boolean): number {
+  return fight.stage.filter((entry) => entry.status === status).length;
 }
 
 function applies(pending: Pending, card: Card): boolean {
@@ -168,6 +190,9 @@ export function createFight(options: FightOptions): Fight {
     drawPile: shuffled(options.deck, rng),
     hand: [],
     discard: [],
+    stage: [],
+    striking: false,
+    freePlayed: [],
     playedThisTurn: [],
     playedThisFight: [],
     pending: [],
@@ -195,13 +220,16 @@ export function knownMatchup(fight: Fight, damageType: string): Matchup | null {
 
 export function costOf(fight: Fight, card: Card): number {
   const cuts = fight.pending.filter((p) => applies(p, card)).reduce((sum, p) => sum + p.discount, 0);
-  const lure = card.damageType === 'phish' && familyCount(fight, 'KITTEN') >= 2 ? 1 : 0;
+  const kittens = fight.stage.filter((entry) => entry.card.family === 'KITTEN').length;
+  const lure = card.damageType === 'phish' && kittens >= 2 ? 1 : 0;
   return Math.max(0, card.cost - cuts - lure);
 }
 
 export function canPlay(fight: Fight, index: number): boolean {
   const card = fight.hand[index];
-  return fight.outcome === 'playing' && card !== undefined && costOf(fight, card) <= fight.bandwidth;
+  if (fight.outcome !== 'playing' || fight.striking || card === undefined) return false;
+  const room = isStatus(card) ? PLAYER.stageStatus : PLAYER.stageAttacks;
+  return costOf(fight, card) <= fight.bandwidth && staged(fight, isStatus(card)) < room;
 }
 
 export function nextMove(fight: Fight): EnemyMove | null {
@@ -299,14 +327,11 @@ function bonusesFor(fight: Fight, card: Card, ability: Ability, setup: readonly 
   return bonuses;
 }
 
-function resolve(fight: Fight, card: Card, cost: number, events: FightEvent[]): void {
+function resolve(fight: Fight, card: Card, setup: readonly Pending[], events: FightEvent[]): void {
   const ability = abilityOf(card);
-  const setup = fight.pending.filter((p) => applies(p, card));
-  fight.pending = fight.pending.filter((p) => !setup.includes(p));
   const bonuses = bonusesFor(fight, card, ability, setup);
   const doubled = fight.doubleType === card.damageType;
   if (doubled) fight.doubleType = null;
-  events.push({ kind: 'played', card, cost });
   for (const bonus of bonuses) if (bonus.combo) events.push({ kind: 'combo', name: bonus.label });
 
   if (ability.shieldsOff) fight.shieldsOff = true;
@@ -352,7 +377,6 @@ function resolve(fight: Fight, card: Card, cost: number, events: FightEvent[]): 
 }
 
 function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[]): void {
-  if (ability.next) fight.pending.push(ability.next);
   if (ability.doubleNext) fight.doubleType = ability.doubleNext;
   if (ability.bandwidthNext) fight.bonusBandwidth += ability.bandwidthNext;
   if (ability.skipEnemy) {
@@ -364,29 +388,103 @@ function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[])
   if (ability.reveal) for (const damageType of fight.enemy.weak) reveal(fight, damageType, events);
   if (ability.loseCover) loseCover(fight, ability.loseCover, card.name, events);
   if (fight.outcome !== 'playing') return;
-  if (ability.draw) draw(fight, ability.draw);
+  const drew = ability.draw ? draw(fight, ability.draw) : 0;
+  if (drew > 0) events.push({ kind: 'note', text: `${card.name}: you draw ${drew}.` });
   if (!ability.freeType) return;
   for (const free of fight.hand.filter((held) => held.damageType === ability.freeType)) {
     if (fight.outcome !== 'playing') return;
     fight.hand.splice(fight.hand.indexOf(free), 1);
-    resolve(fight, free, 0, events);
+    fight.freePlayed.push(free);
+    events.push({ kind: 'played', card: free, cost: 0, status: isStatus(free) });
+    if (isStatus(free)) {
+      actNow(fight, free, events);
+      fight.discard.push(free);
+    } else {
+      resolve(fight, free, [], events);
+    }
   }
 }
 
+// A status card deals no damage: what it does happens the moment it lands.
+function actNow(fight: Fight, card: Card, events: FightEvent[]): void {
+  const ability = abilityOf(card);
+  earn(fight, ability.cookies ?? 0, card.ability.name, events);
+  fight.playedThisTurn.push(card);
+  fight.playedThisFight.push(card);
+  after(fight, card, ability, events);
+}
+
+function before(fight: Fight, at: number): Card[] {
+  return [...fight.stage.slice(0, at).map((entry) => entry.card), ...fight.freePlayed];
+}
+
+// The cost is paid when the card is placed, so a discount for "the next card" is given and used at placement.
 export function playCard(fight: Fight, index: number): FightEvent[] {
   const card = fight.hand[index];
   if (!card || !canPlay(fight, index)) return [];
   const cost = costOf(fight, card);
-  const events: FightEvent[] = [];
+  const status = isStatus(card);
+  const setup = fight.pending.filter((p) => applies(p, card));
+  const gave = abilityOf(card).next ?? null;
+  const events: FightEvent[] = [{ kind: 'played', card, cost, status }];
+  fight.pending = fight.pending.filter((p) => !setup.includes(p));
+  if (gave) fight.pending.push(gave);
   fight.bandwidth -= cost;
   fight.hand.splice(index, 1);
-  resolve(fight, card, cost, events);
+  fight.stage.push({ card, cost, status, setup, gave, done: status });
+  if (status) {
+    fight.playedThisTurn = before(fight, fight.stage.length - 1);
+    actNow(fight, card, events);
+  }
+  return events;
+}
+
+// Only the last card placed can come back, so nothing placed after it has used what it gave.
+export function canTakeBack(fight: Fight): boolean {
+  const last = fight.stage.at(-1);
+  return fight.outcome === 'playing' && !fight.striking && last !== undefined && !last.status && !last.done;
+}
+
+export function takeBack(fight: Fight): FightEvent[] {
+  const last = fight.stage.at(-1);
+  if (!last || !canTakeBack(fight)) return [];
+  fight.stage.pop();
+  fight.pending = [...fight.pending.filter((p) => p !== last.gave), ...last.setup];
+  fight.bandwidth += last.cost;
+  fight.hand.push(last.card);
+  return [{ kind: 'returned', card: last.card }];
+}
+
+function clearStage(fight: Fight): void {
+  for (const entry of fight.stage) if (entry.status || !entry.done) fight.discard.push(entry.card);
+  fight.stage = [];
+  fight.freePlayed = [];
+  fight.playedThisTurn = [];
+  fight.striking = false;
+}
+
+export function hasQueued(fight: Fight): boolean {
+  return fight.outcome === 'playing' && fight.stage.some((entry) => !entry.done);
+}
+
+// The next waiting attack card lands. The fight screen calls this once for each card, so it can show each hit.
+export function strikeNext(fight: Fight): FightEvent[] {
+  const at = fight.stage.findIndex((entry) => !entry.done);
+  const entry = fight.stage[at];
+  if (!entry || fight.outcome !== 'playing') return [];
+  const events: FightEvent[] = [];
+  fight.striking = true;
+  fight.playedThisTurn = before(fight, at);
+  entry.done = true;
+  resolve(fight, entry.card, entry.setup, events);
+  if (fight.outcome !== 'playing') clearStage(fight);
   return events;
 }
 
 export function canRecycle(fight: Fight): boolean {
   const cardsToDraw = fight.drawPile.length + fight.discard.length;
-  return fight.outcome === 'playing' && fight.recycledThisTurn < PLAYER.recyclePerTurn && cardsToDraw > 0;
+  const free = fight.outcome === 'playing' && !fight.striking;
+  return free && fight.recycledThisTurn < PLAYER.recyclePerTurn && cardsToDraw > 0;
 }
 
 export function recycleCard(fight: Fight, index: number): FightEvent[] {
@@ -431,11 +529,13 @@ function tickDots(fight: Fight, events: FightEvent[]): void {
 export function endTurn(fight: Fight): FightEvent[] {
   if (fight.outcome !== 'playing') return [];
   const events: FightEvent[] = [];
+  while (hasQueued(fight)) events.push(...strikeNext(fight));
+  if (fight.outcome !== 'playing') return events;
+  clearStage(fight);
   enemyActs(fight, events);
   if (fight.outcome !== 'playing') return events;
 
   fight.turn += 1;
-  fight.playedThisTurn = [];
   fight.pending = [];
   fight.shieldsOff = false;
   fight.recycledThisTurn = 0;

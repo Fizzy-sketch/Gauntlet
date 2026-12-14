@@ -1,15 +1,17 @@
 {
   "version": "0.1.0",
   "owner": "Cameron (lead)",
-  "notes": "The numbers of a fight. All values are starting values for playtesting. The enemies here are stand-ins so combat can run; real enemies belong to Tony. An entry with placeholder true will change.",
+  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The enemies here are stand-ins so combat can run; real enemies belong to Tony. An entry with placeholder true will change.",
   "player": {
-    "cover": 30,
+    "cover": 45,
     "bandwidthStart": 3,
     "bandwidthPerTurn": 2,
     "bandwidthMax": 8,
     "openingHand": 5,
     "drawPerTurn": 2,
-    "handLimit": 8,
+    "handLimit": 5,
+    "stageAttacks": 5,
+    "stageStatus": 6,
     "recyclePerTurn": 1
   },
   "matchup": {

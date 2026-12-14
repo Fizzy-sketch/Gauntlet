@@ -1,8 +1,20 @@
 // Public parts of the combat area. Owner: Cameron (lead).
-export type { Card, EnemyDef, EnemyMove, Fight, FightEvent, FightOptions, FightResult, Matchup, Rng } from './fight';
+export type {
+  Card,
+  EnemyDef,
+  EnemyMove,
+  Fight,
+  FightEvent,
+  FightOptions,
+  FightResult,
+  Matchup,
+  Rng,
+  Staged,
+} from './fight';
 export {
   canPlay,
   canRecycle,
+  canTakeBack,
   cardById,
   costOf,
   createFight,
@@ -11,12 +23,16 @@ export {
   endTurn,
   enemyById,
   fightResult,
+  hasQueued,
+  isStatus,
   knownMatchup,
   nextMove,
   PLAYER,
   playCard,
   recycleCard,
+  strikeNext,
+  takeBack,
 } from './fight';
-export { describe } from './log';
+export { brief, describe } from './log';
 export type { ClearRate } from './simulate';
 export { clearRate } from './simulate';

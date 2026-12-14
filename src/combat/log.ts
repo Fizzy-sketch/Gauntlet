@@ -20,7 +20,11 @@ function hitText(event: Extract<FightEvent, { kind: 'hit' }>): string {
 export function describe(event: FightEvent): string {
   switch (event.kind) {
     case 'played':
-      return `You play ${event.card.name} for ${event.cost} Bandwidth.`;
+      return event.status
+        ? `You place ${event.card.name} for ${event.cost} Bandwidth. It acts now.`
+        : `You queue ${event.card.name} for ${event.cost} Bandwidth.`;
+    case 'returned':
+      return `You take ${event.card.name} back.`;
     case 'hit':
       return hitText(event);
     case 'intel':
@@ -28,7 +32,7 @@ export function describe(event: FightEvent): string {
     case 'combo':
       return `Combo: ${event.name}.`;
     case 'cover':
-      return `${event.source}: you lose ${event.amount} Cover.`;
+      return `${event.source}: ${event.amount} seconds less each turn.`;
     case 'shield':
       return `${event.source}: the enemy gains ${event.amount} shield.`;
     case 'cookies':
@@ -40,6 +44,32 @@ export function describe(event: FightEvent): string {
     case 'won':
       return 'The defense is breached. You win.';
     case 'lost':
-      return 'Your Cover is gone. You are caught.';
+      return 'No time is left in a turn. You are caught.';
+  }
+}
+
+const BRIEF_MATCHUP: Record<Matchup, string> = { weak: ' WEAK', resist: ' RESIST', normal: '' };
+
+// A few words for a toast. An event that the screen already shows in a different way gives an empty text.
+export function brief(event: FightEvent): string {
+  switch (event.kind) {
+    case 'hit': {
+      const blocked = event.blocked > 0 ? ` (${event.blocked} blocked)` : '';
+      return `${event.card.name} -${event.total}${BRIEF_MATCHUP[event.matchup]}${blocked}`;
+    }
+    case 'intel':
+      return `${event.damageType.toUpperCase()}:${BRIEF_MATCHUP[event.matchup] || ' normal'}`;
+    case 'combo':
+      return `Combo: ${event.name}`;
+    case 'cover':
+      return `${event.source} -${event.amount}s`;
+    case 'shield':
+      return `${event.source} +${event.amount} shield`;
+    case 'cookies':
+      return `${event.source} +${event.amount} Cookies`;
+    case 'note':
+      return event.text;
+    default:
+      return '';
   }
 }

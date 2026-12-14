@@ -7,6 +7,7 @@ import {
   type Card,
   canPlay,
   canRecycle,
+  canTakeBack,
   cardById,
   costOf,
   createFight,
@@ -14,12 +15,17 @@ import {
   endTurn,
   enemyById,
   type Fight,
+  type FightEvent,
   fightResult,
+  hasQueued,
+  isStatus,
   knownMatchup,
   nextMove,
   PLAYER,
   playCard,
   recycleCard,
+  strikeNext,
+  takeBack,
 } from './fight';
 import { describe } from './log';
 
@@ -44,6 +50,13 @@ function fightWith(hand: string[], enemy = FILTER): Fight {
   fight.bandwidth = PLAYER.bandwidthMax;
   return fight;
 }
+
+// Places the first card of the hand and lets it land, the way a turn with one card ends.
+function land(fight: Fight): FightEvent[] {
+  return [...playCard(fight, 0), ...strikeNext(fight)];
+}
+
+const onStage = (fight: Fight) => fight.stage.filter((entry) => entry.status || !entry.done).length;
 
 suite('combat data', () => {
   it('has an effect for the ability of every card', () => {
@@ -72,11 +85,14 @@ suite('a turn', () => {
     expect(fight.hand.length + fight.drawPile.length).toBe(STARTER.length);
   });
 
-  it('spends Bandwidth and lands the card at once', () => {
+  it('spends Bandwidth when an attack card is placed, and lands the card when the turn ends', () => {
     const fight = fightWith(['booter-service']);
     playCard(fight, 0);
     const booter = cardById('booter-service');
     expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - booter.cost);
+    expect(fight.hp).toBe(FILTER.hp);
+    expect(fight.stage.map((entry) => entry.card.id)).toEqual(['booter-service']);
+    strikeNext(fight);
     expect(fight.hp).toBe(FILTER.hp - booter.damage);
     expect(fight.cover).toBe(PLAYER.cover - 1);
     expect(fight.discard.map((card) => card.id)).toEqual(['booter-service']);
@@ -116,6 +132,67 @@ suite('a turn', () => {
   });
 });
 
+suite('the stage', () => {
+  it('lets a status card act the moment it is placed, with no damage', () => {
+    const fight = fightWith(['port-scanner']);
+    const events = playCard(fight, 0);
+    expect(isStatus(cardById('port-scanner'))).toBe(true);
+    expect(events[0]).toMatchObject({ kind: 'played', status: true });
+    expect(knownMatchup(fight, 'credential')).toBe('weak');
+    expect(fight.hand).toHaveLength(1);
+    expect(hasQueued(fight)).toBe(false);
+    endTurn(fight);
+    expect(fight.hp).toBe(FILTER.hp);
+    expect(fight.discard.map((card) => card.id)).toContain('port-scanner');
+  });
+
+  it('lands the waiting attack cards in the order they were placed', () => {
+    const fight = fightWith(['mirai-botnet', 'booter-service']);
+    playCard(fight, 1);
+    playCard(fight, 0);
+    const hits = endTurn(fight).filter((event) => event.kind === 'hit');
+    expect(hits.map((hit) => hit.kind === 'hit' && hit.card.id)).toEqual(['booter-service', 'mirai-botnet']);
+    expect(hits[1]).toMatchObject({ total: 6 });
+  });
+
+  it('takes back the last attack card placed, with its Bandwidth', () => {
+    const fight = fightWith(['mummy-spider', 'rogue-insider']);
+    playCard(fight, 0);
+    playCard(fight, 0);
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 3);
+    expect(takeBack(fight)).toEqual([{ kind: 'returned', card: cardById('rogue-insider') }]);
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 2);
+    expect(costOf(fight, cardById('rogue-insider'))).toBe(1);
+    takeBack(fight);
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax);
+    expect(costOf(fight, cardById('rogue-insider'))).toBe(2);
+    expect(fight.hand.map((card) => card.id)).toEqual(['rogue-insider', 'mummy-spider']);
+  });
+
+  it('never takes back a status card, or a card after the turn has started to land', () => {
+    const fight = fightWith(['port-scanner', 'mirai-botnet', 'booter-service']);
+    playCard(fight, 0);
+    expect(canTakeBack(fight)).toBe(false);
+    playCard(
+      fight,
+      fight.hand.findIndex((card) => card.id === 'mirai-botnet'),
+    );
+    playCard(
+      fight,
+      fight.hand.findIndex((card) => card.id === 'booter-service'),
+    );
+    strikeNext(fight);
+    expect(canTakeBack(fight)).toBe(false);
+    expect(canPlay(fight, 0)).toBe(false);
+  });
+
+  it('holds a set number of attack cards', () => {
+    const fight = fightWith(Array(PLAYER.stageAttacks + 1).fill('exploit-kit'));
+    for (let i = 0; i < PLAYER.stageAttacks; i += 1) playCard(fight, 0);
+    expect(canPlay(fight, 0)).toBe(false);
+  });
+});
+
 suite('recycling', () => {
   it('swaps one card for a new one and keeps the hand the same size', () => {
     const fight = fightWith(['rogue-insider', 'mirai-botnet']);
@@ -142,16 +219,16 @@ suite('matchups', () => {
   it('start hidden and are found by the first hit of a type', () => {
     const fight = fightWith(['mummy-spider']);
     expect(knownMatchup(fight, 'phish')).toBeNull();
-    const events = playCard(fight, 0);
+    const events = land(fight);
     expect(knownMatchup(fight, 'phish')).toBe('weak');
     expect(events).toContainEqual({ kind: 'intel', damageType: 'phish', matchup: 'weak' });
     expect(fight.hp).toBe(FILTER.hp - cardById('mummy-spider').damage * 2);
   });
 
   it('halve a resisted hit and round it up', () => {
-    const fight = fightWith(['port-scanner']);
-    playCard(fight, 0);
-    expect(fight.hp).toBe(FILTER.hp - 1);
+    const fight = fightWith(['pinchy-spider']);
+    land(fight);
+    expect(fight.hp).toBe(FILTER.hp - 4);
     expect(knownMatchup(fight, 'exploit')).toBe('resist');
   });
 
@@ -166,7 +243,7 @@ suite('matchups', () => {
     const intel = new Set<string>();
     const first = createFight({ deck: STARTER, enemy: FILTER, rng: seeded(3), intel });
     first.hand = cards('mirai-botnet');
-    playCard(first, 0);
+    land(first);
     const second = createFight({ deck: STARTER, enemy: FILTER, rng: seeded(4), intel });
     expect(knownMatchup(second, 'flood')).toBe('normal');
   });
@@ -187,10 +264,12 @@ suite('the order of cards', () => {
     const fight = fightWith(['mummy-spider', 'slippy-spider', 'mirai-botnet']);
     playCard(fight, 0);
     playCard(fight, 0);
-    const events = playCard(
+    playCard(
       fight,
       fight.hand.findIndex((card) => card.id === 'mirai-botnet'),
     );
+    strikeNext(fight);
+    const events = strikeNext(fight);
     expect(events).toContainEqual({ kind: 'combo', name: 'Web' });
     expect(events.find((event) => event.kind === 'hit')).toMatchObject({ total: 6 });
   });
@@ -199,7 +278,9 @@ suite('the order of cards', () => {
     const fight = fightWith(['charming-kitten', 'rogue-insider']);
     fight.hp = 200;
     playCard(fight, 0);
-    const events = playCard(fight, 0);
+    playCard(fight, 0);
+    strikeNext(fight);
+    const events = strikeNext(fight);
     expect(events.find((event) => event.kind === 'hit')).toMatchObject({ doubled: true, total: 28 });
   });
 });
@@ -217,16 +298,18 @@ suite('the enemy', () => {
     const fight = fightWith(['mirai-botnet', 'lunar-spider']);
     fight.shield = 6;
     playCard(fight, 0);
+    playCard(fight, 0);
+    strikeNext(fight);
     expect(fight.shield).toBe(2);
     expect(fight.hp).toBe(FILTER.hp);
-    playCard(fight, 0);
+    strikeNext(fight);
     expect(fight.shield).toBe(2);
     expect(fight.hp).toBe(FILTER.hp - 2);
   });
 
   it('skips one move after BITWISE SPIDER', () => {
     const fight = fightWith(['bitwise-spider']);
-    playCard(fight, 0);
+    land(fight);
     expect(nextMove(fight)).toBeNull();
     endTurn(fight);
     expect(fight.cover).toBe(PLAYER.cover);
@@ -255,13 +338,13 @@ suite('card abilities', () => {
 
   it('hit a WAF twice with GRACEFUL SPIDER', () => {
     const fight = fightWith(['graceful-spider'], WAF);
-    const hits = playCard(fight, 0).filter((event) => event.kind === 'hit');
+    const hits = land(fight).filter((event) => event.kind === 'hit');
     expect(hits).toHaveLength(2);
   });
 
   it('play every Exploit card in hand for free with EternalBlue', () => {
     const fight = fightWith(['eternalblue', 'exploit-kit', 'wizard-spider', 'mirai-botnet']);
-    playCard(fight, 0);
+    land(fight);
     expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - cardById('eternalblue').cost);
     expect(fight.hand.map((card) => card.id)).toEqual(['mirai-botnet']);
   });
@@ -269,15 +352,17 @@ suite('card abilities', () => {
   it('return INDRIK SPIDER to the hand the first time only', () => {
     const fight = fightWith(['indrik-spider']);
     fight.hp = 200;
-    playCard(fight, 0);
+    land(fight);
     expect(fight.hand.map((card) => card.id)).toEqual(['indrik-spider']);
-    playCard(fight, 0);
+    endTurn(fight);
+    fight.hand = cards('indrik-spider');
+    land(fight);
     expect(fight.hand).toHaveLength(0);
   });
 
   it('pay Cookies equal to the damage of PRESSURE CHOLLIMA', () => {
     const fight = fightWith(['pressure-chollima']);
-    playCard(fight, 0);
+    land(fight);
     expect(fight.cookies).toBe(24);
   });
 });
@@ -286,7 +371,7 @@ suite('the end of a fight', () => {
   it('reports the cards left in hand and the unspent Bandwidth on a win', () => {
     const fight = fightWith(['rogue-insider', 'mirai-botnet', 'exploit-kit']);
     fight.hp = 10;
-    const events = playCard(fight, 0);
+    const events = land(fight);
     expect(events.at(-1)).toEqual({ kind: 'won' });
     expect(fightResult(fight)).toMatchObject({
       won: true,
@@ -313,9 +398,10 @@ suite('the end of a fight', () => {
           const playable = fight.hand.map((_, i) => i).filter((i) => canPlay(fight, i));
           const pick = playable[Math.floor(rng() * playable.length)];
           if (rng() < 0.1) recycleCard(fight, 0);
+          if (rng() < 0.1) takeBack(fight);
           const events = pick === undefined || rng() < 0.2 ? endTurn(fight) : playCard(fight, pick);
           for (const event of events) expect(describe(event)).not.toBe('');
-          expect(fight.hand.length + fight.drawPile.length + fight.discard.length).toBe(deck.length);
+          expect(fight.hand.length + fight.drawPile.length + fight.discard.length + onStage(fight)).toBe(deck.length);
         }
         expect(fight.outcome).not.toBe('playing');
       }
