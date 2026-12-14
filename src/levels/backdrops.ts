@@ -252,9 +252,9 @@ const plain: Backdrop = () => undefined;
 const CLOUD_STEP_MS = FRAME_MS * 3;
 let cloudLayer: HTMLCanvasElement | undefined;
 
-// A sky whose clouds go to the right and come back in at the left. `-sky` is the sky with no cloud, `-cloud-shapes`
+// A sky whose clouds go to one side and come back in at the other. `-sky` is the sky with no cloud, `-cloud-shapes`
 // is where the clouds are, and `-cloud-tones` is the tone that a cloud has at each place of the sky.
-function driftingSky(name: string): Backdrop {
+function driftingSky(name: string, toLeft = false): Backdrop {
   return (ctx, area, timeMs) => {
     const sky = pictureOf(`${name}-sky-568x130`);
     const shapes = pictureOf(`${name}-cloud-shapes-568x130`);
@@ -268,7 +268,8 @@ function driftingSky(name: string): Backdrop {
     }
     const layer = cloudLayer.getContext('2d');
     if (!layer) return;
-    const at = Math.floor(timeMs / CLOUD_STEP_MS) % cloudLayer.width;
+    const step = Math.floor(timeMs / CLOUD_STEP_MS) % cloudLayer.width;
+    const at = toLeft ? (cloudLayer.width - step) % cloudLayer.width : step;
     layer.globalCompositeOperation = 'source-over';
     layer.clearRect(0, 0, cloudLayer.width, cloudLayer.height);
     layer.drawImage(shapes, at, 0);
@@ -281,7 +282,7 @@ function driftingSky(name: string): Backdrop {
 
 const BACKDROPS: Record<string, Backdrop> = {
   'level-1-battle-1': pictureBackdrop('wastes-battle-1-568x360', plain, driftingSky('wastes-battle-1')),
-  'level-1-battle-2': pictureBackdrop('wastes-battle-2-568x360', plain),
+  'level-1-battle-2': pictureBackdrop('wastes-battle-2-568x360', plain, driftingSky('wastes-battle-2', true)),
   'level-1-battle-3': pictureBackdrop('wastes-battle-3-568x360', wastesCrater),
   'level-1-battle-4': pictureBackdrop('wastes-battle-4-568x360', plain),
 };
