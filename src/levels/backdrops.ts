@@ -281,6 +281,7 @@ function driftingSky(name: string): Backdrop {
 
 const BACKDROPS: Record<string, Backdrop> = {
   'level-1-battle-1': pictureBackdrop('wastes-battle-1-568x360', plain, driftingSky('wastes-battle-1')),
+  'level-1-battle-2': pictureBackdrop('wastes-battle-2-568x360', plain),
   'level-1-battle-3': pictureBackdrop('wastes-battle-3-568x360', wastesCrater),
 };
 
