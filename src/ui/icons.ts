@@ -213,8 +213,8 @@ export function drawIcon(ctx: CanvasRenderingContext2D, name: IconName, x: numbe
   });
 }
 
-// Cover is a timer. The sand is drawn over the hourglass in its own color: all on top at full Cover, all at the bottom at 0.
-export function sandIcon(cover: number, most: number): SandIcon {
-  const stage = cover <= 0 ? 0 : Math.min(3, Math.ceil((cover / most) * 3));
+// Cover is a timer. The sand is drawn over the hourglass in its own color: all on top at full Cover, all at the bottom at `last` or less.
+export function sandIcon(cover: number, most: number, last = 0): SandIcon {
+  const stage = cover <= last ? 0 : Math.min(3, Math.ceil((cover / most) * 3));
   return SAND_STAGES[stage] ?? 'sand-0';
 }

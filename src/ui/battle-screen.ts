@@ -1,4 +1,4 @@
-// The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal and intel (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68). Owner: Cameron (lead).
+// The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal and intel (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68, D-69). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
 import rules from '../cards/card-rules.json';
 import { TYPE_COLORS } from '../cards/palette';
@@ -99,6 +99,7 @@ const TOAST_LINES = 2;
 // A frame that comes late, after the tab was hidden, takes no more than this off the turn clock.
 const MAX_FRAME_MS = 250;
 const LOW_SECONDS = 10;
+const LAST_SECONDS = 5;
 const DECK = { w: 22, h: 30 };
 const DECK_CARDS_PER_LAYER = 3;
 const DECK_MAX_LAYERS = 6;
@@ -654,7 +655,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
     fillRect(ctx, { x: railX - 1, y, w: railW + 2, h: 22 }, hurt ? F.damage.deep : F.ink);
     drawIcon(ctx, 'hourglass', railX + 3, y + 5, timeColor);
-    drawIcon(ctx, sandIcon(shownSeconds(), fight.cover), railX + 3, y + 5, F.sand);
+    drawIcon(ctx, sandIcon(shownSeconds(), PLAYER.cover, LAST_SECONDS), railX + 3, y + 5, F.sand);
     pixelText(ctx, `${Math.ceil(shownSeconds())}`, numberX, y + 4, timeColor, 2);
     y += 22 + S.sm;
     drawTimeBar(ctx, { x: railX, y, w: railW, h: 6 });

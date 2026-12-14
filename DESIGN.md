@@ -663,8 +663,10 @@ seconds left as a number beside the hourglass, and a bar under it. On the
 bar, bright green is the time left in this turn, dark green is the rest of
 the turn, a blinking orange end is what the enemy's next detection takes, and
 a dark hatched end is time that is gone for the rest of the fight. The sand
-of the hourglass follows the time left in this turn: it is all on top when
-the turn starts and all at the bottom when the turn is out (D-68). The bar is
+of the hourglass follows the time left in this turn, out of the full 45
+seconds: it moves down one step for each third of the 45, and it is all at
+the bottom for the last 5 seconds. A turn that the enemy has cut short starts
+with part of its sand already down (D-69). The bar is
 all green at the start of a fight. The orange is the orange of the intent
 chip above the enemy. The number and the bar turn red at 10 seconds.
 
@@ -1416,6 +1418,7 @@ wait for them.
 | D-66 | A fight has a stage and a turn clock, after the team's review of the fight. The hand holds at most 5 cards. A played card goes to the stage: a status card acts when it is placed and deals no damage, an attack card waits and lands at the end of the turn, in the order placed. The last attack card placed can be taken back. Cover is the seconds of a turn, 45 at the start: a detection takes seconds off every later turn, the turn ends by itself at 0 seconds left, and the fight is lost when a turn has 0 seconds. Changes the hand of 8 in D-43 and D-50, and the play-at-once rule of `docs/COMBAT.md`. Which cards are status cards is in `src/combat/abilities.ts` | Cameron (lead) | Set by the team; the printed text of the status cards waits for Cameron (aqua) |
 | D-67 | The log of the fight is a terminal popout, with toasts for the last two events. Intel is a popout too. Their keys, the close key and End turn are raised keys: indigo face, periwinkle and navy bevel, dark lip. The stage and the toasts are partly transparent to show the backdrop. The hourglass has a 1 dp frame and its sand is drawn in its own pale yellow, with loose grains. Replaces the log on the table and the intel box of D-65; the hourglass steps of D-51 stay | Cameron (lead) | Set |
 | D-68 | On the fight screen a click on a card only opens or closes its details. A card is played with the Play button or by a drag to the stage, which shows where the card lands and what the drop does. The arrow keys reach End turn, the terminal key and the intel key, and stay inside the details popup or a popout while one is open. The sand of the hourglass follows the time left in the turn, in thirds of that turn's time. Changes the hourglass steps of D-51 and D-67, which followed the Cover that the enemy had taken | Cameron (lead) | Set |
+| D-69 | The sand of the hourglass follows the time left in the turn out of the full 45 seconds, in thirds, and is all at the bottom for the last 5 seconds. Changes the hourglass of D-68, which measured against the time of that turn | Cameron (lead) | Set |
 
 ## Open Decisions
 

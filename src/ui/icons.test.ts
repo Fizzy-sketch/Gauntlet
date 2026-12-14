@@ -44,4 +44,11 @@ describe('the Cover hourglass', () => {
   it('never shows an empty top while any Cover is left', () => {
     expect(sandIcon(1, 30)).not.toBe('sand-0');
   });
+
+  it('shows all the sand at the bottom for the last seconds, when it is given them', () => {
+    expect(sandIcon(5.1, 45, 5)).toBe('sand-1');
+    expect(sandIcon(5, 45, 5)).toBe('sand-0');
+    expect(sandIcon(0.2, 45, 5)).toBe('sand-0');
+    expect(sandIcon(45, 45, 5)).toBe('sand-3');
+  });
 });
