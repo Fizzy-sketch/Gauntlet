@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../../design/tokens.json';
+import { PLAYER } from '../combat';
 import {
+  attackSlot,
   combatRegions,
   contains,
   drawOrder,
@@ -11,6 +13,9 @@ import {
   POPUP_W,
   popupRect,
   RAIL_W,
+  STATUS_SCALE,
+  stageLanes,
+  statusSlot,
   topCardAt,
 } from './layout';
 import { GRID_H, GRID_W } from './viewport';
@@ -32,18 +37,56 @@ describe('combatRegions', () => {
     expect(r.table.h).toBeGreaterThan(0);
   });
 
-  it('fits seven cards side by side in the hand, with no scrolling', () => {
+  it('fits a full hand side by side, with no scrolling', () => {
     const room = combatRegions().hand.w - 2 * HAND_PAD;
-    expect(7 * CARD_W + 6 * HAND_GAP).toBeLessThanOrEqual(room);
+    expect(PLAYER.handLimit * CARD_W + (PLAYER.handLimit - 1) * HAND_GAP).toBeLessThanOrEqual(room);
+  });
+
+  it('puts the side column right of the hand, to the edge of the screen', () => {
+    const r = combatRegions();
+    expect(r.side.x).toBe(r.hand.x + r.hand.w);
+    expect(r.side.x + r.side.w).toBe(GRID_W);
+    expect(r.side.y).toBe(r.hand.y);
+  });
+});
+
+describe('the stage', () => {
+  const lanes = stageLanes(combatRegions().table);
+  const inside = (inner: { x: number; y: number; w: number; h: number }, outer: typeof inner) =>
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.w <= outer.x + outer.w &&
+    inner.y + inner.h <= outer.y + outer.h;
+
+  it('keeps the two lanes inside the panel and apart from each other', () => {
+    expect(inside(lanes.status, lanes.panel)).toBe(true);
+    expect(inside(lanes.attacks, lanes.panel)).toBe(true);
+    expect(lanes.attacks.x).toBeGreaterThan(lanes.status.x + lanes.status.w);
+  });
+
+  it('has a slot inside the status lane for every status card the stage can hold, at half size', () => {
+    for (let i = 0; i < PLAYER.stageStatus; i += 1) {
+      const slot = statusSlot(lanes.status, i);
+      expect(slot.w).toBe(CARD_W * STATUS_SCALE);
+      expect(inside(slot, lanes.status), `slot ${i}`).toBe(true);
+    }
+  });
+
+  it('has a whole slot inside the attack lane for every attack card the stage can hold, with no overlap', () => {
+    for (let i = 0; i < PLAYER.stageAttacks; i += 1) {
+      const slot = attackSlot(lanes.attacks, i);
+      expect(inside(slot, lanes.attacks), `slot ${i}`).toBe(true);
+      if (i > 0) expect(slot.x).toBeGreaterThanOrEqual(attackSlot(lanes.attacks, i - 1).x + CARD_W);
+    }
   });
 });
 
 describe('popupRect', () => {
   const hand = combatRegions().hand;
-  const slots = handSlots(7, hand);
+  const slots = handSlots(5, hand);
 
   it('sits above its card and is centred on it', () => {
-    const card = slots[3];
+    const card = slots[2];
     if (!card) throw new Error('slot missing');
     const popup = popupRect(card, 120);
     expect(popup.w).toBe(POPUP_W);
@@ -52,7 +95,7 @@ describe('popupRect', () => {
   });
 
   it('stays on the screen and off the rail for the first and the last card', () => {
-    for (const card of [slots[0], slots[6]]) {
+    for (const card of [slots[0], slots[4]]) {
       if (!card) throw new Error('slot missing');
       const popup = popupRect(card, 200);
       expect(popup.x).toBeGreaterThanOrEqual(RAIL_W);

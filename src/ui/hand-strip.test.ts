@@ -25,8 +25,8 @@ describe('createHandStrip', () => {
     expect(overlaps(make(3).strip)).toBe(false);
   });
 
-  it('shows a hand of 7 whole, with no scrolling', () => {
-    const { strip } = make(7);
+  it('shows a full hand of 5 whole, with no scrolling', () => {
+    const { strip } = make(5);
     expect(strip.more()).toEqual({ left: 0, right: 0 });
     expect(strip.scrollBy(50)).toBe(false);
   });
@@ -45,7 +45,7 @@ describe('createHandStrip', () => {
   it('starts a wide hand at the left edge and counts the cards cut on the right', () => {
     const { strip, hand } = make(8);
     expect(strip.slots()[0]?.x).toBe(hand().x + GAP);
-    expect(strip.more()).toEqual({ left: 0, right: 1 });
+    expect(strip.more()).toEqual({ left: 0, right: 3 });
   });
 
   it('scrolls to the last card and stops there', () => {

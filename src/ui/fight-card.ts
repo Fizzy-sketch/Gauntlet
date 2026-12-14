@@ -13,6 +13,9 @@ export interface FightCardState {
   readonly affordable: boolean;
   readonly matchup: Matchup | null;
   readonly timeMs: number;
+  // A status card shows a bolt in place of damage. An attack card that waits on the stage shows its place in the queue.
+  readonly status?: boolean;
+  readonly order?: number;
 }
 
 const { w: W, h: H } = FIGHT_CARD;
@@ -26,6 +29,7 @@ const LINE = 9;
 const NAME_TOP = 58;
 const MARK = 7;
 const MARK_BOX = { w: 12, h: 10 };
+const ORDER_BOX = 12;
 const HOLO_STEP_MS = 110;
 const HOLO_BAND = 5;
 const LOCKED_DIM = 0.45;
@@ -140,6 +144,10 @@ function drawStats(ctx: CanvasRenderingContext2D, card: Card, x: number, y: numb
   const damageX = x + W - EDGE - 1 - ICON_SIZE - 2 - pixelWidth(damage);
   outlinedIcon(ctx, 'bandwidth', x + EDGE, y + EDGE, costColor);
   outlinedText(ctx, `${state.cost}`, x + EDGE + ICON_SIZE + 2, y + EDGE + 3, costColor);
+  if (state.status) {
+    outlinedIcon(ctx, 'bolt', x + W - EDGE - 1 - ICON_SIZE, y + EDGE, F.cookies.base);
+    return;
+  }
   outlinedIcon(ctx, 'damage', damageX, y + EDGE, F.damage.base);
   outlinedText(ctx, damage, damageX + ICON_SIZE + 2, y + EDGE + 3, F.damage.light);
 }
@@ -166,8 +174,14 @@ export function drawFightCard(
   ctx.clip();
   drawSprite(ctx, spriteFor(card.id), left + SPRITE_AT.x, top + SPRITE_AT.y);
   ctx.restore();
-  rect(ctx, left + INNER_W - MARK_BOX.w, top + ART_H - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);
-  drawMark(ctx, left + INNER_W - MARK_BOX.w + 2, top + ART_H - MARK_BOX.h + 2, state.matchup);
+  if (!state.status) {
+    rect(ctx, left + INNER_W - MARK_BOX.w, top + ART_H - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);
+    drawMark(ctx, left + INNER_W - MARK_BOX.w + 2, top + ART_H - MARK_BOX.h + 2, state.matchup);
+  }
+  if (state.order !== undefined) {
+    rect(ctx, left, top + ART_H - ORDER_BOX, ORDER_BOX, ORDER_BOX, F.damage.base);
+    pixelText(ctx, `${state.order}`, left + 4, top + ART_H - ORDER_BOX + 3, P.void);
+  }
 
   rect(ctx, left, top + ART_H + 1, INNER_W, BAND_H, type.fill);
   centered(card.damageType.toUpperCase(), top + ART_H + 3, type.text);

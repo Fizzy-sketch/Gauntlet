@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverIcon, ICON_SIZE, ICONS } from './icons';
+import { ICON_SIZE, ICONS, sandIcon } from './icons';
 
 const filled = (rows: readonly string[]) => rows.join('').split('#').length - 1;
 
@@ -14,24 +14,34 @@ describe('icons', () => {
 
 describe('the Cover hourglass', () => {
   it('is full on top at full Cover and full at the bottom at 0', () => {
-    expect(coverIcon(30, 30)).toBe('cover-3');
-    expect(coverIcon(0, 30)).toBe('cover-0');
-    expect(filled(ICONS['cover-3'].slice(0, 6))).toBeGreaterThan(filled(ICONS['cover-3'].slice(6)));
-    expect(filled(ICONS['cover-0'].slice(6))).toBeGreaterThan(filled(ICONS['cover-0'].slice(0, 6)));
+    expect(sandIcon(30, 30)).toBe('sand-3');
+    expect(sandIcon(0, 30)).toBe('sand-0');
+    expect(filled(ICONS['sand-3'].slice(0, 6))).toBeGreaterThan(filled(ICONS['sand-3'].slice(6)));
+    expect(filled(ICONS['sand-0'].slice(6))).toBeGreaterThan(filled(ICONS['sand-0'].slice(0, 6)));
   });
 
   it('moves the sand down one step for each third of the Cover that is lost', () => {
-    expect([30, 21, 20, 11, 10, 1].map((cover) => coverIcon(cover, 30))).toEqual([
-      'cover-3',
-      'cover-3',
-      'cover-2',
-      'cover-2',
-      'cover-1',
-      'cover-1',
+    expect([30, 21, 20, 11, 10, 1].map((cover) => sandIcon(cover, 30))).toEqual([
+      'sand-3',
+      'sand-3',
+      'sand-2',
+      'sand-2',
+      'sand-1',
+      'sand-1',
     ]);
   });
 
+  it('keeps every grain of sand inside the glass, clear of the frame', () => {
+    for (const stage of ['sand-0', 'sand-1', 'sand-2', 'sand-3'] as const) {
+      ICONS[stage].forEach((row, y) => {
+        [...row].forEach((pixel, x) => {
+          if (pixel === '#') expect(ICONS.hourglass[y]?.[x], `${stage} at ${x},${y}`).toBe('.');
+        });
+      });
+    }
+  });
+
   it('never shows an empty top while any Cover is left', () => {
-    expect(coverIcon(1, 30)).not.toBe('cover-0');
+    expect(sandIcon(1, 30)).not.toBe('sand-0');
   });
 });

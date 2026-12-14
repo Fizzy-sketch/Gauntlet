@@ -1,4 +1,4 @@
-// Regions of the landscape combat screen (DESIGN.md, D-13, D-29, D-31). Owner: Cameron (lead).
+// Regions of the landscape combat screen (DESIGN.md, D-13, D-29, D-31, D-66). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
 import { GRID_H, GRID_W } from './viewport';
 
@@ -14,11 +14,18 @@ export interface CombatRegions {
   readonly enemies: Rect;
   readonly table: Rect;
   readonly hand: Rect;
+  readonly side: Rect;
+}
+
+export interface StageLanes {
+  readonly panel: Rect;
+  readonly status: Rect;
+  readonly attacks: Rect;
 }
 
 export const RAIL_W = 72;
 export const POPUP_W = 176;
-// The fight shows a smaller card than the shop, so that seven fit the hand with no scrolling (DESIGN.md, D-43).
+// The fight shows a smaller card than the shop, so that a full hand of five fits beside the toasts with no scrolling (DESIGN.md, D-43).
 export const FIGHT_CARD = { w: 76, h: 96 } as const;
 export const HAND_GAP = 4;
 export const HAND_PAD = 6;
@@ -27,6 +34,15 @@ const MARGIN = tokens.grid.margin;
 const POPUP_GAP = 7;
 const HAND_H = FIGHT_CARD.h + tokens.card['select-lift'] + MARGIN;
 const ENEMIES_H = 112;
+// The column right of the hand: the toasts and the terminal button.
+const SIDE_W = 160;
+const LANE_INSET = 5;
+const LANE_GAP = 8;
+const STATUS_LANE_W = 128;
+const STATUS_COLUMNS = 3;
+const STATUS_STEP = { x: 42, y: 52 };
+const ATTACK_STEP = FIGHT_CARD.w + 3;
+export const STATUS_SCALE = 0.5;
 
 export function combatRegions(): CombatRegions {
   const playW = GRID_W - RAIL_W;
@@ -35,8 +51,31 @@ export function combatRegions(): CombatRegions {
     rail: { x: 0, y: 0, w: RAIL_W, h: GRID_H },
     enemies: { x: RAIL_W, y: 0, w: playW, h: ENEMIES_H },
     table: { x: RAIL_W, y: ENEMIES_H, w: playW, h: handY - ENEMIES_H },
-    hand: { x: RAIL_W, y: handY, w: playW, h: HAND_H },
+    hand: { x: RAIL_W, y: handY, w: playW - SIDE_W, h: HAND_H },
+    side: { x: GRID_W - SIDE_W, y: handY, w: SIDE_W, h: HAND_H },
   };
+}
+
+// The stage fills the table: a narrow lane for status cards and a wide lane for the attack cards that wait.
+export function stageLanes(table: Rect): StageLanes {
+  const panel = { x: table.x + MARGIN, y: table.y + MARGIN, w: table.w - 2 * MARGIN, h: table.h - 2 * MARGIN - 2 };
+  const lane = { y: panel.y + LANE_INSET, h: panel.h - 2 * LANE_INSET };
+  const status = { ...lane, x: panel.x + LANE_INSET + 1, w: STATUS_LANE_W };
+  const left = status.x + status.w + LANE_GAP;
+  return { panel, status, attacks: { ...lane, x: left, w: panel.x + panel.w - LANE_INSET - 1 - left } };
+}
+
+export function statusSlot(lane: Rect, index: number): Rect {
+  const w = FIGHT_CARD.w * STATUS_SCALE;
+  const h = FIGHT_CARD.h * STATUS_SCALE;
+  const column = index % STATUS_COLUMNS;
+  const row = Math.floor(index / STATUS_COLUMNS);
+  return { x: lane.x + 4 + column * STATUS_STEP.x, y: lane.y + 2 + row * STATUS_STEP.y, w, h };
+}
+
+export function attackSlot(lane: Rect, index: number): Rect {
+  const top = lane.y + Math.round((lane.h - FIGHT_CARD.h) / 2);
+  return { x: lane.x + 6 + index * ATTACK_STEP, y: top, w: FIGHT_CARD.w, h: FIGHT_CARD.h };
 }
 
 export function popupRect(card: Rect, h: number): Rect {
