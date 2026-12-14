@@ -84,16 +84,18 @@ const VIOLET = tone(MARSH.purpleLit, MARSH.purple, MARSH.purpleDeep);
 
 function ripples(p: Pen, y: number, spots: readonly (readonly [number, number])[]): void {
   for (const [x, w] of spots) {
-    p.box(x, y, w, 1, MARSH.water);
-    p.box(x + 1, y, 2, 1, MARSH.mint);
+    p.box(x + 1, y, w - 2, 1, MARSH.water);
+    p.box(x + 2, y, Math.min(3, w - 4), 1, MARSH.mint);
   }
 }
 
 function reeds(p: Pen, xs: readonly number[], foot: number): void {
   xs.forEach((x, i) => {
     const top = foot - 9 - (i % 3) * 3;
-    p.line(x, foot, x + (i % 2 ? 1 : -1), top, MARSH.reed);
-    p.box(x + (i % 2 ? 1 : -1), top - 2, 1, 3, MARSH.wood);
+    const tip = x + (i % 2 ? 1 : -1);
+    p.line(x, foot, tip, top, MARSH.reedDark);
+    p.line(x - 1, foot - 2, tip - 1, top + 2, MARSH.reed);
+    p.box(tip, top - 2, 1, 3, MARSH.wood);
   });
 }
 
@@ -101,7 +103,7 @@ function purpleEye(p: Pen, cx: number, cy: number, rx: number, ry: number): void
   p.ell(cx, cy, rx + 1.5, ry + 1.5, flat(MARSH.ink));
   p.ell(cx, cy, rx, ry, VIOLET);
   p.ell(cx, cy, rx * 0.35, ry * 0.6, flat(MARSH.ink));
-  p.set(cx - 1, cy - 1, MARSH.white);
+  p.box(cx - 1, cy - 1, 2, 1, MARSH.white);
 }
 
 function roundBox(p: Pen, x: number, y: number, w: number, h: number, r: number, c: string): void {
@@ -122,6 +124,7 @@ function fortiMark(p: Pen, x: number, y: number, cw: number, ch: number, gap: nu
   roundBox(p, x - pad - 1, y - pad - 1, w + pad * 2 + 2, h + pad * 2 + 2, r + 2, RIDGE.ink);
   roundBox(p, x - pad, y - pad, w + pad * 2, h + pad * 2, r + 1, RIDGE.white);
   p.box(x - pad + r + 1, y + h + pad - 1, w + pad * 2 - r * 2 - 2, 1, RIDGE.steam);
+  p.box(x - pad + r, y - pad + 1, w + pad * 2 - r * 2, 1, RIDGE.white);
   roundBox(p, x, y, w, h, r, RIDGE.red);
   for (const k of [1, 2]) {
     p.box(x + k * (cw + gap) - gap, y, gap, h, RIDGE.white);
@@ -139,7 +142,7 @@ function edgeRouter(): Sprite {
   p.line(25, 30, 37, 44, WASTES.shade);
   p.box(11, 4, 2, 12, WASTES.light);
   p.box(35, 4, 2, 12, WASTES.light);
-  p.box(5, 15, 38, 11, WASTES.base);
+  roundBox(p, 5, 15, 38, 11, 2, WASTES.base);
   p.box(5, 15, 38, 2, WASTES.light);
   p.box(5, 24, 38, 2, WASTES.shade);
   p.box(40, 15, 3, 11, WASTES.shade);
@@ -149,7 +152,7 @@ function edgeRouter(): Sprite {
   p.box(11, 2, 2, 2, WASTES.glowDeep);
   p.box(35, 2, 2, 2, WASTES.glowDeep);
   p.box(38, 22, 2, 2, WASTES.glow);
-  p.line(7, 26, 4, 34, WASTES.moss);
+  p.line(7, 25, 4, 34, WASTES.moss);
   p.line(15, 26, 16, 31, WASTES.moss);
   p.line(31, 26, 31, 32, WASTES.rust);
   p.line(19, 26, 18, 30, WASTES.rustDark);
@@ -164,10 +167,10 @@ function accessSwitch(): Sprite {
   p.box(9, 8, 3, 38, WASTES.shade);
   p.box(36, 8, 3, 38, WASTES.shade);
   p.box(9, 8, 30, 2, WASTES.shade);
-  p.box(11, 18, 26, 8, WASTES.base);
+  roundBox(p, 11, 18, 26, 8, 2, WASTES.base);
   p.box(11, 18, 26, 2, WASTES.light);
   p.box(11, 24, 26, 2, WASTES.shade);
-  p.box(11, 30, 26, 7, WASTES.shade);
+  roundBox(p, 11, 30, 26, 7, 2, WASTES.shade);
   p.box(11, 30, 26, 1, WASTES.base);
   for (let i = 0; i < 6; i++) p.box(13 + i * 4, 21, 2, 2, WASTES.port);
   p.outline(WASTES.ink);
@@ -197,9 +200,9 @@ function cableRat(): Sprite {
   p.box(40, 30, 2, 2, WASTES.moss);
   p.outline(WASTES.ink);
   p.box(35, 28, 2, 2, WASTES.glowDeep);
-  p.line(41, 32, 46, 36, WASTES.rust);
-  p.line(46, 36, 44, 44, WASTES.rust);
-  p.rows(42, 24, ['.y.', 'yyy', '.y.'], { y: WASTES.spark });
+  p.line(41, 31, 45, 35, WASTES.rust);
+  p.line(45, 35, 44, 42, WASTES.rust);
+  p.box(41, 26, 2, 2, WASTES.spark);
   p.line(38, 32, 42, 34, WASTES.bone);
   return p.done();
 }
@@ -207,7 +210,7 @@ function cableRat(): Sprite {
 function sessionRouter(): Sprite {
   const p = new Pen(SIZE, SIZE);
   p.ell(24, 45, 17, 3, DARK);
-  p.box(6, 12, 36, 32, WASTES.shade);
+  roundBox(p, 6, 12, 36, 32, 2, WASTES.shade);
   p.box(6, 12, 36, 3, WASTES.base);
   p.box(8, 16, 32, 10, WASTES.base);
   p.box(8, 16, 32, 2, WASTES.light);
@@ -263,7 +266,7 @@ function backboneSentinel(): Sprite {
       p.line(x1 + d, y1, x2 + d, y2, d ? WASTES.shade : WASTES.base);
     }
   }
-  p.box(12, 3, 40, 23, WASTES.base);
+  roundBox(p, 12, 3, 40, 23, 3, WASTES.base);
   p.box(12, 3, 40, 3, WASTES.light);
   p.box(12, 22, 40, 4, WASTES.shade);
   p.box(47, 3, 5, 23, WASTES.shade);
@@ -285,18 +288,13 @@ function backboneSentinel(): Sprite {
   p.box(31, 0, 2, 2, WASTES.glowDeep);
   for (const [x, y] of [
     [4, 50],
-    [60, 50],
-    [9, 62],
-    [55, 62],
-    [0, 36],
-    [63, 36],
-    [19, 62],
-    [45, 62],
-  ] as const) {
-    p.set(x, y, WASTES.glow);
-    p.set(x + 1, y - 1, WASTES.glow);
-    p.set(x - 1, y - 1, WASTES.glowDeep);
-  }
+    [59, 50],
+    [10, 60],
+    [54, 60],
+    [20, 59],
+    [44, 59],
+  ] as const)
+    p.box(x, y, 2, 2, WASTES.glowDeep);
   p.box(15, 56, 9, 2, WASTES.moss);
   p.box(38, 57, 8, 2, WASTES.moss);
   p.set(20, 55, WASTES.mossDark);
@@ -313,7 +311,7 @@ function accessPoint(): Sprite {
   p.box(18, 40, 12, 4, WASTES.shade);
   p.ell(24, 16, 14, 5, DARK);
   p.ell(24, 13, 14, 5, METAL);
-  p.line(26, 22, 33, 34, WASTES.moss);
+  p.line(26, 18, 33, 31, WASTES.moss);
   p.outline(WASTES.ink);
   p.ring(24, 13, 8, 2.5, WASTES.glowDeep);
   p.set(16, 13, WASTES.glow);
@@ -323,7 +321,7 @@ function accessPoint(): Sprite {
   ] as const) {
     p.ring(24, 14, r, r * 0.6, color, 0, Math.PI * 1.15, Math.PI * 1.85);
   }
-  p.line(21, 24, 21, 30, WASTES.rust);
+  p.line(21, 17, 21, 27, WASTES.rust);
   return p.done();
 }
 
@@ -346,13 +344,12 @@ function staticMoth(): Sprite {
   p.set(14, 18, WASTES.glowDeep);
   p.set(34, 18, WASTES.glowDeep);
   for (const [x, y] of [
-    [5, 8],
-    [43, 9],
-    [6, 38],
-    [42, 37],
-  ] as const) {
-    p.rows(x - 1, y - 1, ['.y.', 'yyy', '.y.'], { y: WASTES.spark });
-  }
+    [7, 13],
+    [41, 13],
+    [10, 34],
+    [38, 34],
+  ] as const)
+    p.box(x, y, 2, 2, WASTES.spark);
   return p.done();
 }
 
@@ -366,9 +363,10 @@ function uplinkDish(): Sprite {
   p.ell(23, 19, 11, 9, DARK);
   p.outline(WASTES.ink);
   p.line(10, 12, 18, 22, WASTES.ink);
+  p.line(11, 13, 18, 22, WASTES.light);
   p.line(18, 22, 16, 28, WASTES.ink);
   p.line(23, 19, 36, 8, WASTES.light);
-  p.box(35, 6, 4, 4, WASTES.shade);
+  roundBox(p, 35, 6, 4, 4, 1, WASTES.shade);
   p.box(36, 7, 2, 2, WASTES.glow);
   p.line(8, 20, 9, 28, WASTES.rust);
   p.box(14, 42, 8, 2, WASTES.moss);
@@ -395,15 +393,15 @@ function pitCrawler(): Sprite {
   p.box(43, 30, 2, 2, WASTES.glow);
   p.line(41, 26, 38, 16, WASTES.moss);
   p.line(44, 26, 46, 15, WASTES.moss);
-  p.set(38, 15, WASTES.spark);
-  p.set(46, 14, WASTES.spark);
+  p.box(38, 15, 2, 2, WASTES.spark);
+  p.box(45, 14, 2, 2, WASTES.spark);
   return p.done();
 }
 
 function branchFirewall(): Sprite {
   const p = new Pen(SIZE, SIZE);
   p.ell(24, 45, 18, 3, DARK);
-  p.box(6, 16, 36, 26, RIDGE.shade);
+  roundBox(p, 6, 16, 36, 26, 2, RIDGE.shade);
   p.box(6, 16, 36, 3, RIDGE.light);
   p.box(8, 21, 30, 9, RIDGE.base);
   p.box(8, 21, 30, 1, RIDGE.light);
@@ -411,9 +409,9 @@ function branchFirewall(): Sprite {
   p.box(8, 32, 30, 8, RIDGE.dark);
   for (const y of [34, 37]) p.box(10, y, 26, 1, RIDGE.shade);
   p.box(38, 16, 4, 26, RIDGE.dark);
-  p.tri(12, 16, 19, 16, 15, 7, FIRE);
-  p.tri(21, 16, 28, 16, 24, 4, FIRE);
-  p.tri(30, 16, 37, 16, 34, 8, FIRE);
+  flame(p, 12, 16, 7, 9);
+  flame(p, 21, 16, 7, 12);
+  flame(p, 30, 16, 7, 8);
   p.outline(RIDGE.ink);
   for (const i of [0, 2, 4]) p.box(11 + i * 5, 25, 1, 2, RIDGE.red);
   p.box(33, 22, 3, 2, RIDGE.lava);
@@ -436,22 +434,19 @@ function cinderBat(): Sprite {
   p.set(23, 27, RIDGE.steam);
   p.set(25, 27, RIDGE.steam);
   for (const [x, y] of [
-    [1, 8],
-    [47, 8],
-    [9, 32],
-    [39, 32],
-  ] as const) {
-    p.set(x, y, RIDGE.lavaHot);
-  }
-  p.rows(5, 38, ['.l.', 'lhl', '.l.'], { l: RIDGE.lava, h: RIDGE.lavaHot });
-  p.rows(40, 40, ['.l.', 'lhl', '.l.'], { l: RIDGE.lava, h: RIDGE.lavaHot });
+    [2, 10],
+    [45, 10],
+    [10, 30],
+    [38, 30],
+  ] as const)
+    p.box(x, y, 2, 2, RIDGE.lavaHot);
   return p.done();
 }
 
 function webFirewall(): Sprite {
   const p = new Pen(SIZE, SIZE);
   p.ell(24, 45, 16, 3, DARK);
-  p.box(9, 6, 30, 38, RIDGE.shade);
+  roundBox(p, 9, 6, 30, 38, 2, RIDGE.shade);
   p.box(9, 6, 30, 2, RIDGE.light);
   p.box(37, 6, 2, 38, RIDGE.dark);
   p.box(13, 11, 22, 4, RIDGE.light);
@@ -472,16 +467,16 @@ function slagBeetle(): Sprite {
     p.line(12, y, 3, y + 6, RIDGE.dark);
     p.line(36, y, 45, y + 6, RIDGE.dark);
   }
-  p.ell(10, 27, 7, 16, ROCK);
-  p.ell(38, 27, 7, 16, ROCK);
+  p.ell(10, 27, 7, 15, ROCK);
+  p.ell(38, 27, 7, 15, ROCK);
   p.ell(24, 29, 14, 16, tone(RIDGE.base, RIDGE.shade, RIDGE.dark));
   p.ell(24, 10, 7, 6, tone(RIDGE.shade, RIDGE.dark, RIDGE.basalt));
   p.tri(17, 13, 21, 13, 16, 19, ROCK);
   p.tri(31, 13, 27, 13, 32, 19, ROCK);
-  p.line(20, 5, 15, 0, RIDGE.dark);
-  p.line(28, 5, 33, 0, RIDGE.dark);
+  p.line(20, 5, 16, 1, RIDGE.dark);
+  p.line(28, 5, 32, 1, RIDGE.dark);
   p.outline(RIDGE.ink);
-  for (const y of [18, 40, 43]) p.line(14, y, 34, y, RIDGE.dark);
+  for (const y of [18, 40, 43]) p.line(16, y, 32, y, RIDGE.dark);
   fortiMark(p, 17, 23, 4, 3, 1, 2);
   p.line(9, 14, 11, 24, RIDGE.lavaHot);
   p.line(39, 14, 37, 24, RIDGE.lavaHot);
@@ -495,7 +490,7 @@ function slagBeetle(): Sprite {
 function sandbox(): Sprite {
   const p = new Pen(SIZE, SIZE);
   p.ell(24, 45, 17, 3, DARK);
-  p.box(6, 9, 36, 35, RIDGE.shade);
+  roundBox(p, 6, 9, 36, 35, 2, RIDGE.shade);
   p.box(6, 9, 36, 3, RIDGE.light);
   p.box(40, 9, 2, 35, RIDGE.dark);
   p.box(10, 14, 28, 19, RIDGE.ink);
@@ -525,6 +520,8 @@ function basaltCrab(): Sprite {
   p.line(32, 28, 39, 22, RIDGE.dark);
   p.ell(8, 19, 6, 5, ROCK);
   p.ell(40, 19, 6, 5, ROCK);
+  p.line(5, 17, 8, 16, RIDGE.light);
+  p.line(37, 17, 40, 16, RIDGE.base);
   p.ell(24, 31, 14, 9, ROCK);
   p.line(20, 23, 19, 15, RIDGE.dark);
   p.line(28, 23, 29, 15, RIDGE.dark);
@@ -541,7 +538,7 @@ function basaltCrab(): Sprite {
 function logAnalyzer(): Sprite {
   const p = new Pen(SIZE, SIZE);
   p.ell(24, 45, 15, 3, DARK);
-  p.box(10, 3, 28, 41, RIDGE.shade);
+  roundBox(p, 10, 3, 28, 41, 2, RIDGE.shade);
   p.box(10, 3, 28, 2, RIDGE.light);
   p.box(36, 3, 2, 41, RIDGE.dark);
   p.box(13, 7, 22, 16, RIDGE.ink);
@@ -583,22 +580,21 @@ function ventWorm(): Sprite {
   p.set(30, 12, RIDGE.lava);
   p.line(17, 33, 31, 33, RIDGE.lavaHot);
   for (const [x, y] of [
-    [36, 30],
-    [39, 24],
-    [37, 18],
-    [10, 26],
-  ] as const) {
-    p.ell(x, y, 2.5, 2, flat(RIDGE.steam));
-  }
+    [34, 30],
+    [35, 24],
+    [33, 18],
+    [13, 26],
+  ] as const)
+    p.ell(x, y, 2, 1.5, flat(RIDGE.steam));
   return p.done();
 }
 
 /** The mini boss of level 2: the gate of the Firewall, two towers with fire on top. */
 function flame(p: Pen, x: number, base: number, w: number, h: number): void {
   const mid = x + w / 2;
-  p.tri(x, base, x + w, base, mid, base - h, flat(RIDGE.red));
-  p.tri(x + 1.5, base, x + w - 1.5, base, mid, base - h * 0.68, flat(RIDGE.lavaHot));
-  p.tri(mid - 1.5, base, mid + 1.5, base, mid, base - h * 0.4, flat(RIDGE.lava));
+  p.tri(x, base, x + w, base, mid - 1, base - h, flat(RIDGE.red));
+  p.tri(x + 1, base, x + w - 1, base, mid + 1, base - h * 0.72, flat(RIDGE.lavaHot));
+  p.tri(mid - 1, base, mid + 2, base, mid, base - h * 0.42, flat(RIDGE.lava));
 }
 
 function firewallGate(): Sprite {
@@ -611,7 +607,7 @@ function firewallGate(): Sprite {
   [9, 13, 8, 14, 10, 12, 8].forEach((h, i) => {
     flame(p, 28 + i * 6, 31, 6, h);
   });
-  p.box(27, 30, 42, 61, RIDGE.dark);
+  roundBox(p, 27, 30, 42, 61, 2, RIDGE.dark);
   p.box(27, 30, 42, 2, RIDGE.shade);
   for (let x = 28; x < 68; x += 8) roundBox(p, x, 26, 5, 6, 2, RIDGE.shade);
   for (const [cx] of towers) {
@@ -643,7 +639,7 @@ function firewallGate(): Sprite {
     for (const d of [0, 1, 2, 3]) p.line(cx - 11 * dir, 29 + d, cx + 11 * dir, 36 + d, RIDGE.ink);
     p.line(cx - 11 * dir, 28, cx + 11 * dir, 35, RIDGE.base);
     roundBox(p, cx - 7, 57, 15, 3, 1, RIDGE.white);
-    p.box(cx - 5, 60, 11, 11, RIDGE.red);
+    roundBox(p, cx - 5, 60, 11, 11, 1, RIDGE.red);
     p.tri(cx - 5, 71, cx, 71, cx - 5, 77, flat(RIDGE.red));
     p.tri(cx, 71, cx + 5, 71, cx + 5, 77, flat(RIDGE.red));
     p.box(cx + 4, 60, 2, 11, RIDGE.redDeep);
@@ -655,7 +651,7 @@ function firewallGate(): Sprite {
   }
   fortiMark(p, 34, 35, 8, 6, 2, 4);
   p.ell(48, 75, 16, 12, flat(RIDGE.ink));
-  p.box(32, 75, 33, 16, RIDGE.ink);
+  roundBox(p, 32, 75, 33, 16, 3, RIDGE.ink);
   p.ell(48, 88, 11, 5, tone(RIDGE.lava, RIDGE.lavaHot, RIDGE.red));
   for (let x = 34; x < 62; x += 5) {
     const mid = (x + 2.5 - 48) / 16;
@@ -686,7 +682,7 @@ function sentinelAgent(): Sprite {
   p.box(8, 33, 32, 1, MARSH.wood);
   roundBox(p, 11, 5, 26, 21, 3, MARSH.base);
   p.box(12, 6, 24, 2, MARSH.light);
-  p.box(8, 26, 32, 4, MARSH.light);
+  roundBox(p, 8, 26, 32, 4, 1, MARSH.light);
   p.box(8, 29, 32, 1, MARSH.shade);
   p.outline(MARSH.ink);
   roundBox(p, 13, 8, 22, 15, 2, MARSH.ink);
@@ -723,13 +719,13 @@ function sentinelFrog(): Sprite {
   ] as const) {
     p.box(x, y, 2, 2, MARSH.purple);
   }
-  p.line(4, 41, 14, 41, MARSH.leaf);
+  p.line(6, 39, 14, 39, MARSH.leaf);
   return p.done();
 }
 
 function ranger(): Sprite {
   const p = new Pen(SIZE, SIZE);
-  p.box(6, 43, 36, 3, MARSH.woodLit);
+  roundBox(p, 6, 43, 36, 3, 1, MARSH.woodLit);
   p.box(6, 45, 36, 1, MARSH.wood);
   for (const d of [0, 1]) {
     p.line(23 + d, 27, 12 + d, 43, MARSH.shade);
@@ -742,7 +738,7 @@ function ranger(): Sprite {
   p.box(31, 14, 3, 9, MARSH.shade);
   p.outline(MARSH.ink);
   purpleEye(p, 23, 18, 5, 4);
-  p.box(22, 3, 2, 2, MARSH.mintLit);
+  p.box(22, 4, 2, 2, MARSH.mintLit);
   for (const r of [12, 16]) {
     p.ring(23, 18, r + 4, r, MARSH.mint, 0, -0.5, 0.5);
     p.ring(23, 18, r + 4, r, MARSH.mint, 0, Math.PI - 0.5, Math.PI + 0.5);
@@ -785,7 +781,7 @@ function storyline(): Sprite {
   p.box(9, 6, 30, 2, MARSH.light);
   p.box(39, 10, 3, 18, MARSH.shade);
   p.outline(MARSH.ink);
-  roundBox(p, 8, 8, 31, 21, 2, MARSH.ink);
+  roundBox(p, 8, 8, 31, 21, 3, MARSH.ink);
   const nodes = [
     [12, 12],
     [21, 18],
@@ -854,12 +850,12 @@ function purpleAi(): Sprite {
   p.ring(24, 21, 5, 3, MARSH.white, 0, 0.3, Math.PI - 0.3);
   for (const x of [14, 22, 30]) p.box(x, 31, 4, 2, MARSH.mint);
   for (const [x, y] of [
-    [5, 8],
-    [42, 5],
-    [43, 22],
+    [11, 13],
+    [36, 11],
+    [37, 27],
   ] as const) {
-    p.box(x - 2, y, 5, 1, MARSH.mintLit);
-    p.box(x, y - 2, 1, 5, MARSH.mintLit);
+    p.box(x - 1, y, 3, 1, MARSH.mintLit);
+    p.box(x, y - 1, 1, 3, MARSH.mintLit);
   }
   ripples(p, 43, [
     [2, 8],
@@ -871,7 +867,7 @@ function purpleAi(): Sprite {
 function purpleGator(): Sprite {
   const p = new Pen(SIZE, SIZE);
   const hide = tone(MARSH.moss, MARSH.reedDark, MARSH.mossDark);
-  p.tri(0, 27, 12, 27, 11, 35, hide);
+  p.tri(1, 27, 12, 27, 11, 35, hide);
   p.ell(20, 31, 13, 6, hide);
   roundBox(p, 28, 26, 19, 8, 3, MARSH.reedDark);
   p.box(30, 26, 15, 2, MARSH.moss);
