@@ -1,5 +1,5 @@
 // Sketch sheets for the enemies of level 1. A proposal by Cameron (aqua); enemies belong to Tony.
-// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6.
+// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9.
 import tokens from '../../../design/tokens.json';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
@@ -50,6 +50,59 @@ const FIRE = tone(RIDGE.lava, RIDGE.lavaHot, RIDGE.red);
 const ROCK = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
 const METAL = tone(WASTES.light, WASTES.base, WASTES.shade);
 const DARK = tone(WASTES.base, WASTES.shade, WASTES.dark);
+
+// Proxy Marsh: teal water, reeds and boardwalks (DESIGN.md, D-39), with SentinelOne-purple lights.
+const MARSH = {
+  ink: C.ink,
+  light: C['text-muted'],
+  base: C.line,
+  shade: C['surface-raised'],
+  dark: C.surface,
+  field: C.field['teal-dark'],
+  water: C.field['teal-light'],
+  mint: C.energy.base,
+  mintLit: C.energy.light,
+  reed: C.field['pine-light'],
+  reedDark: C.field['pine-dark'],
+  leaf: C.health.light,
+  moss: C.field['moss-light'],
+  mossDark: C.field['moss-dark'],
+  wood: C.field['rust-dark'],
+  woodLit: C.warning.deep,
+  beak: C.warning.light,
+  purple: C.status.base,
+  purpleDeep: C.status.deep,
+  purpleLit: C.status.light,
+  eel: C.shield.deep,
+  eelDark: C.field['indigo-light'],
+  eelDeep: C.field['indigo-dark'],
+  white: C['text-strong'],
+  bone: C.text,
+};
+const STEEL = tone(MARSH.light, MARSH.base, MARSH.shade);
+const VIOLET = tone(MARSH.purpleLit, MARSH.purple, MARSH.purpleDeep);
+
+function ripples(p: Pen, y: number, spots: readonly (readonly [number, number])[]): void {
+  for (const [x, w] of spots) {
+    p.box(x, y, w, 1, MARSH.water);
+    p.box(x + 1, y, 2, 1, MARSH.mint);
+  }
+}
+
+function reeds(p: Pen, xs: readonly number[], foot: number): void {
+  xs.forEach((x, i) => {
+    const top = foot - 9 - (i % 3) * 3;
+    p.line(x, foot, x + (i % 2 ? 1 : -1), top, MARSH.reed);
+    p.box(x + (i % 2 ? 1 : -1), top - 2, 1, 3, MARSH.wood);
+  });
+}
+
+function purpleEye(p: Pen, cx: number, cy: number, rx: number, ry: number): void {
+  p.ell(cx, cy, rx + 1.5, ry + 1.5, flat(MARSH.ink));
+  p.ell(cx, cy, rx, ry, VIOLET);
+  p.ell(cx, cy, rx * 0.35, ry * 0.6, flat(MARSH.ink));
+  p.set(cx - 1, cy - 1, MARSH.white);
+}
 
 function roundBox(p: Pen, x: number, y: number, w: number, h: number, r: number, c: string): void {
   for (let yy = 0; yy < h; yy++) {
@@ -626,6 +679,290 @@ function firewallGate(): Sprite {
   return p.done();
 }
 
+function sentinelAgent(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.box(22, 33, 4, 12, MARSH.wood);
+  p.box(8, 31, 32, 3, MARSH.woodLit);
+  p.box(8, 33, 32, 1, MARSH.wood);
+  roundBox(p, 11, 5, 26, 21, 3, MARSH.base);
+  p.box(12, 6, 24, 2, MARSH.light);
+  p.box(8, 26, 32, 4, MARSH.light);
+  p.box(8, 29, 32, 1, MARSH.shade);
+  p.outline(MARSH.ink);
+  roundBox(p, 13, 8, 22, 15, 2, MARSH.ink);
+  purpleEye(p, 24, 15, 6, 4);
+  for (const x of [15, 31]) p.box(x, 20, 3, 1, MARSH.mint);
+  for (let x = 11; x < 37; x += 3) p.set(x, 27, MARSH.shade);
+  ripples(p, 46, [
+    [6, 9],
+    [29, 11],
+  ]);
+  return p.done();
+}
+
+function sentinelFrog(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const skin = tone(MARSH.leaf, MARSH.reed, MARSH.reedDark);
+  p.ell(24, 42, 20, 3, flat(MARSH.reedDark));
+  p.ell(9, 37, 7, 4, skin);
+  p.ell(39, 37, 7, 4, skin);
+  p.ell(24, 31, 14, 10, skin);
+  p.ell(24, 22, 11, 8, skin);
+  p.ell(16, 14, 5, 5, skin);
+  p.ell(32, 14, 5, 5, skin);
+  p.outline(MARSH.ink);
+  purpleEye(p, 16, 14, 2.5, 2.5);
+  purpleEye(p, 32, 14, 2.5, 2.5);
+  p.ring(24, 21, 8, 5, MARSH.reedDark, 0, 0.3, Math.PI - 0.3);
+  p.ell(24, 33, 7, 5, tone(MARSH.white, MARSH.bone, MARSH.leaf));
+  for (const [x, y] of [
+    [12, 27],
+    [36, 28],
+    [14, 33],
+    [34, 34],
+  ] as const) {
+    p.box(x, y, 2, 2, MARSH.purple);
+  }
+  p.line(4, 41, 14, 41, MARSH.leaf);
+  return p.done();
+}
+
+function ranger(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.box(6, 43, 36, 3, MARSH.woodLit);
+  p.box(6, 45, 36, 1, MARSH.wood);
+  for (const d of [0, 1]) {
+    p.line(23 + d, 27, 12 + d, 43, MARSH.shade);
+    p.line(24 + d, 27, 35 + d, 43, MARSH.shade);
+    p.line(23 + d, 27, 23 + d, 43, MARSH.base);
+  }
+  p.box(22, 4, 2, 7, MARSH.shade);
+  roundBox(p, 13, 10, 22, 17, 5, MARSH.base);
+  p.box(17, 11, 14, 2, MARSH.light);
+  p.box(31, 14, 3, 9, MARSH.shade);
+  p.outline(MARSH.ink);
+  purpleEye(p, 23, 18, 5, 4);
+  p.box(22, 3, 2, 2, MARSH.mintLit);
+  for (const r of [12, 16]) {
+    p.ring(23, 18, r + 4, r, MARSH.mint, 0, -0.5, 0.5);
+    p.ring(23, 18, r + 4, r, MARSH.mint, 0, Math.PI - 0.5, Math.PI + 0.5);
+  }
+  return p.done();
+}
+
+function rangerHeron(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const feather = tone(MARSH.white, MARSH.bone, MARSH.light);
+  p.line(21, 33, 20, 45, MARSH.beak);
+  p.line(26, 33, 28, 45, MARSH.beak);
+  p.tri(6, 24, 15, 26, 13, 33, tone(MARSH.light, MARSH.base, MARSH.shade));
+  p.ell(22, 28, 10, 7, feather);
+  for (const d of [0, 1, 2]) {
+    p.line(28 + d, 24, 32 + d, 17, MARSH.bone);
+    p.line(32 + d, 17, 29 + d, 10, MARSH.bone);
+  }
+  p.ell(31, 8, 4, 3.5, feather);
+  p.tri(34, 6, 34, 10, 45, 9, flat(MARSH.beak));
+  p.outline(MARSH.ink);
+  p.ell(19, 29, 7, 4, tone(MARSH.light, MARSH.base, MARSH.shade));
+  p.line(29, 5, 22, 3, MARSH.purple);
+  p.line(29, 6, 23, 6, MARSH.purpleDeep);
+  p.box(31, 7, 2, 2, MARSH.purple);
+  p.set(31, 7, MARSH.white);
+  reeds(p, [5, 9, 40, 43], 46);
+  ripples(p, 46, [
+    [14, 8],
+    [30, 6],
+  ]);
+  return p.done();
+}
+
+function storyline(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.box(22, 31, 4, 10, MARSH.shade);
+  roundBox(p, 13, 40, 22, 4, 2, MARSH.light);
+  roundBox(p, 5, 5, 38, 27, 4, MARSH.base);
+  p.box(9, 6, 30, 2, MARSH.light);
+  p.box(39, 10, 3, 18, MARSH.shade);
+  p.outline(MARSH.ink);
+  roundBox(p, 8, 8, 31, 21, 2, MARSH.ink);
+  const nodes = [
+    [12, 12],
+    [21, 18],
+    [31, 11],
+    [15, 24],
+    [32, 23],
+  ] as const;
+  for (const [a, b] of [
+    [0, 1],
+    [1, 2],
+    [1, 3],
+    [1, 4],
+  ] as const) {
+    const from = nodes[a];
+    const to = nodes[b];
+    p.line(from[0] + 1, from[1] + 1, to[0] + 1, to[1] + 1, MARSH.mint);
+  }
+  for (const [x, y] of nodes) p.box(x, y, 3, 3, MARSH.purple);
+  p.box(21, 18, 3, 3, MARSH.purpleLit);
+  reeds(p, [4, 43], 46);
+  return p.done();
+}
+
+function storylineEel(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const skin = tone(MARSH.eel, MARSH.eelDark, MARSH.eelDeep);
+  const at = (i: number): readonly [number, number, number] => [4 + i * 1.6, 25 + 9 * Math.sin(i * 0.42), 2 + i * 0.13];
+  for (let i = 0; i < 24; i++) {
+    const [x, y, r] = at(i);
+    p.ell(x, y, r, r, skin);
+  }
+  p.ell(42, 17, 5, 4, skin);
+  p.tri(0, 22, 0, 30, 5, 25, skin);
+  p.outline(MARSH.ink);
+  for (let i = 2; i < 23; i += 4) {
+    const [x, y] = at(i);
+    p.box(x, y, 2, 2, MARSH.purpleLit);
+    if (i > 2) {
+      const [px, py] = at(i - 4);
+      p.line(px + 2, py + 1, x - 1, y, MARSH.purple);
+    }
+  }
+  p.box(43, 15, 2, 2, MARSH.purple);
+  p.set(43, 15, MARSH.white);
+  p.line(43, 19, 46, 19, MARSH.ink);
+  ripples(p, 42, [
+    [4, 10],
+    [22, 8],
+    [36, 9],
+  ]);
+  return p.done();
+}
+
+function purpleAi(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  roundBox(p, 7, 36, 34, 5, 2, MARSH.light);
+  roundBox(p, 10, 27, 28, 11, 4, MARSH.base);
+  p.box(34, 29, 3, 7, MARSH.shade);
+  p.ell(24, 18, 13, 13, VIOLET);
+  p.outline(MARSH.ink);
+  p.ring(24, 18, 9, 9, MARSH.purpleLit, 0, Math.PI, Math.PI * 1.5);
+  for (const x of [18, 27]) {
+    p.box(x, 15, 3, 5, MARSH.white);
+    p.box(x + 1, 17, 2, 3, MARSH.ink);
+  }
+  p.ring(24, 21, 5, 3, MARSH.white, 0, 0.3, Math.PI - 0.3);
+  for (const x of [14, 22, 30]) p.box(x, 31, 4, 2, MARSH.mint);
+  for (const [x, y] of [
+    [5, 8],
+    [42, 5],
+    [43, 22],
+  ] as const) {
+    p.box(x - 2, y, 5, 1, MARSH.mintLit);
+    p.box(x, y - 2, 1, 5, MARSH.mintLit);
+  }
+  ripples(p, 43, [
+    [2, 8],
+    [36, 10],
+  ]);
+  return p.done();
+}
+
+function purpleGator(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const hide = tone(MARSH.moss, MARSH.reedDark, MARSH.mossDark);
+  p.tri(0, 27, 12, 27, 11, 35, hide);
+  p.ell(20, 31, 13, 6, hide);
+  roundBox(p, 28, 26, 19, 8, 3, MARSH.reedDark);
+  p.box(30, 26, 15, 2, MARSH.moss);
+  p.ell(31, 24, 3.5, 3.5, hide);
+  for (const x of [12, 25]) roundBox(p, x, 34, 5, 6, 2, MARSH.mossDark);
+  for (let x = 4; x < 28; x += 5) p.tri(x, 26, x + 5, 26, x + 2.5, 21, VIOLET);
+  p.outline(MARSH.ink);
+  p.box(30, 23, 3, 2, MARSH.purple);
+  p.set(31, 23, MARSH.white);
+  p.line(32, 31, 46, 31, MARSH.ink);
+  for (let x = 34; x < 46; x += 3) p.tri(x, 32, x + 2, 32, x + 1, 35, flat(MARSH.white));
+  p.set(45, 27, MARSH.ink);
+  ripples(p, 40, [
+    [0, 12],
+    [18, 6],
+    [30, 14],
+  ]);
+  return p.done();
+}
+
+function sentinelLabs(): Sprite {
+  const p = new Pen(BOSS, BOSS);
+  for (const [top, knee, foot] of [
+    [22, 6, 12],
+    [36, 28, 32],
+    [60, 68, 64],
+    [74, 90, 84],
+  ] as const) {
+    for (const d of [0, 1, 2]) {
+      p.line(top + d, 60, knee + d, 76, d === 2 ? MARSH.wood : MARSH.woodLit);
+      p.line(knee + d, 76, foot + d, 91, d === 2 ? MARSH.wood : MARSH.woodLit);
+    }
+  }
+  p.line(30, 70, 66, 70, MARSH.wood);
+  roundBox(p, 8, 56, 80, 7, 3, MARSH.woodLit);
+  p.box(10, 61, 76, 2, MARSH.wood);
+  for (const x of [3, 87]) {
+    p.line(x + 3, 30, x + 3, 38, MARSH.shade);
+    p.ell(x + 3, 46, 6, 9, tone(MARSH.mintLit, MARSH.mint, MARSH.water));
+  }
+  p.box(46, 3, 3, 12, MARSH.shade);
+  p.box(28, 8, 2, 10, MARSH.shade);
+  p.ell(28, 8, 5, 3, STEEL);
+  roundBox(p, 36, 10, 24, 10, 4, MARSH.shade);
+  roundBox(p, 14, 16, 68, 41, 16, MARSH.base);
+  for (let y = 18; y < 56; y++) {
+    for (let x = 14; x < 82; x++) {
+      const t = (x - 48) / 34;
+      const lit = t < -0.72 ? MARSH.light : t > 0.6 ? MARSH.shade : null;
+      const dx = Math.max(16 - (x - 14) - 0.5, x - 14 + 0.5 - 52, 0);
+      const dy = Math.max(16 - (y - 16) - 0.5, y - 16 + 0.5 - 25, 0);
+      if (lit && dx * dx + dy * dy <= 240) p.set(x, y, lit);
+    }
+  }
+  p.outline(MARSH.ink);
+  p.ring(48, 36, 32, 19, MARSH.shade, 0, Math.PI * 1.1, Math.PI * 1.9);
+  p.ell(48, 36, 22, 14, flat(MARSH.ink));
+  p.ell(48, 37, 19, 11, flat(MARSH.white));
+  p.ell(48, 37, 11, 11, VIOLET);
+  p.ring(48, 37, 8, 8, MARSH.purpleLit, 0, Math.PI, Math.PI * 1.6);
+  p.ell(48, 37, 4, 7, flat(MARSH.ink));
+  p.box(44, 32, 3, 3, MARSH.white);
+  for (const d of [0, 1, 2, 3, 4]) {
+    p.line(24, 20 + d, 48, 27 + d, MARSH.ink);
+    p.line(72, 20 + d, 48, 27 + d, MARSH.ink);
+  }
+  p.line(24, 19, 47, 26, MARSH.light);
+  p.line(72, 19, 49, 26, MARSH.base);
+  for (let x = 30; x < 66; x += 6) roundBox(p, x, 51, 4, 4, 1, MARSH.purpleLit);
+  p.box(46, 1, 3, 3, MARSH.mintLit);
+  p.box(40, 13, 16, 3, MARSH.purple);
+  for (const x of [6, 90]) {
+    p.ring(x, 46, 6, 9, MARSH.mintLit, 0, Math.PI * 0.9, Math.PI * 1.5);
+    p.box(x - 1, 46, 3, 5, MARSH.purpleDeep);
+    p.box(x - 2, 47, 5, 1, MARSH.purpleDeep);
+    p.set(x, 45, MARSH.purpleLit);
+  }
+  reeds(p, [3, 8, 46, 50, 88, 93], 93);
+  for (const [x, rx] of [
+    [12, 10],
+    [32, 7],
+    [64, 7],
+    [84, 10],
+    [48, 9],
+  ] as const) {
+    p.ring(x, 92, rx, 2, MARSH.water);
+    p.box(x - 2, 90, 4, 1, MARSH.mint);
+  }
+  return p.done();
+}
+
 interface Entry {
   sprite: Sprite;
   scale?: number;
@@ -647,6 +984,7 @@ interface Page {
 
 const WASTES_SUB = 'NULL ROUTE WASTES - JUNIPER - SKETCH';
 const RIDGE_SUB = 'FIREWALL RIDGE - FORTINET - SKETCH';
+const MARSH_SUB = 'PROXY MARSH - SENTINELONE - SKETCH';
 
 const PAGES: readonly Page[] = [
   {
@@ -874,6 +1212,123 @@ const PAGES: readonly Page[] = [
         resist: 'FLOOD, EXPLOIT',
         moves: ['SEAL THE GATE: SHIELD 10', 'DEEP INSPECTION: DETECT 7', 'GEO-BLOCK: DETECT 9', 'FIRESTORM: DETECT 12'],
         note: 'THE GATE OF THE FIREWALL IS ALIVE. ITS TOWERS ARE EYES, ITS DOOR IS A MOUTH, AND IT WEARS THE FORTINET MARK. A FIREWALL STOPS ATTACKS, NOT PEOPLE.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 3  BATTLES 1 AND 2',
+    subtitle: MARSH_SUB,
+    field: MARSH.field,
+    cast: [
+      {
+        sprite: sentinelAgent(),
+        name: 'SENTINEL AGENT',
+        kind: 'BATTLE 1',
+        hp: 40,
+        weak: 'CREDENTIAL',
+        resist: 'EXPLOIT',
+        moves: ['KILL PROCESS: DETECT 5', 'QUARANTINE: SHIELD 7', 'BEHAVIOR AI: DETECT 8'],
+        note: 'IT WATCHES WHAT CODE DOES. A VALID LOGIN LOOKS NORMAL.',
+      },
+      {
+        sprite: sentinelFrog(),
+        name: 'SENTINEL FROG',
+        kind: 'BATTLE 1 CREATURE',
+        hp: 38,
+        weak: 'FLOOD',
+        resist: 'STEALTH',
+        moves: ['TONGUE LASH: DETECT 5', 'MUD COAT: SHIELD 7', 'CROAK ALARM: DETECT 8'],
+        note: 'IT SITS STILL AND SEES EVERY RIPPLE.',
+      },
+      {
+        sprite: ranger(),
+        name: 'RANGER',
+        kind: 'BATTLE 2',
+        hp: 42,
+        weak: 'STEALTH',
+        resist: 'CREDENTIAL',
+        moves: ['SWEEP: DETECT 6', 'ISOLATE: SHIELD 8', 'FINGERPRINT: DETECT 9'],
+        note: 'IT MAPS EVERY DEVICE IT CAN SEE. HIDE AND IT FINDS NOTHING.',
+      },
+      {
+        sprite: rangerHeron(),
+        name: 'RANGER HERON',
+        kind: 'BATTLE 2 CREATURE',
+        hp: 40,
+        weak: 'INJECTION',
+        resist: 'FLOOD',
+        moves: ['SPEAR: DETECT 6', 'WADE OFF: SHIELD 8', 'DIVE: DETECT 9'],
+        note: 'IT STALKS THE SHALLOWS ON LONG LEGS.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 3  BATTLES 3 AND 4',
+    subtitle: MARSH_SUB,
+    field: MARSH.field,
+    cast: [
+      {
+        sprite: storyline(),
+        name: 'STORYLINE',
+        kind: 'BATTLE 3',
+        hp: 44,
+        weak: 'FLOOD',
+        resist: 'STEALTH',
+        moves: ['LINK EVENTS: DETECT 6', 'ROLLBACK: SHIELD 9', 'FULL STORY: DETECT 10'],
+        note: 'IT LINKS EVENTS INTO ONE STORY. A FLOOD TANGLES IT.',
+      },
+      {
+        sprite: storylineEel(),
+        name: 'STORYLINE EEL',
+        kind: 'BATTLE 3 CREATURE',
+        hp: 42,
+        weak: 'EXPLOIT',
+        resist: 'INJECTION',
+        moves: ['COIL: SHIELD 9', 'SHOCK: DETECT 6', 'CHAIN BOLT: DETECT 10'],
+        note: 'LIGHTS RUN DOWN ITS BODY, LINKED IN A LINE.',
+      },
+      {
+        sprite: purpleAi(),
+        name: 'PURPLE AI',
+        kind: 'BATTLE 4',
+        hp: 46,
+        weak: 'INJECTION',
+        resist: 'PHISH',
+        moves: ['ASK: DETECT 7', 'AUTO TRIAGE: SHIELD 10', 'HUNT: DETECT 11'],
+        note: 'AN AI ANALYST. FEED IT THE WRONG WORDS AND IT OBEYS.',
+      },
+      {
+        sprite: purpleGator(),
+        name: 'PURPLE GATOR',
+        kind: 'BATTLE 4 CREATURE',
+        hp: 44,
+        weak: 'PHISH',
+        resist: 'EXPLOIT',
+        moves: ['SNAP: DETECT 7', 'SINK: SHIELD 10', 'DEATH ROLL: DETECT 11'],
+        note: 'IT WAITS UNDER THE BOARDWALK FOR BAIT.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 3  MINI BOSS',
+    subtitle: MARSH_SUB,
+    field: MARSH.field,
+    cast: [
+      {
+        sprite: sentinelLabs(),
+        scale: 2,
+        name: 'SENTINELLABS',
+        kind: 'SENTINELONE MINI BOSS',
+        hp: 110,
+        weak: 'STEALTH',
+        resist: 'EXPLOIT, INJECTION',
+        moves: [
+          'ROLLBACK: SHIELD 12',
+          'REVERSE ENGINEER: DETECT 8',
+          'HUNT QUERY: DETECT 11',
+          'PUBLISH THE REPORT: DETECT 14',
+        ],
+        note: 'A LAB ON STILTS THAT WALKS THE MARSH. ONE PURPLE EYE, SAMPLES IN ITS TANKS. IT STUDIES WHAT IT CAN SEE, SO STAY UNSEEN.',
       },
     ],
   },

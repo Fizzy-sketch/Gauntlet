@@ -144,3 +144,31 @@ Every enemy has three moves, a shield and two detects, with hits from 4 to 8.
 
 The numbers are starting values, to tune against the clear rates that COMBAT.md sets for level 2 (90% falling to 72% for the mini boss).
 
+## Level 3: Proxy Marsh, SentinelOne (proposal)
+
+Every machine has the real name of a SentinelOne product, and the creature of the same battle shares its name, as in levels 1 and 2. The colors are the marsh: teal water, reeds and boardwalks, with lights in SentinelOne purple (the purple of the game palette, `#a884f3`). No SentinelOne logo is drawn. HP is a step above level 2.
+
+| Battle | Pool | HP | Weak to | Resists |
+|---|---|---|---|---|
+| 1 | Sentinel Agent, the endpoint agent | 40 | Credential: a valid login looks normal | Exploit |
+| 1 | Sentinel Frog (creature) | 38 | Flood | Stealth |
+| 2 | Ranger, the network discovery scanner | 42 | Stealth: it maps only what it can see | Credential |
+| 2 | Ranger Heron (creature) | 40 | Injection | Flood |
+| 3 | Storyline, which links events into one story | 44 | Flood: a flood of events tangles it | Stealth |
+| 3 | Storyline Eel (creature) | 42 | Exploit | Injection |
+| 4 | Purple AI, the AI analyst | 46 | Injection: it obeys the wrong words | Phish |
+| 4 | Purple Gator (creature) | 44 | Phish | Exploit |
+
+Every enemy has three moves, a shield and two detects, with hits from 5 to 11.
+
+**SentinelLabs**, the mini boss, named after SentinelLabs, the threat research team of SentinelOne. It is a lab on stilts that walks the marsh: one huge purple eye, sample tanks on its sides, and legs of boardwalk timber.
+
+| | |
+|---|---|
+| HP | 110 |
+| Weak to | Stealth. It studies what it can see |
+| Resists | Exploit and Injection |
+| Moves | Rollback: shield 12. Reverse engineer: detect 8. Hunt query: detect 11. Publish the report: detect 14 |
+| Sprite | 96 pixels, drawn at scale 2 |
+
+The numbers are starting values to tune. SentinelOne protects endpoints, not gateways, so D-46 ("level 3 is the gateways") still needs Tony's answer.
