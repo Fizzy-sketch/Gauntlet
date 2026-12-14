@@ -172,3 +172,32 @@ Every enemy has three moves, a shield and two detects, with hits from 5 to 11.
 | Sprite | 96 pixels, drawn at scale 2 |
 
 The numbers are starting values to tune. SentinelOne protects endpoints, not gateways, so D-46 ("level 3 is the gateways") still needs Tony's answer.
+
+## Level 4: Subnet Sprawl, five teams (proposal)
+
+Each team fields its own mechs in its own colors: our own mecha designs, no vendor logos. The battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike. Every mech is named after a product of its team's company. The pool of a battle is the two mechs of that team. HP is a step above level 3.
+
+| Battle | Team | Pool | HP | Weak to | Resists |
+|---|---|---|---|---|---|
+| 1 | Unit 42 (Palo Alto Networks) | Cortex XDR | 48 | Credential | Exploit |
+| 1 | Unit 42 | Prisma Cloud | 46 | Stealth | Injection |
+| 2 | X-Force (IBM) | QRadar | 52 | Flood | Stealth |
+| 2 | X-Force | Guardium | 54 | Phish | Injection |
+| 3 | Google threat hunters | SecOps | 56 | Injection | Flood |
+| 3 | Google | VirusTotal | 54 | Stealth | Exploit |
+| 4 | Mandiant | Managed Defense | 58 | Flood | Credential |
+| 4 | Mandiant | Advantage | 56 | Credential | Phish |
+
+Colors: Unit 42 is charcoal with orange, X-Force is blue with white, Google is white with blue, red, yellow and green trim, and Mandiant is red with white, each the nearest color of the game palette.
+
+**OverWatch**, the mini boss, named after CrowdStrike Falcon Adversary OverWatch, the threat hunting team of CrowdStrike. It is a black falcon mech with blade wings edged in red, a gold beak, and talons on its hands and feet.
+
+| | |
+|---|---|
+| HP | 130 |
+| Weak to | Credential. It hunts hands on the keyboard, so a valid login blends in |
+| Resists | Stealth and Exploit |
+| Moves | Wings up: shield 14. Hunt from above: detect 10. Talon strike: detect 13. Stoop: detect 16 |
+| Sprite | 96 pixels, drawn at scale 2 |
+
+The mechs are 72 pixels, drawn at scale 2. This answers questions 2 and 3 of the list for Tony with a proposal: the order above, and mechs, not towers.

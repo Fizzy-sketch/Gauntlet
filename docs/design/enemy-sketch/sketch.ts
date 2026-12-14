@@ -1,9 +1,9 @@
 // Sketch sheets for the enemies of level 1. A proposal by Cameron (aqua); enemies belong to Tony.
-// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9.
+// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9, level 4 pages 10 to 12.
 import tokens from '../../../design/tokens.json';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
-import { drawSprite, flat, Pen, type Sprite, tone } from '../../../src/cards/sprites';
+import { drawSprite, flat, Pen, type Sprite, type Tone, tone } from '../../../src/cards/sprites';
 
 const W = 640;
 const H = 360;
@@ -990,6 +990,256 @@ function sentinelLabs(): Sprite {
   return p.done();
 }
 
+// Subnet Sprawl: the megacorp city, where each security team fields its own mechs in its own colors.
+const MECH = 72;
+const CITY = {
+  field: C.field['plum-dark'],
+  ink: C.ink,
+  frame: P.dusk,
+  joint: P.graphite,
+  glass: P.aqua,
+  white: C['text-strong'],
+};
+
+interface Livery {
+  armor: Tone;
+  trims: readonly [string, string, string, string];
+  visor: string;
+}
+
+type Head = 'crest' | 'twin' | 'mono' | 'dome' | 'horn';
+type Hand = 'rifle' | 'shield' | 'cannon' | 'blade' | 'fist';
+type Pack = 'thrusters' | 'radar' | 'cannons' | 'fins';
+
+interface MechSpec {
+  livery: Livery;
+  head: Head;
+  right: Hand;
+  left: Hand;
+  pack: Pack;
+  heavy: boolean;
+  decal?: readonly string[];
+}
+
+const LIVERY = {
+  unit42: {
+    armor: tone(C['text-muted'], C.line, C['surface-raised']),
+    trims: [C.warning.base, C.warning.base, C.warning.base, C.warning.base],
+    visor: C.warning.light,
+  },
+  xforce: {
+    armor: tone(P.denim, P.cobalt, P.sapphire),
+    trims: [P.mist, P.mist, P.mist, P.mist],
+    visor: P.cyan,
+  },
+  google: {
+    armor: tone(P.mist, P.silver, P.grey),
+    trims: [C.shield.base, C.damage.base, C.currency.base, C.health.base],
+    visor: C.shield.base,
+  },
+  mandiant: {
+    armor: tone(C.damage.light, C.damage.base, C.damage.deep),
+    trims: [P.mist, P.mist, P.mist, P.mist],
+    visor: P.mist,
+  },
+} as const satisfies Record<string, Livery>;
+
+function mech(spec: MechSpec): Sprite {
+  const p = new Pen(MECH, MECH);
+  const { armor, trims, visor } = spec.livery;
+  const w = spec.heavy ? 2 : 0;
+  const shoulderX = (side: number) => 36 + side * (16 + w);
+  p.ell(36, 69, 25, 2.5, flat(CITY.frame));
+  if (spec.pack === 'thrusters') {
+    for (const x of [22, 42]) roundBox(p, x, 10, 8, 16, 3, CITY.frame);
+  } else if (spec.pack === 'radar') {
+    p.box(35, 4, 2, 8, CITY.joint);
+    p.ell(36, 4, 14, 4, armor);
+  } else if (spec.pack === 'cannons') {
+    for (const x of [21, 47]) {
+      p.box(x, 1, 4, 24, CITY.frame);
+      p.box(x, 1, 4, 2, CITY.joint);
+    }
+  } else {
+    for (const side of [-1, 1]) p.tri(36 + side * 6, 22, 36 + side * 30, 3, 36 + side * 12, 26, armor);
+  }
+  for (const side of [-1, 1]) {
+    const x = 36 + side * 7;
+    roundBox(p, x - 3, 38, 7, 12, 2, CITY.joint);
+    roundBox(p, x - 5 - w / 2, 49, 10 + w, 15, 3, armor[1]);
+    p.box(x - 4 - w / 2, 50, 2, 13, armor[0]);
+    p.box(x + 3 + w / 2, 50, 1, 13, armor[2]);
+    p.ell(x, 50, 4, 3, armor);
+    roundBox(p, x - 6 - w / 2, 63, 12 + w, 6, 2, armor[1]);
+    p.box(x - 6 - w / 2, 67, 12 + w, 2, armor[2]);
+  }
+  roundBox(p, 27, 34, 18, 6, 2, armor[1]);
+  for (const x of [27, 37]) roundBox(p, x, 37, 8, 8, 2, armor[1]);
+  p.box(34, 36, 4, 7, CITY.joint);
+  p.box(30, 32, 12, 4, CITY.joint);
+  roundBox(p, 25 - w, 17, 22 + w * 2, 17, 5, armor[1]);
+  p.box(26 - w, 19, 3, 12, armor[0]);
+  p.box(44 + w, 19, 2, 12, armor[2]);
+  p.ell(31, 23, 5, 4, armor);
+  p.ell(41, 23, 5, 4, armor);
+  p.box(34, 14, 4, 5, CITY.joint);
+  p.ell(36, 11, 5, 5, armor);
+  for (const side of [-1, 1]) {
+    const x = shoulderX(side);
+    p.box(x - 3, 24, 6, 8, CITY.joint);
+    roundBox(p, x - 4, 31, 8, 11, 2, armor[1]);
+    p.box(x - 4, 32, 2, 9, armor[0]);
+    roundBox(p, x - 3, 41, 6, 5, 2, CITY.joint);
+    p.ell(x, 20, 8 + w, 7, armor);
+  }
+  for (const [side, hand] of [
+    [-1, spec.right],
+    [1, spec.left],
+  ] as const) {
+    const x = shoulderX(side);
+    if (hand === 'rifle') {
+      roundBox(p, x - 4 + side * 4 - 6, 40, 16, 5, 1, CITY.frame);
+      p.box(side < 0 ? x - 18 : x + 10, 41, 8, 2, CITY.joint);
+      p.box(x - 2, 44, 4, 4, CITY.frame);
+    } else if (hand === 'shield') {
+      roundBox(p, x - 7, 26, 14, 26, 5, armor[1]);
+      p.box(x - 6, 28, 3, 21, armor[0]);
+      p.box(x + 4, 28, 2, 21, armor[2]);
+    } else if (hand === 'cannon') {
+      roundBox(p, x - 5, 36, 10, 14, 2, CITY.frame);
+      p.box(x - 3, 49, 6, 6, CITY.joint);
+    } else if (hand === 'blade') {
+      p.tri(x - 3, 45, x + 3, 45, x, 67, tone(CITY.white, P.silver, P.grey));
+      p.box(x - 4, 44, 8, 2, CITY.joint);
+    }
+  }
+  p.outline(CITY.ink);
+  for (const side of [-1, 1]) {
+    const x = shoulderX(side);
+    const trim = side < 0 ? trims[0] : trims[1];
+    p.box(x - 6 - w, 24, 12 + w * 2, 2, trim);
+    p.box(36 + side * 7 - 3, 55, 6, 2, side < 0 ? trims[2] : trims[3]);
+    p.line(36 + side * 7 - 4, 63, 36 + side * 7 + 4, 63, armor[0]);
+  }
+  for (const [side, hand] of [
+    [-1, spec.right],
+    [1, spec.left],
+  ] as const) {
+    const x = shoulderX(side);
+    if (hand === 'shield') {
+      p.ring(x, 39, 4, 6, side < 0 ? trims[0] : trims[1]);
+      p.box(x - 1, 37, 2, 4, visor);
+    } else if (hand === 'cannon') {
+      p.box(x - 2, 52, 4, 2, visor);
+    } else if (hand === 'rifle') {
+      p.box(side < 0 ? x - 10 : x + 2, 41, 6, 1, trims[side < 0 ? 0 : 1]);
+    }
+  }
+  if (spec.pack === 'thrusters') {
+    for (const x of [24, 44]) p.box(x, 8, 4, 2, visor);
+  } else if (spec.pack === 'radar') {
+    p.ring(36, 4, 9, 2, trims[0]);
+  } else if (spec.pack === 'cannons') {
+    for (const x of [22, 48]) p.box(x, 0, 2, 2, visor);
+  }
+  roundBox(p, 32, 20, 8, 7, 2, CITY.frame);
+  roundBox(p, 33, 21, 6, 5, 2, visor);
+  p.box(34, 22, 2, 1, CITY.white);
+  for (const x of [28, 41]) p.box(x, 29, 3, 1, armor[2]);
+  if (spec.head === 'crest') {
+    p.tri(35, 7, 37, 7, 36, 0, flat(trims[0]));
+    p.box(32, 10, 8, 2, visor);
+  } else if (spec.head === 'twin') {
+    p.line(34, 7, 30, 1, trims[0]);
+    p.line(38, 7, 42, 1, trims[1]);
+    p.box(32, 11, 3, 2, visor);
+    p.box(37, 11, 3, 2, visor);
+  } else if (spec.head === 'mono') {
+    p.box(31, 10, 10, 3, CITY.frame);
+    p.box(36, 10, 2, 3, visor);
+    p.set(37, 10, CITY.white);
+  } else if (spec.head === 'dome') {
+    p.ring(36, 11, 5, 5, armor[0], 0, Math.PI, Math.PI * 1.6);
+    p.box(32, 11, 8, 1, visor);
+    p.box(35, 11, 2, 4, visor);
+  } else {
+    for (const side of [-1, 1]) p.tri(36 + side * 3, 8, 36 + side * 6, 8, 36 + side * 8, 1, flat(trims[0]));
+    p.box(32, 10, 8, 2, visor);
+  }
+  spec.decal?.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) if (row[x] !== '.') p.set(shoulderX(1) - 3 + x, 17 + y, trims[1]);
+  });
+  return p.done();
+}
+
+function overwatch(): Sprite {
+  const p = new Pen(BOSS, BOSS);
+  const armor = tone(P.graphite, P.dusk, P.night);
+  const red = C.damage.base;
+  const feathers: (readonly [number, number, number, number])[] = [];
+  p.ell(48, 93, 36, 3, flat(P.deep));
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const t = 0.55 + i * 0.3;
+      const len = 46 - i * 5;
+      const ax = 48 + side * 14;
+      const ay = 30 + i * 3;
+      const tx = ax + side * Math.sin(t) * len;
+      const ty = ay - Math.cos(t) * len;
+      p.tri(ax, ay - 5, ax, ay + 9, tx, ty, armor);
+      p.tri(ax, ay + 9, tx, ty, tx - side * 3, ty + 6, armor);
+      feathers.push([ax, ay - 5, tx, ty]);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const x = 48 + side * 10;
+    roundBox(p, x - 4, 54, 9, 15, 3, CITY.joint);
+    roundBox(p, x - 6, 66, 12, 17, 4, armor[1]);
+    p.box(x - 5, 67, 2, 15, armor[0]);
+    p.ell(x, 67, 5, 4, armor);
+    for (const d of [-5, 0, 5]) p.tri(x + d - 2, 82, x + d + 2, 82, x + d * 1.3, 92, flat(P.graphite));
+  }
+  roundBox(p, 35, 49, 26, 8, 3, armor[1]);
+  roundBox(p, 31, 24, 34, 27, 8, armor[1]);
+  p.box(33, 28, 3, 18, armor[0]);
+  p.ell(40, 34, 7, 6, armor);
+  p.ell(56, 34, 7, 6, armor);
+  for (const side of [-1, 1]) {
+    const x = 48 + side * 23;
+    p.box(x - 4, 34, 8, 10, CITY.joint);
+    roundBox(p, x - 6, 43, 12, 15, 4, armor[1]);
+    p.box(x - 5, 44, 2, 13, armor[0]);
+    for (const d of [-4, 0, 4]) p.tri(x + d - 2, 57, x + d + 2, 57, x + d * 1.4, 66, flat(P.graphite));
+    p.ell(x, 30, 11, 9, armor);
+  }
+  p.box(45, 18, 6, 8, CITY.joint);
+  for (const side of [-1, 1]) p.tri(48 + side * 3, 10, 48 + side * 14, 2, 48 + side * 6, 16, armor);
+  p.ell(48, 14, 9, 8, armor);
+  p.outline(CITY.ink);
+  for (const [ax, ay, tx, ty] of feathers) {
+    p.line(ax + (tx - ax) * 0.35, ay + (ty - ay) * 0.35, tx, ty, red);
+    p.line(ax + (tx - ax) * 0.35, ay + (ty - ay) * 0.35 + 1, tx, ty + 1, armor[0]);
+  }
+  for (const side of [-1, 1]) {
+    const x = 48 + side * 23;
+    p.box(x - 9, 34, 18, 2, red);
+    p.box(x - 4, 50, 8, 2, red);
+    p.box(48 + side * 10 - 4, 74, 8, 2, red);
+  }
+  p.tri(44, 16, 52, 16, 48, 25, tone(C.currency.light, C.currency.base, C.currency.deep));
+  for (const d of [0, 1]) {
+    p.line(40, 11 + d, 45, 13 + d, red);
+    p.line(56, 11 + d, 51, 13 + d, red);
+  }
+  p.set(42, 12, CITY.white);
+  p.set(54, 12, CITY.white);
+  roundBox(p, 42, 30, 12, 10, 3, CITY.frame);
+  roundBox(p, 44, 32, 8, 6, 2, red);
+  p.box(45, 33, 3, 1, CITY.white);
+  for (let y = 42; y < 49; y += 3) p.box(42, y, 12, 1, armor[2]);
+  return p.done();
+}
+
 interface Entry {
   sprite: Sprite;
   scale?: number;
@@ -1012,6 +1262,7 @@ interface Page {
 const WASTES_SUB = 'NULL ROUTE WASTES - JUNIPER - SKETCH';
 const RIDGE_SUB = 'FIREWALL RIDGE - FORTINET - SKETCH';
 const MARSH_SUB = 'PROXY MARSH - SENTINELONE - SKETCH';
+const CITY_SUB = 'SUBNET SPRAWL - FIVE TEAMS - SKETCH';
 
 const PAGES: readonly Page[] = [
   {
@@ -1359,6 +1610,186 @@ const PAGES: readonly Page[] = [
       },
     ],
   },
+  {
+    title: 'LEVEL 4  BATTLES 1 AND 2',
+    subtitle: CITY_SUB,
+    field: CITY.field,
+    cast: [
+      {
+        sprite: mech({
+          livery: LIVERY.unit42,
+          head: 'crest',
+          right: 'rifle',
+          left: 'fist',
+          pack: 'thrusters',
+          heavy: false,
+          decal: ['x.x.xx.', 'x.x..x.', 'xxx.xx.', '..x.x..', '..x.xx.'],
+        }),
+        scale: 2,
+        name: 'CORTEX XDR',
+        kind: 'BATTLE 1 UNIT 42',
+        hp: 48,
+        weak: 'CREDENTIAL',
+        resist: 'EXPLOIT',
+        moves: ['TRACK: DETECT 6', 'ISOLATE HOST: SHIELD 9', 'XDR VOLLEY: DETECT 10'],
+        note: 'THE FRONT-LINE MECH OF UNIT 42. IT SEES EVERY ENDPOINT, BUT A REAL LOGIN WALKS PAST.',
+      },
+      {
+        sprite: mech({
+          livery: LIVERY.unit42,
+          head: 'horn',
+          right: 'blade',
+          left: 'shield',
+          pack: 'fins',
+          heavy: false,
+          decal: ['x.x.xx.', 'x.x..x.', 'xxx.xx.', '..x.x..', '..x.xx.'],
+        }),
+        scale: 2,
+        name: 'PRISMA CLOUD',
+        kind: 'BATTLE 1 UNIT 42',
+        hp: 46,
+        weak: 'STEALTH',
+        resist: 'INJECTION',
+        moves: ['GUARD THE CLOUD: SHIELD 9', 'SLASH: DETECT 6', 'POSTURE CHECK: DETECT 10'],
+        note: 'A CLOUD GUARD WITH A SHIELD AND A BLADE. IT CHECKS WHAT IT CAN SEE.',
+      },
+      {
+        sprite: mech({
+          livery: LIVERY.xforce,
+          head: 'mono',
+          right: 'cannon',
+          left: 'cannon',
+          pack: 'radar',
+          heavy: true,
+          decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
+        }),
+        scale: 2,
+        name: 'QRADAR',
+        kind: 'BATTLE 2 X-FORCE',
+        hp: 52,
+        weak: 'FLOOD',
+        resist: 'STEALTH',
+        moves: ['CORRELATE: DETECT 7', 'OFFENSE RAISED: DETECT 11', 'HOLD THE LINE: SHIELD 10'],
+        note: 'A HEAVY SIEM MECH WITH A RADAR ON ITS BACK. TOO MANY ALERTS JAM IT.',
+      },
+      {
+        sprite: mech({
+          livery: LIVERY.xforce,
+          head: 'dome',
+          right: 'fist',
+          left: 'shield',
+          pack: 'thrusters',
+          heavy: true,
+          decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
+        }),
+        scale: 2,
+        name: 'GUARDIUM',
+        kind: 'BATTLE 2 X-FORCE',
+        hp: 54,
+        weak: 'PHISH',
+        resist: 'INJECTION',
+        moves: ['VAULT SHUT: SHIELD 11', 'AUDIT: DETECT 7', 'DATA LOCK: DETECT 10'],
+        note: 'IT GUARDS THE DATA VAULTS. IT TRUSTS ANYONE WITH THE RIGHT KEY.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 4  BATTLES 3 AND 4',
+    subtitle: CITY_SUB,
+    field: CITY.field,
+    cast: [
+      {
+        sprite: mech({
+          livery: LIVERY.google,
+          head: 'twin',
+          right: 'rifle',
+          left: 'shield',
+          pack: 'fins',
+          heavy: false,
+        }),
+        scale: 2,
+        name: 'SECOPS',
+        kind: 'BATTLE 3 GOOGLE',
+        hp: 56,
+        weak: 'INJECTION',
+        resist: 'FLOOD',
+        moves: ['SEARCH IT ALL: DETECT 8', 'PLAYBOOK: SHIELD 11', 'HUNT: DETECT 12'],
+        note: 'THE HUNTER MECH OF GOOGLE. NO FLOOD IS TOO BIG FOR ITS SEARCH.',
+      },
+      {
+        sprite: mech({
+          livery: LIVERY.google,
+          head: 'crest',
+          right: 'fist',
+          left: 'cannon',
+          pack: 'radar',
+          heavy: false,
+        }),
+        scale: 2,
+        name: 'VIRUSTOTAL',
+        kind: 'BATTLE 3 GOOGLE',
+        hp: 54,
+        weak: 'STEALTH',
+        resist: 'EXPLOIT',
+        moves: ['SCAN THE FILE: DETECT 8', 'SEVENTY ENGINES: SHIELD 11', 'VERDICT: DETECT 12'],
+        note: 'IT CHECKS EVERY FILE AGAINST WHAT IS KNOWN. NEW TRICKS SLIP BY.',
+      },
+      {
+        sprite: mech({
+          livery: LIVERY.mandiant,
+          head: 'horn',
+          right: 'blade',
+          left: 'fist',
+          pack: 'thrusters',
+          heavy: true,
+        }),
+        scale: 2,
+        name: 'MANAGED DEFENSE',
+        kind: 'BATTLE 4 MANDIANT',
+        hp: 58,
+        weak: 'FLOOD',
+        resist: 'CREDENTIAL',
+        moves: ['RESPOND: DETECT 9', 'CONTAIN: SHIELD 12', 'EVICT: DETECT 13'],
+        note: 'THE INCIDENT RESPONSE MECH. IT ARRIVES AFTER THE BREACH, BLADE FIRST.',
+      },
+      {
+        sprite: mech({
+          livery: LIVERY.mandiant,
+          head: 'mono',
+          right: 'rifle',
+          left: 'rifle',
+          pack: 'cannons',
+          heavy: false,
+        }),
+        scale: 2,
+        name: 'ADVANTAGE',
+        kind: 'BATTLE 4 MANDIANT',
+        hp: 56,
+        weak: 'CREDENTIAL',
+        resist: 'PHISH',
+        moves: ['ATTRIBUTE: DETECT 9', 'INTEL FEED: SHIELD 12', 'TWIN FIRE: DETECT 13'],
+        note: 'IT KNOWS EVERY THREAT ACTOR BY NAME. A STOLEN LOGIN HAS NO NAME.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 4  MINI BOSS',
+    subtitle: CITY_SUB,
+    field: CITY.field,
+    cast: [
+      {
+        sprite: overwatch(),
+        scale: 2,
+        name: 'OVERWATCH',
+        kind: 'CROWDSTRIKE MINI BOSS',
+        hp: 130,
+        weak: 'CREDENTIAL',
+        resist: 'STEALTH, EXPLOIT',
+        moves: ['WINGS UP: SHIELD 14', 'HUNT FROM ABOVE: DETECT 10', 'TALON STRIKE: DETECT 13', 'STOOP: DETECT 16'],
+        note: 'CROWDSTRIKE OVERWATCH: A FALCON MECH WITH BLADE WINGS. IT HUNTS HANDS ON THE KEYBOARD, SO LOG IN LIKE A REAL USER.',
+      },
+    ],
+  },
 ];
 
 const found = document.querySelector<HTMLCanvasElement>('#sheet');
@@ -1422,7 +1853,7 @@ function card(entry: Entry, x: number, width: number): void {
   }
   ctx.fillStyle = page?.field ?? WASTES.mossDark;
   ctx.fillRect(x + 4, CARD_TOP + 4, width - 8, ART_H);
-  drawSprite(ctx, entry.sprite, x + (width - art) / 2, CARD_TOP + 6, 3);
+  drawSprite(ctx, entry.sprite, x + (width - art) / 2, CARD_TOP + 6, scale);
   details(entry, x, CARD_TOP + ART_H + 10, width);
 }
 
