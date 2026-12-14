@@ -448,7 +448,8 @@ Three things are Gauntlet's own, and are where we leave Balatro behind:
   glow of a SOC at 3am.
 - **Glitch means harm.** Glitch and corruption effects are a reserved
   language. They appear when the player takes damage and when the boss acts.
-  They are never used as decoration, so they keep their meaning.
+  They are never used as decoration, so they keep their meaning. There is
+  one exception on the map: the break in the Firewall (D-64).
 
 The holiday dressing on crates and the shop (stockings, Krampus, Santa-hat
 foil) is a **skin, not the skeleton**. It lives in the shop, on crates, on
@@ -734,7 +735,8 @@ than 6. It decays to zero in 150, 250 or 400 ms. It moves the table and the
 field, never the HUD text.
 
 **Glitch is reserved.** Tearing, channel splitting and corrupted tiles are
-used only when the player takes damage and when the boss acts.
+used only when the player takes damage and when the boss acts. The one
+exception is the break in the Firewall on the world map (D-64).
 
 **Rules for all motion**
 
@@ -1092,16 +1094,21 @@ the stops. The art will be redrawn (D-42).
   city is on a headland in the east. The security center is on an island
   off the city.
 - **The Firewall** (D-40) is a wall with fire on top. It closes each neck of
-  land between the outer levels (1 and 2) and the inner levels (3 and 4). The
-  mini boss of level 2 is the gate of the Firewall.
+  land between the outer levels (1 and 2) and the inner levels (3 and 4). It
+  has two entrances (D-63). The official one is the sea gate at the harbour
+  of level 2: ships cross a channel from there to the city, and the player
+  never goes through it. The other is a break in the wall at its south end,
+  a vulnerability, where the wall glitches (D-64). The mini boss of level 2
+  is at the break.
 - **The volcano** (D-49) is the landmark of level 2, with the Firewall. It is
-  massive and it blocks the direct way. The path bends around it to the gate
-  of the Firewall, and from the gate it goes on into Proxy Marsh.
+  massive and it blocks the direct way. The path bends around it to the
+  harbour, where the stone road ends. A beaten track goes on to the break in
+  the Firewall, and through the break into Proxy Marsh.
 - **The wastes do not touch the marsh** (D-47). A moat cuts the neck of land
   between them, and the south arm of the Firewall stands on its far side.
-  Nobody can cross there. The only way in is through the gate of the Firewall
-  on the ridge, and from there the run goes around the city through Proxy
-  Marsh.
+  Nobody can cross there. The only way in for the player is through the
+  break in the Firewall on the ridge (D-63), and from there the run goes
+  around the city through Proxy Marsh.
 - **Vendors** (D-44). The defenses of a level are the products of a security
   vendor, and the vendor of a level shows in its landmark. The names are the
   real names for now and can change. The art is our own: no vendor logo and
@@ -1330,6 +1337,8 @@ wait for them.
 | D-60 | The table of resisted and weak damage types for each level and the boss idea "Krampus, the Zero Trust Gatekeeper" in `docs/CARDS.md` wait. Tony decides them after the map sections are complete, when he designs the enemies and the bosses. Work on the placeholder enemies can start now | Tony | Set |
 | D-61 | A level can have creatures among its enemies: animals that live in the place of the level. This changes D-09 and the rule "enemies never look like an animal". A creature keeps the cool or neutral colors of an enemy, so it is not taken for a card. A mini boss and the boss are still defenses. Null Route Wastes has scavengers that live in the ruins and things that the pit has changed. The creatures of the other levels are open | Tony | Set; the look of the creatures is open |
 | D-62 | The economy and the shop use level, battle, wave, mini boss and boss. Each wave won drops a rolled amount by level; a battle, a mini boss and the boss pay on the win; a wave or a win that was already paid pays a quarter. The shelf of the market gets new cards after each battle won. Amounts are in `src/economy/economy.json`. Answers O-15 and the shelf question of D-58 | Cameron (aqua) | Set |
+| D-63 | The Firewall has two entrances. The official one is the sea gate at the harbour of level 2: ships cross a channel to the city, and the player never uses it. The other is a break in the wall at its south end, a vulnerability that leads into Proxy Marsh. The stone road ends at the harbour and a beaten track goes on to the break. The mini boss of level 2 is at the break. This changes D-40, D-47 and D-49, which name one gate | Tony | Set |
+| D-64 | The break in the Firewall glitches on the world map. It is the one exception to D-07: glitch stays reserved for player damage and the boss everywhere else | Tony | Set |
 
 ## Open Decisions
 
