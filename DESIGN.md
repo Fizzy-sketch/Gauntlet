@@ -631,23 +631,72 @@ of shrinking.
 +-----+--------------------------------------------------+
 | RAIL|  ENEMIES              intent, shield, weak and   |
 | 72  |                       resist marks               |
-| Cover+--------------------------------------------------+
-| Bandw|  TABLE               the log of the fight       |
-| Cookies+------------------------------------------------+
-| deck |  HAND                up to 7 cards at 76 wide    |
-+-----+--------------------------------------------------+
-  0  72                                                640
+| time +--------------------------------------------------+
+| Bandw|  TABLE               the stage: status | attacks |
+| Cookies+-------------------------------------+----------+
+| deck |  HAND    up to 5 cards at 76 wide     | toasts   |
++-----+----------------------------------------+----------+
+  0  72                                      480        640
 ```
 
-The rail holds the numbers of the player: the turn, Cover, Bandwidth, the
-Cookies that ending the turn now would pay, the deck and the End turn button.
-It shows icons and numbers and no captions. The table holds everything about
-this turn. In a fight a card is drawn compact, 76 wide (D-50), so seven cards
-with 4 dp gaps are 556 wide and fit the 568 dp hand. Cards never overlap and
-never shrink (D-43). A hand of 8 is a strip that scrolls sideways: drag or
-swipe it, use the wheel, or move the focus with the arrow keys. The edge of
-the hand cuts the cards that do not fit, and a tab at that edge shows how
-many are cut. A fight starts with 5 cards and the hand holds at most 8.
+The rail holds the numbers of the player: the turn, the time left in the
+turn, Bandwidth, the Cookies that ending the turn now would pay, the deck and
+the End turn button. It shows icons and numbers and no captions. In a fight a
+card is drawn compact, 76 wide (D-50), so five cards with 4 dp gaps are 396
+wide and fit the 408 dp hand. Cards never overlap and never shrink (D-43). A
+fight starts with 5 cards and the hand holds at most 5 (D-66). A hand that is
+wider than its area, which a card can still cause, is a strip that scrolls
+sideways: drag or swipe it, use the wheel, or move the focus with the arrow
+keys.
+
+**The stage** (D-66). The table is the stage: one panel with two lanes. A
+card that the player plays moves from the hand to the stage and stays there
+for the turn. A status card goes to the narrow lane on the left at half size,
+flashes when it acts, and then stays dim. An attack card goes to the wide
+lane on the right at full size, with a red edge and a number for its place in
+the queue. Each lane has a dashed edge in its color, gold for status and red
+for attacks, and a faint icon in its middle. The panel is half transparent,
+so the backdrop of the level shows through it.
+
+**Time** (D-66). Cover is the time of a turn, in seconds. The rail shows the
+seconds left as a number beside the hourglass, and a bar under it. On the
+bar, bright green is the time left in this turn, dark green is the rest of
+the turn, a blinking orange end is what the enemy's next detection takes, and
+a dark hatched end is time that is gone for the rest of the fight. The bar is
+all green at the start of a fight. The orange is the orange of the intent
+chip above the enemy. The number and the bar turn red at 10 seconds.
+
+**Toasts, the terminal and intel** (D-67). The column right of the hand shows
+the last two events as toasts: a few words on a dark band that is partly
+transparent, with a cyan bar for the player and an orange bar for the enemy.
+A toast goes after a few seconds. Everything a toast said stays in the
+terminal. A key at the bottom right opens the terminal: a popout with the
+whole log of the fight, newest line at the bottom. A key at the top right
+opens intel: a popout with the enemy, its next move, the six damage types
+with what is known of each, and the moves seen so far. A popout has a title
+bar and a close key, the play area behind it is dark, and it closes with its
+key, a click outside it, or Escape. The terminal has its own scroll bar, in
+the colors of the screen: a dark track and a cyan thumb with a bevel.
+
+**The raised key** (D-67). Intel, the terminal, the close key of a popout and
+End turn are raised keys: an `indigo` face, a 2 dp bevel that is `periwinkle`
+on the top and left and `navy` on the bottom and right, and a dark lip under
+it. Under the pointer the face is `iris` and the bevel is `ice` and `cobalt`.
+A pressed key moves down by its lip. The colored bevel sets a key apart from
+a panel, which has a grey bevel. The Play and Recycle buttons of the details
+popup keep their gold and silver.
+
+The enemy stands in the middle of the play area, above the middle of the
+stage. The stage, the plate with the enemy's name, shield and health, the
+popouts and the rail each have a 2 dp grey bevel: light on the top and
+left, dark on the bottom and right, and dimmer than the edge of the details
+popup. The bevel keeps them apart from the picture behind them (D-65).
+
+Each level has its own backdrop: a side view of the level that fills the
+play area, behind everything else. The code of the level draws it and gives
+it to the fight screen (`backdrop` in `BattleOptions`, `src/ui`). With no
+backdrop, the fight screen draws a dark grid in the field color of the
+level. The pictures belong to Tony, with the rest of the level art.
 
 **Room display.** `src/shop/shop.json` describes a banner shown to the whole
 room on a projector. Anything meant for a shared screen uses `display-lg`,
@@ -929,14 +978,20 @@ it works.
   `damage` red with a glitch.
 - **Combos** show their name ("PACK HUNT") on a banner, and every card in
   the combo pulses together.
-- **Bars.** Cover is `health`. Shields are `shield` segments stacked over
-  it. Bars drain in two steps: the value drops at once, and a `text-strong`
+- **Bars.** Cover is `health`, shown as the time bar of the rail (D-66).
+  Shields are `shield` segments stacked over the enemy's health. Bars drain in two steps: the value drops at once, and a `text-strong`
   ghost follows over `settle`.
 - **Bandwidth** is shown as pips, not a bar. Spent pips are empty wells.
 - **A kill** gets a hit-stop, a shake sized to the overkill, and Cookies
   that fly to the counter on the rail.
-- **Whose turn it is** is never in doubt: a banner on the change, and the
-  hand dims while the enemy acts.
+- **Whose turn it is** is never in doubt: the hand dims and the End turn key
+  goes grey while the queued cards land and the enemy acts.
+- **A played card is seen to move** (D-66). A card slides from the hand to
+  its place on the stage over `base`. At the end of the turn each attack
+  card in the queue flies to the enemy in turn and shrinks, the enemy
+  flashes, and the damage number rises beside it. Then the enemy dips
+  forward as it makes its move. Any key or press skips these animations;
+  the result is the same.
 - **Reading a card** uses the details popup in [Components](#components)
   (D-29). Nothing in combat depends on hover.
 - **Landscape first** (D-31). Combat has one landscape layout for laptops,
@@ -1339,6 +1394,9 @@ wait for them.
 | D-62 | The economy and the shop use level, battle, wave, mini boss and boss. Each wave won drops a rolled amount by level; a battle, a mini boss and the boss pay on the win; a wave or a win that was already paid pays a quarter. The shelf of the market gets new cards after each battle won. Amounts are in `src/economy/economy.json`. Answers O-15 and the shelf question of D-58 | Cameron (aqua) | Set |
 | D-63 | The Firewall has two entrances. The official one is the sea gate at the harbour of level 2: ships cross a channel to the city, and the player never uses it. The other is a break in the wall at its south end, a vulnerability that leads into Proxy Marsh. The stone road ends at the harbour and a beaten track goes on to the break. The mini boss of level 2 is at the break. This changes D-40, D-47 and D-49, which name one gate | Tony | Set |
 | D-64 | The break in the Firewall glitches on the world map. It is the one exception to D-07: glitch stays reserved for player damage and the boss everywhere else | Tony | Set |
+| D-65 | On the fight screen the enemy is in the middle of the play area. The log, the enemy plate, the intel box and the rail have a 2 dp grey bevel, dimmer than the edge of the details popup. Each level has a full-scene backdrop behind the fight. The level code draws it and hands it to the fight screen | Cameron (lead) | Set for the layout and the bevel; Tony designs and keeps the backdrops |
+| D-66 | A fight has a stage and a turn clock, after the team's review of the fight. The hand holds at most 5 cards. A played card goes to the stage: a status card acts when it is placed and deals no damage, an attack card waits and lands at the end of the turn, in the order placed. The last attack card placed can be taken back. Cover is the seconds of a turn, 45 at the start: a detection takes seconds off every later turn, the turn ends by itself at 0 seconds left, and the fight is lost when a turn has 0 seconds. Changes the hand of 8 in D-43 and D-50, and the play-at-once rule of `docs/COMBAT.md`. Which cards are status cards is in `src/combat/abilities.ts` | Cameron (lead) | Set by the team; the printed text of the status cards waits for Cameron (aqua) |
+| D-67 | The log of the fight is a terminal popout, with toasts for the last two events. Intel is a popout too. Their keys, the close key and End turn are raised keys: indigo face, periwinkle and navy bevel, dark lip. The stage and the toasts are partly transparent to show the backdrop. The hourglass has a 1 dp frame and its sand is drawn in its own pale yellow, with loose grains. Replaces the log on the table and the intel box of D-65; the hourglass steps of D-51 stay | Cameron (lead) | Set |
 
 ## Open Decisions
 
@@ -1348,7 +1406,6 @@ These are not decided. Nobody should build on a guess.
 | --- | --- | --- |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
-| O-12 | Cards are 100 wide, so four fit the hand area without overlap, not six. What is the hand size, and does combat show cards at 1× or 2×? | Cameron (lead) |
 | O-16 | The vendors of level 4 (proposed: Microsoft, CrowdStrike, Cisco) and the outside-in order of D-46 are open for the team's thoughts. Which vendors, and which products for the battles? | Tony, with input from all |
 | O-17 | The illusion of the honeypot. Tony proposes: the mini boss of level 1 is a fake way through, an open gateway across the path. Until the player beats it, the map shows only Null Route Wastes, at 2× and in the center of the screen, as an island in the sea. The win breaks the illusion: the gateway goes, the real way up to the ridge shows, and the map zooms out to the whole world. The magma at the north edge is real. It shows through the illusion because the honeypot is misconfigured. Questions: (1) The player does not see the world at the start. Is that good? (2) A map at 2× is against "one pixel density" in Layout. Is the map of level 1 an exception, or is there a different way to show only the wastes? (3) What is in the 130 dp on each side of the wastes: sea, or a panel? (4) Can the player see a sign that the map lies, before the fight? | Tony, with input from all |
 | O-18 | A leaderboard, and a way to watch the run of a different player. Tony wants the two. The leaderboard is first: a run sends one result at its end. The game is a static site, so each of them needs a server. Combat reports each change as an event (`src/combat/fight.ts`), so a view for a watcher can replay the events. Who owns this, and when is it built? No work waits for it. | Not assigned |
@@ -1366,6 +1423,9 @@ leaderboard and the view for a watcher are O-18.
 
 Answered: O-13 by D-52. O-14 by D-58. O-15 by D-57 for the words and D-62
 for the renaming and the reward amounts.
+
+Answered: O-12 by D-50 and D-66. The hand holds at most 5 cards. A fight
+shows the compact card at 1×, and five fit the hand side by side.
 
 Answered: O-2. The reel is honest: every card on it is rolled at the crate's
 real odds, with no staged near-misses (`src/shop/shop-logic.ts`).

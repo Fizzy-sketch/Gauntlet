@@ -17,18 +17,24 @@ All numbers are starting values for playtesting.
 
 ## A turn
 
-1. **Start of turn.** Gain 2 Bandwidth and draw 2 cards. A fight opens with 3 Bandwidth and 5 cards.
-2. **Play cards.** Each card costs Bandwidth and takes effect at once, so the order of cards matters. An earlier card can make a later one cheaper or stronger.
-3. **Or hold back.** Unspent Bandwidth stays, up to 8. Unplayed cards stay in the hand, up to 8. The limit of 8 was confirmed on 2026-12-13 after simulating 6, 7, 8 and 10: the limit does not change the clear rate, a limit of 6 makes a player who plays two cards a turn lose draws, and a limit of 10 only pays more Cookies to a player who hoards.
+The team changed the turn on 2026-12-14 ([DESIGN.md](../DESIGN.md), D-66).
+
+1. **Start of turn.** Gain 2 Bandwidth and draw 2 cards. A fight opens with 3 Bandwidth and 5 cards. The clock of the turn starts.
+2. **Place cards on the stage.** Each card costs Bandwidth when it is placed. An earlier card can make a later one cheaper or stronger.
+   - A **status card** acts the moment it is placed and deals no damage. The status cards are the ones whose ability has `status: true` in `src/combat/abilities.ts`: Port Scanner, PROPHET SPIDER, SLIPPY SPIDER and ShinyHunters. The stage holds 6 of them.
+   - An **attack card** waits on the stage. The stage holds 5 of them. The last one placed can be taken back for its Bandwidth, as long as it is the last card on the stage.
+3. **Or hold back.** Unspent Bandwidth stays, up to 8. Unplayed cards stay in the hand, up to 5. A player who ends a turn with 5 cards draws none.
 4. **Recycle.** Once a turn, swap one card from the hand for a new card. The old card goes to the used pile.
-5. **End turn.** The enemy does the move it showed. Then the next turn starts.
+5. **End turn.** The attack cards land one at a time, in the order they were placed. Everything an attack card does happens when it lands: its damage, its Cookies, its draw. Then the enemy does the move it showed, and the next turn starts. The turn also ends by itself when its time runs out, and the cards on the stage still land.
 
 When the draw pile is empty, the used pile is shuffled into it.
+
+A discount for "your next card" is given and used when cards are placed. A bonus that counts cards "played this turn" counts the cards placed before that card. A card that plays other cards for free does so when it lands.
 
 ## Winning and losing
 
 - **Win:** the enemy's HP reaches 0.
-- **Lose:** Cover reaches 0. Cover is how hidden the player is. Enemy attacks are detection, and each one costs Cover.
+- **Lose:** Cover reaches 0. Cover is the time the player has for each turn, in seconds. It starts at 45. Enemy attacks are detection: each one takes seconds off every later turn, for the rest of the fight. With 0 seconds for a turn, the player is caught.
 - **The deck carries over.** A fight does not change the deck. The same deck goes to the next fight.
 - **Stockpile bonus.** A win pays Cookies for each card left in the hand and each point of unspent Bandwidth. The amounts are in `src/economy/economy.json` and belong to Cameron (aqua). `fightResult` gives the counts.
 
@@ -43,7 +49,7 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 ## Not built yet
 
 - A fight has one enemy. "Hits all enemies" does nothing.
-- Enemies have two kinds of move: detect (the player loses Cover) and shield. Real enemies and their moves belong to Tony.
+- Enemies have two kinds of move: detect (each later turn is shorter) and shield. Real enemies and their moves belong to Tony.
 - BEAR combo: each BEAR after the first in a turn gets +3. The first BEAR does not, because it has already landed.
 
 ## Difficulty targets
@@ -71,18 +77,21 @@ A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), 
 
 `src/combat/simulate.test.ts` fails if the starter deck clears the entry stand-in fight less than 90% of the time.
 
-Measured on 2026-12-12, 3000 fights each:
+Measured on 2026-12-14 with the rules of D-66, 2000 fights each:
 
 | Deck | Enemy | Clear rate | Turns | Cover left | Cards left in hand |
 |---|---|---|---|---|---|
-| Starter deck (10 cards) | Packet Filter stand-in | 99% | 5.7 | 8 | 0.2 |
-| Starter deck (10 cards) | Web App Firewall stand-in | 0% | 6.0 | | |
-| Starter deck + 6 other cards | Packet Filter stand-in | 100% | 3.1 | 21 | 2.4 |
-| Starter deck + 6 other cards | Web App Firewall stand-in | 99% | 4.9 | 12 | 2.4 |
+| Starter deck (10 cards) | Packet Filter stand-in | 100% | 4.7 | 27 | 1.5 |
+| Starter deck (10 cards) | Web App Firewall stand-in | 100% | 6.3 | 19 | 1.3 |
 
-The starter deck is all Exploit and Flood. It cannot beat an enemy that resists both, so the first shop must offer other damage types before such an enemy appears.
+With 45 seconds of Cover the stand-in enemies never catch the auto-player, so their detect moves are too small for the targets above. The auto-player also takes no time to think, and a person does. The amounts of the detect moves need a playtest with people.
 
 ## Open questions
 
-1. **Difficulty targets.** Are the rates above right? Tony.
-2. **More than one enemy.** Does any fight have two enemies? Four cards and one family combo depend on it. Tony.
+None. Tony answered the last two in [DESIGN.md](../DESIGN.md): the difficulty
+targets are the starting values for the first playtest (D-55), and a regular
+battle is three waves of one to four enemies (D-53).
+
+Not built yet: `src/combat/fight.ts` has one enemy and no waves. A loss still
+ends the fight screen with "Caught" and does not start the battle again
+(D-54). Cookies do not drop after each wave (D-59).
