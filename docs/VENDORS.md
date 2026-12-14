@@ -175,7 +175,7 @@ The numbers are starting values to tune. SentinelOne protects endpoints, not gat
 
 ## Level 4: Subnet Sprawl, five teams (proposal)
 
-Each team fields its own war mechs in its own colors: our own mecha designs, no vendor logos. The battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike. Every mech is named after a product of its team's company. The pool of a battle is the two mechs of that team. HP is a step above level 3.
+Each team fields its own war mechs in its own colors: our own mecha designs, no vendor logos. The mechs fight hand to hand: greatswords, axes, war hammers, blades, shields and claws, no guns. The battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike. Every mech is named after a product of its team's company. The pool of a battle is the two mechs of that team. HP is a step above level 3.
 
 | Battle | Team | Pool | HP | Weak to | Resists |
 |---|---|---|---|---|---|
@@ -190,7 +190,7 @@ Each team fields its own war mechs in its own colors: our own mecha designs, no 
 
 Colors: Unit 42 is charcoal with orange, X-Force is blue with white, Google is white with blue, red, yellow and green trim, and Mandiant is red with white, each the nearest color of the game palette.
 
-**OverWatch**, the mini boss, named after CrowdStrike Falcon Adversary OverWatch, the threat hunting team of CrowdStrike. It is a giant war falcon, drawn in profile as it dives, like the pose of the CrowdStrike falcon: wings swept up in layered blade feathers edged in red, a hooked chrome beak, a red optic, a fanned tail, and long, sharp chrome talons thrust forward. It is our own drawing, not the CrowdStrike logo.
+**OverWatch**, the mini boss, named after CrowdStrike Falcon Adversary OverWatch, the threat hunting team of CrowdStrike. It is a giant war falcon facing the player, in the pose of the CrowdStrike falcon: wings spread wide and raised in layers of red blade feathers, black armor plating, a crested head with a hooked chrome beak and red eyes, a fanned tail, and long, sharp chrome talons. It is our own drawing, not the CrowdStrike logo.
 
 | | |
 |---|---|

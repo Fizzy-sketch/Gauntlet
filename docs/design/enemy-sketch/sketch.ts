@@ -1010,7 +1010,7 @@ interface Livery {
   glass: string;
 }
 
-type Hand = 'rifle' | 'cannon' | 'gatling' | 'blade' | 'shield' | 'claw';
+type Hand = 'sword' | 'axe' | 'hammer' | 'blade' | 'shield' | 'claw';
 
 interface MechSpec {
   size: number;
@@ -1120,6 +1120,23 @@ function mech(spec: MechSpec): Sprite {
     p.ell(x(cx), cy * k, r * 0.25 * k, r * 0.25 * k, armor);
   };
   const hands = [spec.right, spec.left] as const;
+  const edge = tone(CITY.white, P.silver, P.grey);
+  const slab = (x: Mx, cx: number, cy: number, ux: number, uy: number, a: number, w: number, t: Tone) =>
+    part(
+      x,
+      [
+        [cx + ux * a - uy * w, cy + uy * a + ux * w],
+        [cx + ux * a + uy * w, cy + uy * a - ux * w],
+        [cx - ux * a + uy * w, cy - uy * a - ux * w],
+        [cx - ux * a - uy * w, cy - uy * a + ux * w],
+      ],
+      t,
+    );
+  const aim = (tx: number, ty: number) => {
+    const gx = 39 - h;
+    const len = Math.hypot(tx - gx, ty - 108);
+    return [gx, (tx - gx) / len, (ty - 108) / len, len] as const;
+  };
   const wingEdges: [Mx, number, number, number, number][] = [];
 
   p.ell(72 * k, 139 * k, 56 * k, 3 * k, flat(CITY.frame));
@@ -1327,151 +1344,80 @@ function mech(spec: MechSpec): Sprite {
       ],
       armor,
     );
-    if (hand === 'cannon') {
-      part(x, rect(24 - h, 74, 26, 40), GREASE);
-      part(x, rect(22 - h, 80, 30, 10), armor);
-      part(x, rect(26 - h, 114, 22, 6), CHROME);
-    } else {
+    part(
+      x,
+      [
+        [30 - h * 1.5, 82],
+        [50 - h, 82],
+        [50 - h, 104],
+        [28 - h * 1.5, 104],
+      ],
+      armor,
+    );
+    part(x, rect(32 - h, 104, 14, 8), GREASE);
+    if (hand === 'sword') {
+      const [gx, ux, uy, len] = aim(3, 58);
+      slab(x, gx - ux, 108 - uy, ux, uy, 8, 1.5, GREASE);
+      slab(x, gx - ux * 10, 108 - uy * 10, ux, uy, 2, 3, CHROME);
+      const bx = gx + ux * 8;
+      const by = 108 + uy * 8;
+      const mx = gx + ux * (len - 9);
+      const my = 108 + uy * (len - 9);
       part(
         x,
         [
-          [30 - h * 1.5, 82],
-          [50 - h, 82],
-          [50 - h, 104],
-          [28 - h * 1.5, 104],
+          [bx + uy * 5, by - ux * 5],
+          [mx + uy * 5, my - ux * 5],
+          [3, 58],
+          [mx - uy * 2, my + ux * 2],
+          [bx - uy * 5, by + ux * 5],
         ],
-        armor,
+        edge,
       );
-      part(x, rect(32 - h, 104, 14, 8), GREASE);
-    }
-    if (hand === 'rifle') {
+      slab(x, bx, by, -uy, ux, 11, 2, armor);
+    } else if (hand === 'axe') {
+      const [gx, ux, uy, len] = aim(16, 127);
+      const vx = -uy;
+      const vy = ux;
+      slab(x, gx + ux * (len / 2 - 5), 108 + uy * (len / 2 - 5), ux, uy, len / 2 + 8, 1.5, CHROME);
       part(
         x,
         [
-          [8, 100],
-          [26, 100],
-          [30 - h, 101],
-          [30 - h, 105],
-          [26, 106],
-          [8, 105],
+          [16 - ux * 4 + vx * 2, 127 - uy * 4 + vy * 2],
+          [16 - ux * 11 + vx * 13, 127 - uy * 11 + vy * 13],
+          [16 + vx * 17, 127 + vy * 17],
+          [16 + ux * 10 + vx * 13, 127 + uy * 10 + vy * 13],
+          [16 + ux * 4 + vx * 2, 127 + uy * 4 + vy * 2],
         ],
-        GREASE,
+        edge,
       );
       part(
         x,
         [
-          [10, 101],
-          [25, 101],
-          [28 - h, 102],
-          [25, 104],
-          [10, 104],
-        ],
-        CHROME,
-      );
-      part(
-        x,
-        [
-          [4, 99],
-          [8, 99],
-          [8, 101],
-          [10, 101],
-          [10, 105],
-          [8, 105],
-          [8, 107],
-          [4, 107],
-          [4, 105],
-          [6, 105],
-          [6, 101],
-          [4, 101],
+          [16 - ux * 3 - vx * 2, 127 - uy * 3 - vy * 2],
+          [16 + ux * 3 - vx * 2, 127 + uy * 3 - vy * 2],
+          [16 - vx * 11, 127 - vy * 11],
         ],
         CHROME,
       );
+      slab(x, 16, 127, ux, uy, 5, 3.5, armor);
+    } else if (hand === 'hammer') {
+      const [gx, ux, uy, len] = aim(17, 74);
+      const vx = -uy;
+      const vy = ux;
+      slab(x, gx + ux * (len / 2 - 5), 108 + uy * (len / 2 - 5), ux, uy, len / 2 + 7, 1.5, CHROME);
       part(
         x,
         [
-          [24, 102],
-          [30 - h, 97],
-          [39 - h, 96],
-          [47 - h, 101],
-          [44 - h, 106],
-          [38 - h, 110],
-          [30 - h, 109],
-          [25, 105],
-        ],
-        armor,
-      );
-      part(
-        x,
-        [
-          [40 - h, 103],
-          [47 - h, 102],
-          [53 - h, 108],
-          [49 - h, 115],
-          [45 - h, 112],
-          [39 - h, 108],
+          [17 + ux * 6 - vx * 2.5, 74 + uy * 6 - vy * 2.5],
+          [17 + ux * 6 + vx * 2.5, 74 + uy * 6 + vy * 2.5],
+          [17 + ux * 14, 74 + uy * 14],
         ],
         CHROME,
       );
-      part(
-        x,
-        [
-          [29 - h, 106],
-          [37 - h, 107],
-          [36 - h, 113],
-          [31 - h, 120],
-          [26 - h, 119],
-          [28 - h, 113],
-        ],
-        GREASE,
-      );
-      part(
-        x,
-        [
-          [18, 103],
-          [24, 103],
-          [22, 111],
-          [19, 115],
-          [16, 114],
-        ],
-        CHROME,
-      );
-      part(
-        x,
-        [
-          [24, 92],
-          [28, 92],
-          [29, 100],
-          [25, 103],
-        ],
-        GREASE,
-      );
-      part(
-        x,
-        [
-          [32 - h, 92],
-          [36 - h, 92],
-          [38 - h, 100],
-          [33 - h, 101],
-        ],
-        CHROME,
-      );
-      part(
-        x,
-        [
-          [18, 92],
-          [21, 89],
-          [34 - h, 89],
-          [38 - h, 91],
-          [37 - h, 94],
-          [21, 94],
-        ],
-        GREASE,
-      );
-      part(x, rect(22, 90, 12 - h, 2), CHROME);
-    } else if (hand === 'gatling') {
-      part(x, rect(28 - h, 100, 22, 10), GREASE);
-      for (let i = 0; i < 4; i++) part(x, rect(30 - h + i * 5, 110, 3, 24), CHROME);
-      part(x, rect(29 - h, 120, 20, 3), GREASE);
+      slab(x, 17, 74, vx, vy, 11, 6.5, armor);
+      slab(x, 17 + vx * 12, 74 + vy * 12, vx, vy, 2, 8, CHROME);
+      slab(x, 17 - vx * 12, 74 - vy * 12, vx, vy, 2, 8, CHROME);
     } else if (hand === 'blade') {
       part(x, rect(33 - h, 108, 12, 4), GREASE);
       part(
@@ -1736,28 +1682,26 @@ function mech(spec: MechSpec): Sprite {
     ] as const) {
       dot(x, a, b, armor[0]);
     }
-    if (hand !== 'cannon') ln(x, 32 - h, 86, 30 - h, 100, glow);
+    ln(x, 32 - h, 86, 30 - h, 100, glow);
     for (const fx of [34, 38, 42]) ln(x, fx - h, 106, fx - h, 111, CITY.joint);
-    if (hand === 'rifle') {
-      dot(x, 20, 91, glow);
-      dot(x, 21, 90, CITY.white);
-      ln(x, 9, 102, 24, 102, glow);
-      ln(x, 11, 104, 22, 104, CITY.frame);
-      ln(x, 29 - h, 100, 40 - h, 99, trim);
-      ln(x, 28 - h, 104, 32 - h, 107, CITY.frame);
-      ln(x, 35 - h, 103, 42 - h, 102, CITY.frame);
-      ln(x, 33 - h, 106, 38 - h, 106, CITY.frame);
-      ln(x, 45 - h, 109, 49 - h, 111, CITY.frame);
-      ln(x, 30 - h, 113, 29 - h, 118, CITY.frame);
-      ln(x, 19, 109, 18, 113, CITY.frame);
-      dot(x, 4, 100, CITY.joint);
-      dot(x, 4, 106, CITY.joint);
-    } else if (hand === 'cannon') {
-      p.ell(x(37 - h), 117 * k, 6 * k, 2 * k, flat(glow));
-      for (const cy of [96, 104]) ln(x, 24 - h, cy, 50 - h, cy, CITY.frame);
-      ln(x, 22 - h, 85, 52 - h, 85, trim);
-    } else if (hand === 'gatling') {
-      for (let i = 0; i < 4; i++) dot(x, 31 - h + i * 5, 134, glow);
+    if (hand === 'sword') {
+      const [gx, ux, uy, len] = aim(3, 58);
+      ln(x, gx + ux * 13, 108 + uy * 13, gx + ux * (len - 12), 108 + uy * (len - 12), glow);
+      ln(x, gx + ux * 8 - uy * 10, 108 + uy * 8 + ux * 10, gx + ux * 8 + uy * 10, 108 + uy * 8 - ux * 10, trim);
+    } else if (hand === 'axe') {
+      const [, ux, uy] = aim(16, 127);
+      const vx = -uy;
+      const vy = ux;
+      ln(x, 16 - ux * 10 + vx * 12, 127 - uy * 10 + vy * 12, 16 + vx * 16, 127 + vy * 16, glow);
+      ln(x, 16 + vx * 16, 127 + vy * 16, 16 + ux * 9 + vx * 12, 127 + uy * 9 + vy * 12, glow);
+      ln(x, 16 - vx * 3, 127 - vy * 3, 16 + vx * 3, 127 + vy * 3, trim);
+    } else if (hand === 'hammer') {
+      const [, ux, uy] = aim(17, 74);
+      const vx = -uy;
+      const vy = ux;
+      ln(x, 17 - vx * 9 - ux * 3, 74 - vy * 9 - uy * 3, 17 + vx * 9 - ux * 3, 74 + vy * 9 - uy * 3, trim);
+      p.ell(x(17), 74 * k, 3 * k, 3 * k, flat(CITY.ink));
+      p.ell(x(17), 74 * k, 2 * k, 2 * k, flat(glow));
     } else if (hand === 'blade') {
       ln(x, 36 - h, 113, 38.5 - h, 139, glow);
     } else if (hand === 'shield') {
@@ -1841,296 +1785,289 @@ function mech(spec: MechSpec): Sprite {
 }
 
 const BOSS_FALCON = 192;
-// OverWatch: a giant war falcon in profile, diving with its wings up and its talons out.
+// OverWatch: a giant war falcon facing the player, wings spread and raised, talons out.
 function falconMech(): Sprite {
-  const p = new Pen(BOSS_FALCON, BOSS_FALCON);
+  const size = BOSS_FALCON;
+  const p = new Pen(size, size);
   const body = LIVERY.crowdstrike.armor;
+  const deep = tone(P.graphite, P.dusk, P.night);
   const wing = tone(C.damage.light, C.damage.base, C.damage.deep);
-  const farWing = tone(C.damage.base, C.damage.deep, P.crimson);
+  const wingDeep = tone(C.damage.base, C.damage.deep, P.crimson);
   const red = C.damage.base;
-  const redDeep = C.damage.deep;
-  const talon = (pts: readonly Pt[]) => plate(p, pts, CHROME);
+  const flip = (pts: readonly Pt[]): readonly Pt[] => pts.map(([x, y]) => [size - x, y] as const);
+  const both = (pts: readonly Pt[], t: Tone) => {
+    plate(p, pts, t);
+    plate(p, flip(pts), t);
+  };
+  const lines = (x0: number, y0: number, x1: number, y1: number, c: string) => {
+    p.line(x0, y0, x1, y1, c);
+    p.line(size - x0, y0, size - x1, y1, c);
+  };
+  const feather = (bx: number, by: number, tx: number, ty: number, w: number, t: Tone) => {
+    const len = Math.hypot(tx - bx, ty - by);
+    const nx = (-(ty - by) / len) * w;
+    const ny = ((tx - bx) / len) * w;
+    const mx = bx + (tx - bx) * 0.78;
+    const my = by + (ty - by) * 0.78;
+    both(
+      [
+        [bx - nx, by - ny],
+        [mx - nx, my - ny],
+        [tx, ty],
+        [mx + nx * 0.5, my + ny * 0.5],
+        [bx + nx, by + ny],
+      ],
+      t,
+    );
+  };
 
-  p.ell(100, 186, 46, 3, flat(CITY.frame));
+  p.ell(96, 188, 52, 3, flat(CITY.frame));
+  feather(92, 132, 66, 178, 7, wingDeep);
+  feather(94, 134, 82, 186, 7, wing);
   plate(
     p,
     [
-      [72, 90],
-      [74, 56],
-      [88, 30],
-      [116, 4],
-      [114, 20],
-      [126, 18],
-      [112, 36],
-      [122, 40],
-      [104, 52],
-      [112, 60],
-      [94, 68],
-      [98, 80],
-    ],
-    farWing,
-  );
-  plate(
-    p,
-    [
-      [128, 104],
-      [168, 112],
-      [190, 124],
-      [178, 128],
-      [188, 138],
-      [170, 136],
-      [174, 148],
-      [154, 138],
-      [128, 124],
+      [89, 134],
+      [103, 134],
+      [101, 176],
+      [96, 190],
+      [91, 176],
     ],
     wing,
   );
-  for (const [dx, shade] of [
-    [10, tone(P.graphite, P.dusk, P.night)],
-    [0, body],
+  for (const [bx, by, tx, ty] of [
+    [70, 90, 64, 128],
+    [62, 82, 50, 124],
+    [54, 74, 34, 114],
+    [46, 66, 20, 100],
+    [40, 58, 10, 84],
   ] as const) {
-    plate(
-      p,
-      [
-        [94 - dx, 116],
-        [110 - dx, 116],
-        [104 - dx, 140],
-        [90 - dx, 138],
-      ],
-      shade,
-    );
-    plate(
-      p,
-      [
-        [94 - dx, 136],
-        [102 - dx, 138],
-        [84 - dx, 160],
-        [76 - dx, 156],
-      ],
-      GREASE,
-    );
-    plate(
-      p,
-      [
-        [72 - dx, 152],
-        [86 - dx, 156],
-        [82 - dx, 166],
-        [68 - dx, 164],
-      ],
-      shade,
-    );
-    talon([
-      [68 - dx, 156],
-      [74 - dx, 160],
-      [58 - dx, 170],
-      [44 - dx, 182],
-      [52 - dx, 170],
-    ]);
-    talon([
-      [70 - dx, 162],
-      [76 - dx, 164],
-      [66 - dx, 176],
-      [56 - dx, 188],
-      [60 - dx, 176],
-    ]);
-    talon([
-      [76 - dx, 164],
-      [82 - dx, 164],
-      [80 - dx, 178],
-      [74 - dx, 190],
-      [74 - dx, 178],
-    ]);
-    talon([
-      [84 - dx, 158],
-      [88 - dx, 162],
-      [98 - dx, 170],
-      [106 - dx, 180],
-      [94 - dx, 172],
-    ]);
+    feather(bx, by, tx, ty, 8, wingDeep);
   }
-  plate(
-    p,
+  for (const [tx, ty] of [
+    [3, 66],
+    [1, 46],
+    [6, 26],
+    [17, 10],
+    [32, 2],
+  ] as const) {
+    feather(37, 50, tx, ty, 7, wing);
+  }
+  both(
     [
-      [58, 92],
-      [88, 78],
-      [130, 96],
-      [138, 114],
-      [102, 128],
-      [66, 120],
+      [82, 86],
+      [78, 98],
+      [40, 72],
+      [38, 54],
+    ],
+    deep,
+  );
+  both(
+    [
+      [78, 72],
+      [86, 84],
+      [42, 56],
+      [30, 46],
+      [34, 36],
     ],
     body,
   );
-  plate(
-    p,
+  both(
     [
-      [64, 96],
-      [86, 86],
-      [96, 104],
-      [80, 120],
-      [66, 116],
+      [76, 122],
+      [92, 126],
+      [90, 150],
+      [78, 152],
+      [70, 138],
     ],
     body,
   );
-  plate(
-    p,
+  both(
     [
-      [52, 70],
-      [66, 64],
-      [76, 86],
-      [64, 100],
-      [54, 92],
+      [78, 150],
+      [88, 150],
+      [86, 164],
+      [80, 164],
+    ],
+    GREASE,
+  );
+  both(
+    [
+      [72, 161],
+      [92, 161],
+      [94, 170],
+      [70, 170],
     ],
     body,
   );
-  plate(
-    p,
+  both(
     [
-      [28, 68],
-      [48, 58],
-      [64, 62],
-      [68, 80],
-      [58, 92],
-      [40, 88],
+      [70, 164],
+      [77, 168],
+      [66, 180],
+      [53, 189],
+      [59, 176],
     ],
-    body,
+    CHROME,
   );
-  plate(
-    p,
+  both(
     [
-      [30, 68],
-      [14, 72],
-      [8, 82],
-      [14, 90],
-      [16, 82],
-      [30, 82],
+      [78, 168],
+      [86, 168],
+      [86, 180],
+      [82, 191],
+      [79, 180],
+    ],
+    CHROME,
+  );
+  both(
+    [
+      [87, 168],
+      [94, 166],
+      [95, 178],
+      [94, 188],
+      [90, 178],
     ],
     CHROME,
   );
   plate(
     p,
     [
-      [48, 58],
-      [58, 50],
-      [76, 48],
-      [64, 62],
+      [72, 76],
+      [96, 68],
+      [120, 76],
+      [124, 104],
+      [110, 132],
+      [96, 140],
+      [82, 132],
+      [68, 104],
+    ],
+    body,
+  );
+  both(
+    [
+      [74, 79],
+      [95, 73],
+      [95, 98],
+      [80, 106],
+      [72, 99],
+    ],
+    body,
+  );
+  for (let r = 0; r < 4; r++) {
+    plate(
+      p,
+      [
+        [86 + r * 1.5, 108 + r * 7],
+        [106 - r * 1.5, 108 + r * 7],
+        [105 - r * 1.5, 113 + r * 7],
+        [87 + r * 1.5, 113 + r * 7],
+      ],
+      body,
+    );
+  }
+  both(
+    [
+      [62, 73],
+      [70, 66],
+      [54, 50],
+    ],
+    body,
+  );
+  both(
+    [
+      [58, 70],
+      [80, 62],
+      [90, 74],
+      [80, 90],
+      [62, 86],
+    ],
+    body,
+  );
+  plate(p, rect(87, 60, 18, 12), GREASE);
+  both(
+    [
+      [86, 37],
+      [94, 32],
+      [82, 12],
     ],
     body,
   );
   plate(
     p,
     [
-      [84, 96],
-      [98, 60],
-      [122, 34],
-      [178, 4],
-      [168, 22],
-      [184, 24],
-      [164, 42],
-      [178, 50],
-      [152, 60],
-      [166, 70],
-      [138, 78],
-      [148, 90],
-      [116, 96],
+      [91, 33],
+      [101, 33],
+      [96, 6],
     ],
     wing,
   );
   plate(
     p,
     [
-      [88, 94],
-      [100, 62],
-      [124, 38],
-      [152, 22],
-      [132, 50],
-      [114, 84],
+      [80, 40],
+      [96, 30],
+      [112, 40],
+      [116, 58],
+      [106, 70],
+      [86, 70],
+      [76, 58],
     ],
-    wing,
+    body,
+  );
+  both(
+    [
+      [75, 43],
+      [95, 52],
+      [95, 58],
+      [79, 54],
+    ],
+    deep,
   );
   plate(
     p,
     [
-      [96, 92],
-      [110, 64],
-      [128, 48],
-      [122, 72],
-      [112, 90],
+      [86, 57],
+      [96, 51],
+      [106, 57],
+      [103, 72],
+      [96, 89],
+      [89, 72],
     ],
-    wing,
+    CHROME,
   );
   p.outline(CITY.ink);
 
-  for (const [x0, y0, x1, y1] of [
-    [124, 38, 178, 4],
-    [100, 62, 124, 38],
-    [86, 96, 100, 62],
-  ] as const) {
-    p.line(x0, y0, x1, y1, CITY.white);
-    p.line(x0, y0 + 1, x1, y1 + 1, C.damage.light);
-  }
-  for (const [x0, y0, x1, y1] of [
-    [150, 24, 168, 22],
-    [140, 34, 164, 42],
-    [132, 46, 152, 60],
-    [124, 58, 138, 78],
-    [118, 72, 116, 96],
-  ] as const) {
-    p.line(x0, y0, x1, y1, CITY.ink);
-    p.line(x0 + 1, y0, x1 + 1, y1, redDeep);
-  }
-  for (const [x0, y0, x1, y1] of [
-    [92, 28, 116, 4],
-    [90, 44, 114, 20],
-    [92, 58, 112, 36],
-  ] as const) {
-    p.line(x0, y0, x1, y1, CITY.ink);
-  }
-  for (const [x0, y0, x1, y1] of [
-    [140, 110, 188, 126],
-    [138, 116, 186, 136],
-    [136, 120, 172, 146],
-  ] as const) {
-    p.line(x0, y0, x1, y1, CITY.ink);
-  }
-  p.line(130, 100, 168, 112, C.damage.light);
-
-  for (const [x0, y0, x1, y1] of [
-    [44, 64, 60, 74],
-    [44, 65, 60, 75],
-  ] as const) {
-    p.line(x0, y0, x1, y1, red);
-  }
-  p.ell(48, 70, 4, 3, flat(CITY.ink));
-  p.ell(48, 70, 2.5, 2, tone(CITY.white, red, red));
-  p.set(47, 69, CITY.white);
-  p.line(16, 80, 30, 78, P.grey);
-  p.line(54, 82, 62, 92, CITY.ink);
-
-  p.ell(82, 100, 7, 6, GREASE);
-  p.ell(82, 100, 4.5, 4, tone(CITY.white, red, red));
-  for (const [x0, y0, x1, y1] of [
-    [92, 110, 126, 102],
-    [96, 116, 130, 110],
-    [70, 112, 84, 120],
-  ] as const) {
-    p.line(x0, y0, x1, y1, P.dusk);
-  }
-  for (let i = 0; i < 4; i++) p.line(104 + i * 6, 96 + i * 1.5, 100 + i * 6, 106 + i * 1.5, CITY.ink);
+  for (const dy of [0, 1, 2, 3]) lines(78, 55 + dy, 87, 58 + dy, dy === 3 ? C.damage.deep : red);
+  lines(81, 57, 83, 57, CITY.white);
+  for (const dx of [0, 1]) lines(79 + dx, 61, 83 + dx, 69, red);
+  p.line(96, 54, 96, 82, CITY.white);
+  p.line(95, 55, 95, 76, P.silver);
+  p.line(93, 76, 96, 88, P.graphite);
+  p.line(99, 76, 96, 88, P.graphite);
+  lines(91, 62, 92, 64, CITY.ink);
+  p.ell(96, 92, 8, 7, GREASE);
+  p.ell(96, 92, 5, 4.5, tone(CITY.white, red, red));
+  lines(75, 80, 94, 74, red);
+  lines(74, 100, 80, 105, P.dusk);
+  lines(80, 105, 94, 98, P.dusk);
+  lines(60, 72, 79, 64, red);
+  lines(36, 38, 78, 73, red);
+  lines(36, 39, 78, 74, C.damage.deep);
+  lines(40, 70, 78, 96, CITY.ink);
+  lines(72, 138, 90, 143, red);
+  lines(73, 164, 91, 164, red);
   for (const [x, y] of [
-    [60, 100],
-    [74, 92],
-    [114, 104],
-    [124, 108],
+    [66, 78],
+    [76, 86],
+    [84, 128],
+    [80, 44],
+    [46, 52],
+    [60, 62],
   ] as const) {
-    p.set(x, y, P.silver);
+    lines(x, y, x, y, P.silver);
   }
-  for (const dx of [10, 0]) {
-    p.line(96 - dx, 138, 80 - dx, 157, P.silver);
-    p.line(97 - dx, 139, 81 - dx, 158, P.grey);
-    p.line(92 - dx, 120, 100 - dx, 122, red);
-  }
-  p.ell(134, 114, 4, 3, flat(red));
-  p.ell(134, 114, 2, 1.5, flat(C.warning.light));
+  for (let r = 0; r < 3; r++) lines(90, 116 + r * 7, 95, 116 + r * 7, P.dusk);
   return p.done();
 }
 
@@ -2518,7 +2455,7 @@ const PAGES: readonly Page[] = [
           shoulders: 'slab',
           chest: 'core',
           back: 'fins',
-          right: 'rifle',
+          right: 'sword',
           left: 'claw',
           decal: ['x.x.xxx', 'x.x...x', 'xxx.xxx', '..x.x..', '..x.xxx'],
         }),
@@ -2528,7 +2465,7 @@ const PAGES: readonly Page[] = [
         hp: 48,
         weak: 'CREDENTIAL',
         resist: 'EXPLOIT',
-        moves: ['TRACK: DETECT 6', 'ISOLATE HOST: SHIELD 9', 'XDR VOLLEY: DETECT 10'],
+        moves: ['TRACK: DETECT 6', 'ISOLATE HOST: SHIELD 9', 'XDR SLASH: DETECT 10'],
         note: 'THE FRONT-LINE MECH OF UNIT 42. IT SEES EVERY ENDPOINT, BUT A REAL LOGIN WALKS PAST.',
       },
       {
@@ -2562,8 +2499,8 @@ const PAGES: readonly Page[] = [
           shoulders: 'stack',
           chest: 'grille',
           back: 'radar',
-          right: 'gatling',
-          left: 'cannon',
+          right: 'hammer',
+          left: 'axe',
           decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
         }),
         scale: 1,
@@ -2572,7 +2509,7 @@ const PAGES: readonly Page[] = [
         hp: 52,
         weak: 'FLOOD',
         resist: 'STEALTH',
-        moves: ['CORRELATE: DETECT 7', 'OFFENSE RAISED: DETECT 11', 'HOLD THE LINE: SHIELD 10'],
+        moves: ['CORRELATE: DETECT 7', 'HAMMER DOWN: DETECT 11', 'HOLD THE LINE: SHIELD 10'],
         note: 'A HEAVY SIEM MECH WITH A RADAR ON ITS BACK. TOO MANY ALERTS JAM IT.',
       },
       {
@@ -2584,7 +2521,7 @@ const PAGES: readonly Page[] = [
           shoulders: 'round',
           chest: 'core',
           back: 'stacks',
-          right: 'cannon',
+          right: 'hammer',
           left: 'shield',
           decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
         }),
@@ -2613,7 +2550,7 @@ const PAGES: readonly Page[] = [
           shoulders: 'wheel',
           chest: 'glass',
           back: 'fins',
-          right: 'rifle',
+          right: 'sword',
           left: 'shield',
         }),
         scale: 1,
@@ -2634,7 +2571,7 @@ const PAGES: readonly Page[] = [
           shoulders: 'slab',
           chest: 'grille',
           back: 'radar',
-          right: 'gatling',
+          right: 'axe',
           left: 'claw',
         }),
         scale: 1,
@@ -2676,8 +2613,8 @@ const PAGES: readonly Page[] = [
           shoulders: 'wheel',
           chest: 'glass',
           back: 'blades',
-          right: 'rifle',
-          left: 'rifle',
+          right: 'sword',
+          left: 'sword',
         }),
         scale: 1,
         name: 'ADVANTAGE',
@@ -2685,7 +2622,7 @@ const PAGES: readonly Page[] = [
         hp: 56,
         weak: 'CREDENTIAL',
         resist: 'PHISH',
-        moves: ['ATTRIBUTE: DETECT 9', 'INTEL FEED: SHIELD 12', 'TWIN FIRE: DETECT 13'],
+        moves: ['ATTRIBUTE: DETECT 9', 'INTEL FEED: SHIELD 12', 'TWIN BLADES: DETECT 13'],
         note: 'IT KNOWS EVERY THREAT ACTOR BY NAME. A STOLEN LOGIN HAS NO NAME.',
       },
     ],
@@ -2704,7 +2641,7 @@ const PAGES: readonly Page[] = [
         weak: 'CREDENTIAL',
         resist: 'STEALTH, EXPLOIT',
         moves: ['WINGS UP: SHIELD 14', 'HUNT FROM ABOVE: DETECT 10', 'TALON STRIKE: DETECT 13', 'STOOP: DETECT 16'],
-        note: 'CROWDSTRIKE OVERWATCH: A GIANT WAR FALCON THAT DIVES WITH ITS WINGS UP AND ITS TALONS OUT. IT HUNTS HANDS ON THE KEYBOARD, SO LOG IN LIKE A REAL USER.',
+        note: 'CROWDSTRIKE OVERWATCH: A GIANT WAR FALCON, WINGS SPREAD AND TALONS OUT. IT HUNTS HANDS ON THE KEYBOARD, SO LOG IN LIKE A REAL USER.',
       },
     ],
   },
