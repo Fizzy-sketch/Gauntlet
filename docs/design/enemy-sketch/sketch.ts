@@ -487,7 +487,23 @@ function slagBeetle(): Sprite {
   p.line(28, 5, 32, 1, RIDGE.dark);
   p.outline(RIDGE.ink);
   for (const y of [18, 40, 43]) p.line(16, y, 32, y, RIDGE.dark);
-  fortiMark(p, 17, 23, 4, 3, 1, 2);
+  for (const r of [0, 1, 2]) {
+    for (const c of [0, 1, 2]) {
+      if (r === 1 && c === 1) continue;
+      const x0 = 17 + c * 5;
+      const y0 = 23 + r * 4;
+      for (let y = y0; y < y0 + 3; y++) {
+        for (let x = x0; x < x0 + 4; x++) {
+          const cornerX = (c === 0 && x === x0) || (c === 2 && x === x0 + 3);
+          const cornerY = (r === 0 && y === y0) || (r === 2 && y === y0 + 2);
+          if (cornerX && cornerY) continue;
+          const shaded = y === y0 + 2 || c === 2 || (r === 2 && x === x0 + 3);
+          p.set(x, y, shaded ? RIDGE.redDeep : RIDGE.red);
+        }
+      }
+      if (r === 0 || c === 0) p.set(x0 + (c === 0 ? 1 : 0), y0 + (r === 0 ? 1 : 0), C.damage.light);
+    }
+  }
   p.line(9, 14, 11, 24, RIDGE.lavaHot);
   p.line(39, 14, 37, 24, RIDGE.lavaHot);
   p.line(8, 30, 10, 38, RIDGE.lava);
