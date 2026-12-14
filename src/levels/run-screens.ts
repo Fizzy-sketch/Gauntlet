@@ -2,6 +2,7 @@
 import rules from '../cards/card-rules.json';
 import { cardById, type EnemyDef, enemyById } from '../combat';
 import { type Announcer, createBattleScreen, type Screen } from '../ui';
+import { backdropOf } from './backdrops';
 import { runPath, type Stop } from './run';
 import { createWorldMap } from './world-map';
 
@@ -35,6 +36,7 @@ export function createRunScreens(options: RunOptions): Screen {
         deck: STARTER_DECK.map(cardById),
         enemy: standInEnemy(stop),
         field: stop.field,
+        backdrop: backdropOf(stop),
         onWin() {
           if (index === position) position = index + 1;
           shown = map;

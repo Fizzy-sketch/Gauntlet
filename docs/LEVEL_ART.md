@@ -357,6 +357,22 @@ Not part of this level's work:
 The marker of a stop and the pin of the player cover about 16x24 pixels. Do
 not put the most important art of a place under its stop.
 
+## The picture behind a fight
+
+A stop can have a drawn picture behind its fight. It shows the place of that stop as the player sees it there, from
+the ground. It is not the map from above.
+
+- The picture is one PNG of 568x360 pixels in `src/levels/backdrop-art/`. That is the size of the fight screen to the
+  right of the rail.
+- `src/levels/backdrops.ts` gives each stop its picture (`BACKDROPS`). A stop with no picture gets the plain grid.
+- The fight screen covers much of the picture. The player sees rows 0 to about 120, and the parts round the cards
+  from row 240 down. Put the scene in the top part. Keep the low part dark, so the cards are easy to read.
+- No picture has text in it (D-48).
+
+Battle 3 of Null Route Wastes has the first picture: the crater, from its floor. It is a still picture for now. Its
+movement comes later. The script that draws it is not in the repo:
+`~/Gauntlet-sketches/wastes/battles/battle-3/build_still.py`, and `sync_backdrops.py` beside it copies the picture in.
+
 ## Add or change an asset
 
 1. Draw the sheet. Use only the colors in `design/palette/gauntlet-64.hex`.
