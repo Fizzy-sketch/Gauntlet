@@ -376,6 +376,19 @@ pit flares on the scarp, dust and grit go to the pit, the magma of the volcano g
 The scripts that draw it are not in the repo: `build_still.py` draws the picture and `animate.py` makes the frames,
 in `~/Gauntlet-sketches/wastes/battles/battle-3/`. `sync_backdrops.py`, one folder up, copies the sheet in.
 
+Battle 1 of Null Route Wastes is the basin under the broken overpass. It has 16 frames: the water, the grass, the
+cables under the deck, dust and grit that go to the pit, and one lamp. Its clouds go across the sky, and a loop of 2
+seconds is too short for that. So its sky is apart from the frames:
+
+- In the sheet, each pixel where the sky shows is clear.
+- `wastes-battle-1-sky-568x130.png` is the sky with no cloud.
+- `wastes-battle-1-cloud-shapes-568x130.png` is where the clouds are.
+- `wastes-battle-1-cloud-tones-568x130.png` is the tone that a cloud has at each place of the sky.
+
+`driftingSky` in `backdrops.ts` draws the sky, puts the shapes one pixel more to the right each 3 frames, and takes
+the tones through them. `pictureBackdrop` draws the frame over that. The scripts are in `battle-1/` of the same
+folder as those of Battle 3.
+
 ## Add or change an asset
 
 1. Draw the sheet. Use only the colors in `design/palette/gauntlet-64.hex`.

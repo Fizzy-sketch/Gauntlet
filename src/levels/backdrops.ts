@@ -220,19 +220,26 @@ function wastesCrater(ctx: CanvasRenderingContext2D, area: Rect, timeMs: number)
 const PICTURES = import.meta.glob<string>('./backdrop-art/*.png', { eager: true, query: '?url', import: 'default' });
 const loaded = new Map<string, HTMLImageElement>();
 
+function pictureOf(name: string): HTMLImageElement | undefined {
+  const url = PICTURES[`./backdrop-art/${name}.png`];
+  if (!url || typeof Image === 'undefined') return undefined;
+  let image = loaded.get(name);
+  if (!image) {
+    image = new Image();
+    image.src = url;
+    loaded.set(name, image);
+  }
+  return image.complete && image.naturalWidth > 0 ? image : undefined;
+}
+
 // A backdrop that is a drawn picture (docs/LEVEL_ART.md). A picture that is larger than the area is a sheet of frames,
-// row after row, and they play in a loop. Till the picture is loaded, `before` is drawn in its place.
-function pictureBackdrop(name: string, before: Backdrop): Backdrop {
+// row after row, and they play in a loop. Till the picture is loaded, `before` is drawn in its place. `behind` is
+// drawn under the picture, and shows where the picture is clear.
+function pictureBackdrop(name: string, before: Backdrop, behind: Backdrop = plain): Backdrop {
   return (ctx, area, timeMs) => {
-    const url = PICTURES[`./backdrop-art/${name}.png`];
-    if (!url || typeof Image === 'undefined') return before(ctx, area, timeMs);
-    let image = loaded.get(name);
-    if (!image) {
-      image = new Image();
-      image.src = url;
-      loaded.set(name, image);
-    }
-    if (!image.complete || image.naturalWidth === 0) return before(ctx, area, timeMs);
+    const image = pictureOf(name);
+    if (!image) return before(ctx, area, timeMs);
+    behind(ctx, area, timeMs);
     const across = Math.max(1, Math.floor(image.naturalWidth / area.w));
     const down = Math.max(1, Math.floor(image.naturalHeight / area.h));
     const frame = Math.floor(timeMs / FRAME_MS) % (across * down);
@@ -242,9 +249,38 @@ function pictureBackdrop(name: string, before: Backdrop): Backdrop {
 }
 
 const plain: Backdrop = () => undefined;
+const CLOUD_STEP_MS = FRAME_MS * 3;
+let cloudLayer: HTMLCanvasElement | undefined;
+
+// A sky whose clouds go to the right and come back in at the left. `-sky` is the sky with no cloud, `-cloud-shapes`
+// is where the clouds are, and `-cloud-tones` is the tone that a cloud has at each place of the sky.
+function driftingSky(name: string): Backdrop {
+  return (ctx, area, timeMs) => {
+    const sky = pictureOf(`${name}-sky-568x130`);
+    const shapes = pictureOf(`${name}-cloud-shapes-568x130`);
+    const tones = pictureOf(`${name}-cloud-tones-568x130`);
+    if (!sky || !shapes || !tones) return;
+    ctx.drawImage(sky, area.x, area.y);
+    cloudLayer ??= document.createElement('canvas');
+    if (cloudLayer.width !== sky.naturalWidth || cloudLayer.height !== sky.naturalHeight) {
+      cloudLayer.width = sky.naturalWidth;
+      cloudLayer.height = sky.naturalHeight;
+    }
+    const layer = cloudLayer.getContext('2d');
+    if (!layer) return;
+    const at = Math.floor(timeMs / CLOUD_STEP_MS) % cloudLayer.width;
+    layer.globalCompositeOperation = 'source-over';
+    layer.clearRect(0, 0, cloudLayer.width, cloudLayer.height);
+    layer.drawImage(shapes, at, 0);
+    layer.drawImage(shapes, at - cloudLayer.width, 0);
+    layer.globalCompositeOperation = 'source-in';
+    layer.drawImage(tones, 0, 0);
+    ctx.drawImage(cloudLayer, area.x, area.y);
+  };
+}
 
 const BACKDROPS: Record<string, Backdrop> = {
-  'level-1-battle-1': pictureBackdrop('wastes-battle-1-568x360', plain),
+  'level-1-battle-1': pictureBackdrop('wastes-battle-1-568x360', plain, driftingSky('wastes-battle-1')),
   'level-1-battle-3': pictureBackdrop('wastes-battle-3-568x360', wastesCrater),
 };
 
