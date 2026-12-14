@@ -29,7 +29,7 @@ const WASTES = {
   spark: C.energy.light,
   berry: C.shield.deep,
 };
-// Firewall Ridge: rust ground, basalt and lava (DESIGN.md, D-39 and D-49), with Fortinet-red lights.
+// Firewall Ridge: rust ground, basalt and lava (DESIGN.md, D-39 and D-49), with lights in the red and white of the Fortinet mark.
 const RIDGE = {
   ink: C.ink,
   light: C['text-muted'],
@@ -41,12 +41,36 @@ const RIDGE = {
   lava: C.warning.light,
   lavaHot: C.warning.base,
   red: C.damage.base,
+  redDeep: C.damage.deep,
+  white: C['text-strong'],
   steam: C.text,
 };
 const FIRE = tone(RIDGE.lava, RIDGE.lavaHot, RIDGE.red);
 const ROCK = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
 const METAL = tone(WASTES.light, WASTES.base, WASTES.shade);
 const DARK = tone(WASTES.base, WASTES.shade, WASTES.dark);
+
+// The Fortinet mark: a grid of three by three red blocks with no center and round outer corners, on a white plate.
+function fortiMark(p: Pen, x: number, y: number, cw: number, ch: number): void {
+  const w = cw * 3 + 2;
+  const h = ch * 3 + 2;
+  p.box(x - 3, y - 3, w + 6, h + 6, RIDGE.ink);
+  p.box(x - 2, y - 2, w + 4, h + 4, RIDGE.white);
+  p.box(x - 2, y + h + 1, w + 4, 1, RIDGE.steam);
+  for (const r of [0, 1, 2]) {
+    for (const c of [0, 1, 2]) {
+      if (r !== 1 || c !== 1) p.box(x + c * (cw + 1), y + r * (ch + 1), cw, ch, RIDGE.red);
+    }
+  }
+  for (const [cx, cy] of [
+    [x, y],
+    [x + w - 1, y],
+    [x, y + h - 1],
+    [x + w - 1, y + h - 1],
+  ] as const) {
+    p.set(cx, cy, RIDGE.white);
+  }
+}
 
 function edgeRouter(): Sprite {
   const p = new Pen(SIZE, SIZE);
@@ -386,25 +410,27 @@ function webFirewall(): Sprite {
 
 function slagBeetle(): Sprite {
   const p = new Pen(SIZE, SIZE);
-  for (const [x0, x1] of [
-    [16, 8],
-    [24, 18],
-    [32, 40],
-  ] as const) {
-    p.line(x0, 34, x1, 43, RIDGE.dark);
-    p.line(48 - x0, 34, 48 - x1, 43, RIDGE.dark);
+  for (const y of [20, 28, 36]) {
+    p.line(12, y, 3, y + 6, RIDGE.dark);
+    p.line(36, y, 45, y + 6, RIDGE.dark);
   }
-  p.ell(24, 30, 15, 11, ROCK);
-  p.ell(24, 17, 7, 5, tone(RIDGE.shade, RIDGE.dark, RIDGE.basalt));
-  p.line(19, 14, 14, 7, RIDGE.dark);
-  p.line(29, 14, 34, 7, RIDGE.dark);
+  p.ell(10, 27, 7, 16, ROCK);
+  p.ell(38, 27, 7, 16, ROCK);
+  p.ell(24, 29, 14, 16, tone(RIDGE.base, RIDGE.shade, RIDGE.dark));
+  p.ell(24, 10, 7, 6, tone(RIDGE.shade, RIDGE.dark, RIDGE.basalt));
+  p.tri(17, 13, 21, 13, 16, 19, ROCK);
+  p.tri(31, 13, 27, 13, 32, 19, ROCK);
+  p.line(20, 5, 15, 0, RIDGE.dark);
+  p.line(28, 5, 33, 0, RIDGE.dark);
   p.outline(RIDGE.ink);
-  p.line(24, 21, 24, 40, RIDGE.lavaHot);
-  p.line(13, 27, 21, 31, RIDGE.lava);
-  p.line(35, 27, 27, 31, RIDGE.lava);
-  p.line(16, 35, 21, 37, RIDGE.lavaHot);
-  p.set(21, 17, RIDGE.red);
-  p.set(27, 17, RIDGE.red);
+  for (const y of [18, 40, 43]) p.line(14, y, 34, y, RIDGE.dark);
+  fortiMark(p, 17, 23, 4, 3);
+  p.line(9, 14, 11, 24, RIDGE.lavaHot);
+  p.line(39, 14, 37, 24, RIDGE.lavaHot);
+  p.line(8, 30, 10, 38, RIDGE.lava);
+  p.line(40, 30, 38, 38, RIDGE.lava);
+  p.set(21, 9, RIDGE.lava);
+  p.set(27, 9, RIDGE.lava);
   return p.done();
 }
 
@@ -512,35 +538,54 @@ function ventWorm(): Sprite {
 /** The mini boss of level 2: the gate of the Firewall, two towers with fire on top. */
 function firewallGate(): Sprite {
   const p = new Pen(ELITE, ELITE);
-  p.ell(32, 61, 28, 3, DARK);
-  p.box(20, 24, 24, 36, RIDGE.dark);
-  p.box(20, 24, 24, 2, RIDGE.shade);
-  for (const x of [4, 44]) {
-    p.box(x, 14, 16, 46, RIDGE.shade);
-    p.box(x, 14, 3, 46, RIDGE.base);
-    p.box(x + 13, 14, 3, 46, RIDGE.dark);
-    for (let i = 0; i < 4; i++) p.box(x + i * 4, 10, 3, 4, RIDGE.shade);
-    p.box(x + 5, 30, 6, 8, RIDGE.ink);
+  p.ell(32, 61, 31, 3, DARK);
+  p.box(17, 18, 30, 43, RIDGE.dark);
+  p.box(17, 18, 30, 2, RIDGE.shade);
+  for (const x of [0, 45]) {
+    p.box(x, 12, 19, 49, RIDGE.shade);
+    p.box(x, 12, 4, 49, RIDGE.base);
+    p.box(x + 15, 12, 4, 49, RIDGE.dark);
+    p.box(x, 52, 19, 9, RIDGE.dark);
+    for (let i = 0; i < 4; i++) p.box(x + i * 5, 8, 4, 4, RIDGE.shade);
+    p.box(x + 3, 24, 13, 8, RIDGE.ink);
   }
-  p.ell(32, 44, 9, 9, flat(RIDGE.ink));
-  p.box(23, 44, 18, 16, RIDGE.ink);
-  p.box(25, 28, 14, 6, RIDGE.ink);
+  p.box(21, 43, 22, 18, RIDGE.ink);
   for (const [a, b, top] of [
-    [4, 20, 2],
-    [44, 60, 2],
-    [20, 44, 13],
+    [0, 19, 0],
+    [45, 64, 0],
+    [19, 45, 7],
   ] as const) {
-    for (let x = a; x < b; x += 5) p.tri(x, top + 10, x + 5, top + 10, x + 2.5, top + (x % 2 ? 1 : 3), FIRE);
+    for (let x = a; x < b; x += 5) p.tri(x, top + 10, x + 5, top + 10, x + 2.5, top + (x % 2 ? 0 : 3), FIRE);
   }
   p.outline(RIDGE.ink);
-  for (let x = 25; x <= 39; x += 3) p.line(x, 38, x, 59, RIDGE.shade);
-  p.line(23, 46, 41, 46, RIDGE.shade);
-  p.line(23, 53, 41, 53, RIDGE.shade);
-  p.box(27, 30, 10, 2, RIDGE.red);
-  p.box(30, 30, 4, 2, RIDGE.lava);
-  for (const x of [4, 44]) {
-    p.box(x + 7, 32, 2, 3, RIDGE.red);
+  for (let y = 36; y < 60; y += 6) {
+    p.line(1, y, 17, y, RIDGE.dark);
+    p.line(46, y, 62, y, RIDGE.dark);
   }
+  p.rows(3, 24, ['rr...........', 'rrrrr........', 'rrrwwrrrr....', '.rrwwrrrrrrr.', '...rrrrrrrrrr'], {
+    r: RIDGE.red,
+    w: RIDGE.white,
+  });
+  p.rows(48, 24, ['...........rr', '........rrrrr', '....rrrrwwrrr', '.rrrrrrrwwrr.', 'rrrrrrrrrr...'], {
+    r: RIDGE.red,
+    w: RIDGE.white,
+  });
+  fortiMark(p, 22, 23, 6, 4);
+  for (let x = 22; x < 42; x += 4) {
+    p.tri(x, 43, x + 4, 43, x + 2, 49, flat(RIDGE.white));
+    p.tri(x, 61, x + 4, 61, x + 2, 55, flat(RIDGE.white));
+  }
+  p.box(21, 51, 22, 2, RIDGE.red);
+  p.box(29, 51, 6, 2, RIDGE.lava);
+  for (const x of [5, 50]) {
+    p.box(x, 40, 9, 10, RIDGE.red);
+    p.box(x, 40, 9, 1, RIDGE.white);
+    p.tri(x, 50, x + 9, 50, x + 4.5, 54, flat(RIDGE.red));
+    p.box(x + 2, 43, 5, 4, RIDGE.white);
+    p.box(x + 4, 44, 1, 2, RIDGE.red);
+  }
+  for (const x of [2, 12, 24, 36, 47, 57]) p.box(x, 61, 5, 2, RIDGE.lavaHot);
+  for (const x of [4, 26, 49]) p.box(x, 61, 2, 1, RIDGE.lava);
   return p.done();
 }
 
@@ -573,7 +618,7 @@ const PAGES: readonly Page[] = [
     cast: [
       {
         sprite: edgeRouter(),
-        name: 'EDGE ROUTER',
+        name: 'MX ROUTER',
         kind: 'DEFENSE',
         hp: 24,
         weak: 'EXPLOIT',
@@ -583,7 +628,7 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: accessSwitch(),
-        name: 'ACCESS SWITCH',
+        name: 'EX SWITCH',
         kind: 'DEFENSE',
         hp: 22,
         weak: 'CREDENTIAL',
@@ -593,7 +638,7 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: cableRat(),
-        name: 'CABLE RAT',
+        name: 'JUNOS RAT',
         kind: 'CREATURE',
         hp: 20,
         weak: 'FLOOD',
@@ -610,7 +655,7 @@ const PAGES: readonly Page[] = [
     cast: [
       {
         sprite: accessPoint(),
-        name: 'ACCESS POINT',
+        name: 'MIST AP',
         kind: 'BATTLE 2',
         hp: 26,
         weak: 'PHISH',
@@ -620,7 +665,7 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: staticMoth(),
-        name: 'STATIC MOTH',
+        name: 'MIST MOTH',
         kind: 'BATTLE 2 CREATURE',
         hp: 24,
         weak: 'EXPLOIT',
@@ -630,7 +675,7 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: uplinkDish(),
-        name: 'UPLINK DISH',
+        name: 'PTX DISH',
         kind: 'BATTLE 3',
         hp: 28,
         weak: 'INJECTION',
@@ -640,7 +685,7 @@ const PAGES: readonly Page[] = [
       },
       {
         sprite: pitCrawler(),
-        name: 'PIT CRAWLER',
+        name: 'QFX CRAWLER',
         kind: 'BATTLE 3 CREATURE',
         hp: 26,
         weak: 'STEALTH',
@@ -657,7 +702,7 @@ const PAGES: readonly Page[] = [
     cast: [
       {
         sprite: sessionRouter(),
-        name: 'SESSION ROUTER',
+        name: 'SESSION SMART',
         kind: 'DEFENSE',
         hp: 30,
         weak: 'STEALTH',
@@ -725,7 +770,7 @@ const PAGES: readonly Page[] = [
         weak: 'INJECTION',
         resist: 'EXPLOIT',
         moves: ['HARDEN SHELL: SHIELD 6', 'RAM: DETECT 5', 'MOLTEN SPIT: DETECT 7'],
-        note: 'ITS SHELL IS COOLED SLAG. LAVA STILL RUNS IN THE CRACKS.',
+        note: 'IT REARS UP TO SHOW THE FORTINET MARK ON ITS BELLY. LAVA RUNS IN ITS SHELL.',
       },
     ],
   },
@@ -789,7 +834,7 @@ const PAGES: readonly Page[] = [
         weak: 'PHISH',
         resist: 'FLOOD, EXPLOIT',
         moves: ['SEAL THE GATE: SHIELD 10', 'DEEP INSPECTION: DETECT 7', 'GEO-BLOCK: DETECT 9', 'FIRESTORM: DETECT 12'],
-        note: 'THE GATE OF THE FIREWALL, HELD BY FORTIGUARD LABS. FIRE ON THE TOWERS, A SCANNER OVER THE DOOR. A FIREWALL STOPS ATTACKS, NOT PEOPLE.',
+        note: 'THE GATE OF THE FIREWALL IS ALIVE. ITS TOWERS ARE EYES, ITS DOOR IS A MOUTH, AND IT WEARS THE FORTINET MARK. A FIREWALL STOPS ATTACKS, NOT PEOPLE.',
       },
     ],
   },

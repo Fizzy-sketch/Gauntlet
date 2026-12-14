@@ -46,10 +46,10 @@ Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from
 
 | Level 1 | Pool | HP |
 |---|---|---|
-| Battle 1 | Edge Router, Access Switch, Cable Rat | 24, 22, 20 |
-| Battle 2 | Access Point, Static Moth | 26, 24 |
-| Battle 3 | Uplink Dish, Pit Crawler | 28, 26 |
-| Battle 4 | Session Router | 30 |
+| Battle 1 | MX Router, EX Switch, Junos Rat | 24, 22, 20 |
+| Battle 2 | Mist AP, Mist Moth | 26, 24 |
+| Battle 3 | PTX Dish, QFX Crawler | 28, 26 |
+| Battle 4 | Session Smart | 30 |
 | Mini boss | Threat Labs | 70 |
 
 - The enemies in one pool are close in HP and in the size of their hits, so no draw makes a battle much easier or harder.
@@ -58,9 +58,9 @@ Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from
 
 ## The first enemy (proposal)
 
-The team builds the enemies one at a time. The drawings are in `docs/design/enemy-sketch/`: open `/docs/design/enemy-sketch/index.html?page=N` on the dev server. Level 1 is pages 1 to 3, level 2 is pages 4 to 6. The first is battle 1 of Null Route Wastes.
+The team builds the enemies one at a time. Level 1 enemies are named the way Juniper names its products: the machines by Juniper's real product lines (MX routers, EX switches, Mist access points, PTX and QFX, Session Smart routing), and the creatures in the same style. The drawings are in `docs/design/enemy-sketch/`: open `/docs/design/enemy-sketch/index.html?page=N` on the dev server. Level 1 is pages 1 to 3, level 2 is pages 4 to 6. The first is battle 1 of Null Route Wastes.
 
-**Edge Router.** A router of the kind Juniper makes for the backbone of the internet, bolted to a leaning relay mast in the basin, still forwarding traffic across the wastes.
+**MX Router.** A router of the kind Juniper makes for the backbone of the internet, bolted to a leaning relay mast in the basin, still forwarding traffic across the wastes.
 
 | | |
 |---|---|
@@ -74,13 +74,13 @@ The team builds the enemies one at a time. The drawings are in `docs/design/enem
 
 The moves use the two kinds combat has today, detect and shield ([COMBAT.md](COMBAT.md)). The numbers are starting values for the first playtest, against the 95% clear rate that COMBAT.md sets for battle 1 of level 1.
 
-The pool of battle 1 also has an **Access Switch** (HP 22, weak to Credential, a factory password) and a **Cable Rat**, a scavenger creature (HP 20, weak to Flood, resists Phish).
+The pool of battle 1 also has an **EX Switch** (HP 22, weak to Credential, a factory password) and a **Junos Rat**, a scavenger creature (HP 20, weak to Flood, resists Phish).
 
 ## Battles 2 and 3 of level 1 (proposal)
 
 The pool of each battle has one Juniper machine and one creature of the Wastes. Each teaches one damage type, so a player meets all six before the mini boss: Exploit, Credential and Flood in battle 1, Phish in battle 2, Injection in battle 3, Stealth in battle 4.
 
-| | Access Point (battle 2) | Static Moth (battle 2) | Uplink Dish (battle 3) | Pit Crawler (battle 3) |
+| | Mist AP (battle 2) | Mist Moth (battle 2) | PTX Dish (battle 3) | QFX Crawler (battle 3) |
 |---|---|---|---|---|
 | What it is | A cloud-run access point on a dead lamp post | A creature drawn to radio noise | A cracked satellite dish on the crater rim | Something the pit changed, with fiber glowing under its shell |
 | Kind | Defense | Creature | Defense | Creature |
@@ -89,11 +89,11 @@ The pool of each battle has one Juniper machine and one creature of the Wastes. 
 | Resists | Stealth. It hears every device | Flood. Traffic feeds it | Exploit | Flood |
 | Moves | Scan the air: detect 3. Kick a client: shield 4. Rogue alert: detect 5 | Flutter: shield 3. Swarm the signal: detect 4. White noise: detect 5 | Lock on: shield 5. Beam the logs: detect 4. Wide sweep: detect 5 | Burrow: shield 4. Lash out: detect 4. Coil and strike: detect 6 |
 
-The HP of the machines rises by battle: 24, 26, 28, 30, then 70 for the mini boss. The Uplink Dish is weak to Injection, like the mini boss, so battle 3 prepares the player for it.
+The HP of the machines rises by battle: 24, 26, 28, 30, then 70 for the mini boss. The PTX Dish is weak to Injection, like the mini boss, so battle 3 prepares the player for it.
 
 ## Battle 4 and the mini boss of level 1 (proposal)
 
-**Session Router**, battle 4. A heavy router that checks every login.
+**Session Smart**, battle 4. A heavy router that checks every login.
 
 | | |
 |---|---|
@@ -117,14 +117,14 @@ The numbers are starting values, to tune against the 80% clear rate that COMBAT.
 
 ## Level 2: Firewall Ridge, Fortinet (proposal)
 
-The perimeter. Every enemy is named the way Fortinet names its products: the machines by the real product names, and the creatures in the same style. The pool of each battle has one Fortinet machine and one creature of the volcano ridge, in the colors of the ridge: rust ground, basalt and lava, with Fortinet-red lights. HP is a step above level 1.
+The perimeter. Every enemy is named the way Fortinet names its products: the machines by the real product names, and the creatures in the same style. The pool of each battle has one Fortinet machine and one creature of the volcano ridge, in the colors of the ridge: rust ground, basalt and lava, with lights in the red and white of the Fortinet mark. The FortiBeetle and FortiGuard Labs wear the Fortinet mark itself, redrawn in pixels: a grid of three by three red blocks with no center, on white. **This breaks D-44 as written ("no vendor logo"), so Tony has to agree and change D-44 before these go in the game.** The red is the nearest red of the game palette (`#e83b3b`); Fortinet's own is `#DA291C`. HP is a step above level 1.
 
 | Battle | Pool | HP | Weak to | Resists |
 |---|---|---|---|---|
 | 1 | FortiGate | 32 | Credential: it stops attacks, not stolen logins | Exploit |
 | 1 | FortiBat (creature) | 30 | Stealth | Flood |
 | 2 | FortiWeb, the web application firewall | 34 | Phish: it blocks bad requests, not tricked users | Injection |
-| 2 | FortiBeetle (creature) | 32 | Injection | Exploit |
+| 2 | FortiBeetle (creature), reared up to show the Fortinet mark on its belly | 32 | Injection | Exploit |
 | 3 | FortiSandbox | 36 | Stealth: quiet code slips past it | Exploit |
 | 3 | FortiCrab (creature) | 34 | Flood | Phish |
 | 4 | FortiAnalyzer | 38 | Flood: a flood of events buries it | Stealth |
@@ -132,7 +132,7 @@ The perimeter. Every enemy is named the way Fortinet names its products: the mac
 
 Every enemy has three moves, a shield and two detects, with hits from 4 to 8.
 
-**FortiGuard Labs**, the mini boss, named after FortiGuard Labs, the threat research team of Fortinet. It is the gate of the Firewall (D-40): two towers and a wall with fire on top, a portcullis, and a red scanner over the door.
+**FortiGuard Labs**, the mini boss, named after FortiGuard Labs, the threat research team of Fortinet. It is the gate of the Firewall (D-40): and it is alive: two heavy towers with red eyes, a wall with fire on top, a door that is a mouth with white teeth, red banners, lava at its base, and the Fortinet mark on a white plate over the door.
 
 | | |
 |---|---|
