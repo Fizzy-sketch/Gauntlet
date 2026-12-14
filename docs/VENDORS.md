@@ -58,7 +58,7 @@ Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from
 
 ## The first enemy (proposal)
 
-The team builds the enemies one at a time. The drawings are in `docs/design/enemy-sketch/`: open `/docs/design/enemy-sketch/index.html` on the dev server. Add `?page=2` for battles 2 and 3, and `?page=3` for battle 4 and the mini boss. The first is battle 1 of Null Route Wastes.
+The team builds the enemies one at a time. The drawings are in `docs/design/enemy-sketch/`: open `/docs/design/enemy-sketch/index.html?page=N` on the dev server. Level 1 is pages 1 to 3, level 2 is pages 4 to 6. The first is battle 1 of Null Route Wastes.
 
 **Edge Router.** A router of the kind Juniper makes for the backbone of the internet, bolted to a leaning relay mast in the basin, still forwarding traffic across the wastes.
 
@@ -114,3 +114,33 @@ The HP of the machines rises by battle: 24, 26, 28, 30, then 70 for the mini bos
 | Sprite | 64 dp, the elite size (D-36) |
 
 The numbers are starting values, to tune against the 80% clear rate that COMBAT.md sets for the mini boss of level 1.
+
+## Level 2: Firewall Ridge, Fortinet (proposal)
+
+The perimeter. Every enemy is named the way Fortinet names its products: the machines by the real product names, and the creatures in the same style. The pool of each battle has one Fortinet machine and one creature of the volcano ridge, in the colors of the ridge: rust ground, basalt and lava, with Fortinet-red lights. HP is a step above level 1.
+
+| Battle | Pool | HP | Weak to | Resists |
+|---|---|---|---|---|
+| 1 | FortiGate | 32 | Credential: it stops attacks, not stolen logins | Exploit |
+| 1 | FortiBat (creature) | 30 | Stealth | Flood |
+| 2 | FortiWeb, the web application firewall | 34 | Phish: it blocks bad requests, not tricked users | Injection |
+| 2 | FortiBeetle (creature) | 32 | Injection | Exploit |
+| 3 | FortiSandbox | 36 | Stealth: quiet code slips past it | Exploit |
+| 3 | FortiCrab (creature) | 34 | Flood | Phish |
+| 4 | FortiAnalyzer | 38 | Flood: a flood of events buries it | Stealth |
+| 4 | FortiWorm (creature) | 36 | Exploit | Credential |
+
+Every enemy has three moves, a shield and two detects, with hits from 4 to 8.
+
+**FortiGuard Labs**, the mini boss, named after FortiGuard Labs, the threat research team of Fortinet. It is the gate of the Firewall (D-40): two towers and a wall with fire on top, a portcullis, and a red scanner over the door.
+
+| | |
+|---|---|
+| HP | 90 |
+| Weak to | Phish. A firewall stops attacks, not people |
+| Resists | Flood and Exploit |
+| Moves | Seal the gate: shield 10. Deep inspection: detect 7. Geo-block: detect 9. Firestorm: detect 12 |
+| Sprite | 64 dp, the elite size (D-36) |
+
+The numbers are starting values, to tune against the clear rates that COMBAT.md sets for level 2 (90% falling to 72% for the mini boss).
+

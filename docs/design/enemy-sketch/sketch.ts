@@ -1,8 +1,8 @@
 // Sketch sheets for the enemies of level 1. A proposal by Cameron (aqua); enemies belong to Tony.
-// Open with npm run dev at /docs/design/enemy-sketch/index.html. Add ?page=2 for battles 2 and 3, ?page=3 for battle 4 and the mini boss.
+// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6.
 import tokens from '../../../design/tokens.json';
 import { P } from '../../../src/cards/palette';
-import { drawText, drawTextCentered, wrap } from '../../../src/cards/pixel-font';
+import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
 import { drawSprite, flat, Pen, type Sprite, tone } from '../../../src/cards/sprites';
 
 const W = 640;
@@ -29,6 +29,22 @@ const WASTES = {
   spark: C.energy.light,
   berry: C.shield.deep,
 };
+// Firewall Ridge: rust ground, basalt and lava (DESIGN.md, D-39 and D-49), with Fortinet-red lights.
+const RIDGE = {
+  ink: C.ink,
+  light: C['text-muted'],
+  base: C.line,
+  shade: C['surface-raised'],
+  dark: C.surface,
+  basalt: C.field['indigo-dark'],
+  rust: C.field['rust-light'],
+  lava: C.warning.light,
+  lavaHot: C.warning.base,
+  red: C.damage.base,
+  steam: C.text,
+};
+const FIRE = tone(RIDGE.lava, RIDGE.lavaHot, RIDGE.red);
+const ROCK = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
 const METAL = tone(WASTES.light, WASTES.base, WASTES.shade);
 const DARK = tone(WASTES.base, WASTES.shade, WASTES.dark);
 
@@ -302,6 +318,232 @@ function pitCrawler(): Sprite {
   return p.done();
 }
 
+function branchFirewall(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.ell(24, 45, 18, 3, DARK);
+  p.box(6, 16, 36, 26, RIDGE.shade);
+  p.box(6, 16, 36, 3, RIDGE.light);
+  p.box(8, 21, 30, 9, RIDGE.base);
+  p.box(8, 21, 30, 1, RIDGE.light);
+  for (let i = 0; i < 6; i++) p.box(10 + i * 5, 24, 3, 4, RIDGE.basalt);
+  p.box(8, 32, 30, 8, RIDGE.dark);
+  for (const y of [34, 37]) p.box(10, y, 26, 1, RIDGE.shade);
+  p.box(38, 16, 4, 26, RIDGE.dark);
+  p.tri(12, 16, 19, 16, 15, 7, FIRE);
+  p.tri(21, 16, 28, 16, 24, 4, FIRE);
+  p.tri(30, 16, 37, 16, 34, 8, FIRE);
+  p.outline(RIDGE.ink);
+  for (const i of [0, 2, 4]) p.box(11 + i * 5, 25, 1, 2, RIDGE.red);
+  p.box(33, 22, 3, 2, RIDGE.lava);
+  return p.done();
+}
+
+function cinderBat(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const wing = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
+  p.tri(24, 18, 1, 8, 9, 32, wing);
+  p.tri(24, 18, 47, 8, 39, 32, wing);
+  p.tri(9, 32, 14, 24, 19, 34, wing);
+  p.tri(39, 32, 34, 24, 29, 34, wing);
+  p.ell(24, 25, 6, 9, tone(RIDGE.shade, RIDGE.dark, RIDGE.basalt));
+  p.tri(19, 18, 20, 9, 23, 17, wing);
+  p.tri(29, 18, 28, 9, 25, 17, wing);
+  p.outline(RIDGE.ink);
+  p.set(22, 22, RIDGE.lava);
+  p.set(26, 22, RIDGE.lava);
+  p.set(23, 27, RIDGE.steam);
+  p.set(25, 27, RIDGE.steam);
+  for (const [x, y] of [
+    [1, 8],
+    [47, 8],
+    [9, 32],
+    [39, 32],
+  ] as const) {
+    p.set(x, y, RIDGE.lavaHot);
+  }
+  p.rows(5, 38, ['.l.', 'lhl', '.l.'], { l: RIDGE.lava, h: RIDGE.lavaHot });
+  p.rows(40, 40, ['.l.', 'lhl', '.l.'], { l: RIDGE.lava, h: RIDGE.lavaHot });
+  return p.done();
+}
+
+function webFirewall(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.ell(24, 45, 16, 3, DARK);
+  p.box(9, 6, 30, 38, RIDGE.shade);
+  p.box(9, 6, 30, 2, RIDGE.light);
+  p.box(37, 6, 2, 38, RIDGE.dark);
+  p.box(13, 11, 22, 4, RIDGE.light);
+  p.tri(13, 14, 35, 14, 24, 35, METAL);
+  p.tri(17, 17, 31, 17, 24, 30, flat(RIDGE.basalt));
+  p.box(12, 37, 24, 4, RIDGE.dark);
+  p.outline(RIDGE.ink);
+  for (let x = 19; x <= 29; x += 2) p.line(x, 18, x, 24 - Math.abs(x - 24) * 0.3, RIDGE.shade);
+  p.box(22, 21, 4, 2, RIDGE.red);
+  for (const x of [14, 18, 22, 26, 30]) p.set(x, 39, RIDGE.red);
+  p.set(34, 39, RIDGE.lava);
+  return p.done();
+}
+
+function slagBeetle(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  for (const [x0, x1] of [
+    [16, 8],
+    [24, 18],
+    [32, 40],
+  ] as const) {
+    p.line(x0, 34, x1, 43, RIDGE.dark);
+    p.line(48 - x0, 34, 48 - x1, 43, RIDGE.dark);
+  }
+  p.ell(24, 30, 15, 11, ROCK);
+  p.ell(24, 17, 7, 5, tone(RIDGE.shade, RIDGE.dark, RIDGE.basalt));
+  p.line(19, 14, 14, 7, RIDGE.dark);
+  p.line(29, 14, 34, 7, RIDGE.dark);
+  p.outline(RIDGE.ink);
+  p.line(24, 21, 24, 40, RIDGE.lavaHot);
+  p.line(13, 27, 21, 31, RIDGE.lava);
+  p.line(35, 27, 27, 31, RIDGE.lava);
+  p.line(16, 35, 21, 37, RIDGE.lavaHot);
+  p.set(21, 17, RIDGE.red);
+  p.set(27, 17, RIDGE.red);
+  return p.done();
+}
+
+function sandbox(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.ell(24, 45, 17, 3, DARK);
+  p.box(6, 9, 36, 35, RIDGE.shade);
+  p.box(6, 9, 36, 3, RIDGE.light);
+  p.box(40, 9, 2, 35, RIDGE.dark);
+  p.box(10, 14, 28, 19, RIDGE.ink);
+  p.box(11, 15, 26, 17, RIDGE.basalt);
+  for (let i = 0; i < 6; i++) p.box(8 + i * 5, 36, 3, 5, i % 2 ? RIDGE.dark : RIDGE.lava);
+  for (const [x, y] of [
+    [8, 11],
+    [38, 11],
+  ] as const) {
+    p.box(x, y, 2, 2, RIDGE.base);
+  }
+  p.outline(RIDGE.ink);
+  p.ell(24, 24, 5, 4, FIRE);
+  p.line(20, 27, 17, 30, RIDGE.red);
+  p.line(28, 27, 31, 30, RIDGE.red);
+  p.line(19, 22, 15, 20, RIDGE.red);
+  p.line(29, 22, 33, 20, RIDGE.red);
+  p.set(13, 17, RIDGE.light);
+  p.set(14, 16, RIDGE.light);
+  return p.done();
+}
+
+function basaltCrab(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  for (const x of [14, 20, 28, 34]) p.line(x, 34, x + (x < 24 ? -6 : 6), 43, RIDGE.dark);
+  p.line(16, 28, 9, 22, RIDGE.dark);
+  p.line(32, 28, 39, 22, RIDGE.dark);
+  p.ell(8, 19, 6, 5, ROCK);
+  p.ell(40, 19, 6, 5, ROCK);
+  p.ell(24, 31, 14, 9, ROCK);
+  p.line(20, 23, 19, 15, RIDGE.dark);
+  p.line(28, 23, 29, 15, RIDGE.dark);
+  p.outline(RIDGE.ink);
+  p.box(18, 14, 2, 2, RIDGE.lava);
+  p.box(28, 14, 2, 2, RIDGE.lava);
+  p.line(16, 31, 23, 28, RIDGE.lavaHot);
+  p.line(26, 34, 31, 30, RIDGE.lavaHot);
+  p.line(5, 17, 9, 21, RIDGE.ink);
+  p.line(43, 17, 39, 21, RIDGE.ink);
+  return p.done();
+}
+
+function logAnalyzer(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.ell(24, 45, 15, 3, DARK);
+  p.box(10, 3, 28, 41, RIDGE.shade);
+  p.box(10, 3, 28, 2, RIDGE.light);
+  p.box(36, 3, 2, 41, RIDGE.dark);
+  p.box(13, 7, 22, 16, RIDGE.ink);
+  for (const y of [27, 32, 37]) {
+    p.box(12, y, 24, 3, RIDGE.base);
+    p.box(12, y, 24, 1, RIDGE.light);
+  }
+  p.outline(RIDGE.ink);
+  for (const [y, w, color] of [
+    [9, 14, RIDGE.red],
+    [12, 10, RIDGE.lava],
+    [15, 17, RIDGE.red],
+    [18, 8, RIDGE.lava],
+    [21, 12, RIDGE.red],
+  ] as const) {
+    p.box(15, y, w, 1, color);
+  }
+  for (const y of [28, 33, 38]) p.set(33, y, RIDGE.red);
+  return p.done();
+}
+
+function ventWorm(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const hide = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
+  p.ell(24, 41, 15, 5, ROCK);
+  p.ell(24, 40, 9, 3, flat(RIDGE.ink));
+  for (const [x, y, r] of [
+    [24, 35, 5],
+    [22, 28, 5],
+    [21, 21, 5.5],
+    [24, 13, 7],
+  ] as const) {
+    p.ell(x, y, r, r, hide);
+  }
+  p.ell(25, 11, 3.5, 3, flat(RIDGE.ink));
+  p.outline(RIDGE.ink);
+  for (const x of [23, 25, 27]) p.set(x, 9, RIDGE.steam);
+  p.set(20, 12, RIDGE.lava);
+  p.set(30, 12, RIDGE.lava);
+  p.line(17, 33, 31, 33, RIDGE.lavaHot);
+  for (const [x, y] of [
+    [36, 30],
+    [39, 24],
+    [37, 18],
+    [10, 26],
+  ] as const) {
+    p.ell(x, y, 2.5, 2, flat(RIDGE.steam));
+  }
+  return p.done();
+}
+
+/** The mini boss of level 2: the gate of the Firewall, two towers with fire on top. */
+function firewallGate(): Sprite {
+  const p = new Pen(ELITE, ELITE);
+  p.ell(32, 61, 28, 3, DARK);
+  p.box(20, 24, 24, 36, RIDGE.dark);
+  p.box(20, 24, 24, 2, RIDGE.shade);
+  for (const x of [4, 44]) {
+    p.box(x, 14, 16, 46, RIDGE.shade);
+    p.box(x, 14, 3, 46, RIDGE.base);
+    p.box(x + 13, 14, 3, 46, RIDGE.dark);
+    for (let i = 0; i < 4; i++) p.box(x + i * 4, 10, 3, 4, RIDGE.shade);
+    p.box(x + 5, 30, 6, 8, RIDGE.ink);
+  }
+  p.ell(32, 44, 9, 9, flat(RIDGE.ink));
+  p.box(23, 44, 18, 16, RIDGE.ink);
+  p.box(25, 28, 14, 6, RIDGE.ink);
+  for (const [a, b, top] of [
+    [4, 20, 2],
+    [44, 60, 2],
+    [20, 44, 13],
+  ] as const) {
+    for (let x = a; x < b; x += 5) p.tri(x, top + 10, x + 5, top + 10, x + 2.5, top + (x % 2 ? 1 : 3), FIRE);
+  }
+  p.outline(RIDGE.ink);
+  for (let x = 25; x <= 39; x += 3) p.line(x, 38, x, 59, RIDGE.shade);
+  p.line(23, 46, 41, 46, RIDGE.shade);
+  p.line(23, 53, 41, 53, RIDGE.shade);
+  p.box(27, 30, 10, 2, RIDGE.red);
+  p.box(30, 30, 4, 2, RIDGE.lava);
+  for (const x of [4, 44]) {
+    p.box(x + 7, 32, 2, 3, RIDGE.red);
+  }
+  return p.done();
+}
+
 interface Entry {
   sprite: Sprite;
   name: string;
@@ -315,12 +557,19 @@ interface Entry {
 
 interface Page {
   title: string;
+  subtitle: string;
+  field: string;
   cast: readonly Entry[];
 }
+
+const WASTES_SUB = 'NULL ROUTE WASTES - JUNIPER - SKETCH';
+const RIDGE_SUB = 'FIREWALL RIDGE - FORTINET - SKETCH';
 
 const PAGES: readonly Page[] = [
   {
     title: 'LEVEL 1  BATTLE 1',
+    subtitle: WASTES_SUB,
+    field: WASTES.mossDark,
     cast: [
       {
         sprite: edgeRouter(),
@@ -355,7 +604,9 @@ const PAGES: readonly Page[] = [
     ],
   },
   {
-    title: 'BATTLES 2 AND 3',
+    title: 'LEVEL 1  BATTLES 2 AND 3',
+    subtitle: WASTES_SUB,
+    field: WASTES.mossDark,
     cast: [
       {
         sprite: accessPoint(),
@@ -400,7 +651,9 @@ const PAGES: readonly Page[] = [
     ],
   },
   {
-    title: 'BATTLE 4 AND MINI BOSS',
+    title: 'LEVEL 1  BATTLE 4, BOSS',
+    subtitle: WASTES_SUB,
+    field: WASTES.mossDark,
     cast: [
       {
         sprite: sessionRouter(),
@@ -426,6 +679,117 @@ const PAGES: readonly Page[] = [
           'SCREAM THROUGH THE WASTES: DETECT 10',
         ],
         note: 'THE WATCHTOWER OF JUNIPER THREAT LABS: A RELAY TOWER WITH A CORE SWITCH FOR A HEAD, WRAPPED IN LIVE CABLE. ITS ALARM CARRIES ACROSS THE WASTES TO SCARE OFF ATTACKERS.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 2  BATTLES 1 AND 2',
+    subtitle: RIDGE_SUB,
+    field: RIDGE.dark,
+    cast: [
+      {
+        sprite: branchFirewall(),
+        name: 'FORTIGATE',
+        kind: 'BATTLE 1',
+        hp: 32,
+        weak: 'CREDENTIAL',
+        resist: 'EXPLOIT',
+        moves: ['DROP PACKET: SHIELD 5', 'INSPECT: DETECT 4', 'BLOCK THE IP: DETECT 6'],
+        note: 'IT STOPS ATTACKS, NOT STOLEN LOGINS.',
+      },
+      {
+        sprite: cinderBat(),
+        name: 'FORTIBAT',
+        kind: 'BATTLE 1 CREATURE',
+        hp: 30,
+        weak: 'STEALTH',
+        resist: 'FLOOD',
+        moves: ['SWOOP: DETECT 4', 'ASH CLOUD: SHIELD 5', 'EMBER BITE: DETECT 6'],
+        note: 'IT ROOSTS IN WARM VENTS AND HUNTS BY NOISE.',
+      },
+      {
+        sprite: webFirewall(),
+        name: 'FORTIWEB',
+        kind: 'BATTLE 2',
+        hp: 34,
+        weak: 'PHISH',
+        resist: 'INJECTION',
+        moves: ['FILTER: SHIELD 6', 'FLAG PAYLOAD: DETECT 5', 'BAN SESSION: DETECT 7'],
+        note: 'IT BLOCKS BAD REQUESTS, NOT TRICKED USERS.',
+      },
+      {
+        sprite: slagBeetle(),
+        name: 'FORTIBEETLE',
+        kind: 'BATTLE 2 CREATURE',
+        hp: 32,
+        weak: 'INJECTION',
+        resist: 'EXPLOIT',
+        moves: ['HARDEN SHELL: SHIELD 6', 'RAM: DETECT 5', 'MOLTEN SPIT: DETECT 7'],
+        note: 'ITS SHELL IS COOLED SLAG. LAVA STILL RUNS IN THE CRACKS.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 2  BATTLES 3 AND 4',
+    subtitle: RIDGE_SUB,
+    field: RIDGE.dark,
+    cast: [
+      {
+        sprite: sandbox(),
+        name: 'FORTISANDBOX',
+        kind: 'BATTLE 3',
+        hp: 36,
+        weak: 'STEALTH',
+        resist: 'EXPLOIT',
+        moves: ['DETONATE: DETECT 5', 'QUARANTINE: SHIELD 7', 'SHARE HASH: DETECT 8'],
+        note: 'IT RUNS SAMPLES TO SEE WHAT THEY DO. QUIET CODE SLIPS BY.',
+      },
+      {
+        sprite: basaltCrab(),
+        name: 'FORTICRAB',
+        kind: 'BATTLE 3 CREATURE',
+        hp: 34,
+        weak: 'FLOOD',
+        resist: 'PHISH',
+        moves: ['CLAMP: SHIELD 7', 'PINCH: DETECT 5', 'ROCKSLIDE: DETECT 8'],
+        note: 'IT WEARS A SHELL OF BASALT FROM THE LAVA FIELDS.',
+      },
+      {
+        sprite: logAnalyzer(),
+        name: 'FORTIANALYZER',
+        kind: 'BATTLE 4',
+        hp: 38,
+        weak: 'FLOOD',
+        resist: 'STEALTH',
+        moves: ['CORRELATE: DETECT 6', 'INDEX LOGS: SHIELD 7', 'INCIDENT: DETECT 8'],
+        note: 'IT READS EVERY LOG. A FLOOD OF EVENTS BURIES IT.',
+      },
+      {
+        sprite: ventWorm(),
+        name: 'FORTIWORM',
+        kind: 'BATTLE 4 CREATURE',
+        hp: 36,
+        weak: 'EXPLOIT',
+        resist: 'CREDENTIAL',
+        moves: ['STEAM BURST: DETECT 6', 'BURROW: SHIELD 7', 'SCALD: DETECT 8'],
+        note: 'IT RISES FROM THE STEAM VENTS OF THE VOLCANO.',
+      },
+    ],
+  },
+  {
+    title: 'LEVEL 2  MINI BOSS',
+    subtitle: RIDGE_SUB,
+    field: RIDGE.dark,
+    cast: [
+      {
+        sprite: firewallGate(),
+        name: 'FORTIGUARD LABS',
+        kind: 'FORTINET MINI BOSS',
+        hp: 90,
+        weak: 'PHISH',
+        resist: 'FLOOD, EXPLOIT',
+        moves: ['SEAL THE GATE: SHIELD 10', 'DEEP INSPECTION: DETECT 7', 'GEO-BLOCK: DETECT 9', 'FIRESTORM: DETECT 12'],
+        note: 'THE GATE OF THE FIREWALL, HELD BY FORTIGUARD LABS. FIRE ON THE TOWERS, A SCANNER OVER THE DOOR. A FIREWALL STOPS ATTACKS, NOT PEOPLE.',
       },
     ],
   },
@@ -464,11 +828,17 @@ function lines(text: string, x: number, y: number, width: number, color: string)
 
 function details(entry: Entry, x: number, top: number, width: number): void {
   const mid = x + width / 2;
-  drawTextCentered(ctx, entry.name, mid, top, P.mist, 2, P.void);
-  drawTextCentered(ctx, `${entry.kind}  HP ${entry.hp}`, mid, top + 20, P.aqua);
-  drawText(ctx, `WEAK: ${entry.weak}`, x + PAD, top + 36, P.lime);
-  drawText(ctx, `RESISTS: ${entry.resist}`, x + PAD, top + 48, P.rose);
-  let y = top + 64;
+  const fits = textWidth(entry.name, 2) <= width - 4;
+  const names =
+    fits || !entry.name.startsWith('FORTI') ? wrap(entry.name, width - 4, 2) : ['FORTI', entry.name.slice(5)];
+  names.forEach((line, i) => {
+    drawTextCentered(ctx, line, mid, top + i * 16, P.mist, 2, P.void);
+  });
+  const at = top + (names.length - 1) * 16;
+  drawTextCentered(ctx, `${entry.kind}  HP ${entry.hp}`, mid, at + 20, P.aqua);
+  drawText(ctx, `WEAK: ${entry.weak}`, x + PAD, at + 36, P.lime);
+  drawText(ctx, `RESISTS: ${entry.resist}`, x + PAD, at + 48, P.rose);
+  let y = at + 64;
   for (const move of entry.moves) y = lines(move, x + PAD, y, width - PAD * 2, P.ice);
   lines(entry.note, x + PAD, y + 4, width - PAD * 2, P.steel);
 }
@@ -477,13 +847,13 @@ function card(entry: Entry, x: number, width: number): void {
   panel(x, CARD_TOP, width, CARD_H);
   const art = entry.sprite.w * 3;
   if (width >= 400) {
-    ctx.fillStyle = WASTES.mossDark;
+    ctx.fillStyle = page?.field ?? WASTES.mossDark;
     ctx.fillRect(x + 4, CARD_TOP + 4, art + 8, CARD_H - 8);
     drawSprite(ctx, entry.sprite, x + 8, CARD_TOP + (CARD_H - art) / 2, 3);
     details(entry, x + art + 12, CARD_TOP + 8, width - art - 14);
     return;
   }
-  ctx.fillStyle = WASTES.mossDark;
+  ctx.fillStyle = page?.field ?? WASTES.mossDark;
   ctx.fillRect(x + 4, CARD_TOP + 4, width - 8, ART_H);
   drawSprite(ctx, entry.sprite, x + (width - art) / 2, CARD_TOP + 6, 3);
   details(entry, x, CARD_TOP + ART_H + 10, width);
@@ -499,7 +869,7 @@ function draw(): void {
   ctx.fillStyle = P.night;
   ctx.fillRect(0, 0, W, H);
   drawText(ctx, page.title, 10, 8, P.pink, 2, P.plum);
-  drawText(ctx, 'NULL ROUTE WASTES - JUNIPER - SKETCH', 400, 12, P.steel);
+  drawText(ctx, page.subtitle, W - 10 - textWidth(page.subtitle), 12, P.steel);
   if (page.cast.length === 4) {
     page.cast.forEach((entry, i) => {
       card(entry, 10 + i * 157, 152);
@@ -510,6 +880,10 @@ function draw(): void {
     });
   } else {
     const [first, boss] = page.cast;
+    if (first && !boss) {
+      card(first, 115, 410);
+      return;
+    }
     if (first) card(first, 10, 200);
     if (boss) card(boss, 220, 410);
   }
