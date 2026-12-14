@@ -1,5 +1,5 @@
 // Sketch sheets for the enemies of level 1. A proposal by Cameron (aqua); enemies belong to Tony.
-// Open with npm run dev at /docs/design/enemy-sketch/index.html, and add ?page=2 for battle 4 and the mini boss.
+// Open with npm run dev at /docs/design/enemy-sketch/index.html. Add ?page=2 for battles 2 and 3, ?page=3 for battle 4 and the mini boss.
 import tokens from '../../../design/tokens.json';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, wrap } from '../../../src/cards/pixel-font';
@@ -207,6 +207,101 @@ function backboneSentinel(): Sprite {
   return p.done();
 }
 
+function accessPoint(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.ell(24, 45, 12, 3, DARK);
+  p.box(22, 18, 4, 27, WASTES.shade);
+  p.box(22, 18, 1, 27, WASTES.base);
+  p.box(18, 40, 12, 4, WASTES.shade);
+  p.ell(24, 16, 14, 5, DARK);
+  p.ell(24, 13, 14, 5, METAL);
+  p.line(26, 22, 33, 34, WASTES.moss);
+  p.outline(WASTES.ink);
+  p.ring(24, 13, 8, 2.5, WASTES.glowDeep);
+  p.set(16, 13, WASTES.glow);
+  for (const [r, color] of [
+    [17, WASTES.glowDeep],
+    [21, WASTES.moss],
+  ] as const) {
+    p.ring(24, 14, r, r * 0.6, color, 0, Math.PI * 1.15, Math.PI * 1.85);
+  }
+  p.line(21, 24, 21, 30, WASTES.rust);
+  return p.done();
+}
+
+function staticMoth(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const wing = tone(WASTES.light, WASTES.base, WASTES.shade);
+  p.ell(14, 18, 11, 9, wing);
+  p.ell(34, 18, 11, 9, wing);
+  p.ell(16, 32, 8, 7, DARK);
+  p.ell(32, 32, 8, 7, DARK);
+  p.ell(24, 26, 3.5, 12, tone(WASTES.base, WASTES.shade, WASTES.dark));
+  p.ell(24, 13, 3.5, 3, METAL);
+  p.ell(14, 18, 4, 3, flat(WASTES.port));
+  p.ell(34, 18, 4, 3, flat(WASTES.port));
+  p.outline(WASTES.ink);
+  p.line(22, 11, 17, 3, WASTES.base);
+  p.line(26, 11, 31, 3, WASTES.base);
+  p.set(23, 13, WASTES.glow);
+  p.set(25, 13, WASTES.glow);
+  p.set(14, 18, WASTES.glowDeep);
+  p.set(34, 18, WASTES.glowDeep);
+  for (const [x, y] of [
+    [5, 8],
+    [43, 9],
+    [6, 38],
+    [42, 37],
+  ] as const) {
+    p.rows(x - 1, y - 1, ['.y.', 'yyy', '.y.'], { y: WASTES.spark });
+  }
+  return p.done();
+}
+
+function uplinkDish(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  p.ell(24, 45, 15, 3, DARK);
+  p.line(24, 28, 12, 44, WASTES.shade);
+  p.line(24, 28, 36, 44, WASTES.shade);
+  p.line(24, 28, 24, 44, WASTES.shade);
+  p.ell(22, 18, 16, 13, METAL);
+  p.ell(23, 19, 11, 9, DARK);
+  p.outline(WASTES.ink);
+  p.line(10, 12, 18, 22, WASTES.ink);
+  p.line(18, 22, 16, 28, WASTES.ink);
+  p.line(23, 19, 36, 8, WASTES.light);
+  p.box(35, 6, 4, 4, WASTES.shade);
+  p.box(36, 7, 2, 2, WASTES.glow);
+  p.line(8, 20, 9, 28, WASTES.rust);
+  p.box(14, 42, 8, 2, WASTES.moss);
+  return p.done();
+}
+
+function pitCrawler(): Sprite {
+  const p = new Pen(SIZE, SIZE);
+  const shell = tone(WASTES.base, WASTES.shade, WASTES.dark);
+  for (const [x, r] of [
+    [8, 4],
+    [15, 5],
+    [23, 6],
+    [31, 5.5],
+  ] as const) {
+    p.line(x - 2, 38, x - 4, 44, WASTES.shade);
+    p.line(x + 2, 38, x + 4, 44, WASTES.shade);
+    p.ell(x, 36 - r * 0.6, r, r, shell);
+  }
+  p.ell(39, 31, 7, 6, METAL);
+  p.outline(WASTES.ink);
+  for (const x of [10, 17, 25]) p.line(x, 31, x + 2, 36, WASTES.rust);
+  p.box(40, 29, 2, 2, WASTES.glow);
+  p.box(43, 30, 2, 2, WASTES.glow);
+  p.line(41, 26, 38, 16, WASTES.moss);
+  p.line(44, 26, 46, 15, WASTES.moss);
+  p.set(38, 15, WASTES.spark);
+  p.set(46, 14, WASTES.spark);
+  return p.done();
+}
+
 interface Entry {
   sprite: Sprite;
   name: string;
@@ -256,6 +351,51 @@ const PAGES: readonly Page[] = [
         resist: 'PHISH',
         moves: ['GNAW THE UPLINK: DETECT 2', 'SCURRY: SHIELD 2'],
         note: 'A SCAVENGER OF THE RUINS. IT CHEWS LIVE CABLE AND TRIPS ALARMS.',
+      },
+    ],
+  },
+  {
+    title: 'BATTLES 2 AND 3',
+    cast: [
+      {
+        sprite: accessPoint(),
+        name: 'ACCESS POINT',
+        kind: 'BATTLE 2',
+        hp: 26,
+        weak: 'PHISH',
+        resist: 'STEALTH',
+        moves: ['SCAN THE AIR: DETECT 3', 'KICK A CLIENT: SHIELD 4', 'ROGUE ALERT: DETECT 5'],
+        note: 'A CLOUD-RUN ACCESS POINT ON A DEAD LAMP POST. IT HEARS EVERY DEVICE, BUT TRUSTS A FRIENDLY LOGIN PAGE.',
+      },
+      {
+        sprite: staticMoth(),
+        name: 'STATIC MOTH',
+        kind: 'BATTLE 2 CREATURE',
+        hp: 8,
+        weak: 'EXPLOIT',
+        resist: 'FLOOD',
+        moves: ['FLUTTER: SHIELD 2', 'SWARM THE SIGNAL: DETECT 3'],
+        note: 'DRAWN TO RADIO NOISE. A FLOOD OF TRAFFIC ONLY FEEDS IT.',
+      },
+      {
+        sprite: uplinkDish(),
+        name: 'UPLINK DISH',
+        kind: 'BATTLE 3',
+        hp: 28,
+        weak: 'INJECTION',
+        resist: 'EXPLOIT',
+        moves: ['LOCK ON: SHIELD 5', 'BEAM THE LOGS: DETECT 4', 'WIDE SWEEP: DETECT 5'],
+        note: 'A CRACKED DISH ON THE CRATER RIM. IT RELAYS ANY SIGNAL IT IS SENT.',
+      },
+      {
+        sprite: pitCrawler(),
+        name: 'PIT CRAWLER',
+        kind: 'BATTLE 3 CREATURE',
+        hp: 12,
+        weak: 'STEALTH',
+        resist: 'FLOOD',
+        moves: ['BURROW: SHIELD 3', 'LASH OUT: DETECT 4'],
+        note: 'SOMETHING THE PIT CHANGED. FIBER GLOWS UNDER ITS SHELL. IT HUNTS BY SOUND.',
       },
     ],
   },
@@ -360,7 +500,11 @@ function draw(): void {
   ctx.fillRect(0, 0, W, H);
   drawText(ctx, page.title, 10, 8, P.pink, 2, P.plum);
   drawText(ctx, 'NULL ROUTE WASTES - JUNIPER - SKETCH', 400, 12, P.steel);
-  if (page.cast.length === 3) {
+  if (page.cast.length === 4) {
+    page.cast.forEach((entry, i) => {
+      card(entry, 10 + i * 157, 152);
+    });
+  } else if (page.cast.length === 3) {
     page.cast.forEach((entry, i) => {
       card(entry, 10 + i * 210, 200);
     });

@@ -41,7 +41,7 @@ Answered on 2026-12-14: level 1 is Juniper, so its mini boss is a Juniper device
 
 ## The first enemy (proposal)
 
-The team builds the enemies one at a time. The drawings are in `docs/design/enemy-sketch/`: open `/docs/design/enemy-sketch/index.html` on the dev server, and add `?page=2` for battle 4 and the mini boss. The first is battle 1 of Null Route Wastes.
+The team builds the enemies one at a time. The drawings are in `docs/design/enemy-sketch/`: open `/docs/design/enemy-sketch/index.html` on the dev server. Add `?page=2` for battles 2 and 3, and `?page=3` for battle 4 and the mini boss. The first is battle 1 of Null Route Wastes.
 
 **Edge Router.** A router of the kind Juniper makes for the backbone of the internet, bolted to a leaning relay mast in the basin, still forwarding traffic across the wastes.
 
@@ -58,6 +58,21 @@ The team builds the enemies one at a time. The drawings are in `docs/design/enem
 The moves use the two kinds combat has today, detect and shield ([COMBAT.md](COMBAT.md)). The numbers are starting values for the first playtest, against the 95% clear rate that COMBAT.md sets for battle 1 of level 1.
 
 Battle 1 can also bring an **Access Switch** (HP 14, weak to Credential, a factory password) and a **Cable Rat**, a scavenger creature (HP 10, weak to Flood, resists Phish).
+
+## Battles 2 and 3 of level 1 (proposal)
+
+Each battle has one Juniper machine and one creature of the Wastes. Each teaches one damage type, so a player meets all six before the mini boss: Exploit, Credential and Flood in battle 1, Phish in battle 2, Injection in battle 3, Stealth in battle 4.
+
+| | Access Point (battle 2) | Static Moth (battle 2) | Uplink Dish (battle 3) | Pit Crawler (battle 3) |
+|---|---|---|---|---|
+| What it is | A cloud-run access point on a dead lamp post | A creature drawn to radio noise | A cracked satellite dish on the crater rim | Something the pit changed, with fiber glowing under its shell |
+| Kind | Defense | Creature | Defense | Creature |
+| HP | 26 | 8 | 28 | 12 |
+| Weak to | Phish. It trusts a friendly login page | Exploit | Injection. It relays any signal it is sent | Stealth. It hunts by sound |
+| Resists | Stealth. It hears every device | Flood. Traffic feeds it | Exploit | Flood |
+| Moves | Scan the air: detect 3. Kick a client: shield 4. Rogue alert: detect 5 | Flutter: shield 2. Swarm the signal: detect 3 | Lock on: shield 5. Beam the logs: detect 4. Wide sweep: detect 5 | Burrow: shield 3. Lash out: detect 4 |
+
+The HP of the machines rises by battle: 24, 26, 28, 30, then 70 for the mini boss. The Uplink Dish is weak to Injection, like the mini boss, so battle 3 prepares the player for it.
 
 ## Battle 4 and the mini boss of level 1 (proposal)
 
@@ -81,4 +96,4 @@ Battle 1 can also bring an **Access Switch** (HP 14, weak to Credential, a facto
 | Moves | Wail on every port: detect 8. Coil the cables: shield 8. Trace the route: detect 5. Scream through the Wastes: detect 10 |
 | Sprite | 64 dp, the elite size (D-36) |
 
-The numbers are starting values, to tune against the 80% clear rate that COMBAT.md sets for the mini boss of level 1. Battles 2 and 3 are not designed yet.
+The numbers are starting values, to tune against the 80% clear rate that COMBAT.md sets for the mini boss of level 1.
