@@ -81,7 +81,7 @@ owner.
 | --- | --- | --- |
 | World map: the picture, the path, the 21 stops, the hidden boss | Real. Proxy Marsh is drawn with its own picture and sprites. The other three biomes are still the sketch, and the map says "ROUGH SKETCH" | Tony |
 | Bars and button on the world map | Stand-in, made from the shared UI pieces | Cameron (lead) |
-| A fight | The rules are real ([COMBAT.md](COMBAT.md)). The run opens the fight screen of `src/ui` at every stop. The backdrop is a plain grid in the color of the level. Every stop uses the numbers of one stand-in enemy under its own name, and the proposed starter deck. Escape with no card selected goes back to the map. Cookies won are not kept yet | Cameron (lead) |
+| A fight | The rules are real ([COMBAT.md](COMBAT.md)). The run opens the fight screen of `src/ui` at every stop. The backdrop is a plain grid in the color of the level, but Battle 3 of Null Route Wastes has its drawn picture, which moves (Tony, [LEVEL_ART.md](LEVEL_ART.md)). Every stop uses the numbers of one stand-in enemy under its own name, and the proposed starter deck. Escape with no card selected goes back to the map. Cookies won are not kept yet | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |
 | Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |
 | Firewall Ridge on the map | Stand-in: the rough layout that the redraw is drawn on, in flat tones (the volcano in the middle, the magma rivers, a new coast, the places of the battles, a plain line for the Firewall). The path and the stops of level 2 are the ones Tony set. The drawn picture will replace it | Tony |
