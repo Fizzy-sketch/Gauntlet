@@ -27,6 +27,7 @@ These are in Tony's area. Tony makes them, or says who does.
 | DESIGN.md, D-45 | The mini boss of level 1 is a honeypot | The mini boss of level 1 is a Juniper device, Threat Labs. The Null Route stays the landmark |
 | DESIGN.md, D-46 | Level 3 is "the gateways" | SentinelOne protects endpoints, so the layer of level 3 changes or its theme does |
 | DESIGN.md, Levels, level 4 landmark | Two or three towers, one for each vendor | Five towers, one for each of the five teams |
+| DESIGN.md, D-53 | A regular battle is three waves of one to four enemies | A battle is one enemy, drawn at random from the pool of that battle (see below). A mini boss and the boss are one fixed enemy |
 | `src/levels/levels.json`, the `theme` of each level | Level 1: "No vendor defends it. The mini boss is a honeypot." | Level 1: Juniper defends it, and the mini boss is Threat Labs. The vendor of each other level |
 
 ## Open questions
@@ -38,6 +39,22 @@ These are in Tony's area. Tony makes them, or says who does.
 | 4 | Enemy data is in `src/combat/combat.json`. Who adds the real enemies to it? | Tony, Cameron (lead) |
 
 Answered on 2026-12-14: level 1 is Juniper, so its mini boss is a Juniper device, not a honeypot.
+
+## How a battle picks its enemy
+
+Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from the pool of that battle**, so each run is different. A mini boss and the boss are always the same enemy. This replaces the three waves of D-53, and it fits combat as it is today, which shows one enemy at a time.
+
+| Level 1 | Pool | HP |
+|---|---|---|
+| Battle 1 | Edge Router, Access Switch, Cable Rat | 24, 22, 20 |
+| Battle 2 | Access Point, Static Moth | 26, 24 |
+| Battle 3 | Uplink Dish, Pit Crawler | 28, 26 |
+| Battle 4 | Session Router | 30 |
+| Mini boss | Threat Labs | 70 |
+
+- The enemies in one pool are close in HP and in the size of their hits, so no draw makes a battle much easier or harder.
+- Battle 4 has only one enemy in its pool, so it is the same every run. Add a second enemy to it, or let it draw from the enemies of battles 1 to 3.
+- The economy pays one Cookie drop for a battle now, not three, and the battle win pays more to keep the income of a run the same (`src/economy/economy.json`).
 
 ## The first enemy (proposal)
 
@@ -57,20 +74,20 @@ The team builds the enemies one at a time. The drawings are in `docs/design/enem
 
 The moves use the two kinds combat has today, detect and shield ([COMBAT.md](COMBAT.md)). The numbers are starting values for the first playtest, against the 95% clear rate that COMBAT.md sets for battle 1 of level 1.
 
-Battle 1 can also bring an **Access Switch** (HP 14, weak to Credential, a factory password) and a **Cable Rat**, a scavenger creature (HP 10, weak to Flood, resists Phish).
+The pool of battle 1 also has an **Access Switch** (HP 22, weak to Credential, a factory password) and a **Cable Rat**, a scavenger creature (HP 20, weak to Flood, resists Phish).
 
 ## Battles 2 and 3 of level 1 (proposal)
 
-Each battle has one Juniper machine and one creature of the Wastes. Each teaches one damage type, so a player meets all six before the mini boss: Exploit, Credential and Flood in battle 1, Phish in battle 2, Injection in battle 3, Stealth in battle 4.
+The pool of each battle has one Juniper machine and one creature of the Wastes. Each teaches one damage type, so a player meets all six before the mini boss: Exploit, Credential and Flood in battle 1, Phish in battle 2, Injection in battle 3, Stealth in battle 4.
 
 | | Access Point (battle 2) | Static Moth (battle 2) | Uplink Dish (battle 3) | Pit Crawler (battle 3) |
 |---|---|---|---|---|
 | What it is | A cloud-run access point on a dead lamp post | A creature drawn to radio noise | A cracked satellite dish on the crater rim | Something the pit changed, with fiber glowing under its shell |
 | Kind | Defense | Creature | Defense | Creature |
-| HP | 26 | 8 | 28 | 12 |
+| HP | 26 | 24 | 28 | 26 |
 | Weak to | Phish. It trusts a friendly login page | Exploit | Injection. It relays any signal it is sent | Stealth. It hunts by sound |
 | Resists | Stealth. It hears every device | Flood. Traffic feeds it | Exploit | Flood |
-| Moves | Scan the air: detect 3. Kick a client: shield 4. Rogue alert: detect 5 | Flutter: shield 2. Swarm the signal: detect 3 | Lock on: shield 5. Beam the logs: detect 4. Wide sweep: detect 5 | Burrow: shield 3. Lash out: detect 4 |
+| Moves | Scan the air: detect 3. Kick a client: shield 4. Rogue alert: detect 5 | Flutter: shield 3. Swarm the signal: detect 4. White noise: detect 5 | Lock on: shield 5. Beam the logs: detect 4. Wide sweep: detect 5 | Burrow: shield 4. Lash out: detect 4. Coil and strike: detect 6 |
 
 The HP of the machines rises by battle: 24, 26, 28, 30, then 70 for the mini boss. The Uplink Dish is weak to Injection, like the mini boss, so battle 3 prepares the player for it.
 

@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "owner": "Cameron (aqua)",
   "notes": "What things are worth. All numbers are starting values for playtesting. Arrays have one value per level, level 1 first. The words are those of DESIGN.md (D-57): level, battle, wave, mini boss, boss.",
   "currency": {
@@ -8,20 +8,40 @@
   },
   "startingAmount": 100,
   "run": {
-    "note": "The run as DESIGN.md sets it (D-34, D-53). Levels and bosses belong to Tony; it is mirrored here only so rewards can be balanced.",
+    "note": "The run as DESIGN.md sets it (D-34). One enemy per battle, drawn at random from the battle's pool, so a battle is one wave (team decision 2026-12-14, docs/VENDORS.md; it changes D-53). Levels and bosses belong to Tony; it is mirrored here only so rewards can be balanced.",
     "levels": 4,
     "battlesPerLevel": 5,
     "miniBossBattle": 5,
-    "wavesPerBattle": 3
+    "wavesPerBattle": 1
   },
   "rewards": {
     "waveDrop": {
-      "min": [6, 8, 10, 12],
-      "max": [10, 12, 14, 16],
-      "text": "Rolled and paid after each wave the player wins (D-59). A mini boss and the boss are one wave."
+      "min": [
+        6,
+        8,
+        10,
+        12
+      ],
+      "max": [
+        10,
+        12,
+        14,
+        16
+      ],
+      "text": "Rolled and paid when the enemy of a battle is beaten (D-59). A battle is one wave, and so are a mini boss and the boss."
     },
-    "battleWin": [20, 25, 30, 35],
-    "miniBossWin": [110, 140, 165, 195],
+    "battleWin": [
+      36,
+      45,
+      54,
+      63
+    ],
+    "miniBossWin": [
+      110,
+      140,
+      165,
+      195
+    ],
     "bossWin": 400,
     "repeatShare": {
       "share": 0.25,

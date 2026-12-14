@@ -109,12 +109,12 @@ describe('shop logic', () => {
   });
 
   it('pays a battle, a mini boss and the boss by level, plus the bonuses', () => {
-    expect(winReward('battle', 1)).toBe(20);
-    expect(winReward('battle', 4)).toBe(35);
+    expect(winReward('battle', 1)).toBe(36);
+    expect(winReward('battle', 4)).toBe(63);
     expect(winReward('mini-boss', 1)).toBe(110);
     expect(winReward('mini-boss', 4)).toBe(195);
     expect(winReward('boss', 4)).toBe(400);
-    expect(winReward('battle', 2, 2, 1)).toBe(25 + 10 + 5);
+    expect(winReward('battle', 2, 2, 1)).toBe(45 + 10 + 5);
   });
 
   it('rolls every wave drop inside the range of its level and reaches both ends', () => {
