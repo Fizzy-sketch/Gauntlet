@@ -589,14 +589,14 @@ function firewallGate(): Sprite {
     p.box(cx + dir * 3, 38, 2, 2, RIDGE.white);
     for (const d of [0, 1, 2, 3]) p.line(cx - 11 * dir, 29 + d, cx + 11 * dir, 36 + d, RIDGE.ink);
     p.line(cx - 11 * dir, 28, cx + 11 * dir, 35, RIDGE.base);
-    roundBox(p, cx - 7, 49, 15, 3, 1, RIDGE.white);
-    p.box(cx - 5, 52, 11, 11, RIDGE.red);
-    p.tri(cx - 5, 63, cx, 63, cx - 5, 69, flat(RIDGE.red));
-    p.tri(cx, 63, cx + 5, 63, cx + 5, 69, flat(RIDGE.red));
-    p.box(cx + 4, 52, 2, 11, RIDGE.redDeep);
+    roundBox(p, cx - 7, 57, 15, 3, 1, RIDGE.white);
+    p.box(cx - 5, 60, 11, 11, RIDGE.red);
+    p.tri(cx - 5, 71, cx, 71, cx - 5, 77, flat(RIDGE.red));
+    p.tri(cx, 71, cx + 5, 71, cx + 5, 77, flat(RIDGE.red));
+    p.box(cx + 4, 60, 2, 11, RIDGE.redDeep);
     for (const r of [0, 1, 2]) {
       for (const c of [0, 1, 2]) {
-        if (r !== 1 || c !== 1) p.box(cx - 4 + c * 3, 54 + r * 3, 2, 2, RIDGE.white);
+        if (r !== 1 || c !== 1) p.box(cx - 4 + c * 3, 62 + r * 3, 2, 2, RIDGE.white);
       }
     }
   }
