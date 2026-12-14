@@ -84,6 +84,7 @@ owner.
 | A fight | The rules are real ([COMBAT.md](COMBAT.md)). The run opens the fight screen of `src/ui` at every stop. The backdrop is a plain grid in the color of the level. Every stop uses the numbers of one stand-in enemy under its own name, and the proposed starter deck. Escape with no card selected goes back to the map. Cookies won are not kept yet | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |
 | Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |
+| Firewall Ridge on the map | Stand-in: the rough layout that the redraw is drawn on, in flat tones (the volcano in the middle, the magma rivers, a new coast, the places of the battles, a plain line for the Firewall). The path and the stops of level 2 are the ones Tony set. The drawn picture will replace it | Tony |
 | Null Route Wastes on the map | Stand-in: an outline of the redraw with the words of the plan on it (the sinkhole, the scarp, the dead highway, the track under the path, the moat). The path of level 1 is the new one. The drawn picture will replace the outline | Tony |
 | Shop | Real, and in the screen list (`/?screen=shop`). It keeps its own Cookies and cards for now, and its "DEV: WIN LEVEL" button stands in for winning a battle. The run does not open it after a fight yet: where it sits in the run is O-14 | Cameron (aqua) |
 

@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "owner": "Tony",
+  "notes": "How Firewall Ridge is drawn on the world map (DESIGN.md, Levels, D-49). Every point is on the 640x360 grid. The fields are the same as in the map.json of the marsh, and docs/LEVEL_ART.md explains them. The picture is a stand-in: the rough take that the redraw is planned on.",
+  "at": [0, 22],
+  "terrain": "ridge-map-terrain",
+  "areas": {"asset": "ridge-map-areas", "ground": "#4c3e24", "shallow": "#4d65b4", "deep": "#323353", "deck": "#ab947a"},
+  "label": {"at": [62, 27], "box": [2, 24, 120, 26]},
+  "plants": [],
+  "words": [],
+  "things": []
+}
