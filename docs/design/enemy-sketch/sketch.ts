@@ -1840,6 +1840,300 @@ function mech(spec: MechSpec): Sprite {
   return p.done();
 }
 
+const BOSS_FALCON = 192;
+// OverWatch: a giant war falcon in profile, diving with its wings up and its talons out.
+function falconMech(): Sprite {
+  const p = new Pen(BOSS_FALCON, BOSS_FALCON);
+  const body = LIVERY.crowdstrike.armor;
+  const wing = tone(C.damage.light, C.damage.base, C.damage.deep);
+  const farWing = tone(C.damage.base, C.damage.deep, P.crimson);
+  const red = C.damage.base;
+  const redDeep = C.damage.deep;
+  const talon = (pts: readonly Pt[]) => plate(p, pts, CHROME);
+
+  p.ell(100, 186, 46, 3, flat(CITY.frame));
+  plate(
+    p,
+    [
+      [72, 90],
+      [74, 56],
+      [88, 30],
+      [116, 4],
+      [114, 20],
+      [126, 18],
+      [112, 36],
+      [122, 40],
+      [104, 52],
+      [112, 60],
+      [94, 68],
+      [98, 80],
+    ],
+    farWing,
+  );
+  plate(
+    p,
+    [
+      [128, 104],
+      [168, 112],
+      [190, 124],
+      [178, 128],
+      [188, 138],
+      [170, 136],
+      [174, 148],
+      [154, 138],
+      [128, 124],
+    ],
+    wing,
+  );
+  for (const [dx, shade] of [
+    [10, tone(P.graphite, P.dusk, P.night)],
+    [0, body],
+  ] as const) {
+    plate(
+      p,
+      [
+        [94 - dx, 116],
+        [110 - dx, 116],
+        [104 - dx, 140],
+        [90 - dx, 138],
+      ],
+      shade,
+    );
+    plate(
+      p,
+      [
+        [94 - dx, 136],
+        [102 - dx, 138],
+        [84 - dx, 160],
+        [76 - dx, 156],
+      ],
+      GREASE,
+    );
+    plate(
+      p,
+      [
+        [72 - dx, 152],
+        [86 - dx, 156],
+        [82 - dx, 166],
+        [68 - dx, 164],
+      ],
+      shade,
+    );
+    talon([
+      [68 - dx, 156],
+      [74 - dx, 160],
+      [58 - dx, 170],
+      [44 - dx, 182],
+      [52 - dx, 170],
+    ]);
+    talon([
+      [70 - dx, 162],
+      [76 - dx, 164],
+      [66 - dx, 176],
+      [56 - dx, 188],
+      [60 - dx, 176],
+    ]);
+    talon([
+      [76 - dx, 164],
+      [82 - dx, 164],
+      [80 - dx, 178],
+      [74 - dx, 190],
+      [74 - dx, 178],
+    ]);
+    talon([
+      [84 - dx, 158],
+      [88 - dx, 162],
+      [98 - dx, 170],
+      [106 - dx, 180],
+      [94 - dx, 172],
+    ]);
+  }
+  plate(
+    p,
+    [
+      [58, 92],
+      [88, 78],
+      [130, 96],
+      [138, 114],
+      [102, 128],
+      [66, 120],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [64, 96],
+      [86, 86],
+      [96, 104],
+      [80, 120],
+      [66, 116],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [52, 70],
+      [66, 64],
+      [76, 86],
+      [64, 100],
+      [54, 92],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [28, 68],
+      [48, 58],
+      [64, 62],
+      [68, 80],
+      [58, 92],
+      [40, 88],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [30, 68],
+      [14, 72],
+      [8, 82],
+      [14, 90],
+      [16, 82],
+      [30, 82],
+    ],
+    CHROME,
+  );
+  plate(
+    p,
+    [
+      [48, 58],
+      [58, 50],
+      [76, 48],
+      [64, 62],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [84, 96],
+      [98, 60],
+      [122, 34],
+      [178, 4],
+      [168, 22],
+      [184, 24],
+      [164, 42],
+      [178, 50],
+      [152, 60],
+      [166, 70],
+      [138, 78],
+      [148, 90],
+      [116, 96],
+    ],
+    wing,
+  );
+  plate(
+    p,
+    [
+      [88, 94],
+      [100, 62],
+      [124, 38],
+      [152, 22],
+      [132, 50],
+      [114, 84],
+    ],
+    wing,
+  );
+  plate(
+    p,
+    [
+      [96, 92],
+      [110, 64],
+      [128, 48],
+      [122, 72],
+      [112, 90],
+    ],
+    wing,
+  );
+  p.outline(CITY.ink);
+
+  for (const [x0, y0, x1, y1] of [
+    [124, 38, 178, 4],
+    [100, 62, 124, 38],
+    [86, 96, 100, 62],
+  ] as const) {
+    p.line(x0, y0, x1, y1, CITY.white);
+    p.line(x0, y0 + 1, x1, y1 + 1, C.damage.light);
+  }
+  for (const [x0, y0, x1, y1] of [
+    [150, 24, 168, 22],
+    [140, 34, 164, 42],
+    [132, 46, 152, 60],
+    [124, 58, 138, 78],
+    [118, 72, 116, 96],
+  ] as const) {
+    p.line(x0, y0, x1, y1, CITY.ink);
+    p.line(x0 + 1, y0, x1 + 1, y1, redDeep);
+  }
+  for (const [x0, y0, x1, y1] of [
+    [92, 28, 116, 4],
+    [90, 44, 114, 20],
+    [92, 58, 112, 36],
+  ] as const) {
+    p.line(x0, y0, x1, y1, CITY.ink);
+  }
+  for (const [x0, y0, x1, y1] of [
+    [140, 110, 188, 126],
+    [138, 116, 186, 136],
+    [136, 120, 172, 146],
+  ] as const) {
+    p.line(x0, y0, x1, y1, CITY.ink);
+  }
+  p.line(130, 100, 168, 112, C.damage.light);
+
+  for (const [x0, y0, x1, y1] of [
+    [44, 64, 60, 74],
+    [44, 65, 60, 75],
+  ] as const) {
+    p.line(x0, y0, x1, y1, red);
+  }
+  p.ell(48, 70, 4, 3, flat(CITY.ink));
+  p.ell(48, 70, 2.5, 2, tone(CITY.white, red, red));
+  p.set(47, 69, CITY.white);
+  p.line(16, 80, 30, 78, P.grey);
+  p.line(54, 82, 62, 92, CITY.ink);
+
+  p.ell(82, 100, 7, 6, GREASE);
+  p.ell(82, 100, 4.5, 4, tone(CITY.white, red, red));
+  for (const [x0, y0, x1, y1] of [
+    [92, 110, 126, 102],
+    [96, 116, 130, 110],
+    [70, 112, 84, 120],
+  ] as const) {
+    p.line(x0, y0, x1, y1, P.dusk);
+  }
+  for (let i = 0; i < 4; i++) p.line(104 + i * 6, 96 + i * 1.5, 100 + i * 6, 106 + i * 1.5, CITY.ink);
+  for (const [x, y] of [
+    [60, 100],
+    [74, 92],
+    [114, 104],
+    [124, 108],
+  ] as const) {
+    p.set(x, y, P.silver);
+  }
+  for (const dx of [10, 0]) {
+    p.line(96 - dx, 138, 80 - dx, 157, P.silver);
+    p.line(97 - dx, 139, 81 - dx, 158, P.grey);
+    p.line(92 - dx, 120, 100 - dx, 122, red);
+  }
+  p.ell(134, 114, 4, 3, flat(red));
+  p.ell(134, 114, 2, 1.5, flat(C.warning.light));
+  return p.done();
+}
+
 interface Entry {
   sprite: Sprite;
   scale?: number;
@@ -2402,17 +2696,7 @@ const PAGES: readonly Page[] = [
     field: CITY.field,
     cast: [
       {
-        sprite: mech({
-          size: 192,
-          livery: LIVERY.crowdstrike,
-          heavy: true,
-          head: 'falcon',
-          shoulders: 'spike',
-          chest: 'core',
-          back: 'wings',
-          right: 'claw',
-          left: 'claw',
-        }),
+        sprite: falconMech(),
         scale: 1,
         name: 'OVERWATCH',
         kind: 'CROWDSTRIKE MINI BOSS',
@@ -2420,7 +2704,7 @@ const PAGES: readonly Page[] = [
         weak: 'CREDENTIAL',
         resist: 'STEALTH, EXPLOIT',
         moves: ['WINGS UP: SHIELD 14', 'HUNT FROM ABOVE: DETECT 10', 'TALON STRIKE: DETECT 13', 'STOOP: DETECT 16'],
-        note: 'CROWDSTRIKE OVERWATCH: A FALCON MECH WITH BLADE WINGS. IT HUNTS HANDS ON THE KEYBOARD, SO LOG IN LIKE A REAL USER.',
+        note: 'CROWDSTRIKE OVERWATCH: A GIANT WAR FALCON THAT DIVES WITH ITS WINGS UP AND ITS TALONS OUT. IT HUNTS HANDS ON THE KEYBOARD, SO LOG IN LIKE A REAL USER.',
       },
     ],
   },

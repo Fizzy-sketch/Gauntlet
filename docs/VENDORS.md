@@ -190,7 +190,7 @@ Each team fields its own war mechs in its own colors: our own mecha designs, no 
 
 Colors: Unit 42 is charcoal with orange, X-Force is blue with white, Google is white with blue, red, yellow and green trim, and Mandiant is red with white, each the nearest color of the game palette.
 
-**OverWatch**, the mini boss, named after CrowdStrike Falcon Adversary OverWatch, the threat hunting team of CrowdStrike. It is a black falcon mech with blade wings edged in red, a gold beak, red optics and talon hands.
+**OverWatch**, the mini boss, named after CrowdStrike Falcon Adversary OverWatch, the threat hunting team of CrowdStrike. It is a giant war falcon, drawn in profile as it dives, like the pose of the CrowdStrike falcon: wings swept up in layered blade feathers edged in red, a hooked chrome beak, a red optic, a fanned tail, and long, sharp chrome talons thrust forward. It is our own drawing, not the CrowdStrike logo.
 
 | | |
 |---|---|
