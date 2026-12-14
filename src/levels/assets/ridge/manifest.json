@@ -3,7 +3,7 @@
   "owner": "Tony",
   "notes": "The art of Firewall Ridge, level 2 (DESIGN.md, Levels, D-49). One entry for each sprite sheet in this folder. The fields are explained in docs/LEVEL_ART.md. The map picture is a stand-in: a rough take.",
   "assets": [
-    {"id": "ridge-map-terrain", "file": "ridge-map-terrain-320x160.png", "kind": "terrain", "frameW": 320, "frameH": 160, "frames": 16, "fps": 8, "anchor": [0, 0], "notes": "STAND-IN. Firewall Ridge as it is being redrawn around the route that Tony drew: the volcano in the middle, the magma rivers and their deltas, the dam, the toll yard, the proving ground, the harbour in the Firewall. It is work in progress, not final art. Clear pixels let the map sketch show through."},
+    {"id": "ridge-map-terrain", "file": "ridge-map-terrain-320x160.png", "kind": "terrain", "frameW": 320, "frameH": 160, "frames": 32, "fps": 8, "anchor": [0, 0], "notes": "STAND-IN. Firewall Ridge as it is being redrawn around the route that Tony drew: the volcano in the middle, the magma rivers and their deltas, the dam, the toll yard, the proving ground, the harbour in the Firewall. It is work in progress, not final art. Clear pixels let the map sketch show through."},
     {"id": "ridge-map-areas", "file": "ridge-map-areas-320x160.png", "kind": "areas", "frameW": 320, "frameH": 160, "frames": 1, "fps": 8, "anchor": [0, 0], "notes": "Where the ground and the sea of the drawn map are. One color for each. The game does not show this picture. map.json says what each color means."}
   ]
 }
