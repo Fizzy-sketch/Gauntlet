@@ -9,6 +9,7 @@ const W = 640;
 const H = 360;
 const SIZE = 48;
 const ELITE = 64;
+const BOSS = 96;
 
 // The Null Route Wastes palette: the field and surfaces of level 1 (DESIGN.md, D-39), with Juniper-green lights.
 const C = tokens.colors;
@@ -50,26 +51,30 @@ const ROCK = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
 const METAL = tone(WASTES.light, WASTES.base, WASTES.shade);
 const DARK = tone(WASTES.base, WASTES.shade, WASTES.dark);
 
-// The Fortinet mark: a grid of three by three red blocks with no center and round outer corners, on a white plate.
-function fortiMark(p: Pen, x: number, y: number, cw: number, ch: number): void {
-  const w = cw * 3 + 2;
-  const h = ch * 3 + 2;
-  p.box(x - 3, y - 3, w + 6, h + 6, RIDGE.ink);
-  p.box(x - 2, y - 2, w + 4, h + 4, RIDGE.white);
-  p.box(x - 2, y + h + 1, w + 4, 1, RIDGE.steam);
-  for (const r of [0, 1, 2]) {
-    for (const c of [0, 1, 2]) {
-      if (r !== 1 || c !== 1) p.box(x + c * (cw + 1), y + r * (ch + 1), cw, ch, RIDGE.red);
+function roundBox(p: Pen, x: number, y: number, w: number, h: number, r: number, c: string): void {
+  for (let yy = 0; yy < h; yy++) {
+    for (let xx = 0; xx < w; xx++) {
+      const dx = Math.max(r - xx - 0.5, xx + 0.5 - (w - r), 0);
+      const dy = Math.max(r - yy - 0.5, yy + 0.5 - (h - r), 0);
+      if (dx * dx + dy * dy <= r * r) p.set(x + xx, y + yy, c);
     }
   }
-  for (const [cx, cy] of [
-    [x, y],
-    [x + w - 1, y],
-    [x, y + h - 1],
-    [x + w - 1, y + h - 1],
-  ] as const) {
-    p.set(cx, cy, RIDGE.white);
+}
+
+// The Fortinet mark: a grid of three by three red blocks with no center and round outer corners, on a white plate.
+function fortiMark(p: Pen, x: number, y: number, cw: number, ch: number, gap: number, r: number): void {
+  const w = cw * 3 + gap * 2;
+  const h = ch * 3 + gap * 2;
+  const pad = gap + 1;
+  roundBox(p, x - pad - 1, y - pad - 1, w + pad * 2 + 2, h + pad * 2 + 2, r + 2, RIDGE.ink);
+  roundBox(p, x - pad, y - pad, w + pad * 2, h + pad * 2, r + 1, RIDGE.white);
+  p.box(x - pad + r + 1, y + h + pad - 1, w + pad * 2 - r * 2 - 2, 1, RIDGE.steam);
+  roundBox(p, x, y, w, h, r, RIDGE.red);
+  for (const k of [1, 2]) {
+    p.box(x + k * (cw + gap) - gap, y, gap, h, RIDGE.white);
+    p.box(x, y + k * (ch + gap) - gap, w, gap, RIDGE.white);
   }
+  p.box(x + cw, y + ch, cw + gap * 2, ch + gap * 2, RIDGE.white);
 }
 
 function edgeRouter(): Sprite {
@@ -424,7 +429,7 @@ function slagBeetle(): Sprite {
   p.line(28, 5, 33, 0, RIDGE.dark);
   p.outline(RIDGE.ink);
   for (const y of [18, 40, 43]) p.line(14, y, 34, y, RIDGE.dark);
-  fortiMark(p, 17, 23, 4, 3);
+  fortiMark(p, 17, 23, 4, 3, 1, 2);
   p.line(9, 14, 11, 24, RIDGE.lavaHot);
   p.line(39, 14, 37, 24, RIDGE.lavaHot);
   p.line(8, 30, 10, 38, RIDGE.lava);
@@ -536,61 +541,94 @@ function ventWorm(): Sprite {
 }
 
 /** The mini boss of level 2: the gate of the Firewall, two towers with fire on top. */
+function flame(p: Pen, x: number, base: number, w: number, h: number): void {
+  const mid = x + w / 2;
+  p.tri(x, base, x + w, base, mid, base - h, flat(RIDGE.red));
+  p.tri(x + 1.5, base, x + w - 1.5, base, mid, base - h * 0.68, flat(RIDGE.lavaHot));
+  p.tri(mid - 1.5, base, mid + 1.5, base, mid, base - h * 0.4, flat(RIDGE.lava));
+}
+
 function firewallGate(): Sprite {
-  const p = new Pen(ELITE, ELITE);
-  p.ell(32, 61, 31, 3, DARK);
-  p.box(17, 18, 30, 43, RIDGE.dark);
-  p.box(17, 18, 30, 2, RIDGE.shade);
-  for (const x of [0, 45]) {
-    p.box(x, 12, 19, 49, RIDGE.shade);
-    p.box(x, 12, 4, 49, RIDGE.base);
-    p.box(x + 15, 12, 4, 49, RIDGE.dark);
-    p.box(x, 52, 19, 9, RIDGE.dark);
-    for (let i = 0; i < 4; i++) p.box(x + i * 5, 8, 4, 4, RIDGE.shade);
-    p.box(x + 3, 24, 13, 8, RIDGE.ink);
-  }
-  p.box(21, 43, 22, 18, RIDGE.ink);
-  for (const [a, b, top] of [
-    [0, 19, 0],
-    [45, 64, 0],
-    [19, 45, 7],
-  ] as const) {
-    for (let x = a; x < b; x += 5) p.tri(x, top + 10, x + 5, top + 10, x + 2.5, top + (x % 2 ? 0 : 3), FIRE);
+  const p = new Pen(BOSS, BOSS);
+  const towers = [
+    [15, 1],
+    [81, -1],
+  ] as const;
+  p.ell(48, 92, 47, 3, DARK);
+  [9, 13, 8, 14, 10, 12, 8].forEach((h, i) => {
+    flame(p, 28 + i * 6, 31, 6, h);
+  });
+  p.box(27, 30, 42, 61, RIDGE.dark);
+  p.box(27, 30, 42, 2, RIDGE.shade);
+  for (let x = 28; x < 68; x += 8) roundBox(p, x, 26, 5, 6, 2, RIDGE.shade);
+  for (const [cx] of towers) {
+    [10, 14, 11, 15, 9].forEach((h, i) => {
+      flame(p, cx - 15 + i * 6, 13, 6, h);
+    });
+    for (let y = 10; y <= 90; y++) {
+      const hw = y < 17 ? 15 : 12 + (y - 17) * 0.05;
+      for (let x = Math.ceil(cx - hw); x <= cx + hw; x++) {
+        const t = (x - cx) / hw;
+        p.set(x, y, t < -0.82 ? RIDGE.light : t < -0.4 ? RIDGE.base : t < 0.45 ? RIDGE.shade : RIDGE.dark);
+      }
+    }
+    for (const dx of [-15, -4, 7]) roundBox(p, cx + dx, 5, 8, 7, 2, RIDGE.shade);
+    for (const dx of [-15, -4, 7]) p.box(cx + dx, 6, 2, 5, RIDGE.base);
   }
   p.outline(RIDGE.ink);
-  for (let y = 36; y < 60; y += 6) {
-    p.line(1, y, 17, y, RIDGE.dark);
-    p.line(46, y, 62, y, RIDGE.dark);
+  for (const [cx] of towers) {
+    p.line(cx - 14, 17, cx + 14, 17, RIDGE.dark);
+    for (let y = 22, row = 0; y < 90; y += 6, row++) {
+      for (let x = cx - 10 + (row % 2) * 4; x < cx + 9; x += 9) p.line(x, y, x + 4, y, RIDGE.dark);
+    }
   }
-  p.rows(3, 24, ['rr...........', 'rrrrr........', 'rrrwwrrrr....', '.rrwwrrrrrrr.', '...rrrrrrrrrr'], {
-    r: RIDGE.red,
-    w: RIDGE.white,
-  });
-  p.rows(48, 24, ['...........rr', '........rrrrr', '....rrrrwwrrr', '.rrrrrrrwwrr.', 'rrrrrrrrrr...'], {
-    r: RIDGE.red,
-    w: RIDGE.white,
-  });
-  fortiMark(p, 22, 23, 6, 4);
-  for (let x = 22; x < 42; x += 4) {
-    p.tri(x, 43, x + 4, 43, x + 2, 49, flat(RIDGE.white));
-    p.tri(x, 61, x + 4, 61, x + 2, 55, flat(RIDGE.white));
+  for (const [cx, dir] of towers) {
+    p.ell(cx, 38, 10, 6, flat(RIDGE.ink));
+    p.ell(cx + dir, 39, 8, 4, tone(RIDGE.red, RIDGE.red, RIDGE.redDeep));
+    p.ell(cx + dir * 3, 39, 2.5, 2.5, flat(RIDGE.lava));
+    p.box(cx + dir * 3, 38, 2, 2, RIDGE.white);
+    for (const d of [0, 1, 2, 3]) p.line(cx - 11 * dir, 29 + d, cx + 11 * dir, 36 + d, RIDGE.ink);
+    p.line(cx - 11 * dir, 28, cx + 11 * dir, 35, RIDGE.base);
+    roundBox(p, cx - 7, 49, 15, 3, 1, RIDGE.white);
+    p.box(cx - 5, 52, 11, 11, RIDGE.red);
+    p.tri(cx - 5, 63, cx, 63, cx - 5, 69, flat(RIDGE.red));
+    p.tri(cx, 63, cx + 5, 63, cx + 5, 69, flat(RIDGE.red));
+    p.box(cx + 4, 52, 2, 11, RIDGE.redDeep);
+    for (const r of [0, 1, 2]) {
+      for (const c of [0, 1, 2]) {
+        if (r !== 1 || c !== 1) p.box(cx - 4 + c * 3, 54 + r * 3, 2, 2, RIDGE.white);
+      }
+    }
   }
-  p.box(21, 51, 22, 2, RIDGE.red);
-  p.box(29, 51, 6, 2, RIDGE.lava);
-  for (const x of [5, 50]) {
-    p.box(x, 40, 9, 10, RIDGE.red);
-    p.box(x, 40, 9, 1, RIDGE.white);
-    p.tri(x, 50, x + 9, 50, x + 4.5, 54, flat(RIDGE.red));
-    p.box(x + 2, 43, 5, 4, RIDGE.white);
-    p.box(x + 4, 44, 1, 2, RIDGE.red);
+  fortiMark(p, 34, 35, 8, 6, 2, 4);
+  p.ell(48, 75, 16, 12, flat(RIDGE.ink));
+  p.box(32, 75, 33, 16, RIDGE.ink);
+  p.ell(48, 88, 11, 5, tone(RIDGE.lava, RIDGE.lavaHot, RIDGE.red));
+  for (let x = 34; x < 62; x += 5) {
+    const mid = (x + 2.5 - 48) / 16;
+    const top = 75 - 12 * Math.sqrt(1 - mid * mid) + 1;
+    const fang = x === 34 || x === 59 ? 11 : 7;
+    p.tri(x, top, x + 5, top, x + 2.5, top + fang, tone(RIDGE.white, RIDGE.white, RIDGE.steam));
   }
-  for (const x of [2, 12, 24, 36, 47, 57]) p.box(x, 61, 5, 2, RIDGE.lavaHot);
-  for (const x of [4, 26, 49]) p.box(x, 61, 2, 1, RIDGE.lava);
+  for (let x = 33; x < 63; x += 5) {
+    const fang = x === 38 || x === 53 ? 9 : 5;
+    p.tri(x, 91, x + 5, 91, x + 2.5, 91 - fang, tone(RIDGE.white, RIDGE.white, RIDGE.steam));
+  }
+  for (const [x, rx] of [
+    [9, 9],
+    [30, 5],
+    [66, 6],
+    [87, 8],
+  ] as const) {
+    p.ell(x, 93, rx, 2, flat(RIDGE.lavaHot));
+    p.box(x - 2, 92, 4, 1, RIDGE.lava);
+  }
   return p.done();
 }
 
 interface Entry {
   sprite: Sprite;
+  scale?: number;
   name: string;
   kind: string;
   hp: number;
@@ -828,6 +866,7 @@ const PAGES: readonly Page[] = [
     cast: [
       {
         sprite: firewallGate(),
+        scale: 2,
         name: 'FORTIGUARD LABS',
         kind: 'FORTINET MINI BOSS',
         hp: 90,
@@ -890,11 +929,12 @@ function details(entry: Entry, x: number, top: number, width: number): void {
 
 function card(entry: Entry, x: number, width: number): void {
   panel(x, CARD_TOP, width, CARD_H);
-  const art = entry.sprite.w * 3;
+  const scale = entry.scale ?? 3;
+  const art = entry.sprite.w * scale;
   if (width >= 400) {
     ctx.fillStyle = page?.field ?? WASTES.mossDark;
     ctx.fillRect(x + 4, CARD_TOP + 4, art + 8, CARD_H - 8);
-    drawSprite(ctx, entry.sprite, x + 8, CARD_TOP + (CARD_H - art) / 2, 3);
+    drawSprite(ctx, entry.sprite, x + 8, CARD_TOP + (CARD_H - art) / 2, scale);
     details(entry, x + art + 12, CARD_TOP + 8, width - art - 14);
     return;
   }
