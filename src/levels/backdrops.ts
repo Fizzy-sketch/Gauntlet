@@ -220,7 +220,8 @@ function wastesCrater(ctx: CanvasRenderingContext2D, area: Rect, timeMs: number)
 const PICTURES = import.meta.glob<string>('./backdrop-art/*.png', { eager: true, query: '?url', import: 'default' });
 const loaded = new Map<string, HTMLImageElement>();
 
-// A backdrop that is a drawn picture (docs/LEVEL_ART.md). Till the picture is loaded, `before` is drawn in its place.
+// A backdrop that is a drawn picture (docs/LEVEL_ART.md). A picture that is larger than the area is a sheet of frames,
+// row after row, and they play in a loop. Till the picture is loaded, `before` is drawn in its place.
 function pictureBackdrop(name: string, before: Backdrop): Backdrop {
   return (ctx, area, timeMs) => {
     const url = PICTURES[`./backdrop-art/${name}.png`];
@@ -232,7 +233,11 @@ function pictureBackdrop(name: string, before: Backdrop): Backdrop {
       loaded.set(name, image);
     }
     if (!image.complete || image.naturalWidth === 0) return before(ctx, area, timeMs);
-    ctx.drawImage(image, area.x, area.y);
+    const across = Math.max(1, Math.floor(image.naturalWidth / area.w));
+    const down = Math.max(1, Math.floor(image.naturalHeight / area.h));
+    const frame = Math.floor(timeMs / FRAME_MS) % (across * down);
+    const from = { x: (frame % across) * area.w, y: Math.floor(frame / across) * area.h };
+    ctx.drawImage(image, from.x, from.y, area.w, area.h, area.x, area.y, area.w, area.h);
   };
 }
 
