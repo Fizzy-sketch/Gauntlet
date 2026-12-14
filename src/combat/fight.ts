@@ -26,7 +26,7 @@ export interface EnemyDef {
   readonly moves: readonly EnemyMove[];
 }
 
-export interface Bonus {
+interface Bonus {
   readonly label: string;
   readonly amount: number;
   readonly combo: boolean;
@@ -224,7 +224,7 @@ export function createFight(options: FightOptions): Fight {
   return fight;
 }
 
-export function matchupOf(fight: Fight, damageType: string): Matchup {
+function matchupOf(fight: Fight, damageType: string): Matchup {
   if (fight.enemy.weak.includes(damageType)) return 'weak';
   return fight.resists.includes(damageType) ? 'resist' : 'normal';
 }

@@ -58,7 +58,7 @@ export function createButtonSet(specs: () => readonly ButtonSpec[]): ButtonSet {
       if (input.kind === 'up') {
         const fire = pressed >= 0 && pressed === over ? specs()[pressed] : undefined;
         pressed = -1;
-        fire?.act();
+        if (fire && !fire.disabled) fire.act();
       }
       return over >= 0;
     },

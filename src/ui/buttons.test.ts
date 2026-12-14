@@ -33,6 +33,18 @@ describe('createButtonSet', () => {
     expect(fired).toEqual([]);
   });
 
+  it('does not fire when a button becomes disabled before release', () => {
+    const fired: string[] = [];
+    let disabled = false;
+    const set = createButtonSet(() => [
+      { rect: { x: 0, y: 0, w: 50, h: 24 }, label: 'One', kind: 'confirm', disabled, act: () => fired.push('one') },
+    ]);
+    set.pointer({ kind: 'down', x: 10, y: 10 });
+    disabled = true;
+    set.pointer({ kind: 'up', x: 10, y: 10 });
+    expect(fired).toEqual([]);
+  });
+
   it('does not fire when the pointer leaves the screen before the release', () => {
     const { fired, set } = make();
     set.pointer({ kind: 'down', x: 10, y: 10 });
