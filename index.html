@@ -65,7 +65,8 @@
         flex-wrap: wrap;
         gap: 6px;
       }
-      #menu button[aria-current="page"] {
+      #menu button[aria-current="page"],
+      #menu button[aria-pressed="true"] {
         background: var(--g-color-primary);
         color: var(--g-color-ink);
         border-color: var(--g-color-shield-deep);
@@ -74,6 +75,7 @@
         outline: 2px solid var(--g-color-text-strong);
         outline-offset: 2px;
       }
+      #menu-dev-title[hidden],
       #menu-parts-title[hidden] {
         display: none;
       }
@@ -90,6 +92,8 @@
         <p>Stand-in menu, until the game has a start screen.</p>
         <h2>Screens of the game</h2>
         <div class="row" id="menu-screens"></div>
+        <h2 id="menu-dev-title" hidden>For developers</h2>
+        <div class="row" id="menu-dev"></div>
         <h2 id="menu-parts-title" hidden>Parts alone (dev server only, come back with the Back button)</h2>
         <div class="row" id="menu-parts"></div>
       </nav>

@@ -21,6 +21,7 @@ import {
   textWidth,
 } from '../ui';
 import { ASSETS, drawFrame, loadSprite, mapOf, type Sprite } from './assets';
+import { bareMap } from './bare-map';
 import { createBiomeMap } from './biome-map';
 import { LEVELS, runPath, type Stop } from './run';
 import { buildTrack } from './track';
@@ -65,7 +66,8 @@ export interface WorldMapOptions {
   readonly announcer: Announcer;
   readonly position: () => number;
   readonly onEnter: (stop: Stop, index: number) => void;
-  // For the developers: the player can enter the stop that is selected, not only the next fight.
+  // For the developers: the player can enter the stop that is selected, not only the next fight, and the B key
+  // shows the map bare (bare-map.ts).
   readonly unlocked?: boolean;
   readonly onNewRun: () => void;
 }
@@ -309,6 +311,10 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, C.ink);
       if (backdrop) drawFrame(ctx, backdrop, 0, 0, 0);
       for (const { map } of drawn) map.draw(ctx, still ? 0 : timeMs);
+      if (bareMap.on) {
+        drawBars(ctx);
+        return;
+      }
       // All the text of the map is one layer above every picture, so no picture cuts a word (DESIGN.md, Levels, D-48).
       for (const { file, map } of drawn) {
         if (!map.ready) continue;
@@ -390,7 +396,10 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       if (step !== undefined) select(selected + step);
       else if (key === 'Home') select(here());
       else if (key === 'Enter' || key === ' ') act();
-      else return false;
+      else if (options.unlocked && key.toLowerCase() === 'b') {
+        const bare = bareMap.toggle();
+        options.announcer.say(bare ? 'Bare map: the names, the path and the stops are hidden.' : 'The map shows all.');
+      } else return false;
       keyboard = true;
       return true;
     },

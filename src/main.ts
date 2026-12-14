@@ -1,7 +1,7 @@
 // Entry point: starts the UI shell, shows one screen and fills the stand-in menu of index.html. Shared file.
 // The game has no start screen yet. Until it has one, the menu or the address picks the screen.
 // Options: ?screen=<id> ?at=<stop number> ?biome=<folder> ?crt=<0 to 1>. F2 shows the next screen. To add a screen, read docs/RUNNING.md.
-import { createArtStage, createRunScreens } from './levels';
+import { bareMap, createArtStage, createRunScreens } from './levels';
 import { createShopScreen } from './shop';
 import { type Announcer, type Screen, startShell } from './ui';
 
@@ -71,6 +71,21 @@ for (const [id, entry] of Object.entries(SCREENS)) {
   });
   buttons.set(id, button);
   need<HTMLElement>('#menu-screens').append(button);
+}
+
+if (import.meta.env.DEV) {
+  const bare = document.createElement('button');
+  bare.type = 'button';
+  bare.textContent = 'Bare map (B)';
+  bare.setAttribute('aria-pressed', 'false');
+  bareMap.watch((on) => bare.setAttribute('aria-pressed', String(on)));
+  bare.addEventListener('click', () => {
+    bareMap.toggle();
+    menu.open = false;
+    canvas.focus();
+  });
+  need<HTMLElement>('#menu-dev').append(bare);
+  need<HTMLElement>('#menu-dev-title').hidden = false;
 }
 
 for (const path of PART_PAGES) {
