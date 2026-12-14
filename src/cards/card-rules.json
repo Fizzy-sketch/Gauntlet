@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "owner": "Cameron (aqua)",
   "notes": "What cards are: damage types, rarities, specialties and family combos. How damage types interact with enemies, and how playing a card works, belong to combat (Cameron (lead)).",
   "damageTypes": [
@@ -267,17 +267,6 @@
       "6": 24
     },
     "maxDamageText": "The most total damage a card of each cost can deal, so a cheap card never hits like a dear one.",
-    "exceptions": [
-      {
-        "id": "booter-service",
-        "cost": 1,
-        "reason": "By design: it is the one card that costs 1 Cover to play, so it hits 1 above the ceiling for its cost."
-      },
-      {
-        "id": "eternalblue",
-        "cost": 3,
-        "reason": "Temporary. Its band cost is 5, but src/combat/fight.test.ts has the old cost 3 typed in. Remove this entry when Cameron (lead) changes that test to read the cost from the card."
-      }
-    ]
+    "exceptions": []
   }
 }

@@ -12,6 +12,12 @@ const rarities = idsOf(rules.rarities);
 const specialties = idsOf(rules.specialties);
 const families = idsOf(rules.families);
 
+interface CostException {
+  id: string;
+  cost: number;
+  reason: string;
+}
+
 describe('cards.json', () => {
   it('has unique card ids', () => {
     expect(idsOf(cards).size).toBe(cards.length);
@@ -66,7 +72,7 @@ describe('cards.json', () => {
   });
 
   it('prices every card by its tier and how hard it hits', () => {
-    const { exceptions } = rules.costBands;
+    const exceptions: readonly CostException[] = rules.costBands.exceptions;
     const bands = new Map<string, { low: number; high: number; heavyFrom: number }>([
       ['commodity', rules.costBands.commodity],
       ['opportunistic', rules.costBands.opportunistic],
@@ -87,7 +93,8 @@ describe('cards.json', () => {
 
   it('never lets a cheap card hit like a dear one', () => {
     const caps: Record<string, number> = rules.costBands.maxDamageByCost;
-    const held = new Set(rules.costBands.exceptions.map((entry) => entry.id));
+    const exceptions: readonly CostException[] = rules.costBands.exceptions;
+    const held = new Set(exceptions.map((entry) => entry.id));
     for (const c of cards) {
       if (held.has(c.id)) continue;
       const cap = caps[`${c.cost}`];

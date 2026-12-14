@@ -81,10 +81,7 @@ Damage has a ceiling for each cost, so a cheap card never hits like a dear one:
 
 Total damage is damage times turns. Both tables are in `costBands` in `src/cards/card-rules.json`, and tests hold every card to them.
 
-Two exceptions are listed in `costBands.exceptions`:
-
-- **Booter Service deals 5 for 1 Bandwidth, by design.** It is the one card that costs 1 Cover to play, so it hits 1 above the ceiling.
-- **EternalBlue costs 3, not 5, for now.** A combat test has its old cost typed in. This goes away when that test reads the cost from the card.
+There are no exceptions: every card follows both tables.
 
 | Card | Also known as | Rarity | Specialty | Type | Cost | Damage | Signature move |
 |---|---|---|---|---|---|---|---|
@@ -92,7 +89,7 @@ Two exceptions are listed in `costBands.exceptions`:
 | Port Scanner |  | Commodity | Fixer | Exploit | 0 | 1 | Recon: reveal weaknesses, draw 1 |
 | Mirai Botnet |  | Commodity | Swarm | Flood | 1 | 4 | Infect: +2 per other Flood this turn |
 | BOUNTY JACKAL | NoName057(16) | Commodity | Swarm | Flood | 1 | 3 | Crowdsourced DDoS: hits all enemies; +1 per other Flood this turn |
-| Booter Service | DDoS-for-hire | Commodity | Bruiser | Flood | 1 | 5 | Lose 1 Cover |
+| Booter Service | DDoS-for-hire | Commodity | Bruiser | Flood | 1 | 4 | Lose 1 Cover |
 | MUMMY SPIDER | Emotet | Opportunistic | Fixer | Phish | 2 | 5 | Loader: next card costs 1 less |
 | RENEGADE JACKAL | Arid Viper | Opportunistic | Swarm | Phish | 1 | 4 | Lure campaign: hits all enemies |
 | SLIPPY SPIDER | Lapsus$ | Opportunistic | Fixer | Credential | 1 | 4 | Leak channel: draw 2 |
@@ -122,7 +119,7 @@ Two exceptions are listed in `costBands.exceptions`:
 | VOODOO BEAR | Sandworm | Persistent | Bruiser | Exploit | 5 | 16 | Wiper: destroys shield; you lose 3 Cover |
 | PRESSURE CHOLLIMA | part of Lazarus | Persistent | Fixer | Credential | 4 | 12 | Heist: gain Cookies equal to damage |
 | Log4Shell | CVE-2021-44228 | Zero-Day | Bruiser | Injection | 5 | 15 | Hits all enemies, ignores WAF resistance |
-| EternalBlue | MS17-010 | Zero-Day | Swarm | Exploit | 3 | 12 | Wormable: plays every Exploit card in hand free |
+| EternalBlue | MS17-010 | Zero-Day | Swarm | Exploit | 5 | 12 | Wormable: plays every Exploit card in hand free |
 | Stuxnet |  | Zero-Day | Infiltrator | Stealth | 6 | 8 × 3 turns | Air-gap jumper: can't be blocked |
 
 ## Market

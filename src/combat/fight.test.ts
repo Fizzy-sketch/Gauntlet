@@ -75,8 +75,9 @@ suite('a turn', () => {
   it('spends Bandwidth and lands the card at once', () => {
     const fight = fightWith(['booter-service']);
     playCard(fight, 0);
-    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 1);
-    expect(fight.hp).toBe(FILTER.hp - 5);
+    const booter = cardById('booter-service');
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - booter.cost);
+    expect(fight.hp).toBe(FILTER.hp - booter.damage);
     expect(fight.cover).toBe(PLAYER.cover - 1);
     expect(fight.discard.map((card) => card.id)).toEqual(['booter-service']);
   });
@@ -144,7 +145,7 @@ suite('matchups', () => {
     const events = playCard(fight, 0);
     expect(knownMatchup(fight, 'phish')).toBe('weak');
     expect(events).toContainEqual({ kind: 'intel', damageType: 'phish', matchup: 'weak' });
-    expect(fight.hp).toBe(FILTER.hp - 10);
+    expect(fight.hp).toBe(FILTER.hp - cardById('mummy-spider').damage * 2);
   });
 
   it('halve a resisted hit and round it up', () => {
@@ -261,7 +262,7 @@ suite('card abilities', () => {
   it('play every Exploit card in hand for free with EternalBlue', () => {
     const fight = fightWith(['eternalblue', 'exploit-kit', 'wizard-spider', 'mirai-botnet']);
     playCard(fight, 0);
-    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 3);
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - cardById('eternalblue').cost);
     expect(fight.hand.map((card) => card.id)).toEqual(['mirai-botnet']);
   });
 
