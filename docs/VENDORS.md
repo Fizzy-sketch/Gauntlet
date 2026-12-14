@@ -24,23 +24,24 @@ These are in Tony's area. Tony makes them, or says who does.
 | Where | What it says now | What it must say |
 |---|---|---|
 | DESIGN.md, D-44 and the vendor table | Level 1 has no vendor; level 3 has none for now; level 4 is proposed as Microsoft, CrowdStrike and Cisco | The four rows above |
-| DESIGN.md, D-45 | The mini boss of level 1 is a honeypot | To decide: the main product of Juniper, or the honeypot stays |
+| DESIGN.md, D-45 | The mini boss of level 1 is a honeypot | The mini boss of level 1 is a Juniper device, Threat Labs. The Null Route stays the landmark |
 | DESIGN.md, D-46 | Level 3 is "the gateways" | SentinelOne protects endpoints, so the layer of level 3 changes or its theme does |
 | DESIGN.md, Levels, level 4 landmark | Two or three towers, one for each vendor | Five towers, one for each of the five teams |
-| `src/levels/levels.json`, the `theme` of each level | Level 1: "No vendor defends it. The mini boss is a honeypot." | The vendor of each level |
+| `src/levels/levels.json`, the `theme` of each level | Level 1: "No vendor defends it. The mini boss is a honeypot." | Level 1: Juniper defends it, and the mini boss is Threat Labs. The vendor of each other level |
 
 ## Open questions
 
 | # | Question | Decides |
 |---|---|---|
-| 1 | Is the mini boss of level 1 still a honeypot, or the main product of Juniper? | Tony |
 | 2 | Level 4 has five vendors and four battles before its mini boss. Which vendor has which battle, and which is the mini boss? | Tony |
 | 3 | The five vendors of level 4 are teams of people. An enemy is a building or a machine, never a person (DESIGN.md, Levels). Is each one a tower? | Tony |
 | 4 | Enemy data is in `src/combat/combat.json`. Who adds the real enemies to it? | Tony, Cameron (lead) |
 
+Answered on 2026-12-14: level 1 is Juniper, so its mini boss is a Juniper device, not a honeypot.
+
 ## The first enemy (proposal)
 
-The team builds the enemies one at a time. This is the first: battle 1 of Null Route Wastes.
+The team builds the enemies one at a time. The drawings are in `docs/design/enemy-sketch/`: open `/docs/design/enemy-sketch/index.html` on the dev server, and add `?page=2` for battle 4 and the mini boss. The first is battle 1 of Null Route Wastes.
 
 **Edge Router.** A router of the kind Juniper makes for the backbone of the internet, bolted to a leaning relay mast in the basin, still forwarding traffic across the wastes.
 
@@ -56,4 +57,28 @@ The team builds the enemies one at a time. This is the first: battle 1 of Null R
 
 The moves use the two kinds combat has today, detect and shield ([COMBAT.md](COMBAT.md)). The numbers are starting values for the first playtest, against the 95% clear rate that COMBAT.md sets for battle 1 of level 1.
 
-A possible lineup for the rest of level 1, not decided: battle 2 a switch, battle 3 a wireless access point, battle 4 a session router, and the mini boss a firewall.
+Battle 1 can also bring an **Access Switch** (HP 14, weak to Credential, a factory password) and a **Cable Rat**, a scavenger creature (HP 10, weak to Flood, resists Phish).
+
+## Battle 4 and the mini boss of level 1 (proposal)
+
+**Session Router**, battle 4. A heavy router that checks every login.
+
+| | |
+|---|---|
+| HP | 30 |
+| Weak to | Stealth. It trusts nothing it sees, so it misses what it cannot see |
+| Resists | Credential |
+| Moves | Drop the session: shield 5. Check the token: detect 4. Revoke access: detect 6 |
+| Sprite | 48 dp |
+
+**Threat Labs**, the mini boss, named after Juniper Threat Labs, Juniper's threat research team. It is their watchtower: a relay tower with a core switch for a head, wrapped in live cable that reaches out across the Wastes. Its alarm carries across the whole level to scare off attackers. It is a machine, not a creature, as a mini boss must be.
+
+| | |
+|---|---|
+| HP | 70 |
+| Weak to | Injection. It forwards whatever arrives on its ports |
+| Resists | Flood and Exploit. It carries huge traffic, and it is the one device out here that was patched |
+| Moves | Wail on every port: detect 8. Coil the cables: shield 8. Trace the route: detect 5. Scream through the Wastes: detect 10 |
+| Sprite | 64 dp, the elite size (D-36) |
+
+The numbers are starting values, to tune against the 80% clear rate that COMBAT.md sets for the mini boss of level 1. Battles 2 and 3 are not designed yet.
