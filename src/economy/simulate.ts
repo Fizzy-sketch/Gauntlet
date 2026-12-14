@@ -46,7 +46,7 @@ export interface RunTally {
 }
 
 const priceOf = (crateId: string): number => shop.crates.find((crate) => crate.id === crateId)?.price ?? 0;
-const DEAREST_FIRST = [...shop.crates].sort((a, b) => b.price - a.price).map((crate) => crate.id);
+const DEAREST_FIRST = [...shop.crates].sort((a, b) => b.price - a.price);
 
 function openOne(state: ShopState, crateId: string, rng: Rng, tally: RunTally): boolean {
   const pull = openCrate(state, crateId, rng);
@@ -84,12 +84,13 @@ function visitShop(state: ShopState, rng: Rng, habit: Habit, tally: RunTally): v
   }
   if (habit === 'mixed') {
     const crateFirst = rng() < 0.5;
-    const dearest = DEAREST_FIRST.find((id) => priceOf(id) <= state.cookies);
-    if (crateFirst && dearest) openOne(state, dearest, rng, tally);
-    else if (!buyBest(state, tally) && dearest) openOne(state, dearest, rng, tally);
+    const dearest = DEAREST_FIRST.find((crate) => crate.price <= state.cookies);
+    if (crateFirst && dearest) openOne(state, dearest.id, rng, tally);
+    else if (!buyBest(state, tally) && dearest) openOne(state, dearest.id, rng, tally);
     return;
   }
-  while (state.cookies >= priceOf(habit) && openOne(state, habit, rng, tally));
+  const price = priceOf(habit);
+  while (state.cookies >= price && openOne(state, habit, rng, tally));
 }
 
 export function simulateRun(seed: number, plan: Plan): RunTally {

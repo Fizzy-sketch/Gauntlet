@@ -31,9 +31,8 @@ const G: Record<string, readonly number[]> = {
   '*': [0, 0x04, 0x15, 0x0e, 0x15, 0x04, 0], '×': [0, 0x11, 0x0a, 0x04, 0x0a, 0x11, 0],
 };
 
-export const GLYPH_W = 5;
-export const GLYPH_H = 7;
-export const ADVANCE = 6; // glyph width + 1 pixel gap
+const GLYPH_W = 5;
+const ADVANCE = 6; // glyph width + 1 pixel gap
 
 /** Width in pixels of `text` at `scale`. */
 export function textWidth(text: string, scale = 1): number {
@@ -94,6 +93,3 @@ export function wrap(text: string, maxWidth: number, scale = 1): string[] {
   if (line) lines.push(line);
   return lines;
 }
-
-/** Characters the font can draw (for tests). */
-export const SUPPORTED = new Set(Object.keys(G));

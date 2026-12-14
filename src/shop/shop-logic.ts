@@ -83,12 +83,16 @@ function addCard(state: ShopState, card: Card, foil: boolean): Gain {
   return { card, foil, isNew: !had, stars, starUp: !!had && stars > before };
 }
 
+function rollMarketCard(rng: Rng): Card {
+  return pickCard(pickRarity(shop.market.shelfOdds, rng), rng);
+}
+
 export function restock(state: ShopState, rng: Rng): void {
   const shelf: Card[] = [];
   while (shelf.length < shop.market.shelfSize) {
-    let card = pickCard(pickRarity(shop.market.shelfOdds, rng), rng);
+    let card = rollMarketCard(rng);
     for (let tries = 0; tries < 8 && shelf.some((c) => c.id === card.id); tries++) {
-      card = pickCard(pickRarity(shop.market.shelfOdds, rng), rng);
+      card = rollMarketCard(rng);
     }
     shelf.push(card);
   }
