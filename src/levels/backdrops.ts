@@ -241,7 +241,10 @@ function pictureBackdrop(name: string, before: Backdrop): Backdrop {
   };
 }
 
+const plain: Backdrop = () => undefined;
+
 const BACKDROPS: Record<string, Backdrop> = {
+  'level-1-battle-1': pictureBackdrop('wastes-battle-1-568x360', plain),
   'level-1-battle-3': pictureBackdrop('wastes-battle-3-568x360', wastesCrater),
 };
 
