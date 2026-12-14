@@ -64,13 +64,10 @@ const maps = import.meta.glob<MapFile>('./*/map.json', { eager: true, import: 'd
 
 const folderOf = (path: string): string => path.split('/')[1] ?? '';
 
-export const ASSETS: readonly Asset[] = Object.entries(manifests).flatMap(([path, file]) =>
-  file.assets.map((entry) => ({
-    ...entry,
-    biome: folderOf(path),
-    url: urls[`./${folderOf(path)}/${entry.file}`] ?? '',
-  })),
-);
+export const ASSETS: readonly Asset[] = Object.entries(manifests).flatMap(([path, file]) => {
+  const biome = folderOf(path);
+  return file.assets.map((entry) => ({ ...entry, biome, url: urls[`./${biome}/${entry.file}`] ?? '' }));
+});
 
 export const SHEET_PATHS: readonly string[] = Object.keys(urls);
 

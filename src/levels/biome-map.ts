@@ -28,17 +28,14 @@ const backToFront = (a: Placed, b: Placed): number =>
 
 export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
   const wanted = new Set([file.terrain, ...file.things.map((thing) => thing.asset)]);
-  const known = new Set(assetsOf(biome).map((asset) => asset.id));
+  const assets = assetsOf(biome);
+  const known = new Set(assets.map((asset) => asset.id));
   for (const id of wanted) {
     if (!known.has(id)) console.warn(`map.json of ${biome} names the asset "${id}", but its manifest does not have it`);
   }
   let layers: { picture: Sprite; placed: readonly Placed[] } | null = null;
 
-  Promise.all(
-    assetsOf(biome)
-      .filter((asset) => wanted.has(asset.id))
-      .map(loadSprite),
-  )
+  Promise.all(assets.filter((asset) => wanted.has(asset.id)).map(loadSprite))
     .then((sprites) => {
       const loaded = new Map(sprites.map((sprite) => [sprite.asset.id, sprite] as const));
       const picture = loaded.get(file.terrain);
