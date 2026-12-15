@@ -172,8 +172,9 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   if (look.foil) drawSprite(ctx, SANTA_HAT, ax + 8 + sprite.hat.x, ay + sprite.hat.y);
   ctx.restore();
   const tag = card.family;
-  rect(ctx, ax + AW - textWidth(tag) - 3, ay, textWidth(tag) + 3, 9, P.void);
-  drawText(ctx, tag, ax + AW - textWidth(tag) - 1, ay + 1, P.lilac);
+  const tagWidth = textWidth(tag);
+  rect(ctx, ax + AW - tagWidth - 3, ay, tagWidth + 3, 9, P.void);
+  drawText(ctx, tag, ax + AW - tagWidth - 1, ay + 1, P.lilac);
   const stars = Math.min(look.stars ?? 1, 3);
   if (stars > 1) for (let s = 0; s < stars; s++) star(ctx, ax + 2 + s * 6, ay + 2, P.pink);
 
@@ -183,8 +184,9 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   drawText(ctx, typeLabel, ax + 3, ay + 34, type.text);
   if (card.turns > 1) {
     const turns = `×${card.turns}`;
-    rounded(ctx, ax + AW - textWidth(turns) - 6, ay + 33, textWidth(turns) + 6, 9, P.pink);
-    drawText(ctx, turns, ax + AW - textWidth(turns) - 3, ay + 34, P.void);
+    const turnsWidth = textWidth(turns);
+    rounded(ctx, ax + AW - turnsWidth - 6, ay + 33, turnsWidth + 6, 9, P.pink);
+    drawText(ctx, turns, ax + AW - turnsWidth - 3, ay + 34, P.void);
   }
 
   // Specialty chip

@@ -30,7 +30,8 @@ export function crateById(id: string): Crate {
 }
 
 export function pickRarity(odds: Readonly<Record<string, number>>, rng: Rng, atLeast?: string): string {
-  const pool = ORDER.filter((id) => (odds[id] ?? 0) > 0 && (!atLeast || rank(id) >= rank(atLeast)));
+  const minimumRank = atLeast ? rank(atLeast) : undefined;
+  const pool = ORDER.filter((id) => (odds[id] ?? 0) > 0 && (minimumRank === undefined || rank(id) >= minimumRank));
   const total = pool.reduce((sum, id) => sum + (odds[id] ?? 0), 0);
   let roll = rng() * total;
   for (const id of pool) {
@@ -141,13 +142,17 @@ export const REEL_LAND_MS = 500;
 const REEL_OFFSET = 0.38;
 export const REEL_SKIP_MS = 420;
 
+function easedReelTravel(ms: number): number {
+  return 1 - (1 - Math.min(1, Math.max(0, ms / REEL_MS))) ** 3;
+}
+
 // How far the reel has run, from 0 to 1, a time after it started. The card of a crate is rolled when the crate
 // is paid for, so the reel only shows it: a skip runs the rest of the reel fast, and never picks the card.
 export function reelTravel(ms: number, skippedAt?: number): number {
-  const eased = (at: number) => 1 - (1 - Math.min(1, Math.max(0, at / REEL_MS))) ** 3;
-  if (skippedAt === undefined || ms <= skippedAt) return eased(ms);
+  if (skippedAt === undefined || ms <= skippedAt) return easedReelTravel(ms);
   const done = Math.min(1, (ms - skippedAt) / REEL_SKIP_MS);
-  return eased(skippedAt) + (1 - eased(skippedAt)) * (1 - (1 - done) ** 2);
+  const start = easedReelTravel(skippedAt);
+  return start + (1 - start) * (1 - (1 - done) ** 2);
 }
 
 export function reelEndsAt(skippedAt?: number): number {

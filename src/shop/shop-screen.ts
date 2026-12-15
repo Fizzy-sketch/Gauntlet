@@ -217,10 +217,10 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   }
 
   function drawTabs(): void {
+    const total = Object.values(state.owned).reduce((sum, owned) => sum + owned.count, 0);
     TABS.forEach((t, i) => {
       const x = 10 + i * 140;
       const active = tab === t.id;
-      const total = Object.values(state.owned).reduce((sum, o) => sum + o.count, 0);
       const label = t.id === 'cards' ? `${t.label} ${total}` : t.label;
       rect(x - 1, 30, 134, 22, P.void);
       rect(x, 31, 132, 20, active ? P.pink : over(x, 31, 132, 20) ? P.dusk : P.deep);
