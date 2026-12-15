@@ -65,16 +65,34 @@ export function playGameOverSound(): void {
   playGameOver();
 }
 
-// Every fight event's sound. The final boss gets no game over or win sound: his own screens carry those moments.
+// Every fight event's sound. The final boss gets the honey drip instead of the game over sound, and his win screen has its own fanfare.
 export function playFightSounds(event: FightSfxEvent, boss: boolean): void {
   if (event.kind === 'lost') {
-    if (boss) stopMusic();
-    else playGameOverSound();
+    if (boss) {
+      stopMusic();
+      playSfx('honey-drip');
+    } else playGameOverSound();
   } else if (event.kind === 'won') {
     lowerMusic(true);
-    if (boss) playSfx('enemy-defeated');
-    else playFightSfx(event);
-  } else playFightSfx(event, boss);
+    if (boss) {
+      stopMusic();
+      playSfx('enemy-defeated');
+    } else playFightSfx(event);
+  } else {
+    playFightSfx(event, boss);
+    if (boss && event.kind === 'hit') grunt();
+  }
+}
+
+const GRUNT_GAP_MS = 1300;
+let gruntAt = Number.NEGATIVE_INFINITY;
+
+// Several hits can land at once, so the boss grunts at most once in a short while.
+function grunt(): void {
+  const now = performance.now();
+  if (now - gruntAt < GRUNT_GAP_MS) return;
+  gruntAt = now;
+  playSfx('boss-hurt');
 }
 
 type Settings = { music?: number; effects?: number; muted?: boolean };

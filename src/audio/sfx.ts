@@ -15,6 +15,7 @@ export const SFX_IDS = [
   'laser-fire',
   'honey-drip',
   'ending-fanfare',
+  'boss-hurt',
 ] as const;
 
 export type SfxId = (typeof SFX_IDS)[number];
@@ -312,6 +313,73 @@ const endingFanfare: Voice = (c, out, at) => {
     hiss(c, out, at + Math.random() * (t - at), 0.04, 0.04, [2500 + Math.random() * 3000, 800]);
 };
 
+// A scary grunt when the final boss is hit: a low human "uhh", gravelly, with a demon shadow an octave down just behind it.
+function gruntVoice(c: AudioContext, out: AudioNode, at: number, pitch: number, length: number, loud: number): void {
+  const voice = c.createGain();
+  voice.gain.setValueAtTime(0.0001, at);
+  voice.gain.linearRampToValueAtTime(0.6 * loud, at + 0.025);
+  voice.gain.setValueAtTime(0.6 * loud, at + length * 0.3);
+  voice.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  const fry = c.createOscillator();
+  fry.frequency.setValueAtTime(11, at);
+  fry.frequency.linearRampToValueAtTime(24, at + length);
+  const fryDepth = c.createGain();
+  fryDepth.gain.setValueAtTime(0.2 * loud, at);
+  fryDepth.gain.linearRampToValueAtTime(0.4 * loud, at + length);
+  fry.connect(fryDepth).connect(voice.gain);
+  const wobble = c.createOscillator();
+  wobble.frequency.value = 5.5;
+  const wobbleDepth = c.createGain();
+  wobbleDepth.gain.value = 3 * pitch;
+  wobble.connect(wobbleDepth);
+  for (const node of [fry, wobble]) {
+    node.start(at);
+    node.stop(at + length + 0.01);
+  }
+  for (const [from, to, gain] of [
+    [125, 72, 0.6],
+    [126.5, 73, 0.25],
+    [88, 51, 0.15],
+    [62, 36, 0.45],
+  ] as const) {
+    const osc = c.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(from * pitch, at);
+    osc.frequency.linearRampToValueAtTime(from * pitch * 1.06, at + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(to * pitch, at + length);
+    wobbleDepth.connect(osc.frequency);
+    const level = c.createGain();
+    level.gain.value = gain;
+    osc.connect(level).connect(voice);
+    osc.start(at);
+    osc.stop(at + length + 0.01);
+  }
+  for (const [from, to, q, gain] of [
+    [640, 560, 6, 1],
+    [1190, 1080, 9, 0.45],
+    [2390, 2300, 12, 0.18],
+    [180, 140, 1.2, 0.6],
+  ] as const) {
+    const formant = c.createBiquadFilter();
+    formant.type = 'bandpass';
+    formant.Q.value = q;
+    formant.frequency.setValueAtTime(from * Math.sqrt(pitch), at);
+    formant.frequency.exponentialRampToValueAtTime(to * Math.sqrt(pitch), at + length);
+    const level = c.createGain();
+    level.gain.value = gain;
+    voice.connect(formant).connect(level).connect(out);
+  }
+}
+
+const bossHurt: Voice = (c, out, at) => {
+  const pitch = 0.92 + Math.random() * 0.16;
+  hiss(c, out, at, 0.12, 0.18, [1400, 700]);
+  gruntVoice(c, out, at, pitch, 1, 1);
+  gruntVoice(c, out, at + 0.13, pitch * 0.5, 1.1, 0.55);
+  hiss(c, out, at + 0.05, 0.8, 0.05, [3200, 1800]);
+  hiss(c, out, at + 0.05, 0.7, 0.05, [1100, 500]);
+};
+
 const VOICES: Record<SfxId, Voice> = {
   'play-card': playCard,
   hit,
@@ -328,6 +396,7 @@ const VOICES: Record<SfxId, Voice> = {
   'laser-fire': laserFire,
   'honey-drip': honeyDrip,
   'ending-fanfare': endingFanfare,
+  'boss-hurt': bossHurt,
 };
 
 export function playSfx(id: SfxId, opts: SfxOptions = {}): void {
