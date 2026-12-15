@@ -74,3 +74,20 @@ describe('shadowColor', () => {
     expect(shadowColor([])).toBeNull();
   });
 });
+
+describe('enemy animations', () => {
+  const sheet = { naturalWidth: 144 * 8 } as HTMLImageElement;
+
+  it('pick the frame by time, and end an attack or a hit', async () => {
+    const { animFrame } = await import('./enemy-art');
+    expect(animFrame({ hit: sheet }, 'hit', 144, -1)).toBeNull();
+    expect(animFrame({ hit: sheet }, 'hit', 144, 130)?.sx).toBe(2 * 144);
+    expect(animFrame({ hit: sheet }, 'hit', 144, 8 * 60)).toBeNull();
+    expect(animFrame({}, 'hit', 144, 0)).toBeNull();
+  });
+
+  it('hold the last frame of a defeat', async () => {
+    const { animFrame } = await import('./enemy-art');
+    expect(animFrame({ defeat: sheet }, 'defeat', 144, 99999)?.sx).toBe(7 * 144);
+  });
+});

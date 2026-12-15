@@ -135,3 +135,50 @@ export function loadEnemyPicture(
   image.src = artUrl(art);
   return picture;
 }
+
+// The animations of an enemy, from the sheets of Cameron (aqua) in ./enemy-art/anim: the frames in one row, each as wide as the enemy. The idle stays a motion of the code.
+export const ANIMS = ['attack', 'hit', 'defeat'] as const;
+export type Anim = (typeof ANIMS)[number];
+export const ANIM_TIMING: Record<Anim, { frameMs: number }> = {
+  attack: { frameMs: 70 },
+  hit: { frameMs: 60 },
+  defeat: { frameMs: 90 },
+};
+
+const SHEET_URLS = import.meta.glob<string>('./enemy-art/anim/*.png', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+
+export type EnemySheets = Partial<Record<Anim, HTMLImageElement>>;
+
+// A sheet is missing until its file has loaded. Where there is no browser, as in a test, there is none.
+export function loadEnemySheets(art: EnemyArt): EnemySheets {
+  const sheets: EnemySheets = {};
+  if (typeof Image === 'undefined') return sheets;
+  for (const anim of ANIMS) {
+    const url = SHEET_URLS[`./enemy-art/anim/${art.id}-${anim}.png`];
+    if (!url) continue;
+    const image = new Image();
+    image.onload = () => {
+      sheets[anim] = image;
+    };
+    image.src = url;
+  }
+  return sheets;
+}
+
+// The frame of an animation that began ms ago, or null before it began, after it ended, or while its sheet has not loaded. A finished defeat holds its last frame, which is empty.
+export function animFrame(
+  sheets: EnemySheets,
+  anim: Anim,
+  size: number,
+  ms: number,
+): { image: HTMLImageElement; sx: number } | null {
+  const image = sheets[anim];
+  if (!image || ms < 0) return null;
+  const frames = Math.round(image.naturalWidth / size);
+  if (frames < 1 || (anim !== 'defeat' && ms >= frames * ANIM_TIMING[anim].frameMs)) return null;
+  return { image, sx: Math.min(frames - 1, Math.floor(ms / ANIM_TIMING[anim].frameMs)) * size };
+}

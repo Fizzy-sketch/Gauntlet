@@ -51,7 +51,7 @@ import {
   fillPanel,
   fillRect,
 } from './components';
-import { artFor, loadEnemyPicture, SHADOW_REACH } from './enemy-art';
+import { animFrame, artFor, type EnemySheets, loadEnemyPicture, loadEnemySheets, SHADOW_REACH } from './enemy-art';
 import { CRUMBLE_MS, DEFEAT_MS, type DefeatSheets, drawCrumble, drawDefeat, fleeSide, sheetOf } from './enemy-defeat';
 import { drawFace, drawRattled, drawStoop, faceOf, rattling, STOOP_STRIKE_MS, stooping, stoops } from './enemy-extras';
 import { idleShift, lungeDrop, motionUnit, shakeShift, swayShift } from './enemy-motion';
@@ -360,6 +360,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       finale,
       title: (art?.name ?? shown.name).toUpperCase(),
       picture: art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink, trail: F.damage.base }) : null,
+      anims: art ? loadEnemySheets(art) : ({} as EnemySheets),
       size,
       foe: enemySpot(regions.enemies, size),
       unit: motionUnit(size),
@@ -369,9 +370,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     };
   };
   const looks = [options.enemy, ...(options.next ?? [])].map(looksOf);
-  let { enemy, art, finale, title, picture, size, foe, unit, motion, face, dives } = looks[0] ?? looksOf(options.enemy);
+  let { enemy, art, finale, title, picture, anims, size, foe, unit, motion, face, dives } =
+    looks[0] ?? looksOf(options.enemy);
   function showWave(wave: number): void {
-    ({ enemy, art, finale, title, picture, size, foe, unit, motion, face, dives } =
+    ({ enemy, art, finale, title, picture, anims, size, foe, unit, motion, face, dives } =
       looks[wave] ?? looksOf(fight.enemy));
   }
   const plateFrame = enemyPlate(regions.enemies);
@@ -866,7 +868,13 @@ export function createBattleScreen(options: BattleOptions): Screen {
     }
   }
 
-  function drawFoe(ctx: CanvasRenderingContext2D, body: Rect, struck: boolean, bent: boolean): void {
+  function drawFoe(
+    ctx: CanvasRenderingContext2D,
+    body: Rect,
+    struck: boolean,
+    bent: boolean,
+    frame: { image: HTMLImageElement; sx: number } | null = null,
+  ): void {
     if (finale) {
       ctx.globalAlpha = fight.hp === 0 ? DOWN_ALPHA : 1;
       finale.draw(ctx, body.x, body.y, now / 1000, fight.hp / enemy.hp, struck);
@@ -880,6 +888,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
       if (bent) {
         if (picture.shadow) drawBent(ctx, picture.shadow, body, SHADOW_REACH);
         drawBent(ctx, image, body, 0);
+      } else if (frame) {
+        if (picture.shadow) ctx.drawImage(picture.shadow, body.x - SHADOW_REACH, body.y - SHADOW_REACH);
+        ctx.drawImage(frame.image, frame.sx, 0, size, size, body.x, body.y, body.w, body.h);
       } else {
         const whole = body.w === size;
         const moving = whole && face && fight.hp > 0 ? face : undefined;
@@ -909,7 +920,11 @@ export function createBattleScreen(options: BattleOptions): Screen {
       if (!fight.fallen && !falling()) return;
       clipTo(ctx, play, () => {
         if (finale) drawCrumble(ctx, sheets, foe, seconds);
-        else if (art) drawDefeat(ctx, art.defeat, sheets, foe, seconds, unit, fleeSide(art.id));
+        else if (art) {
+          const gone = animFrame(anims, 'defeat', size, seconds * 1000);
+          if (gone) ctx.drawImage(gone.image, gone.sx, 0, size, size, foe.x, foe.y, foe.w, foe.h);
+          else drawDefeat(ctx, art.defeat, sheets, foe, seconds, unit, fleeSide(art.id));
+        }
       });
       return;
     }
@@ -922,14 +937,17 @@ export function createBattleScreen(options: BattleOptions): Screen {
       clipTo(ctx, play, () => drawStoop(ctx, sheets, foe, dive));
       return;
     }
-    const drop = stoopAt === actAt ? 0 : lungeDrop((now - actAt) / ACT_MS, unit);
     const hit = pop ? now - pop.at : -1;
-    const struck = hit >= 0 && hit < tokens.timing['hitstop-big'];
-    const shake = calm ? 0 : shakeShift(hit, unit);
-    const idle = !calm && fight.hp > 0 && drop === 0 && shake === 0;
+    const hurt = calm || fight.hp === 0 ? null : animFrame(anims, 'hit', size, hit);
+    const acting = calm || hurt || stoopAt === actAt ? null : animFrame(anims, 'attack', size, now - actAt);
+    const frame = hurt ?? acting;
+    const drop = stoopAt === actAt || acting ? 0 : lungeDrop((now - actAt) / ACT_MS, unit);
+    const struck = !frame && hit >= 0 && hit < tokens.timing['hitstop-big'];
+    const shake = calm || frame ? 0 : shakeShift(hit, unit);
+    const idle = !calm && fight.hp > 0 && drop === 0 && shake === 0 && !frame;
     const shift = idle ? idleShift(motion, now / 1000, unit) : { x: shake, y: 0 };
     const body = { ...foe, x: foe.x + shift.x, y: foe.y + drop + shift.y };
-    drawFoe(ctx, body, struck, idle && motion === 'sway');
+    drawFoe(ctx, body, struck, idle && motion === 'sway', frame);
   }
 
   // One mark for each wave of the battle, above the plate: fallen enemies dim, this one bright, the coming ones dark.
