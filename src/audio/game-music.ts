@@ -2,7 +2,7 @@
 import { playGameOver, setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
 import { createMusicPlayer } from './player';
 import { type FightSfxEvent, playFightSfx, playSfx, setSfxMuted, setSfxVolume } from './sfx';
-import { CRATES, SHOP, SONGS, type Song, type SongKind } from './songs';
+import { CRATES, FINAL_APPROACH, SHOP, SONGS, type Song, type SongKind } from './songs';
 
 const VOLUME = 0.4;
 const LOWERED = 0.25;
@@ -34,8 +34,9 @@ function play(song: Song, battle?: string): void {
 const songOf = (kind: SongKind, level: number | null): Song | undefined =>
   SONGS.find((s) => s.kind === kind && s.level === `level-${level}`);
 
+// The stretch of the map before the world boss has no level, and plays its own song.
 export function playMapMusic(level: number | null): void {
-  const song = songOf('map', level);
+  const song = level === null ? FINAL_APPROACH : songOf('map', level);
   if (song) play(song);
   else stopMusic();
 }

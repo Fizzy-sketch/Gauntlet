@@ -37,6 +37,7 @@ export {
 export type { Section, Song, SongKind } from './songs';
 export {
   CRATES,
+  FINAL_APPROACH,
   FIREWALL_RIDGE,
   FIREWALL_RIDGE_BATTLE,
   FIREWALL_RIDGE_MINI_BOSS,

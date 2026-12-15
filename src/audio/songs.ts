@@ -620,10 +620,64 @@ export const PROXY_MARSH_BATTLE: Song = {
   },
 };
 
+const DREAD_CLUSTER = 'C4+Db4+G4';
+const DREAD_TRITONE = 'Eb4+A4';
+
+export const FINAL_APPROACH: Song = {
+  id: 'final-approach',
+  kind: 'map',
+  title: 'Final Approach',
+  bpm: 84,
+  echo: 0.4,
+  loop: {
+    lead: [
+      '. . . . . . . . . . . . . . . .',
+      'F#5 - - - - - - - . . . . . . . .',
+      '. . . . . . . . . . . . . . . .',
+      'Eb6 - - - - - - - D6 - - - - - - -',
+      '. . . . . . . . . . . . . . . .',
+      'C6 - - - - - - - B5 - - - - - - -',
+      'G5 - F#5 - G5 - F#5 - G5 - F#5 - G5 - F#5 -',
+      'C6 - - - - - - - - - - - . . . .',
+    ],
+    harmony: [
+      `${CM} - . . ${BDIM} - - - . . . . . . . .`,
+      `${CM} - . . ${BDIM} - - - . . . . . . . .`,
+      `${CM} - . . ${BDIM} - - - . . . . ${CM} - . .`,
+      `${CM} - . . ${BDIM} - - - . . . . ${DREAD_TRITONE} - - -`,
+      `${CM} - . . ${BDIM} - . . ${CM} - . . ${BDIM} - . .`,
+      `${CM} - . . ${BDIM} - . . ${CM} - . . ${BDIM} - . .`,
+      `${CM} - ${BDIM} - ${CM} - ${BDIM} - ${CM} - ${BDIM} - ${CM} - ${BDIM} -`,
+      `${DREAD_CLUSTER} - - - - - - - - - - - . . . .`,
+    ],
+    bass: [
+      'C2 - . . B1 - - - . . . . . . . .',
+      'C2 - . . B1 - - - . . . . . . . .',
+      'C2 - . . B1 - - - . . . . C2 - . .',
+      'C2 - . . B1 - - - . . . . F#1 - - -',
+      'C2 - . . B1 - . . C2 - . . B1 - . .',
+      'C2 - . . B1 - . . C2 - . . B1 - . .',
+      'C2 - B1 - C2 - B1 - C2 - B1 - C2 - B1 -',
+      'C1 - - - - - - - - - - - . . . .',
+    ],
+    drums: [
+      'k . . . k . . . . . . . . . . .',
+      'k . . . k . . . . . . . . . . .',
+      'k . . . k . . . . . . . k . . .',
+      'k . . . k . . . . . . . k . . .',
+      'k . . . k . . . k . . . k . . .',
+      'k . . . k . . . k . . . k . . .',
+      'k . k . k . k . k . k . k . k .',
+      'k . . . . . . . . . . . s s s s',
+    ],
+  },
+};
+
 export const SONGS: readonly Song[] = [
   NULL_ROUTE_WASTES,
   FIREWALL_RIDGE,
   PROXY_MARSH,
+  FINAL_APPROACH,
   NULL_ROUTE_BATTLE,
   FIREWALL_RIDGE_BATTLE,
   PROXY_MARSH_BATTLE,
