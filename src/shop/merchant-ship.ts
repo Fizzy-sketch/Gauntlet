@@ -1,30 +1,57 @@
 // The merchant ship on the world map: the way into the shop from the map (DESIGN.md, D-58). Owner: Cameron (aqua).
 // The run draws it over the map and opens the shop when the player clicks it.
-import { P } from '../cards/palette';
+// It is a cargo freighter in the colors of the map (design/tokens.json), so it sits in Tony's picture.
+import tokens from '../../design/tokens.json';
 import { drawText, textWidth } from '../cards/pixel-font';
 import { COOKIE, drawSprite, flat, Pen, type Sprite, tone } from '../cards/sprites';
 
+const C = tokens.colors;
+
 // Where the ship sits, in dp of the 640 by 360 screen: the open water in the bottom right of the map.
-export const MERCHANT_SHIP = { x: 476, y: 262, w: 44, h: 40 } as const;
+export const MERCHANT_SHIP = { x: 486, y: 268, w: 60, h: 36 } as const;
 const LABEL = 'SHOP';
+const MAST = { x: 10, top: 1 } as const;
+const SIGN = { x: 45, y: 4 } as const;
+const WINDOWS = [
+  [7, 12],
+  [11, 12],
+  [7, 16],
+  [11, 16],
+] as const;
 
 const SHIP: Sprite = (() => {
   const p = new Pen(MERCHANT_SHIP.w, MERCHANT_SHIP.h);
-  const wood = tone(P.orange, P.rust, P.crimson);
-  const sail = tone(P.mist, P.lilac, P.lavender);
-  p.box(21, 3, 2, 26, P.amber);
-  p.tri(23, 5, 23, 22, 38, 22, sail);
-  p.tri(20, 8, 20, 22, 8, 22, sail);
-  p.tri(23, 1, 23, 5, 31, 3, flat(P.pink));
-  p.tri(2, 26, 42, 26, 36, 36, wood);
-  p.tri(2, 26, 8, 36, 36, 36, wood);
-  p.box(4, 25, 36, 2, P.peach);
-  p.box(31, 19, 7, 7, P.rust);
-  p.box(30, 18, 9, 2, P.peach);
-  p.outline();
-  p.box(33, 21, 3, 3, P.lemon);
-  for (const x of [10, 16, 22]) p.box(x, 29, 3, 3, P.navy);
-  p.line(8, 33, 35, 33, P.crimson);
+  const hull = tone(C['surface-raised'], C.surface, C.ink);
+  p.box(4, 23, 48, 8, C.surface);
+  p.tri(52, 23, 59, 23, 52, 31, hull);
+  p.tri(4, 23, 0, 23, 4, 29, hull);
+  p.box(4, 9, 12, 14, C['surface-raised']);
+  p.box(3, 8, 14, 2, C.line);
+  p.box(MAST.x, MAST.top + 2, 1, 6, C.line);
+  p.box(SIGN.x + 5, SIGN.y + 11, 1, 8, C.line);
+  p.box(SIGN.x, SIGN.y, 11, 11, C.ink);
+  const crates = [
+    [18, 18, C.field['plum-light']],
+    [27, 18, C.field['teal-dark']],
+    [36, 18, C.field['rust-light']],
+    [18, 13, C.field['indigo-light']],
+    [27, 13, C.field['moss-light']],
+  ] as const;
+  for (const [x, y, color] of crates) p.box(x, y, 8, 5, color);
+  p.outline(C.ink);
+  p.box(0, 23, 59, 1, C['surface-raised']);
+  p.box(3, 28, 52, 2, C.field['rust-light']);
+  p.box(4, 30, 49, 1, C.field['wine-dark']);
+  for (const [x, y] of crates) {
+    p.box(x, y, 8, 1, C['text-muted']);
+    p.box(x + 2, y + 1, 1, 4, C.ink);
+    p.box(x + 5, y + 1, 1, 4, C.ink);
+  }
+  p.box(5, 10, 10, 1, C.text);
+  p.box(20, 25, 2, 2, C.ink);
+  p.box(30, 25, 2, 2, C.ink);
+  p.box(40, 25, 2, 2, C.ink);
+  p.tri(54, 24, 57, 24, 54, 27, flat(C['text-muted']));
   return p.done();
 })();
 
@@ -33,24 +60,38 @@ export function overMerchantShip(x: number, y: number): boolean {
   return x >= left && x < left + w && y >= top && y < top + h;
 }
 
-/** Draws the ship on the map. It rocks on the water, and shows its name while the pointer is on it. */
+/** Draws the ship on the map. It rocks on the water, its lights blink, and it shows its name under the pointer. */
 export function drawMerchantShip(ctx: CanvasRenderingContext2D, timeMs: number, hovered: boolean): void {
   const { x, y, w, h } = MERCHANT_SHIP;
-  const rock = Math.round(Math.sin(timeMs / 600));
-  for (let i = 0; i < 4; i++) {
+  const rock = Math.round(Math.sin(timeMs / 700));
+  const top = y + rock;
+  for (let i = 0; i < 5; i++) {
     const drift = Math.round(Math.sin(timeMs / 900 + i * 1.7) * 2);
-    ctx.fillStyle = i % 2 ? P.steel : P.ice;
-    ctx.fillRect(x + 2 + i * 10 + drift, y + h - 3 + (i % 2), 7, 1);
+    ctx.fillStyle = i % 2 ? C.shield.deep : C.field['indigo-light'];
+    ctx.fillRect(x - 4 + i * 13 + drift, y + h - 3 + (i % 2), 9, 1);
   }
-  drawSprite(ctx, SHIP, x, y + rock, 1);
-  drawSprite(ctx, COOKIE, x + 26, y + 11 + rock, 1);
+  drawSprite(ctx, SHIP, x, top, 1);
+  const lit = Math.floor(timeMs / 400);
+  WINDOWS.forEach(([wx, wy], i) => {
+    ctx.fillStyle = (lit + i * 3) % 7 === 0 ? C.line : C.warning.light;
+    ctx.fillRect(x + wx, top + wy, 2, 2);
+  });
+  ctx.fillStyle = Math.floor(timeMs / 600) % 2 ? C.energy.base : C.energy.deep;
+  ctx.fillRect(x + MAST.x - 1, top + MAST.top, 3, 2);
+  drawSprite(ctx, COOKIE, x + SIGN.x + 1, top + SIGN.y + 1, 1);
+  ctx.fillStyle = hovered || Math.floor(timeMs / 500) % 2 ? C.status.light : C.status.base;
+  ctx.fillRect(x + SIGN.x, top + SIGN.y, 11, 1);
+  ctx.fillRect(x + SIGN.x, top + SIGN.y + 10, 11, 1);
+  ctx.fillRect(x + SIGN.x, top + SIGN.y, 1, 11);
+  ctx.fillRect(x + SIGN.x + 10, top + SIGN.y, 1, 11);
   if (!hovered) return;
   const wide = textWidth(LABEL) + 8;
-  const left = Math.round(x + (w - wide) / 2);
-  ctx.fillStyle = P.void;
-  ctx.fillRect(left, y - 13, wide, 12);
-  ctx.fillStyle = P.gold;
-  ctx.fillRect(left, y - 13, wide, 1);
-  ctx.fillRect(left, y - 2, wide, 1);
-  drawText(ctx, LABEL, left + 4, y - 10, P.gold);
+  const left = x + w + 3;
+  const labelTop = y + 10;
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(left, labelTop, wide, 12);
+  ctx.fillStyle = C.currency.base;
+  ctx.fillRect(left, labelTop, wide, 1);
+  ctx.fillRect(left, labelTop + 11, wide, 1);
+  drawText(ctx, LABEL, left + 4, labelTop + 3, C.currency.base);
 }
