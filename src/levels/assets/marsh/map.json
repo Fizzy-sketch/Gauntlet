@@ -6,6 +6,15 @@
   "terrain": "marsh-map-terrain",
   "areas": {"asset": "marsh-map-areas", "ground": "#0b5e65", "shallow": "#4d65b4", "deep": "#323353", "deck": "#ab947a"},
   "label": {"at": [304, 288], "box": [260, 282, 88, 30]},
-  "plants": ["marsh-mangrove-a-small", "marsh-mangrove-b-small", "marsh-reeds-a", "marsh-reeds-b", "marsh-glowcap"],
-  "things": []
+  "plants": ["marsh-cypress", "marsh-cypress-young", "marsh-mangrove"],
+  "things": [
+    {"asset": "marsh-cypress", "at": [316, 198]},
+    {"asset": "marsh-cypress", "at": [298, 194]},
+    {"asset": "marsh-cypress", "at": [296, 214]},
+    {"asset": "marsh-cypress-young", "at": [324, 206]},
+    {"asset": "marsh-cypress-young", "at": [341, 205]},
+    {"asset": "marsh-mangrove", "at": [350, 212]},
+    {"asset": "marsh-mangrove", "at": [340, 214]},
+    {"asset": "marsh-mangrove", "at": [308, 207]}
+  ]
 }
