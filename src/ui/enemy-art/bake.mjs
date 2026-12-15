@@ -9,8 +9,9 @@ import { createServer } from 'vite';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../../..');
 const SKETCH = '/docs/design/enemy-sketch/sketch.ts';
-// The fight screen has room for a sprite of 96 dp. A bigger sketch is baked at half size.
-const LARGEST = 96;
+// The fight screen has room for a sprite of 128 dp (ENEMY_SLOT of ../layout.ts). A bigger sketch is baked at two thirds of its size: 192 to 128, and 144 to 96.
+const LARGEST = 128;
+const SHRINK = 2 / 3;
 const POOLS = {
   'level-1-battle-1': ['MX ROUTER', 'EX SWITCH', 'JUNOS RAT'],
   'level-1-battle-2': ['MIST AP', 'MIST MOTH'],
@@ -51,15 +52,24 @@ function rgba(color) {
   return [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16)).concat(255);
 }
 
-function halved(sprite, ink) {
-  const w = sprite.w / 2;
-  const px = Array.from({ length: w * (sprite.h / 2) }, (_, i) => {
-    const x = (i % w) * 2;
-    const y = Math.floor(i / w) * 2;
-    const block = [0, 1, sprite.w, sprite.w + 1].map((step) => sprite.px[y * sprite.w + x + step]);
-    return block.find((color) => color && color !== ink) ?? block.find(Boolean) ?? null;
+// Each pixel of the smaller picture takes the color that covers the most of its area in the sketch.
+function shrunk(sprite, size) {
+  const step = sprite.w / size;
+  const px = Array.from({ length: size * size }, (_, i) => {
+    const left = (i % size) * step;
+    const top = Math.floor(i / size) * step;
+    const cover = new Map();
+    for (let y = Math.floor(top); y < top + step; y += 1) {
+      for (let x = Math.floor(left); x < left + step; x += 1) {
+        const w = Math.min(x + 1, left + step) - Math.max(x, left);
+        const h = Math.min(y + 1, top + step) - Math.max(y, top);
+        const color = sprite.px[y * sprite.w + x] ?? null;
+        cover.set(color, (cover.get(color) ?? 0) + w * h);
+      }
+    }
+    return [...cover].reduce((most, entry) => (entry[1] > most[1] ? entry : most))[0];
   });
-  return { w, h: sprite.h / 2, px };
+  return { w: size, h: size, px };
 }
 
 function chunk(type, body) {
@@ -106,7 +116,6 @@ const server = await createServer({
   ],
 });
 const { SKETCHED } = await server.ssrLoadModule(SKETCH);
-const { P } = await server.ssrLoadModule('/src/cards/palette.ts');
 await server.close();
 
 const sketched = new Map(SKETCHED.flatMap((page) => page.cast).map((entry) => [entry.name, entry.sprite]));
@@ -119,7 +128,7 @@ const art = Object.entries(POOLS).flatMap(([stop, names]) =>
   names.map((name) => {
     const drawn = sketched.get(name);
     if (!drawn) throw new Error(`The sketch has no enemy named ${name}`);
-    const sprite = drawn.w > LARGEST ? halved(drawn, P.void) : drawn;
+    const sprite = drawn.w > LARGEST && drawn.w === drawn.h ? shrunk(drawn, Math.round(drawn.w * SHRINK)) : drawn;
     if (sprite.w > LARGEST || sprite.w !== sprite.h) throw new Error(`${name} is ${sprite.w}x${sprite.h}`);
     const id = name.toLowerCase().replaceAll(' ', '-');
     const file = `${id}-${sprite.w}x${sprite.h}.png`;
