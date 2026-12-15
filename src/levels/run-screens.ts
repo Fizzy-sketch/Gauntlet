@@ -2,7 +2,15 @@
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
 import { cardById, type EnemyDef, enemiesAt, enemyById } from '../combat';
-import { mulberry32, newState, payWin, type ShopState } from '../shop';
+import {
+  createShopScreen,
+  drawMerchantShip,
+  mulberry32,
+  newState,
+  overMerchantShip,
+  payWin,
+  type ShopState,
+} from '../shop';
 import {
   type Announcer,
   createBattleScreen,
@@ -42,7 +50,7 @@ function enemyOf(stop: Stop, random: () => number): EnemyDef {
 export function createRunScreens(options: RunOptions): Screen {
   const stops = runPath();
   let position = Math.max(0, Math.min(stops.length, Math.floor(options.startAt ?? 0)));
-  // The Cookies of the run. The shop is not opened from the run yet; when it is, it takes this state.
+  // The Cookies and the cards of the run. The merchant ship on the map opens the shop on this state.
   const rng = mulberry32(Date.now());
   let wallet = newState(rng);
   const paid = new Set<string>();
@@ -130,7 +138,22 @@ export function createRunScreens(options: RunOptions): Screen {
     },
   });
   let shown: Screen = map;
+  let overShip = false;
   map.arrive(position);
+
+  function openShop(): void {
+    options.announcer.say('The merchant ship: the shop.');
+    overShip = false;
+    shown = createShopScreen({
+      state: wallet,
+      title: 'MERCHANT SHIP',
+      onLeave() {
+        save();
+        shown = map;
+        map.arrive(position);
+      },
+    });
+  }
   store?.load().then((saved) => {
     loaded = true;
     if (saved.state === 'unreadable') tell(NOT_LOADED);
@@ -146,9 +169,17 @@ export function createRunScreens(options: RunOptions): Screen {
   return {
     draw(ctx, timeMs) {
       shown.draw(ctx, timeMs);
+      if (shown === map) drawMerchantShip(ctx, timeMs, overShip);
       notice.draw(ctx, timeMs, NOTICE_AT);
     },
-    pointer: (input) => shown.pointer?.(input),
+    pointer(input) {
+      if (shown === map) {
+        overShip = input.kind !== 'leave' && overMerchantShip(input.x, input.y);
+        if (overShip && input.kind === 'down') return openShop();
+        if (overShip) return;
+      }
+      shown.pointer?.(input);
+    },
     key: (key) => shown.key?.(key) ?? false,
     scroll: (input) => shown.scroll?.(input) ?? false,
   };
