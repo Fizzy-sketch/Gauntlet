@@ -4,6 +4,7 @@ import cardsFile from '../cards/cards.json';
 import { cardById, type EnemyDef, enemiesAt, enemyById } from '../combat';
 import {
   createShopScreen,
+  deckOf,
   drawMerchantShip,
   mulberry32,
   newState,
@@ -32,7 +33,7 @@ export interface RunOptions {
   readonly unlockAll?: boolean;
 }
 
-// Until the shop and the run share one deck, every fight uses the proposed starter deck (docs/CARDS.md).
+// A fight uses the proposed starter deck (docs/CARDS.md) and every card bought in the shop.
 const STARTER_DECK = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
 
 const NOT_LOADED = 'Your save could not be loaded. A new run starts.';
@@ -106,7 +107,7 @@ export function createRunScreens(options: RunOptions): Screen {
       options.announcer.say(`Fight: ${stop.name}.`);
       shown = createBattleScreen({
         announcer: options.announcer,
-        deck: STARTER_DECK.map(cardById),
+        deck: deckOf(wallet, STARTER_DECK).map(cardById),
         enemy: enemyOf(stop, rng),
         field: stop.field,
         backdrop: backdropOf(stop),
