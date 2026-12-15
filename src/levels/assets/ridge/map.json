@@ -8,5 +8,25 @@
   "label": {"at": [62, 27], "box": [2, 24, 120, 26]},
   "plants": [],
   "words": [],
-  "things": []
+  "things": [
+    {"asset": "ridge-lamp-glow", "at": [166, 51]},
+    {"asset": "ridge-lamp-glow", "at": [186, 51]},
+    {"asset": "ridge-lamp-glow", "at": [254, 35]},
+    {"asset": "ridge-mast-blink", "at": [214, 74]},
+    {"asset": "ridge-beacon-blink", "at": [226, 62]},
+    {"asset": "ridge-beacon-blink", "at": [263, 147]},
+    {"asset": "ridge-drone-hover", "at": [238, 80]},
+    {"asset": "ridge-crates", "at": [284, 98]},
+    {"asset": "ridge-flag-wave", "at": [296, 106]},
+    {"asset": "ridge-hauler-wreck", "at": [270, 116]},
+    {"asset": "ridge-vent-puff", "at": [190, 146]},
+    {"asset": "ridge-vent-puff", "at": [205, 134]},
+    {"asset": "ridge-vent-puff", "at": [236, 150]},
+    {"asset": "ridge-stump-ember", "at": [90, 123]},
+    {"asset": "ridge-stump-ember", "at": [121, 107]},
+    {"asset": "ridge-stump-ember", "at": [150, 115]},
+    {"asset": "ridge-basalt-b", "at": [104, 118]},
+    {"asset": "ridge-basalt-b", "at": [112, 130], "flip": true},
+    {"asset": "ridge-basalt-a", "at": [146, 132]}
+  ]
 }
