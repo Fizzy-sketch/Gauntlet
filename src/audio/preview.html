@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauntlet sound</title>
+    <link rel="stylesheet" href="/design/tokens.css" />
+    <style>
+      html, body { margin: 0; background: var(--g-color-surface); color: var(--g-color-text); font: 15px/1.4 system-ui, sans-serif; }
+      body { display: grid; place-items: center; min-height: 100vh; }
+      main { display: grid; gap: 12px; min-width: 320px; }
+      button { font: inherit; padding: 4px 10px; background: var(--g-color-surface-raised); color: var(--g-color-text-strong); border: 1px solid var(--g-color-ink); border-bottom-width: 3px; cursor: pointer; text-align: left; }
+      #songs { display: grid; gap: 4px; }
+      button[aria-pressed="true"] { background: var(--g-color-primary); color: var(--g-color-ink); }
+    </style>
+  </head>
+  <body>
+    <!-- Dev preview of the music. Owner: unassigned (DESIGN.md O-8). Open with npm run dev at /src/audio/preview.html -->
+    <main>
+      <h1>Gauntlet sound</h1>
+      <div id="songs"></div>
+      <h2>Crate sounds</h2>
+      <div id="crate" style="display: grid; gap: 4px"></div>
+      <button id="stop" type="button">Stop</button>
+      <button id="style" type="button">Sound: SNES (S to switch)</button>
+      <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" value="0.5" /></label>
+      <p id="status">Press a song to play it.</p>
+    </main>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>
