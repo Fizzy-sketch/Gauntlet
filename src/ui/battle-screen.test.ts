@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FINAL_BOSS_ID } from '../boss';
 import cardsFile from '../cards/cards.json';
 import { cardById, ENEMIES, PLAYER } from '../combat';
 import { createBattleScreen } from './battle-screen';
@@ -79,8 +80,10 @@ describe('text in the battle screen stays inside its panel, button and well', ()
       }
     });
 
+    // Losing to the final boss ends on the honey screen, not on the panel.
     it(`in the popup of a fight lost against ${enemy.name}`, () => {
-      expect(problems(playUntil(make(), 'CAUGHT', false))).toEqual([]);
+      const lost = enemy.id === FINAL_BOSS_ID ? 'BACK TO THE MAP' : 'CAUGHT';
+      expect(problems(playUntil(make(), lost, false))).toEqual([]);
     });
 
     // The keys below play cards with no plan, and that does not beat a mini boss. The panel of a win shows the name and the HP of the enemy, not its moves, so this enemy only waits.

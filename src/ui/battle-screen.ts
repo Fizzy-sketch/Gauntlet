@@ -1,5 +1,7 @@
 // The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal, intel and the deck (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68, D-69, D-78). Owner: Cameron (lead).
+
 import tokens from '../../design/tokens.json';
+import { createFinalBossView, drawGameOver, FINAL_BOSS_ID, FINAL_BOSS_SIZE, gameOverDone } from '../boss';
 import rules from '../cards/card-rules.json';
 import { TYPE_COLORS } from '../cards/palette';
 import { drawText as pixelText, textWidth as pixelWidth, wrap } from '../cards/pixel-font';
@@ -120,6 +122,7 @@ const STAGE_ALPHA = 0.5;
 const TOAST_ALPHA = 0.65;
 const SPENT_DIM = 0.45;
 const DOWN_ALPHA = 0.35;
+const GAME_OVER_PROMPT_Y = 248;
 const PLATE_PAD = 4;
 const PLATE_HP_W = 26;
 const WATERMARK = { scale: 3, alpha: 0.3 };
@@ -332,9 +335,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const play: Rect = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
   const mid = Math.round(play.x + play.w / 2);
   const art = artFor(enemy.id);
+  const finale = enemy.id === FINAL_BOSS_ID ? createFinalBossView() : null;
   const title = (art?.name ?? enemy.name).toUpperCase();
   const picture = art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink, trail: F.damage.base }) : null;
-  const size = art?.size ?? tokens.sprite.enemy;
+  const size = finale ? FINAL_BOSS_SIZE : (art?.size ?? tokens.sprite.enemy);
   const foe = enemySpot(regions.enemies, size);
   const unit = motionUnit(size);
   const motion = art?.motion ?? 'breathe';
@@ -784,6 +788,12 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function drawFoe(ctx: CanvasRenderingContext2D, body: Rect, struck: boolean, bent: boolean): void {
+    if (finale) {
+      ctx.globalAlpha = fight.hp === 0 ? DOWN_ALPHA : 1;
+      finale.draw(ctx, body.x, body.y, now / 1000, fight.hp / enemy.hp, struck);
+      ctx.globalAlpha = 1;
+      return;
+    }
     if (picture) {
       const image = struck ? picture.flash : picture.image;
       if (!image) return;
@@ -1642,6 +1652,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (left === 0) finishTurn(true);
   }
 
+  // Losing to the final boss ends on the honey screen, not on the panel (docs/VENDORS.md, Final boss).
+  function gameOver(): boolean {
+    return finale !== null && fight.outcome === 'lost';
+  }
+
+  function leaveGameOver(): void {
+    if (gameOverDone((now - endedAt) / 1000)) options.onBack?.();
+  }
+
   restart();
 
   return {
@@ -1678,13 +1697,24 @@ export function createBattleScreen(options: BattleOptions): Screen {
       if (open === 'intel') drawIntel(ctx);
       if (open === 'deck') drawLoadout(ctx);
       drawRail(ctx, regions.rail);
-      if (fight.outcome !== 'playing') drawOutcome(ctx);
+      if (finale && !calm) finale.drawOver(ctx, now / 1000, fight.outcome === 'playing');
+      if (gameOver()) {
+        drawGameOver(ctx, (now - endedAt) / 1000);
+        if (gameOverDone((now - endedAt) / 1000))
+          drawText(ctx, 'CLICK TO GO BACK TO THE MAP', mid, GAME_OVER_PROMPT_Y, 'body', F.ink, 'center');
+      } else if (fight.outcome !== 'playing') drawOutcome(ctx);
     },
     pointer(input) {
-      if (fight.outcome === 'playing') fightPointer(input);
+      if (gameOver()) {
+        if (input.kind === 'up') leaveGameOver();
+      } else if (fight.outcome === 'playing') fightPointer(input);
       else outcomePointer(input);
     },
     key(key) {
+      if (gameOver()) {
+        if (key === 'Enter' || key === ' ' || key === 'Escape') leaveGameOver();
+        return true;
+      }
       if (fight.outcome !== 'playing') return outcomeKey(key);
       if (!busy) return open ? popoutKey(key) : handKey(key);
       runSteps(now, true);

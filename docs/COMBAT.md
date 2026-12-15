@@ -60,7 +60,7 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 ## Not built yet
 
 - A fight has one enemy. "Hits all enemies" does nothing.
-- Enemies have two kinds of move: detect (each later turn is shorter) and shield. The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. VENDORS.md gives no moves for the regular enemies of levels 2 to 4, nor for the EX Switch and the Junos Rat: those entries have `placeholder: true` and stand-in moves inside its ranges ("Harden", "Scan", "Alert"), for Tony to replace. The world boss has no numbers and uses a stand-in enemy.
+- Enemies have two kinds of move: detect (each later turn is shorter) and shield. The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. VENDORS.md gives no moves for the regular enemies of levels 2 to 4, nor for the EX Switch and the Junos Rat: those entries have `placeholder: true` and stand-in moves inside its ranges ("Harden", "Scan", "Alert"), for Tony to replace. The world boss is Hsiawen Hull, the entry `hsiawen-hull`, in the game since 2026-12-15 with the numbers of VENDORS.md.
 - BEAR combo: each BEAR after the first in a turn gets +4. The first BEAR does not, because it has already landed.
 - JACKAL combo: each JACKAL after the first in a turn gets +2, in the same way.
 - SPIDER combo: +1 for each SPIDER that has already landed this turn, and no more than +3.
@@ -81,9 +81,9 @@ A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), 
 | Level 2 | 90% | 85% | 80% | 75% | 70% |
 | Level 3 | 80% | 75% | 70% | 65% | 60% |
 | Level 4 | 70% | 65% | 60% | 55% | 50% |
-| World boss | 50% | | | | |
+| World boss | 20% to 30% | | | | |
 
-Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 points and starts 10 below the level before (100 to 80, 90 to 70, 80 to 60, 70 to 50). The first and the last rate of a level are his; the steps between are even. The curve before was 95 to 80, 90 to 72, 85 to 65 and 80 to 58. The world boss is still 50%, the same as the last mini boss, and waits for a number of its own.
+Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 points and starts 10 below the level before (100 to 80, 90 to 70, 80 to 60, 70 to 50). The first and the last rate of a level are his; the steps between are even. The curve before was 95 to 80, 90 to 72, 85 to 65 and 80 to 58. On the same day he gave the world boss a rate of its own, 20% to 30% in place of 50%: the last fight should ask for the best planning and play a player has, and some luck with the cards.
 
 - The first fight of the game is 100%. A new player should win it and learn the rules.
 - Battle 1 of a level is easier than the mini boss before it, so a win at a mini boss is followed by a breath.
@@ -106,6 +106,7 @@ Measured on 2026-12-15 with card conservation, the twenty-card starter deck and 
 | Level 4 | 35%, 39%, 1%, 2% | 49%, 66%, 0%, 0% | 0%: caught on turn 6 |
 
 - No mini boss can be beaten as VENDORS.md has it. Its detect moves empty the 45 seconds of Cover on a set turn, and no deck deals its HP in that time. This was so before card conservation.
+- The world boss, Hsiawen Hull, cannot be beaten either: 0% with the starter deck and with the deck of a whole run of shop visits (100 runs each of market buys and of crates, 20 fights each). His detect moves (10, 13, 16, 20) catch the player on turn 5, and those decks deal about 5 damage a turn to his 200 HP. With the auto-player and the cards of today, the target of 20% to 30% is met near 100 HP and detect moves of 2, 3, 3 and 4 (20% to 24%, a fight of about 19 turns); 120 HP with 2, 2, 3, 3 gives 16%. His numbers are not changed: they wait for the review of the cards and the mini bosses, and for Tony.
 - Levels 1 and 2 have no curve: every regular battle is won.
 - In levels 3 and 4 the losses are by time, not by cards. Bandwidth is 2 a turn, and the cards a deck gains from the shop cost more Bandwidth for their damage (Commodity 4.7 damage for a Bandwidth, Targeted 2.9, Advanced 2.7), so a grown deck is slower.
 

@@ -1,6 +1,6 @@
 // The final boss as pixels: photos-like pictures reduced to the 64 colors of the game palette with an
 // ordered dither, the way old arcade games digitized real actors.
-import tokens from '../../../design/tokens.json';
+import tokens from '../../design/tokens.json';
 
 export const BOSS_INK: Readonly<Record<string, string>> = Object.fromEntries(
   [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-'].map((key, at) => [

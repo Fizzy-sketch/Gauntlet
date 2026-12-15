@@ -1,9 +1,9 @@
-// The final boss, ready for the game: Hsiawen Hull, who turns into a machine as he loses health (docs/VENDORS.md,
-// Final boss). By Cameron (aqua), for Tony and Cameron (lead) to move into src/boss and wire in (final-boss.patch).
-import tokens from '../../../design/tokens.json';
-import { drawText, drawTextCentered, textWidth } from '../../../src/cards/pixel-font';
-import { drawSprite, Pen, type Sprite } from '../../../src/cards/sprites';
-import { BOSS_ART, BOSS_INK } from '../enemy-sketch/boss-art';
+// The final boss in the game: Hsiawen Hull, who turns into a machine as he loses health (docs/VENDORS.md, Final boss).
+// Owner: Tony. Ported from the sketch of Cameron (aqua) in docs/design/enemy-sketch.
+import tokens from '../../design/tokens.json';
+import { drawText, drawTextCentered, textWidth } from '../cards/pixel-font';
+import { drawSprite, Pen, type Sprite } from '../cards/sprites';
+import { BOSS_ART, BOSS_INK } from './boss-art';
 
 const C = tokens.colors;
 const W = tokens.grid.width;

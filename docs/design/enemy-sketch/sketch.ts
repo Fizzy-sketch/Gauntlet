@@ -1,10 +1,10 @@
 // Sketch sheets for the enemies of level 1. A proposal by Cameron (aqua); enemies belong to Tony.
 // Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9, level 4 pages 10 to 12, the final boss page 13, the win screen page 14.
 import tokens from '../../../design/tokens.json';
+import { BOSS_ART, BOSS_INK } from '../../../src/boss/boss-art';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
 import { drawSprite, flat, Pen, type Sprite, tone } from '../../../src/cards/sprites';
-import { BOSS_ART, BOSS_INK } from './boss-art';
 import { OVERWATCH_INK, OVERWATCH_ROWS, OVERWATCH_SIZE } from './overwatch-art';
 import { ART, ART_INK } from './pixel-art';
 

@@ -1174,8 +1174,8 @@ from the map at any time.
 that is rolled, and again when the battle is won. Cameron (aqua) owns the
 amounts.
 
-**Placeholders.** The battles, the mini bosses and the boss are placeholders
-until Tony designs each one. A placeholder has its final place in the run and
+**Placeholders.** The battles and the mini bosses are placeholders
+until Tony designs each one. The boss is Hsiawen Hull (docs/VENDORS.md). A placeholder has its final place in the run and
 a name that shows it is a placeholder. Build against the structure, not
 against a placeholder name.
 

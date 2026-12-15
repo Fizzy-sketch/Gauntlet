@@ -1,4 +1,5 @@
 // The run as one screen: the world map, the fight screen of src/ui for each stop, and over them the deck and the pause menu (DESIGN.md, D-80). It keeps where the player is on the path. Owner: Tony.
+import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
 import { cardById, type EnemyDef, enemiesAt, enemyById } from '../combat';
@@ -47,9 +48,10 @@ const NOT_SAVED = 'This browser cannot save your progress.';
 const NOTICE_AT = { x: GRID_W - 8, y: mapFile.area.y + 8 };
 const CARDS = new Map(cardsFile.cards.map((card) => [card.id, card]));
 
-// A fight draws one enemy from the pool of its stop (docs/VENDORS.md). A stop with no enemy yet, as the world boss, borrows the numbers of a stand-in enemy and keeps its own name.
+// A fight draws one enemy from the pool of its stop (docs/VENDORS.md); the world boss fights Hsiawen Hull.
+// A stop with no enemy yet borrows the numbers of a stand-in enemy and keeps its own name.
 function enemyOf(stop: Stop, random: () => number): EnemyDef {
-  const pool = enemiesAt(stop.id);
+  const pool = stop.kind === 'boss' ? [enemyById(FINAL_BOSS_ID)] : enemiesAt(stop.id);
   const drawn = pool[Math.floor(random() * pool.length)];
   return drawn ?? { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true };
 }
@@ -182,7 +184,8 @@ export function createRunScreens(options: RunOptions): Screen {
         onWin() {
           if (index === position) position = index + 1;
           save();
-          toMap(index);
+          if (stop.kind === 'boss') shown = createWinScreen({ onDone: () => toMap(index) });
+          else toMap(index);
         },
         onBack: () => toMap(index),
       });

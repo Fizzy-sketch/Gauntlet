@@ -1,10 +1,10 @@
 // The win screen at the end of a run: the player beat the boss, and it does not feel like winning. The city burns
-// behind falling green code, and the screen counts what it cost (docs/VENDORS.md, Win screen). By Cameron (aqua),
-// for Tony and Cameron (lead) to move into src/boss and wire in (final-boss.patch).
-import tokens from '../../../design/tokens.json';
-import { P } from '../../../src/cards/palette';
-import { drawText, drawTextCentered, textWidth } from '../../../src/cards/pixel-font';
-import type { PointerInput, Screen } from '../../../src/ui';
+// behind falling green code, and the screen counts what it cost (docs/VENDORS.md, Win screen). Owner: Tony.
+// Ported from the sketch of Cameron (aqua) in docs/design/enemy-sketch.
+import tokens from '../../design/tokens.json';
+import { P } from '../cards/palette';
+import { drawText, drawTextCentered, textWidth } from '../cards/pixel-font';
+import type { PointerInput, Screen } from '../ui';
 import { noise } from './final-boss';
 
 const C = tokens.colors;
