@@ -1729,298 +1729,310 @@ function mech(spec: MechSpec): Sprite {
 }
 
 const BOSS_FALCON = 192;
-// OverWatch: a giant war falcon facing the player, wings spread and raised, talons out.
+// OverWatch: a giant war falcon coming in to land, head down, wings thrown up, talons open.
 function falconMech(): Sprite {
-  const size = BOSS_FALCON;
-  const p = new Pen(size, size);
+  const p = new Pen(BOSS_FALCON, BOSS_FALCON);
   const body = LIVERY.crowdstrike.armor;
   const deep = tone(P.graphite, P.dusk, P.night);
   const wing = tone(C.damage.light, C.damage.base, C.damage.deep);
   const wingDeep = tone(C.damage.base, C.damage.deep, P.crimson);
+  const wingFar = tone(C.damage.deep, P.crimson, P.night);
   const red = C.damage.base;
-  const flip = (pts: readonly Pt[]): readonly Pt[] => pts.map(([x, y]) => [size - x, y] as const);
-  const both = (pts: readonly Pt[], t: Tone) => {
-    plate(p, pts, t);
-    plate(p, flip(pts), t);
-  };
-  const lines = (x0: number, y0: number, x1: number, y1: number, c: string) => {
-    p.line(x0, y0, x1, y1, c);
-    p.line(size - x0, y0, size - x1, y1, c);
-  };
   const feather = (bx: number, by: number, tx: number, ty: number, w: number, t: Tone) => {
     const len = Math.hypot(tx - bx, ty - by);
     const nx = (-(ty - by) / len) * w;
     const ny = ((tx - bx) / len) * w;
-    const mx = bx + (tx - bx) * 0.78;
-    const my = by + (ty - by) * 0.78;
-    both(
+    const mx = bx + (tx - bx) * 0.8;
+    const my = by + (ty - by) * 0.8;
+    plate(
+      p,
       [
         [bx - nx, by - ny],
         [mx - nx, my - ny],
         [tx, ty],
-        [mx + nx * 0.5, my + ny * 0.5],
+        [mx + nx * 0.6, my + ny * 0.6],
         [bx + nx, by + ny],
       ],
       t,
     );
   };
-
-  p.ell(96, 188, 52, 3, flat(CITY.frame));
-  feather(92, 132, 66, 178, 7, wingDeep);
-  feather(94, 134, 82, 186, 7, wing);
-  plate(
-    p,
-    [
-      [89, 134],
-      [103, 134],
-      [101, 176],
-      [96, 190],
-      [91, 176],
-    ],
-    wing,
-  );
-  for (const [bx, by, tx, ty] of [
-    [70, 90, 64, 128],
-    [62, 82, 50, 124],
-    [54, 74, 34, 114],
-    [46, 66, 20, 100],
-    [40, 58, 10, 84],
-  ] as const) {
-    feather(bx, by, tx, ty, 8, wingDeep);
-  }
-  for (const [tx, ty] of [
-    [3, 66],
-    [1, 46],
-    [6, 26],
-    [17, 10],
-    [32, 2],
-  ] as const) {
-    feather(37, 50, tx, ty, 7, wing);
-  }
-  for (let f = 0; f < 6; f++) feather(78 - f * 7, 82 - f * 5.4, 72 - f * 8, 100 - f * 5, 5, deep);
-  both(
-    [
-      [80, 72],
-      [84, 80],
-      [42, 53],
-      [33, 46],
-      [36, 39],
-    ],
-    body,
-  );
-  p.ell(37, 45, 5, 5, body);
-  p.ell(size - 37, 45, 5, 5, body);
-  both(
-    [
-      [76, 122],
-      [92, 126],
-      [90, 150],
-      [78, 152],
-      [70, 138],
-    ],
-    body,
-  );
-  both(
-    [
-      [78, 150],
-      [88, 150],
-      [86, 164],
-      [80, 164],
-    ],
-    GREASE,
-  );
-  both(
-    [
-      [72, 161],
-      [92, 161],
-      [94, 170],
-      [70, 170],
-    ],
-    body,
-  );
-  both(
-    [
-      [70, 164],
-      [77, 168],
-      [66, 180],
-      [53, 189],
-      [59, 176],
-    ],
-    CHROME,
-  );
-  both(
-    [
-      [78, 168],
-      [86, 168],
-      [86, 180],
-      [82, 191],
-      [79, 180],
-    ],
-    CHROME,
-  );
-  both(
-    [
-      [87, 168],
-      [94, 166],
-      [95, 178],
-      [94, 188],
-      [90, 178],
-    ],
-    CHROME,
-  );
-  plate(
-    p,
-    [
-      [72, 76],
-      [96, 68],
-      [120, 76],
-      [124, 104],
-      [110, 132],
-      [96, 140],
-      [82, 132],
-      [68, 104],
-    ],
-    body,
-  );
-  both(
-    [
-      [74, 79],
-      [95, 73],
-      [95, 98],
-      [80, 106],
-      [72, 99],
-    ],
-    body,
-  );
-  for (let r = 0; r < 4; r++) {
+  const talons = (x: number, y: number) => {
+    for (const [dx, dy, kx] of [
+      [-14, 11, -4],
+      [-5, 18, -1],
+      [6, 17, 3],
+    ] as const) {
+      plate(
+        p,
+        [
+          [x + kx - 3, y],
+          [x + kx + 3, y],
+          [x + dx * 0.8 + 2, y + dy * 0.6],
+          [x + dx - 2, y + dy],
+          [x + dx * 0.8 - 2, y + dy * 0.6],
+        ],
+        CHROME,
+      );
+    }
     plate(
       p,
       [
-        [85 + r * 1.5, 105 + r * 7],
-        [96, 110 + r * 7],
-        [107 - r * 1.5, 105 + r * 7],
-        [106 - r * 1.5, 110 + r * 7],
-        [96, 115 + r * 7],
-        [86 + r * 1.5, 110 + r * 7],
+        [x + 3, y - 2],
+        [x + 7, y],
+        [x + 17, y + 9],
+        [x + 10, y + 6],
+      ],
+      CHROME,
+    );
+  };
+
+  p.ell(92, 189, 46, 2.5, flat(CITY.frame));
+
+  for (const [tx, ty] of [
+    [16, 66],
+    [15, 50],
+    [20, 36],
+    [29, 27],
+    [40, 24],
+    [50, 28],
+  ] as const) {
+    feather(46, 66, tx, ty, 6, wingFar);
+  }
+  plate(
+    p,
+    [
+      [44, 60],
+      [60, 42],
+      [86, 90],
+      [76, 108],
+      [68, 108],
+    ],
+    wingFar,
+  );
+  plate(
+    p,
+    [
+      [68, 108],
+      [74, 106],
+      [50, 62],
+      [42, 60],
+      [43, 68],
+    ],
+    deep,
+  );
+  for (const [bx, by, tx, ty] of [
+    [48, 66, 60, 44],
+    [54, 76, 70, 58],
+    [60, 88, 78, 76],
+    [66, 98, 84, 92],
+  ] as const) {
+    feather(bx, by, tx, ty, 7, wingFar);
+  }
+
+  for (const [tx, ty] of [
+    [116, 178],
+    [128, 176],
+    [139, 170],
+    [148, 161],
+    [153, 150],
+    [154, 138],
+  ] as const) {
+    feather(102, 144, tx, ty, 6, wingDeep);
+  }
+
+  plate(
+    p,
+    [
+      [66, 146],
+      [78, 150],
+      [72, 164],
+      [62, 160],
+    ],
+    deep,
+  );
+  plate(
+    p,
+    [
+      [64, 160],
+      [70, 162],
+      [66, 170],
+      [61, 168],
+    ],
+    GREASE,
+  );
+  talons(64, 167);
+  plate(
+    p,
+    [
+      [80, 150],
+      [96, 152],
+      [92, 170],
+      [80, 168],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [82, 167],
+      [90, 168],
+      [88, 177],
+      [82, 176],
+    ],
+    GREASE,
+  );
+  talons(85, 172);
+
+  plate(
+    p,
+    [
+      [58, 116],
+      [80, 106],
+      [102, 118],
+      [114, 140],
+      [106, 156],
+      [86, 162],
+      [66, 152],
+      [56, 134],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [62, 120],
+      [80, 112],
+      [92, 126],
+      [78, 144],
+      [62, 138],
+    ],
+    body,
+  );
+  for (let r = 0; r < 3; r++) {
+    plate(
+      p,
+      [
+        [70 + r * 7, 142 + r * 3],
+        [82 + r * 6, 136 + r * 4],
+        [90 + r * 6, 142 + r * 4],
+        [78 + r * 7, 150 + r * 3],
       ],
       body,
     );
   }
-  both(
-    [
-      [62, 73],
-      [70, 66],
-      [54, 50],
-    ],
-    body,
-  );
-  both(
-    [
-      [58, 70],
-      [80, 62],
-      [90, 74],
-      [80, 90],
-      [62, 86],
-    ],
-    body,
-  );
-  plate(p, rect(87, 60, 18, 12), GREASE);
-  both(
-    [
-      [77, 62],
-      [86, 64],
-      [79, 76],
-    ],
-    deep,
-  );
-  both(
-    [
-      [84, 66],
-      [93, 65],
-      [88, 80],
-    ],
-    deep,
-  );
-  both(
-    [
-      [86, 37],
-      [94, 32],
-      [82, 12],
-    ],
-    body,
-  );
+
+  for (const [tx, ty] of [
+    [146, 66],
+    [156, 52],
+    [163, 38],
+    [167, 23],
+    [165, 8],
+  ] as const) {
+    feather(112, 62, tx, ty, 7, wing);
+  }
+  for (const [bx, by, tx, ty] of [
+    [108, 70, 136, 78],
+    [102, 82, 130, 92],
+    [96, 94, 122, 104],
+    [90, 104, 112, 114],
+  ] as const) {
+    feather(bx, by, tx, ty, 8, wingDeep);
+  }
+  for (let f = 0; f < 5; f++) feather(90 + f * 5, 104 - f * 10, 104 + f * 5, 106 - f * 10, 4, deep);
   plate(
     p,
     [
-      [91, 33],
-      [101, 33],
-      [96, 6],
-    ],
-    wing,
-  );
-  plate(
-    p,
-    [
-      [80, 40],
-      [96, 30],
-      [112, 40],
-      [116, 58],
-      [106, 70],
-      [86, 70],
-      [76, 58],
+      [80, 108],
+      [92, 114],
+      [116, 66],
+      [112, 54],
+      [102, 60],
     ],
     body,
   );
-  both(
+  p.ell(111, 60, 6, 6, body);
+
+  plate(
+    p,
     [
-      [75, 43],
-      [95, 52],
-      [95, 58],
-      [79, 54],
+      [56, 116],
+      [70, 108],
+      [76, 124],
+      [64, 136],
+      [54, 130],
     ],
     deep,
   );
   plate(
     p,
     [
-      [86, 57],
-      [96, 51],
-      [106, 57],
-      [103, 72],
-      [96, 89],
-      [89, 72],
+      [50, 112],
+      [58, 106],
+      [50, 98],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [40, 118],
+      [52, 110],
+      [64, 114],
+      [68, 126],
+      [60, 138],
+      [46, 138],
+      [38, 128],
+    ],
+    body,
+  );
+  plate(
+    p,
+    [
+      [38, 120],
+      [56, 118],
+      [60, 124],
+      [42, 125],
+    ],
+    deep,
+  );
+  plate(
+    p,
+    [
+      [36, 128],
+      [46, 130],
+      [48, 138],
+      [42, 150],
+      [37, 153],
+      [38, 142],
+      [34, 136],
     ],
     CHROME,
   );
   p.outline(CITY.ink);
 
-  for (const dy of [0, 1, 2, 3]) lines(78, 55 + dy, 87, 58 + dy, dy === 3 ? C.damage.deep : red);
-  lines(81, 57, 83, 57, CITY.white);
-  for (const dx of [0, 1]) lines(79 + dx, 61, 83 + dx, 69, red);
-  p.line(96, 54, 96, 82, CITY.white);
-  p.line(95, 55, 95, 76, P.silver);
-  p.line(93, 76, 96, 88, P.graphite);
-  p.line(99, 76, 96, 88, P.graphite);
-  lines(91, 62, 92, 64, CITY.ink);
-  p.ell(96, 92, 8, 7, GREASE);
-  p.ell(96, 92, 5, 4.5, tone(CITY.white, red, red));
-  lines(75, 80, 94, 74, red);
-  lines(74, 100, 80, 105, P.dusk);
-  lines(80, 105, 94, 98, P.dusk);
-  lines(60, 72, 79, 64, red);
-  lines(36, 38, 78, 73, red);
-  lines(36, 39, 78, 74, C.damage.deep);
-  lines(72, 138, 90, 143, red);
-  lines(73, 164, 91, 164, red);
+  for (const dy of [0, 1, 2]) p.line(44, 126 + dy, 54, 125 + dy, dy === 2 ? C.damage.deep : red);
+  p.line(46, 126, 47, 126, CITY.white);
+  for (const dx of [0, 1]) p.line(52 + dx, 129, 55 + dx, 136, red);
+  p.line(38, 130, 41, 150, CITY.white);
+  p.line(43, 140, 39, 151, P.graphite);
+  p.set(41, 133, CITY.ink);
+  p.ell(84, 132, 7, 6, GREASE);
+  p.ell(84, 132, 4.5, 4, tone(CITY.white, red, red));
+  p.line(64, 122, 79, 114, red);
+  p.line(94, 122, 110, 140, P.dusk);
+  p.line(100, 62, 82, 108, red);
+  p.line(101, 62, 83, 108, C.damage.deep);
+  p.line(113, 56, 165, 8, C.damage.light);
+  p.line(82, 158, 94, 160, red);
+  p.line(64, 156, 74, 158, C.damage.deep);
   for (const [x, y] of [
-    [66, 78],
-    [76, 86],
-    [84, 128],
-    [80, 44],
-    [46, 52],
-    [60, 62],
+    [72, 116],
+    [98, 128],
+    [104, 148],
+    [108, 60],
+    [60, 132],
   ] as const) {
-    lines(x, y, x, y, P.silver);
+    p.set(x, y, P.silver);
   }
   return p.done();
 }
@@ -2595,7 +2607,7 @@ const PAGES: readonly Page[] = [
         weak: 'CREDENTIAL',
         resist: 'STEALTH, EXPLOIT',
         moves: ['WINGS UP: SHIELD 14', 'HUNT FROM ABOVE: DETECT 10', 'TALON STRIKE: DETECT 13', 'STOOP: DETECT 16'],
-        note: 'CROWDSTRIKE OVERWATCH: A GIANT WAR FALCON, WINGS SPREAD AND TALONS OUT. IT HUNTS HANDS ON THE KEYBOARD, SO LOG IN LIKE A REAL USER.',
+        note: 'CROWDSTRIKE OVERWATCH: A GIANT WAR FALCON COMING IN TO LAND, WINGS THROWN UP AND TALONS OPEN. IT HUNTS HANDS ON THE KEYBOARD, SO LOG IN LIKE A REAL USER.',
       },
     ],
   },
