@@ -3,7 +3,7 @@ import rules from '../cards/card-rules.json';
 import { cardById, enemiesAt, enemyById } from './fight';
 import { clearRate } from './simulate';
 
-// The first battle of the run should be cleared about 95% of the time (docs/COMBAT.md, Difficulty targets).
+// The first battle of the run should always be cleared; the test asks for 90% (docs/COMBAT.md, Difficulty targets).
 const ENTRY_CLEAR_RATE = 0.9;
 const FIGHTS = 500;
 const STARTER = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));

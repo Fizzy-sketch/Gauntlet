@@ -71,13 +71,15 @@ A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), 
 
 | | Battle 1 | Battle 2 | Battle 3 | Battle 4 | Mini boss |
 |---|---|---|---|---|---|
-| Level 1 | 95% | 93% | 90% | 88% | 80% |
-| Level 2 | 90% | 88% | 85% | 82% | 72% |
-| Level 3 | 85% | 82% | 78% | 75% | 65% |
-| Level 4 | 80% | 76% | 72% | 68% | 58% |
+| Level 1 | 100% | 95% | 90% | 85% | 80% |
+| Level 2 | 90% | 85% | 80% | 75% | 70% |
+| Level 3 | 80% | 75% | 70% | 65% | 60% |
+| Level 4 | 70% | 65% | 60% | 55% | 50% |
 | World boss | 50% | | | | |
 
-- The first fight of the game is 95%. A new player should win it and learn the rules.
+Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 points and starts 10 below the level before (100 to 80, 90 to 70, 80 to 60, 70 to 50). The first and the last rate of a level are his; the steps between are even. The curve before was 95 to 80, 90 to 72, 85 to 65 and 80 to 58. The world boss is still 50%, the same as the last mini boss, and waits for a number of its own.
+
+- The first fight of the game is 100%. A new player should win it and learn the rules.
 - Battle 1 of a level is easier than the mini boss before it, so a win at a mini boss is followed by a breath.
 - A fight is tuned with the enemy's HP, its moves and the player's Cover. The simulations showed that drawing fewer cards does not make a fight harder in a fair way: the player runs out of cards before the enemy runs out of HP.
 - The rates assume the deck a player is likely to have at that point. The shop decides that, so Cameron (aqua) and Tony set these numbers together.
@@ -112,43 +114,44 @@ A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read 
 - The deck does not come back. The hand, the draw pile, the used pile and the Bandwidth go on to the next wave.
 - A card on the stage that did not land, because the enemy fell first, comes back to the hand.
 - The next wave starts a new turn: Bandwidth and two cards, as after any turn. The enemy that fell does not move.
-- Cover starts again at 45 for each wave: a new enemy has not seen the player. Matchups start hidden for each wave.
+- Cover does not come back. The seconds a detect move took stay lost through every later wave of the battle (Cameron (lead), 2026-12-15), so the detect moves of an early wave matter to the end. Matchups start hidden for each wave.
 - A returning enemy has half the HP it had in its own battle. The player knows its weak spot from before, but the game still hides it (intel does not carry over).
 - The rail shows the waves of the battle as a row of marks, the coming ones dark. Port Scanner, and any card that reveals weak spots, also shows the next wave: its enemy and its weak spot. This gives hidden matchups a use across waves: hold the card the next enemy is weak to.
-- A loss starts the battle again at wave 1 (D-54).
+- A loss starts the battle again at wave 1 (D-54), not the level.
 
 **The numbers that reach the difficulty targets.** The table is the auto-player's first try at each battle, 2000 runs, with a deck that buys one card or crate after each win. HP is the mean of a pool. To get there, three things change besides the waves:
 
-- The HP of a battle is set by what a deck of that point can deal, not by the HP of VENDORS.md. The HP of a mini boss goes down (70, 90, 110, 130 to about 43, 64, 90, 73).
+- The HP of a battle is set by what a deck of that point can deal, not by the HP of VENDORS.md. The HP of a mini boss goes down (70, 90, 110, 130 to about 43, 65, 90, 75).
 - Detect moves are smaller: regular enemies 0.8 of VENDORS.md in level 3 and 0.7 in level 4; mini bosses 0.6, 0.5, 0.45 and 0.4 by level.
 - Bandwidth is 3 a turn in levels 3 and 4, not 2. Without it a grown deck cannot be played in time, and no HP reaches the targets.
 
 | Battle | Waves | HP of each wave | HP in all | Target | Shop | No shop | Turns | Lost by cards / by time |
 |---|---|---|---|---|---|---|---|---|
-| 1-1 | 1 | 42 | 42 | 95% | 100% | 100% | 5.5 | 0% / 0% |
-| 1-2 | 2 | 16 + 35 | 51 | 93% | 93% | 78% | 7 | 7% / 0% |
-| 1-3 | 3 | 10 + 11 + 24 | 44 | 90% | 94% | 73% | 7.8 | 6% / 0% |
-| 1-4 | 4 | 8 + 9 + 10 + 22 | 49 | 88% | 88% | 49% | 8.8 | 12% / 0% |
-| 1-MB | 1 | 43 | 43 | 80% | 80% | 3% | 9.1 | 20% / 0% |
-| 2-1 | 1 | 52 | 52 | 90% | 92% | 50% | 8.6 | 8% / 0% |
-| 2-2 | 2 | 17 + 36 | 54 | 88% | 90% | 32% | 9.4 | 10% / 0% |
-| 2-3 | 3 | 13 + 14 + 29 | 55 | 85% | 87% | 9% | 10.2 | 13% / 0% |
-| 2-4 | 4 | 10 + 11 + 12 + 25 | 58 | 82% | 85% | 3% | 11 | 15% / 0% |
-| 2-MB | 1 | 64 | 64 | 72% | 77% | 0% | 9.8 | 4% / 19% |
-| 3-1 | 1 | 74 | 74 | 85% | 87% | 0% | 8.3 | 13% / 0% |
-| 3-2 | 2 | 25 + 53 | 79 | 82% | 82% | 0% | 9.8 | 18% / 0% |
-| 3-3 | 3 | 21 + 22 + 46 | 88 | 78% | 79% | 0% | 10.5 | 21% / 0% |
-| 3-4 | 4 | 14 + 15 + 16 + 33 | 80 | 75% | 76% | 0% | 10.7 | 24% / 0% |
-| 3-MB | 1 | 90 | 90 | 65% | 67% | 0% | 11.2 | 12% / 21% |
-| 4-1 | 1 | 79 | 78 | 80% | 83% | 0% | 9.8 | 2% / 15% |
-| 4-2 | 2 | 34 + 76 | 109 | 76% | 77% | 0% | 12.2 | 20% / 3% |
-| 4-3 | 3 | 21 + 24 + 49 | 93 | 72% | 75% | 0% | 13 | 23% / 2% |
-| 4-4 | 4 | 17 + 19 + 20 + 41 | 98 | 68% | 67% | 0% | 13.4 | 31% / 2% |
-| 4-MB | 1 | 73 | 73 | 58% | 60% | 0% | 11.2 | 0% / 40% |
+| 1-1 | 1 | 22 | 22 | 100% | 100% | 100% | 3.1 | 0% / 0% |
+| 1-2 | 2 | 15 + 35 | 50 | 95% | 96% | 84% | 6.8 | 5% / 0% |
+| 1-3 | 3 | 10 + 11 + 24 | 45 | 90% | 90% | 61% | 8.1 | 10% / 0% |
+| 1-4 | 4 | 8 + 9 + 10 + 22 | 49 | 85% | 89% | 50% | 8.8 | 11% / 0% |
+| 1-MB | 1 | 43 | 43 | 80% | 81% | 3% | 9.1 | 19% / 0% |
+| 2-1 | 1 | 54 | 54 | 90% | 87% | 48% | 8.8 | 13% / 0% |
+| 2-2 | 2 | 17 + 37 | 54 | 85% | 85% | 31% | 9.4 | 12% / 3% |
+| 2-3 | 3 | 13 + 14 + 30 | 56 | 80% | 85% | 8% | 10.3 | 13% / 3% |
+| 2-4 | 4 | 11 + 12 + 12 + 26 | 61 | 75% | 75% | 1% | 11.4 | 20% / 6% |
+| 2-MB | 1 | 65 | 65 | 70% | 72% | 0% | 10 | 5% / 23% |
+| 3-1 | 1 | 78 | 78 | 80% | 81% | 0% | 8.5 | 19% / 0% |
+| 3-2 | 2 | 27 + 56 | 82 | 75% | 75% | 0% | 10.1 | 25% / 0% |
+| 3-3 | 3 | 21 + 22 + 47 | 91 | 70% | 71% | 0% | 10.6 | 26% / 3% |
+| 3-4 | 4 | 16 + 16 + 17 + 36 | 86 | 65% | 64% | 0% | 11 | 35% / 2% |
+| 3-MB | 1 | 90 | 90 | 60% | 67% | 0% | 11.2 | 11% / 21% |
+| 4-1 | 1 | 84 | 84 | 70% | 71% | 0% | 10.1 | 3% / 26% |
+| 4-2 | 2 | 31 + 69 | 100 | 65% | 72% | 0% | 10.9 | 2% / 27% |
+| 4-3 | 3 | 21 + 23 + 48 | 92 | 60% | 58% | 0% | 12.3 | 10% / 32% |
+| 4-4 | 4 | 17 + 19 + 19 + 40 | 95 | 55% | 57% | 0% | 12.6 | 9% / 34% |
+| 4-MB | 1 | 75 | 75 | 50% | 52% | 0% | 11.3 | 0% / 48% |
 
 - "No shop" is the twenty-card starter deck alone. It stops in level 2. The shop is now what carries a run, which is the curve Cameron (lead) asked for; it also means **the run must open the shop** before this can be played.
-- In levels 1 to 3 a battle is lost by cards, so conservation is the pressure. The mini bosses of levels 2 to 4 are still lost by time more than by cards.
-- Battle 1 of level 1 is 100% at any HP that fits one wave. Keep the HP of VENDORS.md there (20 to 24): it is the first fight of the game.
+- In levels 1 to 3 a battle is lost by cards, so conservation is the pressure. In level 4, and at the mini bosses of levels 2 to 4, it is lost by time more than by cards: Cover that does not come back is what bites there.
+- Battle 1 of level 1 keeps the HP of VENDORS.md (20 to 24): it is the first fight of the game, and its target is 100%.
+- The rates are steep in HP. In battle 1 of level 3, 74 HP gave 87% and 79 HP gave 80%. A playtest will move these numbers.
 
 **Questions.**
 
@@ -156,7 +159,7 @@ A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read 
 |---|---|---|
 | W-1 | Is the shape right: one more wave each battle, older enemies first, the new enemy last, the mini boss alone? | Tony |
 | W-2 | The HP above replaces the HP of VENDORS.md, and returning enemies have half. Are these the numbers to playtest, or does Tony set his own against the same targets? | Tony |
-| W-3 | Should Cover start again at each wave, as proposed, or go on through the battle? Going on is harder and makes the detect moves of early waves matter. | Tony, Cameron (lead) |
+| W-3 | Answered by Cameron (lead) on 2026-12-15: Cover goes on through the waves of a battle and does not start again. Does Tony agree? | Tony |
 | W-4 | Bandwidth 3 a turn from level 3: is this the fix, or do the costs of the rarer cards come down? | Cameron (aqua), Cameron (lead) |
 | W-5 | The turn bonus pays by the turn a fight is won on (under 4, 6, 8). A battle of four waves takes 9 to 13 turns. Do the rings grow with the waves, or is the bonus paid for each wave? | Cameron (aqua) |
 | W-6 | Is the starter deck right at twenty cards, each card of the old deck twice, or does it get a new mix? | Cameron (aqua) |
