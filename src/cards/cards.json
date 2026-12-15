@@ -221,7 +221,7 @@
       "specialty": "fixer",
       "damageType": "phish",
       "cost": 2,
-      "damage": 5,
+      "damage": 6,
       "turns": 1,
       "ability": {
         "id": "loader",
@@ -246,7 +246,7 @@
       "specialty": "swarm",
       "damageType": "phish",
       "cost": 1,
-      "damage": 4,
+      "damage": 5,
       "turns": 1,
       "ability": {
         "id": "lure-campaign",
@@ -270,7 +270,7 @@
       "specialty": "fixer",
       "damageType": "credential",
       "cost": 1,
-      "damage": 4,
+      "damage": 5,
       "turns": 1,
       "ability": {
         "id": "leak-channel",
@@ -292,7 +292,7 @@
       "specialty": "infiltrator",
       "damageType": "credential",
       "cost": 2,
-      "damage": 7,
+      "damage": 9,
       "turns": 1,
       "ability": {
         "id": "badge-access",
@@ -312,7 +312,7 @@
       "specialty": "fixer",
       "damageType": "credential",
       "cost": 1,
-      "damage": 4,
+      "damage": 5,
       "turns": 1,
       "ability": {
         "id": "data-dump",
@@ -332,7 +332,7 @@
       "specialty": "fixer",
       "damageType": "injection",
       "cost": 1,
-      "damage": 4,
+      "damage": 5,
       "turns": 1,
       "ability": {
         "id": "broker",
@@ -356,7 +356,7 @@
       "specialty": "bruiser",
       "damageType": "flood",
       "cost": 2,
-      "damage": 6,
+      "damage": 8,
       "turns": 1,
       "ability": {
         "id": "christmas-raid",
@@ -381,12 +381,12 @@
       "specialty": "infiltrator",
       "damageType": "stealth",
       "cost": 2,
-      "damage": 2,
+      "damage": 3,
       "turns": 3,
       "ability": {
         "id": "quiet-loader",
         "name": "Quiet loader",
-        "text": "Can't be blocked. Deals 2 damage each turn for 3 turns."
+        "text": "Can't be blocked. Deals 3 damage each turn for 3 turns."
       },
       "flavor": "Built IcedID, quiet malware that opens the door for ransomware crews.",
       "sources": [
@@ -403,7 +403,7 @@
       "specialty": "fixer",
       "damageType": "phish",
       "cost": 2,
-      "damage": 5,
+      "damage": 6,
       "turns": 1,
       "ability": {
         "id": "loader",
@@ -425,7 +425,7 @@
       "specialty": "fixer",
       "damageType": "phish",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "cash-out",
@@ -450,7 +450,7 @@
       "specialty": "bruiser",
       "damageType": "exploit",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "double-extortion",
@@ -476,7 +476,7 @@
       "specialty": "fixer",
       "damageType": "exploit",
       "cost": 2,
-      "damage": 5,
+      "damage": 10,
       "turns": 1,
       "ability": {
         "id": "sell-access",
@@ -501,7 +501,7 @@
       "specialty": "bruiser",
       "damageType": "injection",
       "cost": 3,
-      "damage": 9,
+      "damage": 18,
       "turns": 1,
       "ability": {
         "id": "mass-exploit",
@@ -525,7 +525,7 @@
       "specialty": "saboteur",
       "damageType": "exploit",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "encrypt",
@@ -550,7 +550,7 @@
       "specialty": "infiltrator",
       "damageType": "phish",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "help-desk-call",
@@ -572,7 +572,7 @@
       "specialty": "bruiser",
       "damageType": "phish",
       "cost": 2,
-      "damage": 7,
+      "damage": 14,
       "turns": 1,
       "ability": {
         "id": "rebrand",
@@ -598,7 +598,7 @@
       "specialty": "saboteur",
       "damageType": "exploit",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "triple-extortion",
@@ -623,7 +623,7 @@
       "specialty": "swarm",
       "damageType": "exploit",
       "cost": 2,
-      "damage": 7,
+      "damage": 14,
       "turns": 1,
       "ability": {
         "id": "one-to-many",
@@ -648,12 +648,12 @@
       "specialty": "bruiser",
       "damageType": "flood",
       "cost": 3,
-      "damage": 5,
+      "damage": 10,
       "turns": 2,
       "ability": {
         "id": "siege",
         "name": "Siege",
-        "text": "Deals 5 damage this turn and 5 again next turn."
+        "text": "Deals 10 damage this turn and 5 again next turn."
       },
       "flavor": "Iran-based. Flooded the websites of major US banks in 2012-13 with the Brobot botnet.",
       "sources": [
@@ -670,7 +670,7 @@
       "specialty": "saboteur",
       "damageType": "phish",
       "cost": 2,
-      "damage": 6,
+      "damage": 12,
       "turns": 1,
       "ability": {
         "id": "fake-interview",
@@ -690,7 +690,7 @@
       "specialty": "infiltrator",
       "damageType": "injection",
       "cost": 2,
-      "damage": 7,
+      "damage": 14,
       "turns": 1,
       "ability": {
         "id": "badge-access",
@@ -713,7 +713,7 @@
       "specialty": "saboteur",
       "damageType": "phish",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "encrypt",
@@ -733,7 +733,7 @@
       "specialty": "fixer",
       "damageType": "exploit",
       "cost": 2,
-      "damage": 7,
+      "damage": 14,
       "turns": 1,
       "ability": {
         "id": "rebrand",
@@ -753,7 +753,7 @@
       "specialty": "bruiser",
       "damageType": "injection",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "double-extortion",
@@ -775,7 +775,7 @@
       "specialty": "saboteur",
       "damageType": "exploit",
       "cost": 3,
-      "damage": 8,
+      "damage": 16,
       "turns": 1,
       "ability": {
         "id": "encrypt",
@@ -797,7 +797,7 @@
       "specialty": "saboteur",
       "damageType": "phish",
       "cost": 3,
-      "damage": 9,
+      "damage": 22,
       "turns": 1,
       "ability": {
         "id": "lure",
@@ -819,12 +819,12 @@
       "specialty": "infiltrator",
       "damageType": "phish",
       "cost": 4,
-      "damage": 4,
+      "damage": 10,
       "turns": 3,
       "ability": {
         "id": "remote-hire",
         "name": "Remote hire",
-        "text": "Bypasses shields. Deals 4 damage each turn for 3 turns and earns 10 Cookies each turn (the paycheck)."
+        "text": "Bypasses shields. Deals 10 damage each turn for 3 turns and earns 10 Cookies each turn (the paycheck)."
       },
       "flavor": "Gets hired as fake remote IT workers. CrowdStrike found them inside 100+ companies, mostly US tech firms (2024).",
       "sources": [
@@ -844,7 +844,7 @@
       "specialty": "saboteur",
       "damageType": "stealth",
       "cost": 4,
-      "damage": 10,
+      "damage": 24,
       "turns": 1,
       "ability": {
         "id": "log-wipe",
@@ -869,7 +869,7 @@
       "specialty": "bruiser",
       "damageType": "phish",
       "cost": 4,
-      "damage": 11,
+      "damage": 26,
       "turns": 1,
       "ability": {
         "id": "spearphish",
@@ -892,7 +892,7 @@
       "specialty": "bruiser",
       "damageType": "injection",
       "cost": 4,
-      "damage": 10,
+      "damage": 24,
       "turns": 1,
       "ability": {
         "id": "double-life",
@@ -918,7 +918,7 @@
       "specialty": "saboteur",
       "damageType": "phish",
       "cost": 3,
-      "damage": 8,
+      "damage": 19,
       "turns": 1,
       "ability": {
         "id": "fake-interview",
@@ -940,7 +940,7 @@
       "specialty": "saboteur",
       "damageType": "stealth",
       "cost": 3,
-      "damage": 8,
+      "damage": 19,
       "turns": 1,
       "ability": {
         "id": "log-wipe",
@@ -960,7 +960,7 @@
       "specialty": "swarm",
       "damageType": "exploit",
       "cost": 4,
-      "damage": 10,
+      "damage": 24,
       "turns": 1,
       "ability": {
         "id": "triple-extortion",
@@ -983,12 +983,12 @@
       "specialty": "infiltrator",
       "damageType": "stealth",
       "cost": 3,
-      "damage": 3,
+      "damage": 7,
       "turns": 3,
       "ability": {
         "id": "live-off-the-land",
         "name": "USB worm",
-        "text": "Can't be blocked. Deals 3 damage each turn for 3 turns."
+        "text": "Can't be blocked. Deals 7 damage each turn for 3 turns."
       },
       "flavor": "China-linked. Spreads on infected USB drives and hides behind real, signed programs.",
       "sources": []
@@ -1006,7 +1006,7 @@
       "specialty": "fixer",
       "damageType": "credential",
       "cost": 4,
-      "damage": 10,
+      "damage": 24,
       "turns": 1,
       "ability": {
         "id": "cash-out",
@@ -1028,12 +1028,12 @@
       "specialty": "infiltrator",
       "damageType": "stealth",
       "cost": 5,
-      "damage": 6,
+      "damage": 14,
       "turns": 3,
       "ability": {
         "id": "live-off-the-land",
         "name": "Live off the land",
-        "text": "Can't be blocked. Deals 6 damage each turn for 3 turns."
+        "text": "Can't be blocked. Deals 14 damage each turn for 3 turns."
       },
       "flavor": "Hides in critical infrastructure networks using the admin tools already there.",
       "sources": [
@@ -1054,7 +1054,7 @@
       "specialty": "infiltrator",
       "damageType": "credential",
       "cost": 4,
-      "damage": 12,
+      "damage": 27,
       "turns": 1,
       "ability": {
         "id": "supply-chain",
@@ -1076,7 +1076,7 @@
       "specialty": "bruiser",
       "damageType": "exploit",
       "cost": 5,
-      "damage": 16,
+      "damage": 36,
       "turns": 1,
       "ability": {
         "id": "wiper",
@@ -1099,7 +1099,7 @@
       "specialty": "fixer",
       "damageType": "credential",
       "cost": 4,
-      "damage": 12,
+      "damage": 27,
       "turns": 1,
       "ability": {
         "id": "heist",
@@ -1125,7 +1125,7 @@
       "specialty": "bruiser",
       "damageType": "exploit",
       "cost": 5,
-      "damage": 14,
+      "damage": 32,
       "turns": 1,
       "ability": {
         "id": "double-life",
@@ -1145,7 +1145,7 @@
       "specialty": "infiltrator",
       "damageType": "exploit",
       "cost": 4,
-      "damage": 12,
+      "damage": 27,
       "turns": 1,
       "ability": {
         "id": "supply-chain",
@@ -1167,7 +1167,7 @@
       "specialty": "bruiser",
       "damageType": "injection",
       "cost": 5,
-      "damage": 15,
+      "damage": 38,
       "turns": 1,
       "ability": {
         "id": "christmas-zero-day",
@@ -1189,7 +1189,7 @@
       "specialty": "swarm",
       "damageType": "exploit",
       "cost": 5,
-      "damage": 12,
+      "damage": 31,
       "turns": 1,
       "ability": {
         "id": "wormable",
@@ -1209,12 +1209,12 @@
       "specialty": "infiltrator",
       "damageType": "stealth",
       "cost": 6,
-      "damage": 8,
+      "damage": 20,
       "turns": 3,
       "ability": {
         "id": "air-gap-jumper",
         "name": "Air-gap jumper",
-        "text": "Can't be blocked. Deals 8 damage each turn for 3 turns."
+        "text": "Can't be blocked. Deals 20 damage each turn for 3 turns."
       },
       "flavor": "Found in 2010: it crossed an air gap to sabotage centrifuges. Widely attributed to the US and Israel.",
       "sources": []

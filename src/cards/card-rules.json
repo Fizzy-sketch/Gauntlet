@@ -195,27 +195,35 @@
     }
   ],
   "starterDeckProposal": {
-    "status": "Set by Cameron (aqua) on 2026-12-13: every player starts with this deck, and the shop adds to it. Doubled from ten to twenty cards by Cameron (lead) on 2026-12-15, because a used card no longer comes back in a fight (docs/COMBAT.md, Card conservation); the mix is still for Cameron (aqua) to tune.",
+    "status": "Set by Cameron (aqua) on 2026-12-13: every player starts with this deck, and the shop adds to it. Doubled from ten to twenty cards by Cameron (lead) on 2026-12-15, because a used card no longer comes back in a fight (docs/COMBAT.md, Card conservation); the mix was tuned by Cameron (aqua) on 2026-12-15 with the whole-run simulation of src/economy (docs/CARDS.md, Balance).",
     "rule": "Twenty cards, at least one of every damage type, Commodity and Opportunistic only.",
     "cards": [
       {
         "id": "exploit-kit",
-        "count": 4
+        "count": 2
       },
       {
         "id": "port-scanner",
         "count": 2
       },
       {
+        "id": "sqlmap",
+        "count": 2
+      },
+      {
         "id": "mirai-botnet",
+        "count": 1
+      },
+      {
+        "id": "metasploit",
+        "count": 1
+      },
+      {
+        "id": "mimikatz",
         "count": 2
       },
       {
-        "id": "booter-service",
-        "count": 2
-      },
-      {
-        "id": "mummy-spider",
+        "id": "evilginx",
         "count": 2
       },
       {
@@ -246,36 +254,36 @@
     "opportunistic": {
       "low": 1,
       "high": 2,
-      "heavyFrom": 5
+      "heavyFrom": 6
     },
     "targeted": {
       "low": 2,
       "high": 3,
-      "heavyFrom": 8
+      "heavyFrom": 15
     },
     "advanced": {
       "low": 3,
       "high": 4,
-      "heavyFrom": 10
+      "heavyFrom": 23
     },
     "persistent": {
       "low": 4,
       "high": 5,
-      "heavyFrom": 14
+      "heavyFrom": 28
     },
     "zero-day": {
       "low": 5,
       "high": 6,
-      "heavyFrom": 20
+      "heavyFrom": 40
     },
     "maxDamageByCost": {
       "0": 2,
-      "1": 4,
-      "2": 7,
-      "3": 10,
-      "4": 13,
-      "5": 18,
-      "6": 24
+      "1": 5,
+      "2": 14,
+      "3": 22,
+      "4": 30,
+      "5": 42,
+      "6": 60
     },
     "maxDamageText": "The most total damage a card of each cost can deal, so a cheap card never hits like a dear one.",
     "exceptions": []

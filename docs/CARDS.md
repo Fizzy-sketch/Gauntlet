@@ -227,21 +227,64 @@ Cameron (aqua) set these odds and prices on 2026-12-15 for the card numbers of t
 ## Starter deck
 Every player starts with the same twenty cards, and the shop adds to them. The deck has at least one card of every damage type, so the first fights already offer a choice.
 
-Cameron (lead) doubled the deck from ten cards on 2026-12-15: a used card no longer comes back during a fight ([COMBAT.md](COMBAT.md), Card conservation), and ten cards hold about 30 damage, less than one enemy of battle 3. Each count below is twice what it was. The mix is still for Cameron (aqua) to tune.
+Cameron (lead) doubled the deck from ten cards on 2026-12-15: a used card no longer comes back during a fight ([COMBAT.md](COMBAT.md), Card conservation), and ten cards hold about 30 damage, less than one enemy of battle 3. Cameron (aqua) tuned the mix on 2026-12-15 with the whole-run simulation (see Balance). Every mini boss of levels 1 and 2 resists Flood and Exploit, and the old mix was half Flood and Exploit; this one spreads the twenty cards over all six types.
 
 | Card | Count | Type |
 |---|---|---|
-| Exploit Kit | 4 | Exploit |
+| Exploit Kit | 2 | Exploit |
 | Port Scanner | 2 | Exploit |
-| Mirai Botnet | 2 | Flood |
-| Booter Service | 2 | Flood |
-| MUMMY SPIDER | 2 | Phish |
-| RENEGADE JACKAL | 2 | Phish |
-| SLIPPY SPIDER | 2 | Credential |
+| Metasploit | 1 | Exploit |
+| SQLMap | 2 | Injection |
 | PROPHET SPIDER | 2 | Injection |
+| Mimikatz | 2 | Credential |
+| SLIPPY SPIDER | 2 | Credential |
+| Evilginx | 2 | Phish |
+| RENEGADE JACKAL | 2 | Phish |
+| Mirai Botnet | 1 | Flood |
 | LUNAR SPIDER | 2 | Stealth |
 
 It uses Commodity and Opportunistic cards only. `deckOf` in `src/shop/shop-logic.ts` adds every card bought or pulled to it.
+
+## Balance
+Cameron (aqua) made a balance pass on 2026-12-15. `wholeRun` in `src/economy/whole-run.ts` plays whole runs with their fights: at each stop the deck is the starter deck plus every card the shop sold so far, and the auto-player of `src/combat/simulate.ts` plays the fight.
+
+**What was wrong.** A player gets 2 Bandwidth and draws 2 cards a turn. The starter cards deal about 4 damage for each Bandwidth, and the cards of the shop dealt only 2.5 to 3.5, so a bought card made a deck slower. Buying cards barely moved a clear rate.
+
+**What changed.**
+- **Rarer cards hit harder for their Bandwidth.** Each rarity's damage was scaled so that it deals on average 4.25 (Opportunistic), 6 (Targeted), 6.5 (Advanced), 7 (Persistent) and 8 (Zero-Day) damage for each Bandwidth. A card keeps its cost, and its damage keeps its place among the cards of its rarity. Commodity cards did not change. The cost bands and the damage ceiling of each cost in `card-rules.json` moved with them.
+- **The starter deck covers every type** (see Starter deck).
+- **The crates are worth their Cookies** (see The shop), and **bought cards can be sold** to thin the deck.
+
+**Clear rates now.** 1,000 whole runs for each spending habit. "No shop" is a player who never buys.
+
+| Stop | Target | No shop | Market | Mixed | Stocking Stuffers | Nightmare Eclipses |
+|---|---|---|---|---|---|---|
+| Level 1, battles 1 to 4 | 100 to 85% | 100% | 100% | 100% | 100% | 100% |
+| Level 1 mini boss | 80% | 0% | 52% | 52% | 52% | 50% |
+| Level 2, battles 1 to 4 | 90 to 75% | 100% | 100% | 100% | 100% | 100% |
+| Level 2 mini boss | 70% | 0% | 33% | 51% | 36% | 29% |
+| Level 3, battles 1 to 4 | 80 to 65% | 100, 100, 91, 61% | 100, 100, 100, 95% | 100, 100, 100, 95% | 100, 100, 100, 95% | 100, 100, 100, 98% |
+| Level 3 mini boss | 60% | 0% | 0% | 1% | 1% | 3% |
+| Level 4, battles 1 to 4 | 70 to 55% | 91, 52, 50, 1% | 99, 97, 81, 37% | 99, 95, 85, 36% | 98, 94, 79, 32% | 100, 94, 93, 24% |
+| Level 4 mini boss | 50% | 0% | 0% | 0% | 0% | 3% |
+| Hsiawen Hull | 20 to 30% | 0% | 0% | 0% | 0% | 0% |
+
+Before the pass, with the shop, the mini bosses and the world boss were all at 0%, and battles 3 and 4 of level 4 under 10%. Now the shop decides the run: with no shop the mini bosses of levels 1 and 2 are still 0%, and with it they are about 50%.
+
+**What the cards cannot fix: a proposal for Tony and Cameron (lead).** The rest of the curve is in the enemies. The simulation searched the HP each stop would need to sit on its target for a typical (mixed) player:
+
+| Stop | HP now | HP for the target |
+|---|---|---|
+| Level 1, battles 2 to 4 | 24 to 30 | about 2.5 times: 61 to 82 |
+| Level 2, battles 1 to 4 | 30 to 38 | about 2.4 times: 69 to 91 |
+| Level 3, battles 1 to 4 | 38 to 46 | 1.4 to 2.2 times: 63 to 87 |
+| Level 4, battles 1 to 4 | 46 to 58 | 0.9 to 1.6 times: 49 to 77 |
+| Mini bosses of levels 1 to 4 | 70, 90, 110, 130 | 59, 71, 59, 45 |
+| Hsiawen Hull | 200 | 52 |
+
+- **Regular battles are too easy** in levels 1 to 3: every one is won. More HP would give the levels their curve.
+- **Mini bosses and the world boss fail on the clock, not on HP.** Their detect moves empty the 45 Cover on turn 6 to 8 whatever the deck holds. Cutting their HP to the numbers above would make a mini boss weaker than the battles before it, so the better lever is slower detect moves (or more Cover against them).
+- These numbers move with the cards; `wholeRun` measures them again after any change.
 
 ## Open questions (cards and market)
 1. **Type spread:** Exploit and Phish have 9 cards each, Credential and Flood 5, Injection and Stealth 4. The starter deck has one Injection and one Stealth card. Consider more of those two.

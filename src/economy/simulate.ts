@@ -76,7 +76,7 @@ function buyBest(state: ShopState, tally: RunTally): boolean {
   return true;
 }
 
-function visitShop(state: ShopState, rng: Rng, habit: Habit, tally: RunTally): void {
+export function visitShop(state: ShopState, rng: Rng, habit: Habit, tally: RunTally): void {
   restock(state, rng);
   if (habit === 'market') {
     while (buyBest(state, tally));
@@ -93,10 +93,8 @@ function visitShop(state: ShopState, rng: Rng, habit: Habit, tally: RunTally): v
   while (state.cookies >= price && openOne(state, habit, rng, tally));
 }
 
-export function simulateRun(seed: number, plan: Plan): RunTally {
-  const rng = mulberry32(seed);
-  const state = newState(rng);
-  const tally: RunTally = {
+export function newTally(): RunTally {
+  return {
     earned: 0,
     spent: 0,
     left: 0,
@@ -108,6 +106,12 @@ export function simulateRun(seed: number, plan: Plan): RunTally {
     jackpots: 0,
     uniqueCards: 0,
   };
+}
+
+export function simulateRun(seed: number, plan: Plan): RunTally {
+  const rng = mulberry32(seed);
+  const state = newState(rng);
+  const tally = newTally();
   const { levels, battlesPerLevel, miniBossBattle, wavesPerBattle } = economy.run;
   for (let level = 1; level <= levels; level++) {
     for (let battle = 1; battle <= battlesPerLevel; battle++) {
