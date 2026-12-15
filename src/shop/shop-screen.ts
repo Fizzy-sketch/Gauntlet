@@ -11,6 +11,7 @@ import { COOKIE, drawSprite, type Sprite } from '../cards/sprites';
 import economy from '../economy/economy.json';
 import type { Screen } from '../ui';
 import { CRATE_SPRITES } from './crate-art';
+import { MERCHANT_PORTRAIT } from './merchant-sprites';
 import shop from './shop.json';
 import {
   buyFromShelf,
@@ -84,10 +85,10 @@ export interface ShopOptions {
 
 const ORDERED = [...rules.rarities].sort((a, b) => a.order - b.order);
 const rankOf = new Map(ORDERED.map((r) => [r.id, r.order]));
-const TABS: readonly { id: Tab; label: string }[] = [
-  { id: 'market', label: 'MARKET' },
-  { id: 'crates', label: 'CRATES' },
-  { id: 'cards', label: 'MY CARDS' },
+const TABS: readonly { id: Tab; label: string; greeting: string }[] = [
+  { id: 'market', label: 'MARKET', greeting: 'FRESH STOCK, FRIEND!' },
+  { id: 'crates', label: 'CRATES', greeting: 'FEELING LUCKY?' },
+  { id: 'cards', label: 'MY CARDS', greeting: 'NICE COLLECTION!' },
 ];
 
 export function createShopScreen(options: ShopOptions = {}): Screen {
@@ -207,13 +208,24 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     say(gain.starUp ? `${gain.card.name} STAR UP!` : `BOUGHT ${gain.card.name}`);
   }
 
+  function drawMerchant(from: number, to: number): void {
+    const greeting = TABS.find((t) => t.id === tab)?.greeting ?? '';
+    const bob = calm ? 0 : Math.round(Math.sin(now / 500));
+    const portraitW = Math.ceil(MERCHANT_PORTRAIT.w / 2);
+    if (to - from < portraitW + 8 + width(greeting)) return;
+    drawSprite(ctx, MERCHANT_PORTRAIT, from, 1 + bob);
+    text(greeting, from + portraitW + 8, 6, P.lilac);
+  }
+
   function drawTopBar(): void {
     rect(0, 0, W, 26, P.void);
     rect(0, 26, W, 1, P.plum);
     drawText(ctx, 'SHOP', MENU_GAP, 6, P.pink, BIG, P.plum);
-    text(options.title ?? `BATTLE ${battle} WON`, MENU_GAP + 60, 6, P.steel);
+    const title = options.title ?? `BATTLE ${battle} WON`;
+    text(title, MENU_GAP + 60, 6, P.steel);
     const amount = `${shown}`;
     const left = W - 10 - width(amount);
+    drawMerchant(MENU_GAP + 60 + width(title) + 14, left - 30);
     text(amount, left, 6, P.gold);
     drawSprite(ctx, COOKIE, left - 22, 5, BIG);
   }

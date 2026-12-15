@@ -4,12 +4,15 @@
 import tokens from '../../design/tokens.json';
 import { drawText, textWidth } from '../cards/pixel-font';
 import { COOKIE, drawSprite, flat, Pen, type Sprite, tone } from '../cards/sprites';
+import { MERCHANT_FIGURE } from './merchant-sprites';
 
 const C = tokens.colors;
 
 // Where the ship sits, in dp of the 640 by 360 screen: the open water in the bottom right of the map.
 export const MERCHANT_SHIP = { x: 486, y: 268, w: 60, h: 36 } as const;
 const LABEL = 'SHOP';
+const DECK = { x: 24, y: 24 } as const;
+const HOP_MS = 260;
 const MAST = { x: 10, top: 1 } as const;
 const SIGN = { x: 45, y: 4 } as const;
 const WINDOWS = [
@@ -71,6 +74,8 @@ export function drawMerchantShip(ctx: CanvasRenderingContext2D, timeMs: number, 
     ctx.fillRect(x - 4 + i * 13 + drift, y + h - 3 + (i % 2), 9, 1);
   }
   drawSprite(ctx, SHIP, x, top, 1);
+  const hop = hovered && Math.floor(timeMs / HOP_MS) % 2 ? 1 : 0;
+  drawSprite(ctx, MERCHANT_FIGURE, x + DECK.x, top + DECK.y - MERCHANT_FIGURE.h - hop, 1);
   const lit = Math.floor(timeMs / 400);
   WINDOWS.forEach(([wx, wy], i) => {
     ctx.fillStyle = (lit + i * 3) % 7 === 0 ? C.line : C.warning.light;

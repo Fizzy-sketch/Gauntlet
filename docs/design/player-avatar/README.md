@@ -1,0 +1,31 @@
+# Player avatar (proposal)
+
+This is a proposal for the player character in a fight. Nothing in the game uses it yet.
+
+## What it is
+
+- An original red-team hacker in a festive red hoodie with a Santa bobble.
+- The hacker holds a glowing cyan laptop. The look is gender-neutral.
+- The art is 64 by 64 pixels and uses only game palette colors.
+- The concept image was made first. A converter then redrew it as pixel plates.
+
+## Files
+
+- `avatar-art.ts`: the pixel art. `ART.player` holds the rows. `ART_INK` maps each letter to a color.
+- `preview.ts` and `index.html`: a page that draws the avatar big on the dark background.
+- Open the page with `npm run dev` at `/docs/design/player-avatar/index.html`.
+
+## The idle animation
+
+- The upper body bobs 1 pixel at 0.4 Hz. These values come from `idle` in `design/tokens.json`.
+- The laptop glow pulses.
+- The avatar blinks every few seconds. The eyes are drawn by `preview.ts`, not by the art.
+- With reduced motion on, everything holds still.
+
+## Where it could go
+
+In the fight screen, on the left rail, above Cover. It would show who the player is next to the Cover and health readouts. It could also react to hits and wins.
+
+## Who decides
+
+Cameron (lead) owns the fight screen. Cameron (lead) decides if, where and how this avatar is used. Cameron (aqua) made this proposal only.
