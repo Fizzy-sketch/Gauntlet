@@ -218,7 +218,11 @@ The timings and distances are in `drawEnemy` in `docs/design/enemy-sketch/sketch
 
 ## Final boss: Hsiawen Hull (proposal for Tony)
 
-The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC commander. He starts as a man and turns into a machine as he loses health. The sketch is page 13 (`?page=13`), and it plays the whole fight in a loop.
+The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC commander. He starts as a man and turns into a machine as he loses health. He is ready to go into the game, and Tony and Cameron (lead) decide how. Everything is in `docs/design/final-boss/`:
+
+- `final-boss.ts`: his three stages by health, the glitch between them, the blink, the lasers from his eyes, the Claude Code mascot, and the honey GAME OVER.
+- `ending.ts`: the win screen as a game screen.
+- `final-boss.patch`: one working way to wire them in, tested in the browser with all 586 tests passing. It moves the two files and the boss art into `src/boss`, adds him to `src/combat/combat.json` (200 HP, weak to stealth, resists flood and phish, the five moves below), draws him in `src/ui/battle-screen.ts` (one test in `battle-screen.test.ts` waits for the honey screen on a loss), and makes the last stop of `src/levels/run-screens.ts` fight him and show the win screen. It does not change the map or `src/boss/boss.json`. Apply it with `git apply docs/design/final-boss/final-boss.patch`, or take only the parts you want. The sketch is page 13 (`?page=13`), and it plays the whole fight in a loop.
 
 | | |
 |---|---|
