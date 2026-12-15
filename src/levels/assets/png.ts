@@ -84,7 +84,13 @@ export async function decodePng(bytes: Uint8Array): Promise<Bitmap> {
   const lines = unfilter(await inflate(packed), stride, height, Math.max(1, bits >> 3));
 
   const rgba = new Uint8Array(width * height * 4);
-  const put = (pixel: number, r: number, g: number, b: number, a: number): void => rgba.set([r, g, b, a], pixel * 4);
+  const put = (pixel: number, r: number, g: number, b: number, a: number): void => {
+    const at = pixel * 4;
+    rgba[at] = r;
+    rgba[at + 1] = g;
+    rgba[at + 2] = b;
+    rgba[at + 3] = a;
+  };
   const key = colorType === 2 && alpha.length >= 6 ? [alpha[1], alpha[3], alpha[5]] : null;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {

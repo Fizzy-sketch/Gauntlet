@@ -163,15 +163,16 @@ export function createRunScreens(options: RunOptions): Screen {
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
       fighting = index;
+      const level = stop.level ?? LEVELS.length;
       shown = createBattleScreen({
         announcer: options.announcer,
         deck: deckOf(wallet, STARTER_DECK).map(cardById),
         enemy: enemyOf(stop, rng),
         field: stop.field,
         backdrop: backdropOf(stop),
-        level: stop.level ?? LEVELS.length,
+        level,
         pay(result) {
-          const receipt = payWin(wallet, stop.kind, stop.level ?? LEVELS.length, result, rng, paid.has(stop.id));
+          const receipt = payWin(wallet, stop.kind, level, result, rng, paid.has(stop.id));
           paid.add(stop.id);
           save();
           return receipt;

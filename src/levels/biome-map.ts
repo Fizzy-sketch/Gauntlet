@@ -45,7 +45,7 @@ export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
         const [x = 0, y = 0] = thing.at;
         return sprite ? [{ sprite, x, y, flip: thing.flip === true, phaseMs: phaseOf(sprite, x, y) }] : [];
       });
-      layers = { picture, placed: [...placed].sort(backToFront) };
+      layers = { picture, placed: placed.sort(backToFront) };
     })
     .catch((error: unknown) => console.warn(String(error)));
 
