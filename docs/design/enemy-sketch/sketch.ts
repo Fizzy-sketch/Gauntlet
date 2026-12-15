@@ -1533,17 +1533,62 @@ const COST = [
   'HOLIDAY PARTY ..... CANCELLED',
 ] as const;
 const RAIN = '01ABCDEF0123456789XZ';
+const WINDOW_STEP = 7;
+const RAIN_COLUMN = 8;
+const RAIN_ROW = 9;
+const RAIN_TAIL = 13;
+const PANEL_PAD = 12;
 
-function drawSkyline(t: number, ground: number, seed: number, tall: number, color: string, lit: number): void {
+function mixWinColor(from: string, to: string, amount: number): string {
+  const channel = (color: string, offset: number) => Number.parseInt(color.slice(offset, offset + 2), 16);
+  const blend = (offset: number) => Math.round(channel(from, offset) * (1 - amount) + channel(to, offset) * amount);
+  return `rgb(${blend(1)}, ${blend(3)}, ${blend(5)})`;
+}
+
+function drawSkyline(
+  t: number,
+  ground: number,
+  seed: number,
+  tall: number,
+  color: string,
+  lit: number,
+  warm = false,
+): void {
   let x = -6;
   for (let i = 0; x < W; i++) {
-    const wide = 14 + Math.floor(noise(i, seed) * 22);
+    const wide = 18 + Math.floor(noise(i, seed) * 18);
     const high = 30 + Math.floor(noise(i, seed + 1) * tall);
+    const roof = ground - high;
+    const style = Math.floor(noise(i, seed + 2) * 4);
     ctx.fillStyle = color;
-    ctx.fillRect(x, ground - high, wide, high);
-    if (noise(i, seed + 2) > 0.6) ctx.fillRect(x + 3, ground - high - 6, wide - 8, 6);
-    for (let wy = ground - high + 4; wy < ground - 4; wy += 6) {
-      for (let wx = x + 3; wx < x + wide - 3; wx += 5) {
+    ctx.fillRect(x, roof + 5, wide, high - 5);
+    if (style === 0) {
+      ctx.fillRect(x + 2, roof, wide - 4, 5);
+      ctx.fillRect(x + 4, roof - 5, wide - 8, 5);
+    } else if (style === 1) {
+      ctx.fillRect(x, roof + 2, wide, 3);
+      ctx.fillRect(x + 3, roof, wide - 6, 2);
+      ctx.fillRect(x + Math.floor(wide / 2), roof - 12, 2, 12);
+      ctx.fillRect(x + Math.floor(wide / 2) - 2, roof - 12, 6, 1);
+    } else if (style === 2) {
+      ctx.fillRect(x, roof, wide, 5);
+      ctx.fillRect(x + 2, roof - 3, 3, 3);
+      ctx.fillRect(x + wide - 5, roof - 6, 3, 6);
+    } else {
+      ctx.fillRect(x, roof + 2, Math.floor(wide * 0.4), 3);
+      ctx.fillRect(x + Math.floor(wide * 0.4), roof + 4, 5, 1);
+      ctx.fillRect(x + wide - 8, roof, 8, 5);
+      ctx.fillRect(x + wide - 5, roof - 3, 3, 3);
+    }
+    if (warm) {
+      for (let row = Math.max(roof + 5, ground - 48); row < ground; row += 2) {
+        const heat = (row - (ground - 48)) / 48;
+        ctx.fillStyle = mixWinColor(color, heat < 0.65 ? C.damage.deep : C.warning.base, 0.2 + heat * 0.38);
+        ctx.fillRect(x, row, wide, 2);
+      }
+    }
+    for (let wy = roof + 11; wy < ground - 4; wy += WINDOW_STEP) {
+      for (let wx = x + 4; wx < x + wide - 3; wx += WINDOW_STEP) {
         const key = wx * 7 + wy * 13;
         const dies = noise(key, seed + 3) * WIN_LOOP;
         if (noise(key, seed + 4) < lit && t < dies) {
@@ -1556,70 +1601,84 @@ function drawSkyline(t: number, ground: number, seed: number, tall: number, colo
   }
 }
 
-function drawFire(t: number, x: number, base: number, size: number): void {
-  const sparks = 34;
-  for (let i = 0; i < sparks; i++) {
-    const life = (t * (0.7 + noise(i, x) * 0.6) + i / sparks) % 1;
-    const sway = Math.sin(t * 5 + i) * size * 0.25 * life;
-    const px = Math.round(x + (noise(i, x + 1) - 0.5) * size * (1 - life * 0.6) + sway);
-    const py = Math.round(base - life * size * 2.2);
-    const big = Math.max(1, Math.round(size * 0.34 * (1 - life)));
-    ctx.fillStyle =
-      life < 0.12 ? C['text-strong'] : life < 0.32 ? C.currency.base : life < 0.62 ? C.warning.base : C.damage.base;
-    ctx.fillRect(px - big, py - big, big * 2, big * 2);
-  }
-  for (let i = 0; i < 6; i++) {
-    const life = (t * 0.25 + i / 6) % 1;
-    ctx.globalAlpha = 0.28 * (1 - life);
-    ctx.fillStyle = C.line;
-    const puff = Math.round(size * (0.5 + life));
-    ctx.fillRect(Math.round(x + life * 26 - puff), Math.round(base - size * 2 - life * 70 - puff), puff * 2, puff * 2);
+function drawFireHalo(t: number, x: number, base: number, size: number): void {
+  const pulse = 1 + 0.08 * Math.sin(t * 7 + x);
+  for (const [reach, alpha] of [
+    [2.5, 0.1],
+    [1.8, 0.16],
+    [1.15, 0.24],
+  ] as const) {
+    const radius = Math.round(size * reach * pulse);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = reach > 2 ? C.damage.base : reach > 1.5 ? C.warning.base : C.currency.base;
+    for (let row = -radius; row <= radius; row += 3) {
+      const half = Math.round(Math.sqrt(radius * radius - row * row));
+      ctx.fillRect(x - half, base - size + row, half * 2, 3);
+    }
   }
   ctx.globalAlpha = 1;
 }
 
-function drawCodeRain(t: number): void {
-  const step = 9;
-  for (let col = 0; col * 8 < W; col++) {
-    const speed = 7 + noise(col, 11) * 11;
-    const head = Math.floor(t * speed + noise(col, 12) * 60) % 56;
-    for (let k = 0; k < 14; k++) {
-      const row = head - k;
-      if (row < 0 || row * step > H) continue;
-      const glyph = RAIN[Math.floor(noise(col * 31 + row, Math.floor(t * 5 + col)) * RAIN.length)] ?? '0';
-      ctx.globalAlpha = k === 0 ? 1 : 0.9 * (1 - k / 14);
-      drawText(ctx, glyph, col * 8, row * step, k === 0 ? C['text-strong'] : k < 4 ? P.lime : P.green);
+function drawFire(t: number, x: number, base: number, size: number): void {
+  const flameHeight = size * 2;
+  const slice = 3;
+  const flicker = Math.floor(t * 9);
+  for (let tongue = -1; tongue <= 1; tongue++) {
+    const height = Math.round(flameHeight * (tongue === 0 ? 1 : 0.57 + noise(x + tongue, flicker) * 0.22));
+    const center = x + tongue * Math.round(size * 0.35);
+    for (let rise = 0; rise < height; rise += slice) {
+      const taper = 1 - rise / height;
+      const sway = Math.round(Math.sin(t * 7 + rise * 0.25 + tongue * 2) * (1 + rise / 12));
+      const width = Math.max(1, Math.round(size * (tongue === 0 ? 0.52 : 0.3) * taper));
+      const px = Math.round(center + sway);
+      const py = base - rise - slice;
+      ctx.fillStyle = C.damage.base;
+      ctx.fillRect(px - width, py, width * 2, slice);
+      if (taper > 0.22 && width > 2) {
+        ctx.fillStyle = C.warning.base;
+        ctx.fillRect(px - width + 2, py, (width - 2) * 2, slice);
+      }
+      if (taper > 0.58 && width > 5) {
+        ctx.fillStyle = C.warning.light;
+        ctx.fillRect(px - Math.floor(width / 3), py, Math.floor(width / 3) * 2, slice);
+      }
     }
   }
-  ctx.globalAlpha = 1;
+  for (let spark = 0; spark < 3; spark++) {
+    const rise = (t * (10 + spark * 3) + noise(spark, x) * flameHeight) % flameHeight;
+    ctx.fillStyle = spark === 0 ? C.warning.light : C.damage.base;
+    ctx.fillRect(Math.round(x + (noise(spark, Math.floor(t * 6)) - 0.5) * size), Math.round(base - rise), 2, 2);
+  }
+}
+
+function drawCodeRain(t: number): void {
+  for (let col = 0; col * RAIN_COLUMN < W; col++) {
+    const speed = 7 + noise(col, 11) * 11;
+    const head = Math.floor(t * speed + noise(col, 12) * 60) % 54;
+    for (let k = 0; k < RAIN_TAIL; k++) {
+      const row = head - k;
+      if (row < 0 || row * RAIN_ROW > H) continue;
+      const glyph = RAIN[Math.floor(noise(col * 31 + row, Math.floor(t * 5 + col)) * RAIN.length)] ?? '0';
+      drawText(ctx, glyph, col * RAIN_COLUMN, row * RAIN_ROW, k === 0 ? C['text-strong'] : k < 4 ? P.lime : P.green);
+    }
+  }
 }
 
 function drawWin(now: number): void {
   const t = now % WIN_LOOP;
   ctx.fillStyle = P.void;
   ctx.fillRect(0, 0, W, H);
-  for (let band = 0; band < 16; band++) {
-    ctx.globalAlpha = Math.min(0.9, 0.08 + band * 0.055 + 0.03 * Math.sin(t * 3 + band));
-    ctx.fillStyle = band < 8 ? C.damage.deep : band < 13 ? C.warning.base : C.currency.base;
-    ctx.fillRect(0, 96 + band * 14, W, 14);
+  const pulse = 0.025 * Math.sin(t * 2);
+  for (let y = 48; y < H; y++) {
+    const color =
+      y < 150
+        ? mixWinColor(P.void, C.damage.deep, Math.min(1, (y - 48) / 102 + pulse))
+        : y < 270
+          ? mixWinColor(C.damage.deep, C.warning.base, Math.min(1, (y - 150) / 120 + pulse))
+          : mixWinColor(C.warning.base, C.currency.base, Math.min(1, (y - 270) / 70 + pulse));
+    ctx.fillStyle = color;
+    ctx.fillRect(0, y, W, 1);
   }
-  ctx.globalAlpha = 1;
-  const glow = (x: number, y: number, size: number) => {
-    for (const [reach, alpha] of [
-      [3.2, 0.1],
-      [2.2, 0.16],
-      [1.3, 0.24],
-    ] as const) {
-      ctx.globalAlpha = alpha + 0.05 * Math.sin(t * 7 + x);
-      ctx.fillStyle = C.warning.base;
-      const r = Math.round(size * reach);
-      for (let row = -r; row <= r; row += 2) {
-        const half = Math.round(Math.sqrt(r * r - row * row));
-        ctx.fillRect(x - half, y - size + row, half * 2, 2);
-      }
-    }
-    ctx.globalAlpha = 1;
-  };
   const far = [
     [60, 210, 22],
     [150, 250, 16],
@@ -1629,8 +1688,8 @@ function drawWin(now: number): void {
     [540, 248, 16],
     [590, 216, 24],
   ] as const;
-  for (const [x, base, size] of far) glow(x, base, size);
-  drawSkyline(t, 300, 40, 150, P.dusk, 0.45);
+  drawSkyline(t, 300, 40, 150, P.dusk, 0.45, true);
+  for (const [x, base, size] of far) drawFireHalo(t, x, base, size);
   for (const [x, base, size] of far) drawFire(t, x, base, size);
   const near = [
     [110, 20],
@@ -1638,33 +1697,28 @@ function drawWin(now: number): void {
     [410, 18],
     [530, 24],
   ] as const;
-  for (const [x, size] of near) glow(x, H - 40, size);
   drawSkyline(t, H, 70, 95, P.void, 0.18);
+  for (const [x, size] of near) drawFireHalo(t + 3, x, H - 34, size);
   for (const [x, size] of near) drawFire(t + 3, x, H - 34, size);
   for (let i = 0; i < 70; i++) {
     const life = (t * (0.05 + noise(i, 21) * 0.09) + noise(i, 22)) % 1;
     ctx.fillStyle = i % 3 ? C.warning.base : C.currency.base;
     ctx.fillRect(Math.round(noise(i, 23) * W + Math.sin(t + i) * 10), Math.round(H - life * H), 2, 2);
   }
-  ctx.globalAlpha = 0.1;
-  ctx.fillStyle = P.green;
-  ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = 1;
   drawCodeRain(t);
 
-  const wide = 400;
-  const plate = (y: number, tall: number) => {
-    ctx.globalAlpha = 0.86;
+  const plate = (y: number, tall: number, contentWidth: number) => {
+    const wide = Math.min(W - 16, Math.max(400, Math.ceil(contentWidth) + PANEL_PAD * 2));
+    const left = Math.floor((W - wide) / 2);
     ctx.fillStyle = P.void;
-    ctx.fillRect((W - wide) / 2, y, wide, tall);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(left, y, wide, tall);
     ctx.fillStyle = P.green;
-    ctx.fillRect((W - wide) / 2, y, 2, tall);
-    ctx.fillRect((W + wide) / 2 - 2, y, 2, tall);
+    ctx.fillRect(left, y, 2, tall);
+    ctx.fillRect(left + wide - 2, y, 2, tall);
   };
   const typed = (text: string, from: number, rate = 22) => text.slice(0, Math.max(0, Math.floor((t - from) * rate)));
   if (t > 1.5 && t < 5) {
-    plate(140, 30);
+    plate(140, 30, textWidth('SECURITY CENTER DOWN', 2));
     drawTextCentered(ctx, typed('SECURITY CENTER DOWN', 1.5), W / 2, 144, P.lime, 2);
     drawTextCentered(ctx, typed('ACCESS GRANTED', 2.8), W / 2, 158, P.green);
   }
@@ -1672,7 +1726,7 @@ function drawWin(now: number): void {
     const sour = t > 9;
     const tick = Math.floor(t * 12);
     const slip = sour && noise(tick, 31) > 0.8 ? Math.round((noise(tick, 32) - 0.5) * 12) : 0;
-    plate(28, 60);
+    plate(28, 60, textWidth('YOU WIN', 6) + 12);
     drawTextCentered(
       ctx,
       'YOU WIN',
@@ -1684,12 +1738,13 @@ function drawWin(now: number): void {
     );
   }
   if (t >= 9) {
-    plate(90, 30);
+    plate(90, 30, textWidth('BUT AT WHAT COST?', 3));
     drawTextCentered(ctx, typed('BUT AT WHAT COST?', 9, 14), W / 2, 96, C.warning.light, 3);
   }
   if (t >= 12) {
-    plate(122, 14 + COST.length * 18);
-    const left = (W - textWidth(COST[3], 2)) / 2;
+    const costWidth = Math.max(...COST.map((line) => textWidth(line, 2)));
+    const left = Math.floor((W - costWidth) / 2);
+    plate(122, 14 + COST.length * 18, costWidth);
     COST.forEach((line, i) => {
       const shown = typed(line, 12 + i * 1.3, 30);
       const split = line.lastIndexOf(' ') + 1;
@@ -1707,7 +1762,11 @@ function drawWin(now: number): void {
     });
   }
   if (t >= 18.5) {
-    plate(210, 50);
+    plate(
+      210,
+      50,
+      Math.max(textWidth('THREAT ACTORS NEVER REALLY WIN.', 2), textWidth('WAKE UP AND GO PATCH SOMETHING', 2)),
+    );
     drawTextCentered(ctx, typed('THREAT ACTORS NEVER REALLY WIN.', 18.5), W / 2, 218, C['text-strong'], 2);
     if (t > 20.5 && Math.floor(t * 2) % 2 === 0) {
       drawTextCentered(ctx, 'WAKE UP AND GO PATCH SOMETHING', W / 2, 240, P.lime, 2);
