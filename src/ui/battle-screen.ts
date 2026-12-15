@@ -45,6 +45,7 @@ import {
   fillPanel,
   fillRect,
 } from './components';
+import { artFor, loadEnemyPicture, SHADOW_REACH } from './enemy-art';
 import {
   drawFightCard,
   drawMark,
@@ -63,6 +64,8 @@ import {
   combatRegions,
   contains,
   drawOrder,
+  ENEMY_SLOT,
+  enemySpot,
   FIGHT_CARD,
   POPUP_W,
   popupRect,
@@ -112,6 +115,8 @@ const SCRIM = 0.6;
 const STAGE_ALPHA = 0.5;
 const TOAST_ALPHA = 0.65;
 const SPENT_DIM = 0.45;
+const DOWN_ALPHA = 0.35;
+const PLATE_GAP = 5;
 const WATERMARK = { scale: 3, alpha: 0.3 };
 const DASH = 3;
 const RAIL_PAD = 2;
@@ -289,8 +294,11 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const lanes = stageLanes(regions.table);
   const play: Rect = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
   const mid = Math.round(play.x + play.w / 2);
-  const size = tokens.sprite.enemy;
-  const foe: Rect = { x: mid - size / 2, y: regions.enemies.y + 24, w: size, h: size };
+  const art = artFor(enemy.id);
+  const picture = art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink }) : null;
+  const size = art?.size ?? tokens.sprite.enemy;
+  const foe = enemySpot(regions.enemies, size);
+  const slot = enemySpot(regions.enemies, ENEMY_SLOT);
   const railX = RAIL_PAD;
   const railW = regions.rail.w - EDGE - 1 - 2 * RAIL_PAD;
   const endButton: Rect = { x: railX + 1, y: GRID_H - S.md - END_H - LIP, w: railW - 2, h: END_H };
@@ -681,13 +689,13 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (ringOn('end')) drawFocusRing(ctx, face);
   }
 
-  function drawIntent(ctx: CanvasRenderingContext2D, center: number, y: number): void {
+  function drawIntent(ctx: CanvasRenderingContext2D, right: number, y: number): void {
     const move = nextMove(fight);
     if (!move) return;
     const detect = move.kind === 'detect';
     const text = moveText(move);
     const w = 3 + ICON_SIZE + 3 + textWidth(text, 'body') + 4;
-    const chip = { x: center - Math.floor(w / 2), y, w, h: BODY };
+    const chip = { x: right - w, y, w, h: BODY };
     fillRect(ctx, grown(chip, 1), F.ink);
     fillPanel(ctx, chip, detect ? F.warning.base : F.shield.base);
     drawIcon(ctx, detect ? 'detect' : 'shield', chip.x + 3, chip.y + 1, F.ink);
@@ -695,6 +703,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function drawFoe(ctx: CanvasRenderingContext2D, body: Rect, struck: boolean): void {
+    if (picture) {
+      const image = struck ? picture.flash : picture.image;
+      if (!image) return;
+      ctx.globalAlpha = fight.hp === 0 ? DOWN_ALPHA : 1;
+      if (picture.shadow) ctx.drawImage(picture.shadow, body.x - SHADOW_REACH, body.y - SHADOW_REACH);
+      ctx.drawImage(image, body.x, body.y);
+      ctx.globalAlpha = 1;
+      return;
+    }
     const cell = body.w / 4;
     fillRect(ctx, grown(body, 1), F.ink);
     fillRect(ctx, body, struck ? F.strong : fight.hp === 0 ? F.surface : F.shield.deep);
@@ -710,12 +727,12 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const acting = now - actAt;
     const drop = acting >= 0 && acting < ACT_MS ? Math.round(ACT_DROP * Math.sin((acting / ACT_MS) * Math.PI)) : 0;
     const struck = pop !== null && now - pop.at >= 0 && now - pop.at < tokens.timing['hitstop-big'];
-    drawIntent(ctx, mid, regions.enemies.y + S.sm + 2);
     drawFoe(ctx, { ...foe, y: foe.y + drop }, struck);
 
     const name = enemy.name.toUpperCase();
-    const plate = { x: mid - 98, y: foe.y + size + S.xs, w: 196, h: LABEL + S.sm + 6 + S.sm };
+    const plate = { x: mid - 98, y: slot.y + slot.h + PLATE_GAP, w: 196, h: LABEL + S.sm + 6 + S.sm };
     const frame = grown(plate, 4);
+    drawIntent(ctx, foe.x - SHADOW_REACH - S.sm, foe.y + S.md);
     fillRect(ctx, grown(frame, 1), F.ink);
     drawEdge(ctx, frame);
     fillPanel(ctx, plate, F.ink);
@@ -986,7 +1003,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawText(ctx, enemy.name.toUpperCase(), x + 24 + S.md, y, 'label', F.strong);
     const shield = fight.shield > 0 ? `  +${fight.shield} SHIELD` : '';
     drawText(ctx, `${fight.hp} / ${enemy.hp} HP${shield}`, x + 24 + S.md, y + BODY, 'body', F.damage.light);
-    drawIntent(ctx, x + w - 24, y + Math.round(BODY / 2));
+    drawIntent(ctx, x + w, y + Math.round(BODY / 2));
     y += 2 * BODY + S.md;
     for (const type of DAMAGE_TYPES) {
       const row = { x, y, w, h: BODY };

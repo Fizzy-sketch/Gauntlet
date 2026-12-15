@@ -32,11 +32,17 @@ export const HAND_PAD = 6;
 
 const MARGIN = tokens.grid.margin;
 const POPUP_GAP = 7;
-const HAND_H = FIGHT_CARD.h + tokens.card['select-lift'] + MARGIN;
-const ENEMIES_H = 112;
+export const HAND_FOOT = 4;
+const HAND_H = FIGHT_CARD.h + tokens.card['select-lift'] + HAND_FOOT;
+// The largest enemy picture, a mini boss, is 96 dp. A smaller one is in the middle of the same slot.
+export const ENEMY_SLOT = 96;
+const ENEMY_TOP = 1;
+const ENEMIES_H = 135;
+// The stage ends 9 dp above the hand, inside the room that a selected card lifts into.
+const STAGE_H = FIGHT_CARD.h + 12;
 // The column right of the hand: the toasts and the terminal button.
 const SIDE_W = 160;
-const LANE_INSET = 5;
+const LANE_INSET = 3;
 const LANE_GAP = 8;
 const STATUS_LANE_W = 128;
 const STATUS_COLUMNS = 3;
@@ -56,9 +62,15 @@ export function combatRegions(): CombatRegions {
   };
 }
 
+// Where an enemy picture of this size is: in the middle of its slot.
+export function enemySpot(enemies: Rect, size: number): Rect {
+  const x = Math.round(enemies.x + enemies.w / 2 - size / 2);
+  return { x, y: enemies.y + ENEMY_TOP + Math.round((ENEMY_SLOT - size) / 2), w: size, h: size };
+}
+
 // The stage fills the table: a narrow lane for status cards and a wide lane for the attack cards that wait.
 export function stageLanes(table: Rect): StageLanes {
-  const panel = { x: table.x + MARGIN, y: table.y + MARGIN, w: table.w - 2 * MARGIN, h: table.h - 2 * MARGIN - 2 };
+  const panel = { x: table.x + MARGIN, y: table.y + MARGIN, w: table.w - 2 * MARGIN, h: STAGE_H };
   const lane = { y: panel.y + LANE_INSET, h: panel.h - 2 * LANE_INSET };
   const status = { ...lane, x: panel.x + LANE_INSET + 1, w: STATUS_LANE_W };
   const left = status.x + status.w + LANE_GAP;
@@ -91,7 +103,7 @@ export function handSlots(count: number, hand: Rect): readonly Rect[] {
   const step = count === 1 ? 0 : Math.min(spread, (room - FIGHT_CARD.w) / (count - 1));
   const used = FIGHT_CARD.w + step * (count - 1);
   const left = hand.x + HAND_PAD + (room - used) / 2;
-  const top = hand.y + hand.h - MARGIN - FIGHT_CARD.h;
+  const top = hand.y + hand.h - HAND_FOOT - FIGHT_CARD.h;
   return Array.from({ length: count }, (_, i) => ({
     x: Math.round(left + step * i),
     y: top,

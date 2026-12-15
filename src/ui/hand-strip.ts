@@ -1,6 +1,5 @@
 // The hand as a strip that scrolls sideways: cards never overlap, and a hand that is too wide is cut at the edges (DESIGN.md, D-43). Owner: Cameron (lead).
-import tokens from '../../design/tokens.json';
-import { contains, FIGHT_CARD, HAND_GAP, HAND_PAD, type Rect } from './layout';
+import { contains, FIGHT_CARD, HAND_FOOT, HAND_GAP, HAND_PAD, type Rect } from './layout';
 import type { PointerInput } from './shell';
 
 export interface HandView {
@@ -18,7 +17,6 @@ export interface HandStrip {
   reveal(index: number, center?: boolean): void;
 }
 
-const MARGIN = tokens.grid.margin;
 const CARD_W = FIGHT_CARD.w;
 const CARD_H = FIGHT_CARD.h;
 const STEP = CARD_W + HAND_GAP;
@@ -45,7 +43,7 @@ export function createHandStrip(view: () => HandView): HandStrip {
     scroll = clamp(scroll);
     const spare = room() - total();
     const left = hand.x + HAND_PAD + (spare > 0 ? spare / 2 : -scroll);
-    const top = hand.y + hand.h - MARGIN - CARD_H;
+    const top = hand.y + hand.h - HAND_FOOT - CARD_H;
     return Array.from({ length: Math.max(0, count) }, (_, i) => ({
       x: Math.round(left + STEP * i),
       y: top,
