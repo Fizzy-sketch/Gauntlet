@@ -1347,9 +1347,15 @@ const MOTION: Readonly<Record<string, Motion>> = {
 // Each box is x, y, width and height in pixels of the sprite.
 interface Face {
   eyes: readonly (readonly [number, number, number, number])[];
-  upper: readonly [number, number, number, number];
-  lower: readonly [number, number, number, number];
-  throat: readonly [number, number, number, number];
+  lid: string;
+  slit: string;
+  jaw?: {
+    upper: readonly [number, number, number, number];
+    lower: readonly [number, number, number, number];
+    throat: readonly [number, number, number, number];
+  };
+  // A scan beam: its tip, then the row and the half width of its foot.
+  scan?: { tip: readonly [number, number]; foot: number; half: number };
 }
 const FACE: Readonly<Record<string, Face>> = {
   'FORTIGUARD LABS': {
@@ -1357,9 +1363,19 @@ const FACE: Readonly<Record<string, Face>> = {
       [27, 74, 22, 12],
       [139, 74, 22, 12],
     ],
-    upper: [68, 126, 58, 16],
-    lower: [68, 160, 58, 14],
-    throat: [68, 140, 58, 22],
+    lid: C.ink,
+    slit: C.damage.deep,
+    jaw: {
+      upper: [68, 126, 58, 16],
+      lower: [68, 160, 58, 14],
+      throat: [68, 140, 58, 22],
+    },
+  },
+  SENTINELLABS: {
+    eyes: [[71, 61, 51, 39]],
+    lid: P.plum,
+    slit: C.ink,
+    scan: { tip: [96, 126], foot: 178, half: 44 },
   },
 };
 
@@ -1374,9 +1390,9 @@ function drawFace(face: Face, sheet: HTMLCanvasElement, x: number, y: number, sc
   };
   const bite = t % 2.6;
   const shut = bite < 0.6 ? Math.abs(Math.sin((bite / 0.6) * Math.PI * 2)) : 0;
-  if (shut > 0) {
-    const [ux, uy, uw, uh] = face.upper;
-    const [tx, ty, tw, th] = face.throat;
+  if (face.jaw && shut > 0) {
+    const [ux, uy, uw, uh] = face.jaw.upper;
+    const [tx, ty, tw, th] = face.jaw.throat;
     oval(ux + 1, uy + 1, uw - 2, uh * 2, C.damage.deep);
     ctx.fillStyle = C.damage.deep;
     ctx.fillRect(x + tx * scale, y + ty * scale, tw * scale, th * scale);
@@ -1392,14 +1408,32 @@ function drawFace(face: Face, sheet: HTMLCanvasElement, x: number, y: number, sc
       (uw - 4) * scale,
       uh * scale,
     );
-    const [lx, ly, lw, lh] = face.lower;
+    const [lx, ly, lw, lh] = face.jaw.lower;
     const up = Math.round(shut * lh * 0.6);
     ctx.drawImage(sheet, lx, ly, lw, lh, x + lx * scale, y + (ly - up) * scale, lw * scale, lh * scale);
   }
-  if (t % 3.2 < 0.16) {
+  if (face.scan) {
+    const sweep = (t % 4) / 1.4;
+    if (sweep < 1) {
+      const [tipX, tipY] = face.scan.tip;
+      const row = Math.round(tipY + (face.scan.foot - tipY) * sweep);
+      const half = Math.round(face.scan.half * sweep);
+      ctx.fillStyle = C.health.light;
+      ctx.globalAlpha = 0.28;
+      for (let r = tipY; r < row; r++) {
+        const w = Math.round((face.scan.half * (r - tipY)) / (face.scan.foot - tipY));
+        ctx.fillRect(x + (tipX - w) * scale, y + r * scale, w * 2 * scale, scale);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillRect(x + (tipX - half) * scale, y + row * scale, half * 2 * scale, 2 * scale);
+      ctx.fillStyle = C['text-strong'];
+      ctx.fillRect(x + (tipX - half + 2) * scale, y + row * scale, Math.max(0, half * 2 - 4) * scale, scale);
+    }
+  }
+  if (t % 3.2 < 0.18) {
     for (const [ex, ey, ew, eh] of face.eyes) {
-      oval(ex, ey, ew, eh, C.ink);
-      ctx.fillStyle = C.damage.deep;
+      oval(ex, ey, ew, eh, face.lid);
+      ctx.fillStyle = face.slit;
       ctx.fillRect(x + (ex + 4) * scale, y + (ey + eh / 2) * scale, (ew - 8) * scale, scale);
     }
   }
