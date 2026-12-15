@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauntlet enemy move effects</title>
+    <style>
+      html, body { margin: 0; background: #040711; }
+      body { display: grid; place-items: start center; }
+      canvas { image-rendering: pixelated; }
+    </style>
+  </head>
+  <body>
+    <!-- Every effect of an enemy move, looping. Add ?fx=fire&strip=1 for the frames of one effect, ?still=1 for reduced motion, ?scale=2 to enlarge. -->
+    <canvas id="sheet" role="img" aria-label="Every effect of an enemy move, with the moves that use it"></canvas>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>
