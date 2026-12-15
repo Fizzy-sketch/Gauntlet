@@ -198,6 +198,14 @@ The shop has two halves.
 | Advanced | 200 | 7% |
 | Persistent, Zero-Day | Not sold | Crates only |
 
+**Sell: thin the deck.** In MY CARDS a card the player bought or pulled can be sold back, one copy at a time, for about a third of its price. A deck only grows, and a used card does not come back during a fight, so a deck full of weak cards draws them instead of the good ones. Selling is the way out. A sold duplicate also gives back its star.
+
+| Rarity | Commodity | Opportunistic | Targeted | Advanced | Persistent | Zero-Day |
+|---|---|---|---|---|---|---|
+| Sells for | 10 | 20 | 35 | 65 | 100 | 150 |
+
+A test holds every sell price under the market price and the sell value of every crate under half its price, so buying to sell never pays. Starter cards cannot be sold yet: the save of Cameron (lead) keeps only the cards a player owns, so selling one would need a new saved field.
+
 **Crates: gamble.** The rarest cards (Persistent and Zero-Day) come only from crates, and every crate has a chance at them.
 
 | Crate | Price | Commodity | Opportunistic | Targeted | Advanced | Persistent | Zero-Day |

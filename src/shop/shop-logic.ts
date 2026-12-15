@@ -126,6 +126,21 @@ export function buyFromShelf(state: ShopState, slot: number): Gain | null {
   return addCard(state, card, false);
 }
 
+export function sellPrice(card: Card): number {
+  const prices: Readonly<Record<string, number>> = shop.sell.prices;
+  return prices[card.rarity] ?? 0;
+}
+
+export function sellCard(state: ShopState, card: Card): number {
+  const had = state.owned[card.id];
+  if (!had) return 0;
+  const { [card.id]: _sold, ...rest } = state.owned;
+  state.owned = had.count > 1 ? { ...rest, [card.id]: { ...had, count: had.count - 1 } } : rest;
+  const price = sellPrice(card);
+  state.cookies += price;
+  return price;
+}
+
 export function reroll(state: ShopState, rng: Rng): boolean {
   if (state.cookies < shop.market.reroll.cost) return false;
   state.cookies -= shop.market.reroll.cost;

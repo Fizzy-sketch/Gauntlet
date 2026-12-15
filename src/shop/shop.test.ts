@@ -51,6 +51,20 @@ describe('shop.json', () => {
     }
   });
 
+  it('buys back every rarity for less than it costs, so buying to sell never pays', () => {
+    const sell: Record<string, number> = shop.sell.prices;
+    const market: Record<string, number> = shop.market.prices;
+    for (const r of rarities) {
+      expect(sell[r], `${r} needs a sell price`).toBeGreaterThan(0);
+      if (market[r] !== undefined) expect(sell[r], r).toBeLessThan(market[r] ?? 0);
+    }
+    for (const crate of shop.crates) {
+      const odds: Record<string, number> = crate.odds;
+      const back = Object.entries(odds).reduce((sum, [r, chance]) => sum + (chance / 100) * (sell[r] ?? 0), 0);
+      expect(back, crate.id).toBeLessThan(crate.price / 2);
+    }
+  });
+
   it('lets every crate drop every crate-only rarity', () => {
     for (const crate of shop.crates) {
       const odds: Record<string, number> = crate.odds;

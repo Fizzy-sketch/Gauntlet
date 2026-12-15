@@ -18,6 +18,8 @@ export {
   reroll,
   restock,
   rollWaveDrop,
+  sellCard,
+  sellPrice,
   starsFor,
   turnBonus,
   winReward,

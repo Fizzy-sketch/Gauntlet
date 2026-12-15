@@ -1,5 +1,6 @@
 // Shop rule checks. Owner: Cameron (aqua).
 import { describe, expect, it } from 'vitest';
+import cardsFile from '../cards/cards.json';
 import economy from '../economy/economy.json';
 import shop from './shop.json';
 import {
@@ -21,6 +22,8 @@ import {
   repeatPay,
   reroll,
   rollWaveDrop,
+  sellCard,
+  sellPrice,
   starsFor,
   turnBonus,
   winReward,
@@ -216,5 +219,22 @@ describe('shop logic', () => {
   it('pays a quarter for a wave or a win that was already paid', () => {
     expect(repeatPay(40)).toBe(10);
     expect(repeatPay(7)).toBe(1);
+  });
+
+  it('sells one copy for its price, and takes the card out of the deck after the last one', () => {
+    const state = newState(mulberry32(5));
+    const card = cardsFile.cards.find((c) => c.rarity === 'targeted');
+    if (!card) throw new Error('no Targeted card');
+    state.owned[card.id] = { count: 2, foil: true };
+    state.cookies = 0;
+    expect(sellCard(state, card)).toBe(sellPrice(card));
+    expect(state.owned[card.id]).toEqual({ count: 1, foil: true });
+    expect(deckOf(state, ['exploit-kit'])).toEqual(['exploit-kit', card.id]);
+    sellCard(state, card);
+    expect(state.owned[card.id]).toBeUndefined();
+    expect(deckOf(state, ['exploit-kit'])).toEqual(['exploit-kit']);
+    expect(state.cookies).toBe(2 * sellPrice(card));
+    expect(sellCard(state, card)).toBe(0);
+    expect(state.cookies).toBe(2 * sellPrice(card));
   });
 });

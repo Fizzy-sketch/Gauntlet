@@ -30,6 +30,8 @@ import {
   restock,
   rollWaveDrop,
   type ShopState,
+  sellCard,
+  sellPrice,
   starsFor,
   winReward,
 } from './shop-logic';
@@ -326,6 +328,12 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     if (crate) drawOdds(crate);
   }
 
+  function sell(card: Card): void {
+    const price = sellCard(state, card);
+    inspect = state.owned[card.id] ? { card } : null;
+    say(`SOLD ${card.name} FOR ${price}`);
+  }
+
   function drawMyCards(): void {
     const owned = ALL_CARDS.filter((c) => state.owned[c.id]).sort(
       (a, b) => (rankOf.get(b.rarity) ?? 0) - (rankOf.get(a.rarity) ?? 0),
@@ -356,7 +364,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
         },
       });
     });
-    text(`${owned.length} OF ${ALL_CARDS.length} FOUND. CLICK ONE TO READ IT`, 12, 342, P.steel);
+    text(`${owned.length} OF ${ALL_CARDS.length} FOUND. CLICK ONE TO READ OR SELL IT`, 12, 342, P.steel);
     if (pages > 1) {
       button(458, 337, 172, `PAGE ${page + 1} OF ${pages}`, true, () => {
         page = (page + 1) % pages;
@@ -405,6 +413,9 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     if (slot !== undefined && state.shelf[slot]) {
       const price = marketPrice(card) ?? 0;
       button(x, 330, 180, 'BUY', state.cookies >= price, () => buy(slot), price);
+      text('OR CLICK TO CLOSE', x + 196, 334, P.steel);
+    } else if (tab === 'cards' && state.owned[card.id]) {
+      button(x, 330, 180, 'SELL FOR', true, () => sell(card), sellPrice(card));
       text('OR CLICK TO CLOSE', x + 196, 334, P.steel);
     } else {
       text('CLICK TO CLOSE', x, 334, P.steel);
