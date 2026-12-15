@@ -1,7 +1,7 @@
 // Dev preview of the UI shell. Owner: Cameron (lead). Options: ?crt=<0 to 1>, ?enemy=<id from combat.json>, ?art=<a stop or an enemy of enemy-art/manifest.json>
 import rules from '../cards/card-rules.json';
-import { cardById, ENEMIES } from '../combat';
-import { createBattleScreen } from './battle-screen';
+import { cardById, ENEMIES, type FightResult } from '../combat';
+import { createBattleScreen, type Payout } from './battle-screen';
 import { mountDevMenu } from './dev-menu';
 import { ENEMY_ART } from './enemy-art';
 import { startShell } from './shell';
@@ -30,6 +30,15 @@ if (!standIn) throw new Error('combat.json has no enemies');
 const art = ENEMY_ART.find((entry) => entry.id === params.get('art') || entry.stop === params.get('art'));
 const enemy = art ? { ...standIn, id: params.get('art') ?? standIn.id, name: art.name } : standIn;
 const deck = [...starter, ...STAND_IN_PULLS].map(cardById);
-shell.show(createBattleScreen({ announcer: shell.announcer, deck, enemy, field: 'plum' }));
+// A made-up payout, so the panel of a won fight shows every part. The run pays the real amounts (src/shop).
+let bank = 100;
+function standInPay(result: FightResult): Payout {
+  const speed = result.turns < 4 ? 40 : result.turns < 6 ? 25 : result.turns < 8 ? 10 : 0;
+  const share = bank > 100 ? 0.25 : 1;
+  const total = Math.floor((36 + 8 + speed + result.cookiesFromCards) * share);
+  bank += total;
+  return { win: 36, drop: 8, speed, cards: result.cookiesFromCards, share, total, bank };
+}
+shell.show(createBattleScreen({ announcer: shell.announcer, deck, enemy, field: 'plum', pay: standInPay }));
 mountDevMenu({ root: '../../', here: 'ui' });
 display.focus();

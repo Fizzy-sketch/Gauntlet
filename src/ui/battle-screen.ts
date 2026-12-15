@@ -41,7 +41,6 @@ import {
   drawButton,
   drawFocusRing,
   drawMoreTabs,
-  drawPanel,
   fillPanel,
   fillRect,
 } from './components';
@@ -74,6 +73,7 @@ import {
   stageLanes,
   statusSlot,
 } from './layout';
+import { drawOutcomePanel, outcomeButtonRects, type Tile } from './outcome-panel';
 import { clampScroll, scrollAt, scrollBar } from './scroll-bar';
 import type { PointerInput, Screen } from './shell';
 import { drawText, lineHeight, textWidth, wrapText } from './text';
@@ -83,11 +83,9 @@ const S = tokens.spacing;
 const LIP = tokens.shadow.lip;
 const FIELDS: Record<string, string | undefined> = tokens.colors.field;
 const RINGS = economy.rewards.turnBonus.rings;
-const SLOWEST_RING = Math.max(...RINGS.map((ring) => ring.under));
 const TYPE_NAME = new Map(rules.damageTypes.map((type) => [type.id, type.name.toUpperCase()]));
 const BODY = lineHeight('body');
 const LABEL = lineHeight('label');
-const PANEL = { fill: F.surface, ink: F.ink };
 const LOG_KEPT = 200;
 const POP_MS = 700;
 const HURT_MS = tokens.shake['medium-ms'];
@@ -144,7 +142,6 @@ const HELD_LIFT = 2;
 const TERMINAL: Rect = { x: 136, y: 30, w: 440, h: 290 };
 const INTEL_W = 300;
 const INTEL_GAP = 2;
-const OUTCOME: Rect = { x: 160, y: 92, w: 320, h: 176 };
 const MATCHUP_TEXT: Record<Matchup, string> = {
   weak: 'WEAK SPOT: DOUBLE',
   resist: 'RESISTED: HALF',
@@ -162,8 +159,21 @@ export interface BattleOptions {
   readonly level?: number;
   readonly backdrop?: Backdrop;
   readonly intel?: Set<string>;
+  // Called once when the fight is won. It pays the player and returns what was paid, for the panel to show.
+  readonly pay?: (result: FightResult) => Payout;
   readonly onWin?: (result: FightResult) => void;
   readonly onBack?: () => void;
+}
+
+// What a won fight paid. The parts are the full amounts; `total` is what was paid, after `share`.
+export interface Payout {
+  readonly win: number;
+  readonly drop: number;
+  readonly speed: number;
+  readonly cards: number;
+  readonly share: number;
+  readonly total: number;
+  readonly bank: number;
 }
 
 type Side = 'you' | 'enemy';
@@ -347,6 +357,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let pop: { text: string; color: string; at: number } | null = null;
   let hurtAt = -HURT_MS;
   let endLockedUntil = 0;
+  let endedAt = 0;
+  let receipt: Payout | null = null;
   let open: 'terminal' | 'intel' | null = null;
   let scroll = 0;
   let termTotal = 0;
@@ -383,6 +395,12 @@ export function createBattleScreen(options: BattleOptions): Screen {
     flight = null;
     open = null;
     grab = null;
+    endedAt = at;
+    if (fight.outcome !== 'won') return;
+    const result = fightResult(fight);
+    receipt = options.pay?.(result) ?? null;
+    const total = receipt?.total ?? (turnBonus(result.turns)?.amount ?? 0) + result.cookiesFromCards;
+    announcer.say(`Won on turn ${result.turns}. Plus ${total} Cookies.`);
   }
 
   function boxOf(entry: Staged): Box {
@@ -436,6 +454,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function restart(): void {
     endLockedUntil = 0;
+    receipt = null;
     fight = createFight({ deck: options.deck, enemy, intel });
     log = [{ kind: 'turn', turn: 1 }];
     toasts = [];
@@ -521,10 +540,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function outcomeButtons(): OutcomeButton[] {
-    const y = OUTCOME.y + OUTCOME.h - S.lg - BUTTON_H;
-    const w = (OUTCOME.w - 3 * S.lg) / 2;
-    const first = { x: OUTCOME.x + S.lg, y, w, h: BUTTON_H };
-    const second = { ...first, x: first.x + w + S.lg };
+    const [first, second] = outcomeButtonRects(fight.outcome === 'won');
     const again = { rect: first, label: fight.outcome === 'won' ? 'Fight again' : 'Try again', act: restart };
     const buttons: OutcomeButton[] = [{ ...again, kind: 'neutral' }];
     const { onWin, onBack } = options;
@@ -1149,42 +1165,40 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawFocusRing(ctx, choice === 'play' ? layout.play : layout.recycle);
   }
 
+  function outcomeTiles(result: FightResult): Tile[] {
+    const speed = {
+      icon: 'bolt',
+      label: 'Speed',
+      amount: receipt?.speed ?? turnBonus(result.turns)?.amount ?? 0,
+    } as const;
+    const cards = { icon: 'card', label: 'Cards', amount: receipt?.cards ?? result.cookiesFromCards } as const;
+    if (!receipt) return [speed, cards];
+    return [
+      { icon: 'trophy', label: 'Win', amount: receipt.win },
+      { icon: 'skull', label: 'Drop', amount: receipt.drop },
+      speed,
+      cards,
+    ];
+  }
+
   function drawOutcome(ctx: CanvasRenderingContext2D): void {
-    const won = fight.outcome === 'won';
     const result = fightResult(fight);
-    const speed = turnBonus(result.turns);
-    const lines = won
-      ? [
-          `Breached on turn ${result.turns} with ${result.coverLeft} seconds a turn left.`,
-          speed
-            ? `Under ${speed.under} turns: +${speed.amount} Cookies`
-            : `No speed bonus from turn ${SLOWEST_RING} on.`,
-          `Earned by your cards: +${result.cookiesFromCards} Cookies`,
-          'Your whole deck comes with you to the next fight.',
-        ]
-      : [`You ran out of time on turn ${result.turns}.`, `${enemy.name} had ${fight.hp} HP left.`];
-    ctx.globalAlpha = 0.7;
-    fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, F.ink);
-    ctx.globalAlpha = 1;
-    drawPanel(ctx, OUTCOME, undefined, PANEL);
-    const title = won ? 'BREACHED' : 'CAUGHT';
-    drawText(
-      ctx,
-      title,
-      OUTCOME.x + OUTCOME.w / 2,
-      OUTCOME.y + S.md,
-      'display',
-      won ? F.cookies.light : F.damage.light,
-      'center',
-    );
-    let y = OUTCOME.y + S.md + lineHeight('display') + S.md;
-    for (const line of lines) {
-      const color = line.includes('+') ? F.cookies.light : F.text;
-      for (const part of wrapText(line, 'body', OUTCOME.w - 2 * S.lg)) {
-        drawText(ctx, part, OUTCOME.x + S.lg, y, 'body', color);
-        y += BODY;
-      }
-    }
+    const tiles = outcomeTiles(result);
+    drawOutcomePanel(ctx, {
+      won: result.won,
+      turns: result.turns,
+      coverLeft: result.coverLeft,
+      coverMost: PLAYER.cover,
+      enemyName: enemy.name,
+      hp: fight.hp,
+      hpMost: enemy.hp,
+      rings: RINGS.map((ring) => ({ under: ring.under, amount: ring.amount[levelIndex] ?? 0 })),
+      tiles,
+      total: receipt?.total ?? tiles.reduce((sum, tile) => sum + tile.amount, 0),
+      share: receipt?.share ?? 1,
+      bank: receipt?.bank ?? null,
+      sinceMs: now - endedAt,
+    });
     outcomeButtons().forEach((button, i) => {
       const look = button.kind === 'confirm' ? FIGHT_BUTTONS.confirm : FIGHT_BUTTONS.neutral;
       drawButton(ctx, button.rect, button.label, button.kind, pressed === button.label ? 'pressed' : 'idle', look);
