@@ -1004,6 +1004,12 @@ it works.
 - **Bandwidth** is shown as pips, not a bar. Spent pips are empty wells.
 - **A kill** gets a hit-stop, a shake sized to the overkill, and Cookies
   that fly to the counter on the rail.
+- **An effect that waits is seen** (D-70). A staged card stays lit with a
+  blinking `cookies` gold edge while what it gave still waits for an attack
+  card: two lit status cards are two effects stacked. A card that the
+  effect applies to, in the hand or on the stage, shows its lower cost in
+  gold with a small down arrow, and its higher damage in gold with a small
+  up arrow. No words are used.
 - **Whose turn it is** is never in doubt: the hand dims and the End turn key
   goes grey while the queued cards land and the enemy acts.
 - **A played card is seen to move** (D-66). A card slides from the hand to
@@ -1419,6 +1425,7 @@ wait for them.
 | D-67 | The log of the fight is a terminal popout, with toasts for the last two events. Intel is a popout too. Their keys, the close key and End turn are raised keys: indigo face, periwinkle and navy bevel, dark lip. The stage and the toasts are partly transparent to show the backdrop. The hourglass has a 1 dp frame and its sand is drawn in its own pale yellow, with loose grains. Replaces the log on the table and the intel box of D-65; the hourglass steps of D-51 stay | Cameron (lead) | Set |
 | D-68 | On the fight screen a click on a card only opens or closes its details. A card is played with the Play button or by a drag to the stage, which shows where the card lands and what the drop does. The arrow keys reach End turn, the terminal key and the intel key, and stay inside the details popup or a popout while one is open. The sand of the hourglass follows the time left in the turn, in thirds of that turn's time. Changes the hourglass steps of D-51 and D-67, which followed the Cover that the enemy had taken | Cameron (lead) | Set |
 | D-69 | The sand of the hourglass follows the time left in the turn out of the full 45 seconds, in thirds, and is all at the bottom for the last 5 seconds. Changes the hourglass of D-68, which measured against the time of that turn | Cameron (lead) | Set |
+| D-70 | What a card gives to "your next card" waits for the next attack card. A status card does not use it or clear it, so discounts and bonuses from several cards add up on that attack card. Changes the order rule of D-66, where a status card used the discount itself. The giving card keeps a blinking gold edge while its effect waits, and a card it applies to shows the changed cost or damage in gold with an arrow | Cameron (lead) | Set; Cameron (aqua) agreed to the new text on MUMMY SPIDER, PROPHET SPIDER and PIONEER KITTEN |
 | D-71 | The panel at the end of a fight shows the result in pictures, with no sentences. A win: the turns as cells on a track, grouped by the rings of the turn bonus with the amount of each ring and a marker on the turn of the win; one tile with an icon, an amount and a one-word label for each source of Cookies; the total, which counts up; the Cookies in the bank. A loss: the HP bar of the enemy with what was left. The run pays the Cookies of a won fight when it is won, and a stop that was already paid pays the repeat share | Cameron (lead) | Set; the amounts are for Cameron (aqua) |
 
 ## Open Decisions

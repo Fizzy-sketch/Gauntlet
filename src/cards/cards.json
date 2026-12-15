@@ -126,7 +126,7 @@
       "ability": {
         "id": "loader",
         "name": "Loader",
-        "text": "Your next card this turn costs 1 less."
+        "text": "Your next attack card this turn costs 1 less."
       },
       "flavor": "Ran Emotet, the spam botnet that delivered other gangs' malware. Police disrupted it in 2021.",
       "sources": [
@@ -237,7 +237,7 @@
       "ability": {
         "id": "broker",
         "name": "Broker",
-        "text": "Your next card this turn costs 1 less."
+        "text": "Your next attack card this turn costs 1 less."
       },
       "flavor": "Breaks into web servers through known flaws, then likely sells the access to ransomware crews.",
       "sources": [
@@ -361,7 +361,7 @@
       "ability": {
         "id": "sell-access",
         "name": "Sell access",
-        "text": "Your next SPIDER card this turn costs 1 less and deals +2 damage."
+        "text": "Your next SPIDER attack card this turn costs 1 less and deals +2 damage."
       },
       "flavor": "Iran-linked. Broke into internet-facing devices, then sold the access to ransomware gangs for a cut of the ransom.",
       "sources": [

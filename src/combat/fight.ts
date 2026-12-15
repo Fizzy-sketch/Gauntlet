@@ -173,6 +173,11 @@ function applies(pending: Pending, card: Card): boolean {
   return pending.family === null || pending.family === card.family;
 }
 
+// What earlier cards have set up for this card. A status card uses none of it, so it all waits for the next attack card.
+function waiting(fight: Fight, card: Card): Pending[] {
+  return isStatus(card) ? [] : fight.pending.filter((p) => applies(p, card));
+}
+
 export function createFight(options: FightOptions): Fight {
   const rng = options.rng ?? Math.random;
   const fight: Fight = {
@@ -214,12 +219,29 @@ export function matchupOf(fight: Fight, damageType: string): Matchup {
   return fight.resists.includes(damageType) ? 'resist' : 'normal';
 }
 
+// What earlier cards add up to for this card, for the fight screen: how much cheaper it is and how much harder it hits.
+export function setupFor(fight: Fight, card: Card): { readonly discount: number; readonly bonus: number } {
+  const setup = waiting(fight, card);
+  return {
+    discount: Math.min(
+      card.cost,
+      setup.reduce((sum, p) => sum + p.discount, 0),
+    ),
+    bonus: setup.reduce((sum, p) => sum + p.bonus, 0),
+  };
+}
+
+// True while what a staged card gave still waits for an attack card.
+export function isCharged(fight: Fight, entry: Staged): boolean {
+  return entry.gave !== null && fight.pending.includes(entry.gave);
+}
+
 export function knownMatchup(fight: Fight, damageType: string): Matchup | null {
   return fight.known.has(damageType) ? matchupOf(fight, damageType) : null;
 }
 
 export function costOf(fight: Fight, card: Card): number {
-  const cuts = fight.pending.filter((p) => applies(p, card)).reduce((sum, p) => sum + p.discount, 0);
+  const cuts = waiting(fight, card).reduce((sum, p) => sum + p.discount, 0);
   const kittens = fight.stage.filter((entry) => entry.card.family === 'KITTEN').length;
   const lure = card.damageType === 'phish' && kittens >= 2 ? 1 : 0;
   return Math.max(0, card.cost - cuts - lure);
@@ -418,13 +440,13 @@ function before(fight: Fight, at: number): Card[] {
   return [...fight.stage.slice(0, at).map((entry) => entry.card), ...fight.freePlayed];
 }
 
-// The cost is paid when the card is placed, so a discount for "the next card" is given and used at placement.
+// The cost is paid when the card is placed, so a discount for "the next attack card" is given and used at placement.
 export function playCard(fight: Fight, index: number): FightEvent[] {
   const card = fight.hand[index];
   if (!card || !canPlay(fight, index)) return [];
   const cost = costOf(fight, card);
   const status = isStatus(card);
-  const setup = fight.pending.filter((p) => applies(p, card));
+  const setup = waiting(fight, card);
   const gave = abilityOf(card).next ?? null;
   const events: FightEvent[] = [{ kind: 'played', card, cost, status }];
   fight.pending = fight.pending.filter((p) => !setup.includes(p));

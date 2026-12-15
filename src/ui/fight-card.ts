@@ -16,6 +16,9 @@ export interface FightCardState {
   // A status card shows a bolt in place of damage. An attack card that waits on the stage shows its place in the queue.
   readonly status?: boolean;
   readonly order?: number;
+  // What earlier cards set up for this card: a lower cost, and damage on top of its own. Each shows in gold with an arrow.
+  readonly cut?: boolean;
+  readonly boost?: number;
 }
 
 const { w: W, h: H } = FIGHT_CARD;
@@ -30,6 +33,7 @@ const NAME_TOP = 58;
 const MARK = 7;
 const MARK_BOX = { w: 12, h: 10 };
 const ORDER_BOX = 12;
+const ARROW = { w: 5, h: 3 };
 const HOLO_STEP_MS = 110;
 const HOLO_BAND = 5;
 const LOCKED_DIM = 0.45;
@@ -138,18 +142,36 @@ function outlinedText(ctx: CanvasRenderingContext2D, text: string, x: number, y:
   pixelText(ctx, text, x, y, color);
 }
 
+// A small arrow beside a number that an earlier card changed: down for a lower cost, up for more damage.
+function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, up: boolean): void {
+  for (let row = 0; row < ARROW.h; row += 1) {
+    const w = up ? 1 + 2 * row : ARROW.w - 2 * row;
+    rect(ctx, x + (ARROW.w - w) / 2 - 1, y + row - 1, w + 2, 3, P.void);
+  }
+  for (let row = 0; row < ARROW.h; row += 1) {
+    const w = up ? 1 + 2 * row : ARROW.w - 2 * row;
+    rect(ctx, x + (ARROW.w - w) / 2, y + row, w, 1, F.cookies.light);
+  }
+}
+
 function drawStats(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number, state: FightCardState): void {
-  const costColor = state.affordable ? F.bandwidth.light : F.damage.light;
-  const damage = card.turns > 1 ? `${card.damage}×${card.turns}` : `${card.damage}`;
+  const cut = state.cut === true;
+  const boost = state.boost ?? 0;
+  const costColor = !state.affordable ? F.damage.light : cut ? F.cookies.light : F.bandwidth.light;
+  // The extra damage is on the first hit only, so a card that repeats keeps its own numbers.
+  const damage = card.turns > 1 ? `${card.damage}×${card.turns}` : `${card.damage + boost}`;
   const damageX = x + W - EDGE - 1 - ICON_SIZE - 2 - pixelWidth(damage);
+  const costX = x + EDGE + ICON_SIZE + 2;
   outlinedIcon(ctx, 'bandwidth', x + EDGE, y + EDGE, costColor);
-  outlinedText(ctx, `${state.cost}`, x + EDGE + ICON_SIZE + 2, y + EDGE + 3, costColor);
+  outlinedText(ctx, `${state.cost}`, costX, y + EDGE + 3, costColor);
+  if (cut) drawArrow(ctx, costX + pixelWidth(`${state.cost}`) + 2, y + EDGE + 5, false);
   if (state.status) {
     outlinedIcon(ctx, 'bolt', x + W - EDGE - 1 - ICON_SIZE, y + EDGE, F.cookies.base);
     return;
   }
   outlinedIcon(ctx, 'damage', damageX, y + EDGE, F.damage.base);
-  outlinedText(ctx, damage, damageX + ICON_SIZE + 2, y + EDGE + 3, F.damage.light);
+  outlinedText(ctx, damage, damageX + ICON_SIZE + 2, y + EDGE + 3, boost > 0 ? F.cookies.light : F.damage.light);
+  if (boost > 0) drawArrow(ctx, damageX - ARROW.w - 2, y + EDGE + 5, true);
 }
 
 export function drawFightCard(

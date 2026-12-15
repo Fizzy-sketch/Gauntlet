@@ -29,7 +29,7 @@ The team changed the turn on 2026-12-14 ([DESIGN.md](../DESIGN.md), D-66).
 
 When the draw pile is empty, the used pile is shuffled into it.
 
-A discount for "your next card" is given and used when cards are placed. A bonus that counts cards "played this turn" counts the cards placed before that card. A card that plays other cards for free does so when it lands.
+A discount or bonus for "your next attack card" is given when its card is placed and used when the next attack card is placed. A status card does not use it or clear it, so what several cards give adds up on that attack card: two PROPHET SPIDERs make it cost 2 less. A cost is never below 0, and what is not used is gone at the end of the turn. A bonus that counts cards "played this turn" counts the cards placed before that card. A card that plays other cards for free does so when it lands.
 
 ## Winning and losing
 

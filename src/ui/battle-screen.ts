@@ -20,6 +20,7 @@ import {
   type FightResult,
   fightResult,
   hasQueued,
+  isCharged,
   isStatus,
   knownMatchup,
   type Matchup,
@@ -28,6 +29,7 @@ import {
   playCard,
   recycleCard,
   type Staged,
+  setupFor,
   strikeNext,
   takeBack,
 } from '../combat';
@@ -798,7 +800,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function stagedState(entry: Staged): FightCardState {
-    const base = { cost: entry.cost, affordable: true, timeMs: now };
+    const cut = entry.setup.some((p) => p.discount > 0) && entry.cost < entry.card.cost;
+    const boost = entry.setup.reduce((sum, p) => sum + p.bonus, 0);
+    const base = { cost: entry.cost, affordable: true, timeMs: now, cut, boost };
     if (entry.status) return { ...base, matchup: null, status: true };
     const order = fight.stage.filter((other) => !other.status).indexOf(entry) + 1;
     return { ...base, matchup: knownMatchup(fight, entry.card.damageType), order };
@@ -816,17 +820,21 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   // A status card flashes as it lands and then stays dim: it is done. An attack card that waits has a red edge.
+  // A card stays lit with a blinking gold edge while what it gave still waits for an attack card, so stacked effects are seen.
   function drawStaged(ctx: CanvasRenderingContext2D, entry: Staged): void {
     const to = boxOf(entry);
     const arrival = arrivals.get(entry);
     const age = arrival ? now - arrival.at : PLACE_MS + ZAP_MS;
     const box = age < PLACE_MS ? mix(arrival?.from ?? to, to, age / PLACE_MS) : to;
     const area = { x: box.x, y: box.y, w: FIGHT_CARD.w * box.scale, h: FIGHT_CARD.h * box.scale };
+    const charged = !busy && isCharged(fight, entry);
+    const glow = Math.floor(now / BLINK_MS) % 2 === 0 ? F.cookies.light : F.cookies.base;
     if (!entry.status && !busy) outline(ctx, grown(area, 1), F.damage.base);
+    if (charged && age >= PLACE_MS) outline(ctx, grown(area, entry.status ? 1 : 2), glow);
     drawCard(ctx, entry.card, box, stagedState(entry));
     if (!entry.status) return;
     const landed = age - PLACE_MS;
-    if (landed >= ZAP_MS) dimRect(ctx, area, SPENT_DIM);
+    if (landed >= ZAP_MS && !charged) dimRect(ctx, area, SPENT_DIM);
     if (landed < 0 || landed >= ZAP_MS) return;
     outline(ctx, grown(area, 1 + Math.round((landed / ZAP_MS) * 6)), F.cookies.base);
     ctx.globalAlpha = 0.8 * (1 - landed / ZAP_MS);
@@ -1065,7 +1073,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const cost = costOf(fight, card);
     const status = isStatus(card);
     const matchup = status ? null : knownMatchup(fight, card.damageType);
-    return { cost, affordable: cost <= fight.bandwidth, matchup, timeMs: now, status };
+    const setup = setupFor(fight, card);
+    const state = { cost, affordable: cost <= fight.bandwidth, matchup, timeMs: now, status };
+    return { ...state, cut: setup.discount > 0, boost: setup.bonus };
   }
 
   function drawHand(ctx: CanvasRenderingContext2D): void {

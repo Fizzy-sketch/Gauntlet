@@ -90,17 +90,17 @@ There are no exceptions: every card follows both tables.
 | Mirai Botnet |  | Commodity | Swarm | Flood | 1 | 4 | Infect: +2 per other Flood this turn |
 | BOUNTY JACKAL | NoName057(16) | Commodity | Swarm | Flood | 1 | 3 | Crowdsourced DDoS: hits all enemies; +1 per other Flood this turn |
 | Booter Service | DDoS-for-hire | Commodity | Bruiser | Flood | 1 | 4 | Lose 1 Cover |
-| MUMMY SPIDER | Emotet | Opportunistic | Fixer | Phish | 2 | 5 | Loader: next card costs 1 less |
+| MUMMY SPIDER | Emotet | Opportunistic | Fixer | Phish | 2 | 5 | Loader: next attack card costs 1 less |
 | RENEGADE JACKAL | Arid Viper | Opportunistic | Swarm | Phish | 1 | 4 | Lure campaign: hits all enemies |
 | SLIPPY SPIDER | Lapsus$ | Opportunistic | Fixer | Credential | 1 | 4 | Leak channel: draw 2 |
 | Rogue Insider |  | Opportunistic | Infiltrator | Credential | 2 | 7 | Badge access: ignores resistances |
 | ShinyHunters |  | Opportunistic | Fixer | Credential | 1 | 4 | Data dump: gain 15 Cookies. Draw 1 card |
-| PROPHET SPIDER |  | Opportunistic | Fixer | Injection | 1 | 4 | Broker: your next card this turn costs 1 less |
+| PROPHET SPIDER |  | Opportunistic | Fixer | Injection | 1 | 4 | Broker: your next attack card this turn costs 1 less |
 | GEKKO JACKAL | Lizard Squad | Opportunistic | Bruiser | Flood | 2 | 6 | Christmas raid: +3 damage against a full-HP enemy |
 | LUNAR SPIDER | IcedID | Opportunistic | Infiltrator | Stealth | 2 | 2 × 3 turns | Quiet loader: can't be blocked. Deals 2 damage each turn for 3 turns |
 | CARBON SPIDER | FIN7 | Targeted | Fixer | Phish | 3 | 8 | Cash out: +1 Bandwidth next turn |
 | WIZARD SPIDER | Conti | Targeted | Bruiser | Exploit | 3 | 8 | Double extortion: +5 if enemy below half HP |
-| PIONEER KITTEN | Fox Kitten | Targeted | Fixer | Exploit | 2 | 5 | Sell access: next SPIDER this turn costs 1 less and deals +2 |
+| PIONEER KITTEN | Fox Kitten | Targeted | Fixer | Exploit | 2 | 5 | Sell access: next SPIDER attack card this turn costs 1 less and deals +2 |
 | GRACEFUL SPIDER | Clop | Targeted | Bruiser | Injection | 3 | 9 | Mass exploit: hits twice vs a WAF |
 | BITWISE SPIDER | LockBit | Targeted | Saboteur | Exploit | 3 | 8 | Encrypt: enemy skips next action |
 | SCATTERED SPIDER | Octo Tempest | Targeted | Infiltrator | Phish | 3 | 8 | Help-desk call: bypasses shields, +1 Bandwidth next turn |

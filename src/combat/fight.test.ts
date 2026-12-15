@@ -18,12 +18,14 @@ import {
   type FightEvent,
   fightResult,
   hasQueued,
+  isCharged,
   isStatus,
   knownMatchup,
   nextMove,
   PLAYER,
   playCard,
   recycleCard,
+  setupFor,
   strikeNext,
   takeBack,
 } from './fight';
@@ -258,6 +260,52 @@ suite('the order of cards', () => {
     expect(costOf(fight, insider)).toBe(1);
     endTurn(fight);
     expect(costOf(fight, insider)).toBe(2);
+  });
+
+  it('keeps a discount through a status card, so two of them add up on the next attack card', () => {
+    const fight = fightWith(['prophet-spider', 'prophet-spider', 'port-scanner', 'wizard-spider']);
+    const broker = cardById('prophet-spider');
+    const wizard = cardById('wizard-spider');
+    playCard(fight, 0);
+    expect(costOf(fight, broker)).toBe(broker.cost);
+    playCard(fight, 0);
+    playCard(fight, 0);
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 2 * broker.cost);
+    expect(costOf(fight, wizard)).toBe(wizard.cost - 2);
+    playCard(fight, fight.hand.indexOf(wizard));
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 2 * broker.cost - (wizard.cost - 2));
+    expect(costOf(fight, wizard)).toBe(wizard.cost);
+    takeBack(fight);
+    expect(costOf(fight, wizard)).toBe(wizard.cost - 2);
+  });
+
+  it('saves the bonus of PIONEER KITTEN for the next SPIDER attack card, past a SPIDER status card', () => {
+    const fight = fightWith(['pioneer-kitten', 'prophet-spider', 'wizard-spider']);
+    fight.hp = 200;
+    playCard(fight, 0);
+    playCard(fight, 0);
+    expect(costOf(fight, cardById('wizard-spider'))).toBe(cardById('wizard-spider').cost - 2);
+    playCard(fight, 0);
+    const hits = endTurn(fight).filter((event) => event.kind === 'hit');
+    expect(hits[1]).toMatchObject({ bonuses: expect.arrayContaining([{ label: 'Setup', amount: 2, combo: false }]) });
+  });
+
+  it('tells the fight screen what waits for a card and which staged cards still hold it', () => {
+    const fight = fightWith(['pioneer-kitten', 'prophet-spider', 'port-scanner', 'wizard-spider', 'rogue-insider']);
+    const [kitten, broker, scanner, wizard, insider] = fight.hand as [Card, Card, Card, Card, Card];
+    playCard(fight, 0);
+    playCard(fight, 0);
+    expect(setupFor(fight, wizard)).toEqual({ discount: 2, bonus: 2 });
+    expect(setupFor(fight, insider)).toEqual({ discount: 1, bonus: 0 });
+    expect(setupFor(fight, scanner)).toEqual({ discount: 0, bonus: 0 });
+    expect(fight.stage.map((entry) => isCharged(fight, entry))).toEqual([true, true]);
+    playCard(fight, fight.hand.indexOf(insider));
+    expect(fight.stage.map((entry) => [entry.card, isCharged(fight, entry)])).toEqual([
+      [kitten, true],
+      [broker, false],
+      [insider, false],
+    ]);
+    expect(setupFor(fight, wizard)).toEqual({ discount: 1, bonus: 2 });
   });
 
   it('adds 1 damage to the next card for each SPIDER already played this turn', () => {
