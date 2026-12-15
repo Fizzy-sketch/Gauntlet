@@ -1,5 +1,5 @@
 // Sketch sheets for the enemies of level 1. A proposal by Cameron (aqua); enemies belong to Tony.
-// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9, level 4 pages 10 to 12.
+// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9, level 4 pages 10 to 12, the final boss page 13.
 import tokens from '../../../design/tokens.json';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
@@ -1262,6 +1262,250 @@ const PAGES: readonly Page[] = [
   },
 ];
 
+// The final boss, a proposal for Tony. He starts as a man and turns into a machine as he loses health:
+// three pictures, one for each third of his health. The page plays a 26 second loop of the whole fight.
+const FINALE = {
+  name: 'HSIAWEN HULL',
+  hp: 200,
+  loop: 31,
+  // When each stage starts in the loop, and when the lose screen starts.
+  stage2: 7,
+  stage3: 14,
+  lost: 21,
+  // The two eyes of each stage: x, y, width and height in pixels of the sprite.
+  eyes: [
+    [
+      [83, 34, 8, 4],
+      [102, 34, 8, 4],
+    ],
+    [
+      [82, 34, 8, 4],
+      [102, 34, 8, 4],
+    ],
+    [
+      [81, 36, 8, 5],
+      [102, 36, 8, 5],
+    ],
+  ],
+} as const;
+const FINALE_ART = ['boss-1', 'boss-2', 'boss-3'].map(art);
+
+const noise = (a: number, b: number) => {
+  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+// A small helper of our own that wanders the screen: a terminal on legs.
+const CRITTER = ((): Sprite => {
+  const p = new Pen(14, 12);
+  p.box(1, 0, 12, 9, C.warning.base);
+  p.box(1, 0, 12, 2, C.warning.light);
+  p.box(2, 3, 10, 5, C.ink);
+  p.box(3, 9, 2, 3, C.warning.deep);
+  p.box(9, 9, 2, 3, C.warning.deep);
+  p.outline(C.ink);
+  p.rows(3, 4, ['w...', '.w..', 'w...'], { w: C['text-strong'] });
+  p.box(8, 6, 3, 1, C.health.light);
+  return p.done();
+})();
+
+function drawCritter(t: number): void {
+  const leg = 5;
+  const step = Math.floor(t / leg);
+  const along = (t % leg) / leg;
+  const spot = (n: number): readonly [number, number] => [20 + noise(n, 1) * (W - 54), 30 + noise(n, 2) * (H - 60)];
+  const [x0, y0] = spot(step);
+  const [x1, y1] = spot(step + 1);
+  const walk = Math.min(1, along / 0.7);
+  const ease = walk * walk * (3 - 2 * walk);
+  const x = Math.round(x0 + (x1 - x0) * ease);
+  const moving = walk < 1;
+  const y = Math.round(y0 + (y1 - y0) * ease - (moving ? Math.abs(Math.sin(t * 12)) * 3 : 0));
+  const [sheet] = bake(CRITTER);
+  ctx.save();
+  if (x1 < x0) {
+    ctx.translate(x + CRITTER.w * 2, y);
+    ctx.scale(-1, 1);
+    ctx.drawImage(sheet, 0, 0, CRITTER.w * 2, CRITTER.h * 2);
+  } else {
+    ctx.drawImage(sheet, x, y, CRITTER.w * 2, CRITTER.h * 2);
+  }
+  ctx.restore();
+  if (!moving) {
+    panel(x + 20, y - 14, 30, 13);
+    drawText(ctx, noise(step, 3) > 0.5 ? 'HI' : '...', x + 25, y - 11, C.warning.light);
+  }
+}
+
+function drawLasers(
+  eyes: readonly (readonly [number, number, number, number])[],
+  x: number,
+  y: number,
+  at: number,
+): void {
+  const sweep = Math.sin(at * Math.PI);
+  const aim = W / 2 + Math.sin(at * Math.PI * 2) * 150;
+  for (const [ex, ey, ew, eh] of eyes) {
+    const fromX = x + ex + ew / 2;
+    const fromY = y + ey + eh / 2;
+    for (const [wide, color, alpha] of [
+      [16, C.damage.deep, 0.5],
+      [9, C.damage.base, 0.9],
+      [3, C['text-strong'], 1],
+    ] as const) {
+      ctx.globalAlpha = alpha * (0.75 + 0.25 * noise(Math.floor(at * 40), wide));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(fromX - 1, fromY);
+      ctx.lineTo(fromX + 1, fromY);
+      ctx.lineTo(aim + wide * sweep, H);
+      ctx.lineTo(aim - wide * sweep, H);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = C['text-strong'];
+    ctx.fillRect(Math.round(fromX) - 2, Math.round(fromY) - 2, 4, 4);
+  }
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = i % 2 ? C.warning.light : C['text-strong'];
+    const spark = noise(i, Math.floor(at * 30));
+    ctx.fillRect(
+      Math.round(aim + (spark - 0.5) * 60),
+      H - 4 - Math.round(noise(i + 9, Math.floor(at * 30)) * 22),
+      2,
+      2,
+    );
+  }
+}
+
+// Honey runs down the screen from the top and covers the game, like the death screen of an old arcade game.
+function drawHoney(at: number): void {
+  const columns = 40;
+  const wide = W / columns;
+  for (let i = 0; i < columns; i++) {
+    const speed = 0.22 + noise(i, 5) * 0.3;
+    const drop = Math.min(H + 20, Math.max(0, at - noise(i, 6) * 1.6) * speed * 110);
+    if (drop <= 0) continue;
+    const x = Math.round(i * wide);
+    const w = Math.ceil(wide) + 1;
+    ctx.fillStyle = C.currency.deep;
+    ctx.fillRect(x, 0, w, Math.round(drop));
+    ctx.fillStyle = C.currency.base;
+    ctx.fillRect(x, 0, w - 2, Math.round(drop) - 3);
+    ctx.fillStyle = C.currency.light;
+    ctx.fillRect(x + 2, 0, 2, Math.max(0, Math.round(drop) - 10));
+    ctx.fillStyle = C.currency.base;
+    for (let row = 0; row < 6; row++) {
+      const half = Math.round((w / 2) * Math.sqrt(1 - (row / 6) ** 2));
+      ctx.fillRect(x + Math.floor(w / 2) - half, Math.round(drop) + row - 3, half * 2, 1);
+    }
+  }
+  if (at > 3.5) {
+    const text = 'GAME OVER';
+    const size = 5;
+    const wide = textWidth(text) * size;
+    ctx.fillStyle = C.currency.deep;
+    ctx.fillRect((W - wide) / 2 - 14, 118, wide + 28, 104);
+    ctx.fillStyle = C.currency.base;
+    ctx.fillRect((W - wide) / 2 - 12, 120, wide + 24, 100);
+    drawText(ctx, text, (W - wide) / 2, 134, C.ink, size, C.currency.deep);
+    if (Math.floor(at * 2) % 2 === 0) drawTextCentered(ctx, 'HSIAWEN HULL WINS', W / 2, 196, C.ink, 2);
+  }
+}
+
+function finalBoss(x: number, y: number, t: number): void {
+  const at = t % FINALE.loop;
+  const stage = at < FINALE.stage2 ? 0 : at < FINALE.stage3 ? 1 : 2;
+  const since = at - (stage === 0 ? 0 : stage === 1 ? FINALE.stage2 : FINALE.stage3);
+  const sprite = FINALE_ART[stage];
+  const earlier = FINALE_ART[Math.max(0, stage - 1)];
+  if (!sprite || !earlier) return;
+  const [normal, white] = bake(sprite);
+  const [before] = bake(earlier);
+  const size = sprite.w;
+  const fought = Math.min(at, FINALE.lost) / FINALE.lost;
+  const hp = Math.max(1, Math.round(FINALE.hp * (1 - fought * 0.97)));
+  const breathe = Math.round(Math.sin(t * 2.2) * 1.2);
+  const hitAt = (at % 2.3) - 1.6;
+  const hit = at < FINALE.lost && hitAt > 0 && hitAt < 0.22;
+  const shake = hit ? (Math.floor(at / 0.04) % 2 ? 2 : -2) : 0;
+  const changing = stage > 0 && since < 1.1;
+
+  if (changing) {
+    const done = since / 1.1;
+    const tick = Math.floor(at * 24);
+    for (let row = 0; row < size; row += 2) {
+      const newer = noise(row, tick) < done;
+      const slip = Math.round((noise(row + 7, tick) - 0.5) * 18 * (1 - Math.abs(done - 0.5) * 2 + 0.2));
+      const flash = noise(row + 3, tick) > 0.93;
+      ctx.drawImage(flash ? white : newer ? normal : before, 0, row, size, 2, x + slip, y + row + breathe, size, 2);
+    }
+  } else {
+    ctx.drawImage(hit && Math.floor(at / 0.06) % 2 === 0 ? white : normal, x + shake, y + breathe);
+  }
+
+  const eyes = FINALE.eyes[stage] ?? [];
+  if (!changing && t % 3.4 < 0.15) {
+    for (const [ex, ey, ew, eh] of eyes) {
+      ctx.fillStyle = sprite.px[(ey - 2) * size + ex + Math.floor(ew / 2)] ?? C.ink;
+      ctx.fillRect(x + ex + shake, y + ey + breathe, ew, eh);
+      ctx.fillStyle = C.ink;
+      ctx.fillRect(x + ex + shake, y + ey + breathe + eh - 1, ew, 1);
+    }
+  }
+  if (stage === 2 && !changing) {
+    const pulse = 0.25 + 0.2 * Math.sin(t * 9);
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = C.damage.light;
+    for (const [ex, ey, ew, eh] of eyes) ctx.fillRect(x + ex - 2, y + ey + breathe - 2, ew + 4, eh + 4);
+    ctx.globalAlpha = 1;
+  }
+
+  const firing = stage === 1 ? since - 3.2 : stage === 2 ? (since - 2) % 3 : -1;
+  const lasers = stage === 1 ? eyes.slice(1) : eyes;
+  if (!changing && firing > 0 && firing < 1.3 && at < FINALE.lost) {
+    drawLasers(
+      lasers.map(([ex, ey, ew, eh]) => [ex, ey + breathe, ew, eh] as const),
+      x,
+      y,
+      firing / 1.3,
+    );
+  }
+
+  const barW = size - 16;
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(x + 7, CARD_TOP + 11, barW + 2, 8);
+  ctx.fillStyle = stage === 0 ? C.health.base : stage === 1 ? C.warning.base : C.damage.base;
+  ctx.fillRect(x + 8, CARD_TOP + 12, Math.round((barW * hp) / FINALE.hp), 6);
+  drawText(ctx, `HP ${hp}  STAGE ${stage + 1}`, x + 8, CARD_TOP + 22, C['text-strong']);
+}
+
+const FINALE_PAGE: Page = {
+  title: 'FINAL BOSS',
+  subtitle: 'CCC SECURITY CENTER - SKETCH FOR TONY',
+  field: C.field['wine-dark'],
+  cast: [
+    {
+      sprite: FINALE_ART[0] ?? art('boss-1'),
+      scale: 1,
+      name: FINALE.name,
+      kind: 'SOC COMMANDER',
+      hp: FINALE.hp,
+      weak: 'STEALTH',
+      resist: 'FLOOD, PHISH',
+      moves: [
+        'ALL-HANDS CALL: SHIELD 16',
+        'PULL THE LOGS: DETECT 10',
+        'LOCK EVERY ACCOUNT: DETECT 13',
+        'ESCALATE TO P1: DETECT 16',
+        'CONTAINMENT: DETECT 20',
+      ],
+      note: 'HE LOOKS NORMAL UNTIL YOU HURT HIM. AT TWO THIRDS HEALTH THE MACHINE SHOWS. AT ONE THIRD IT IS ALL THAT IS LEFT.',
+    },
+  ],
+};
+const ALL_PAGES: readonly Page[] = [...PAGES, FINALE_PAGE];
+
 const found = document.querySelector<HTMLCanvasElement>('#sheet');
 if (!found) throw new Error('#sheet canvas missing');
 const canvas: HTMLCanvasElement = found;
@@ -1269,7 +1513,7 @@ const context = canvas.getContext('2d');
 if (!context) throw new Error('2D canvas unavailable');
 const ctx: CanvasRenderingContext2D = context;
 const pageNumber = Number(new URLSearchParams(location.search).get('page') ?? '1');
-const page = PAGES[Math.min(Math.max(pageNumber, 1), PAGES.length) - 1] ?? PAGES[0];
+const page = ALL_PAGES[Math.min(Math.max(pageNumber, 1), ALL_PAGES.length) - 1] ?? ALL_PAGES[0];
 
 const CARD_TOP = 32;
 const CARD_H = 320;
@@ -1593,6 +1837,10 @@ function drawEnemy(entry: Entry, x: number, y: number, scale: number, t: number)
   }
   const sheets = bake(sprite);
   const [normal, white] = sheets;
+  if (entry.name === FINALE.name) {
+    finalBoss(x, y, t);
+    return;
+  }
   if (entry.name === STOOP.name && stoop(sheets, x, y, scale, (t % CYCLE) - STOOP.from)) return;
   const unit = Math.max(1, Math.round(3 / scale)) * scale;
   const motion = MOTION[entry.name] ?? 'breathe';
@@ -1679,6 +1927,11 @@ function draw(): void {
     const [first, boss] = page.cast;
     if (first && !boss) {
       card(first, 115, 410);
+      if (ANIMATE && page === FINALE_PAGE) {
+        const at = (clock + slot) % FINALE.loop;
+        drawCritter(clock);
+        if (at >= FINALE.lost) drawHoney(at - FINALE.lost);
+      }
       return;
     }
     if (first) card(first, 10, 200);

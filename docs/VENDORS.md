@@ -216,3 +216,27 @@ FortiGuard Labs also has a face that moves: its two eyes blink shut every few se
 
 The timings and distances are in `drawEnemy` in `docs/design/enemy-sketch/sketch.ts`, for Tony and Cameron (lead) to lift into the fight screen.
 
+## Final boss: Hsiawen Hull (proposal for Tony)
+
+The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC commander. He starts as a man and turns into a machine as he loses health. The sketch is page 13 (`?page=13`), and it plays the whole fight in a loop.
+
+| | |
+|---|---|
+| HP | 200 |
+| Weak to | Stealth. He sees everything that makes noise |
+| Resists | Flood and Phish. The SOC is staffed and trained |
+| Moves | All-hands call: shield 16. Pull the logs: detect 10. Lock every account: detect 13. Escalate to P1: detect 16. Containment: detect 20 |
+| Sprite | 192 pixels, three pictures (`boss-1`, `boss-2`, `boss-3` in `pixel-art.ts`) |
+
+| Stage | Health | What the player sees |
+|---|---|---|
+| 1 | Above two thirds | A friendly man in a black fleece, arms crossed, smiling. He breathes and blinks |
+| 2 | Two thirds to one third | Half his face is chrome with one red eye, and a metal arm shows through a torn sleeve. He fires one laser from the red eye |
+| 3 | Below one third | A full machine in the tatters of the fleece, his badge still on. Both eyes glow and fire lasers that sweep at the player |
+
+- A glitch plays when he changes stage: rows of the old and the new picture mix and slip sideways.
+- A small terminal on legs, a helper of our own drawing, wanders the whole screen at random and says hi.
+- When the player loses, honey runs slowly down the screen from the top and covers the game, with GAME OVER, like the death screen of an old arcade game.
+
+Open points. DESIGN.md says an enemy never looks like a person, and the boss is Tony's, so this needs his answer. The face was drawn from a written description of Hsiawen (hair, stubble, smile, fleece), not from his photo, and he should see it before the party. The numbers are first guesses.
+
