@@ -794,7 +794,7 @@ const RIDGE_SUB = 'FIREWALL RIDGE - FORTINET - SKETCH';
 const MARSH_SUB = 'PROXY MARSH - SENTINELONE - SKETCH';
 const CITY_SUB = 'SUBNET SPRAWL - FIVE TEAMS - SKETCH';
 
-const PAGES: readonly Page[] = [
+const DRAWN_PAGES: readonly Page[] = [
   {
     title: 'LEVEL 1  BATTLE 1',
     subtitle: WASTES_SUB,
@@ -1262,6 +1262,27 @@ const PAGES: readonly Page[] = [
     ],
   },
 ];
+
+// The small enemies are drawn 48 pixels wide and shown three times larger. They are kept at the size they are shown,
+// so the fight screen, which bakes each sprite at the size it is stored (src/ui/enemy-art/bake.mjs), shows them as large.
+const SHOWN = 3;
+
+function grown(sprite: Sprite, by: number): Sprite {
+  const w = sprite.w * by;
+  const px = Array.from({ length: w * sprite.h * by }, (_, at) => {
+    const x = Math.floor((at % w) / by);
+    const y = Math.floor(Math.floor(at / w) / by);
+    return sprite.px[y * sprite.w + x] ?? null;
+  });
+  return { w, h: sprite.h * by, px, hat: { x: sprite.hat.x * by, y: sprite.hat.y * by } };
+}
+
+const PAGES: readonly Page[] = DRAWN_PAGES.map((page) => ({
+  ...page,
+  cast: page.cast.map((entry) =>
+    entry.scale === undefined ? { ...entry, sprite: grown(entry.sprite, SHOWN), scale: 1 } : entry,
+  ),
+}));
 
 // The final boss, a proposal for Tony. He starts as a man and turns into a machine as he loses health:
 // three pictures, one for each third of his health. The page plays a 26 second loop of the whole fight.
