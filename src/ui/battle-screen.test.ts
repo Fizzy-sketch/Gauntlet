@@ -322,3 +322,28 @@ describe('the deck popout', () => {
     expect(shows(draw(screen), 'TURN 1')).toBe(true);
   });
 });
+
+describe('a paused fight', () => {
+  const fightWith = (paused: () => boolean): Screen =>
+    createBattleScreen({ announcer: silent, deck: ALL_CARDS, enemy: ENEMIES[0] ?? never(), paused });
+  const never = (): never => {
+    throw new Error('combat.json has no enemies');
+  };
+
+  it('stops the clock of the turn, and the clock runs on after the pause', () => {
+    let paused = true;
+    const screen = fightWith(() => paused);
+    for (let frame = 0; frame < 6 * PLAYER.cover; frame += 1) draw(screen);
+    paused = false;
+    expect(shows(draw(screen), 'TURN 1')).toBe(true);
+    for (let frame = 0; frame < 5 * PLAYER.cover; frame += 1) draw(screen);
+    expect(shows(draw(screen), 'TURN 1')).toBe(false);
+  });
+
+  it('keeps the rail, with no text out of place', () => {
+    const screen = fightWith(() => true);
+    const report = draw(screen);
+    expect(shows(report, 'END TURN')).toBe(true);
+    expect(problems(report)).toEqual([]);
+  });
+});

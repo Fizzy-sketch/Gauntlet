@@ -173,6 +173,9 @@ export interface BattleOptions {
   readonly pay?: (result: FightResult) => Payout;
   readonly onWin?: (result: FightResult) => void;
   readonly onBack?: () => void;
+  // While this gives true the fight stands still and its clock stops. The cards, the toasts and the popouts are not
+  // drawn, so a pause gives no time to read the hand; the backdrop, the enemy, the stage and the rail stay.
+  readonly paused?: () => boolean;
 }
 
 // What a won fight paid. The parts are the full amounts; `total` is what was paid, after `share`.
@@ -377,6 +380,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let mouse = { x: -1, y: -1 };
   let now = 0;
   let lastFrame: number | null = null;
+  let lastDrawn: number | null = null;
+  let pausedMs = 0;
   let left = fight.cover;
   let busy = false;
   let steps: Step[] = [];
@@ -912,13 +917,14 @@ export function createBattleScreen(options: BattleOptions): Screen {
     ctx.globalAlpha = 1;
   }
 
-  function drawStage(ctx: CanvasRenderingContext2D): void {
+  function drawStage(ctx: CanvasRenderingContext2D, bare = false): void {
     ctx.globalAlpha = STAGE_ALPHA;
     fillRect(ctx, lanes.panel, F.surface);
     ctx.globalAlpha = 1;
     drawEdge(ctx, lanes.panel);
     drawLane(ctx, lanes.status, F.cookies.deep, 'bolt', F.cookies.base);
     drawLane(ctx, lanes.attacks, F.damage.deep, 'damage', F.damage.base);
+    if (bare) return;
     for (const entry of fight.stage) {
       const gone = entry.done && !entry.status;
       if (!gone && flight?.entry !== entry) drawStaged(ctx, entry);
@@ -1629,7 +1635,18 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   return {
     draw(ctx, timeMs) {
-      tick(timeMs);
+      const paused = options.paused?.() ?? false;
+      if (paused && lastDrawn !== null) pausedMs += timeMs - lastDrawn;
+      lastDrawn = timeMs;
+      if (paused) {
+        drawBackdrop(ctx);
+        drawEnemy(ctx);
+        drawStage(ctx, true);
+        drawPlate(ctx);
+        drawRail(ctx, regions.rail);
+        return;
+      }
+      tick(timeMs - pausedMs);
       const card = fight.hand[selected];
       const popup = popupLayout();
       drawBackdrop(ctx);

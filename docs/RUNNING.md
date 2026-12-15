@@ -101,7 +101,7 @@ address.
 | --- | --- | --- |
 | `/src/cards/preview.html` | All cards | Cameron (aqua) |
 | `/src/shop/preview.html` | The shop | Cameron (aqua) |
-| `/src/ui/preview.html` | A playable fight on the UI shell. Add `?enemy=stand-in-waf` for the second stand-in enemy, and `?art=level-2-mini-boss` or `?art=mx-router` for the picture of a stop or of one enemy | Cameron (lead) |
+| `/src/ui/preview.html` | A playable fight on the UI shell. Add `?enemy=stand-in-waf` for the second stand-in enemy, and `?art=level-2-mini-boss` or `?art=mx-router` for the picture of a stop or of one enemy. Add `?view=map-hud` for the design of the map HUD (DESIGN.md D-80): 1, 2 and 3 switch the three variants, D opens the deck, Escape the pause menu, W wins a fight and Enter goes into a fight | Cameron (lead) |
 | `/src/levels/preview.html` | The levels workbench: the art assets and their checks. See [LEVEL_ART.md](LEVEL_ART.md) | Tony |
 
 A preview does not show how your part fits the other parts. To see that, put
