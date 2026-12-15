@@ -1,5 +1,5 @@
 // The run as one screen: the world map, the fight screen of src/ui for each stop, and over them the deck and the pause menu (DESIGN.md, D-80). It keeps where the player is on the path. Owner: Tony.
-import { playMiniBossMusic, stopMusic } from '../audio';
+import { playFightMusic, playMapMusic } from '../audio';
 import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
@@ -116,11 +116,16 @@ export function createRunScreens(options: RunOptions): Screen {
   let deckView: DeckView | null = null;
 
   function toMap(from: number): void {
-    stopMusic();
     fighting = null;
     paused = false;
     shown = map;
     map.arrive(from);
+    mapMusic();
+  }
+
+  // The map plays the song of the level of the next stop.
+  function mapMusic(): void {
+    playMapMusic(stops[Math.min(position, stops.length - 1)]?.level ?? null);
   }
 
   function pause(): void {
@@ -168,7 +173,7 @@ export function createRunScreens(options: RunOptions): Screen {
     onMenu: pause,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
-      if (stop.kind === 'mini-boss') playMiniBossMusic(stop.level);
+      playFightMusic(stop);
       fighting = index;
       const level = stop.level ?? LEVELS.length;
       const [enemy, ...next] = wavesOf(stop, rng);
@@ -203,11 +208,13 @@ export function createRunScreens(options: RunOptions): Screen {
       paid.clear();
       save();
       map.arrive(0);
+      mapMusic();
     },
   });
   let shown: Screen = map;
   let overShip = false;
   map.arrive(position);
+  mapMusic();
 
   function openShop(): void {
     options.announcer.say('The merchant ship: the shop.');
@@ -219,6 +226,7 @@ export function createRunScreens(options: RunOptions): Screen {
         save();
         shown = map;
         map.arrive(position);
+        mapMusic();
       },
     });
   }
@@ -231,7 +239,10 @@ export function createRunScreens(options: RunOptions): Screen {
     }
     if (saved.state !== 'saved') return;
     restore(saved.progress);
-    if (shown === map) map.arrive(position);
+    if (shown === map) {
+      map.arrive(position);
+      mapMusic();
+    }
   });
 
   return {
