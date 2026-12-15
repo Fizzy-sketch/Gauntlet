@@ -1010,7 +1010,7 @@ interface Livery {
   glass: string;
 }
 
-type Hand = 'sword' | 'axe' | 'hammer' | 'blade' | 'shield' | 'claw';
+type Hand = 'fist' | 'shield';
 
 interface MechSpec {
   size: number;
@@ -1120,29 +1120,6 @@ function mech(spec: MechSpec): Sprite {
     p.ell(x(cx), cy * k, r * 0.25 * k, r * 0.25 * k, armor);
   };
   const hands = [spec.right, spec.left] as const;
-  const edge = tone(CITY.white, P.silver, P.grey);
-  const slab = (x: Mx, cx: number, cy: number, ux: number, uy: number, a: number, w: number, t: Tone) =>
-    part(
-      x,
-      [
-        [cx + ux * a - uy * w, cy + uy * a + ux * w],
-        [cx + ux * a + uy * w, cy + uy * a - ux * w],
-        [cx - ux * a + uy * w, cy - uy * a - ux * w],
-        [cx - ux * a - uy * w, cy - uy * a + ux * w],
-      ],
-      t,
-    );
-  const loc = (x: Mx, cx: number, cy: number, ux: number, uy: number, pts: readonly Pt[], t: Tone) =>
-    part(
-      x,
-      pts.map(([a, b]) => [cx + ux * a - uy * b, cy + uy * a + ux * b] as const),
-      t,
-    );
-  const aim = (tx: number, ty: number) => {
-    const gx = 32 - h;
-    const len = Math.hypot(tx - gx, ty - 108);
-    return [gx, (tx - gx) / len, (ty - 108) / len, len] as const;
-  };
   const wingEdges: [Mx, number, number, number, number][] = [];
 
   p.ell(72 * k, 139 * k, 56 * k, 3 * k, flat(CITY.frame));
@@ -1338,7 +1315,7 @@ function mech(spec: MechSpec): Sprite {
   );
 
   for (const [x, side] of sides) {
-    const hand = hands[side] ?? 'claw';
+    const hand = hands[side] ?? 'fist';
     part(x, rect(36 - h, 54, 12, 26), GREASE);
     part(
       x,
@@ -1411,141 +1388,7 @@ function mech(spec: MechSpec): Sprite {
     } else if (spec.shoulders === 'wheel') {
       wheel(x, 30 - h, 50, 9);
     }
-    if (hand === 'sword') {
-      const [gx, ux, uy, len] = aim(27 - h, 18);
-      slab(x, gx - ux, 108 - uy, ux, uy, 9, 1.5, GREASE);
-      loc(
-        x,
-        gx,
-        108,
-        ux,
-        uy,
-        [
-          [-10, 0],
-          [-12, -2],
-          [-14, 0],
-          [-12, 2],
-        ],
-        CHROME,
-      );
-      loc(
-        x,
-        gx,
-        108,
-        ux,
-        uy,
-        [
-          [9, -3],
-          [len * 0.3, -4.5],
-          [len * 0.85, -3],
-          [len, 0],
-          [len * 0.85, 3],
-          [len * 0.3, 4.5],
-          [9, 3],
-        ],
-        edge,
-      );
-      loc(
-        x,
-        gx,
-        108,
-        ux,
-        uy,
-        [
-          [6.5, -8],
-          [9.5, -7],
-          [9.5, 7],
-          [6.5, 8],
-          [7.5, 0],
-        ],
-        armor,
-      );
-    } else if (hand === 'axe') {
-      const [gx, ux, uy, len] = aim(28 - h, 32);
-      slab(x, gx + (ux * (len - 8)) / 2, 108 + (uy * (len - 8)) / 2, ux, uy, (len + 22) / 2, 2, CHROME);
-      loc(
-        x,
-        28 - h,
-        32,
-        ux,
-        uy,
-        [
-          [-3, -2],
-          [-6, -7],
-          [-12, -10],
-          [-8, -15],
-          [0, -18],
-          [8, -15],
-          [12, -10],
-          [6, -7],
-          [3, -2],
-        ],
-        edge,
-      );
-      loc(
-        x,
-        28 - h,
-        32,
-        ux,
-        uy,
-        [
-          [-2.5, 1.5],
-          [2.5, 1.5],
-          [0, 8],
-        ],
-        CHROME,
-      );
-      slab(x, 28 - h, 32, ux, uy, 4, 3, armor);
-    } else if (hand === 'hammer') {
-      const [gx, ux, uy, len] = aim(28 - h, 30);
-      slab(x, gx + (ux * (len - 14)) / 2, 108 + (uy * (len - 14)) / 2, ux, uy, (len + 14) / 2, 2, CHROME);
-      for (const face of [-1, 1]) {
-        loc(
-          x,
-          28 - h,
-          30,
-          ux,
-          uy,
-          [
-            [-5, 10 * face],
-            [5, 10 * face],
-            [4.5, 13 * face],
-            [-4.5, 13 * face],
-          ],
-          CHROME,
-        );
-      }
-      loc(
-        x,
-        28 - h,
-        30,
-        ux,
-        uy,
-        [
-          [-6, -8],
-          [-4, -10],
-          [4, -10],
-          [6, -8],
-          [6, 8],
-          [4, 10],
-          [-4, 10],
-          [-6, 8],
-        ],
-        armor,
-      );
-    } else if (hand === 'blade') {
-      part(x, rect(33 - h, 108, 12, 4), GREASE);
-      part(
-        x,
-        [
-          [35 - h, 112],
-          [43 - h, 112],
-          [40 - h, 140],
-          [38 - h, 140],
-        ],
-        tone(CITY.white, P.silver, P.grey),
-      );
-    } else if (hand === 'shield') {
+    if (hand === 'shield') {
       part(
         x,
         [
@@ -1568,18 +1411,6 @@ function mech(spec: MechSpec): Sprite {
         ],
         armor,
       );
-    } else if (hand === 'claw') {
-      for (const d of [-6, 0, 6]) {
-        part(
-          x,
-          [
-            [36 - h + d, 110],
-            [42 - h + d, 110],
-            [39 - h + d * 1.5, 130],
-          ],
-          CHROME,
-        );
-      }
     }
     part(x, rect(32 - h, 103, 14, 9), GREASE);
     part(x, rect(29 - h, 104, 6, 7), armor);
@@ -1732,7 +1563,7 @@ function mech(spec: MechSpec): Sprite {
   for (const [x, side] of sides) {
     const trim = side ? trims[1] : trims[0];
     const legTrim = side ? trims[3] : trims[2];
-    const hand = hands[side] ?? 'claw';
+    const hand = hands[side] ?? 'fist';
     part(x, rect(27 - h, 53, 28, 2), flat(trim));
     part(x, rect(50 - h, 122, 15, 2), flat(legTrim));
     part(x, rect(53 - h, 92, 9, 2), flat(legTrim));
@@ -1750,26 +1581,7 @@ function mech(spec: MechSpec): Sprite {
     }
     ln(x, 32 - h, 86, 30 - h, 100, glow);
     for (const fy of [105, 107, 109]) ln(x, 35 - h, fy, 45 - h, fy, CITY.joint);
-    if (hand === 'sword') {
-      const [gx, ux, uy, len] = aim(27 - h, 18);
-      ln(x, gx + ux * 13, 108 + uy * 13, gx + ux * len * 0.8, 108 + uy * len * 0.8, glow);
-      ln(x, gx + ux * 8 - uy * 6, 108 + uy * 8 + ux * 6, gx + ux * 8 + uy * 6, 108 + uy * 8 - ux * 6, trim);
-    } else if (hand === 'axe') {
-      const [, ux, uy] = aim(28 - h, 32);
-      const at = (a: number, b: number): Pt => [28 - h + ux * a - uy * b, 32 + uy * a + ux * b];
-      const arc = [at(-7, -14), at(0, -16.5), at(7, -14)] as const;
-      ln(x, arc[0][0], arc[0][1], arc[1][0], arc[1][1], glow);
-      ln(x, arc[1][0], arc[1][1], arc[2][0], arc[2][1], glow);
-      ln(x, at(0, -2)[0], at(0, -2)[1], at(0, 2)[0], at(0, 2)[1], trim);
-    } else if (hand === 'hammer') {
-      const [, ux, uy] = aim(28 - h, 30);
-      const at = (a: number, b: number): Pt => [28 - h + ux * a - uy * b, 30 + uy * a + ux * b];
-      for (const b of [-7, 7]) ln(x, at(-5, b)[0], at(-5, b)[1], at(5, b)[0], at(5, b)[1], trim);
-      p.ell(x(28 - h), 30 * k, 3 * k, 3 * k, flat(CITY.ink));
-      p.ell(x(28 - h), 30 * k, 2 * k, 2 * k, flat(glow));
-    } else if (hand === 'blade') {
-      ln(x, 36 - h, 113, 38.5 - h, 139, glow);
-    } else if (hand === 'shield') {
+    if (hand === 'shield') {
       p.ring(x(30 - h), 86 * k, 7 * k, 10 * k, trim);
       part(x, rect(28 - h, 82, 4, 8), flat(glow));
     }
@@ -2530,8 +2342,8 @@ const PAGES: readonly Page[] = [
           shoulders: 'slab',
           chest: 'core',
           back: 'fins',
-          right: 'sword',
-          left: 'claw',
+          right: 'fist',
+          left: 'fist',
           decal: ['x.x.xxx', 'x.x...x', 'xxx.xxx', '..x.x..', '..x.xxx'],
         }),
         scale: 1,
@@ -2540,7 +2352,7 @@ const PAGES: readonly Page[] = [
         hp: 48,
         weak: 'CREDENTIAL',
         resist: 'EXPLOIT',
-        moves: ['TRACK: DETECT 6', 'ISOLATE HOST: SHIELD 9', 'XDR SLASH: DETECT 10'],
+        moves: ['TRACK: DETECT 6', 'ISOLATE HOST: SHIELD 9', 'XDR STRIKE: DETECT 10'],
         note: 'THE FRONT-LINE MECH OF UNIT 42. IT SEES EVERY ENDPOINT, BUT A REAL LOGIN WALKS PAST.',
       },
       {
@@ -2552,7 +2364,7 @@ const PAGES: readonly Page[] = [
           shoulders: 'spike',
           chest: 'glass',
           back: 'blades',
-          right: 'blade',
+          right: 'fist',
           left: 'shield',
           decal: ['x.x.xxx', 'x.x...x', 'xxx.xxx', '..x.x..', '..x.xxx'],
         }),
@@ -2562,8 +2374,8 @@ const PAGES: readonly Page[] = [
         hp: 46,
         weak: 'STEALTH',
         resist: 'INJECTION',
-        moves: ['GUARD THE CLOUD: SHIELD 9', 'SLASH: DETECT 6', 'POSTURE CHECK: DETECT 10'],
-        note: 'A HORNED CLOUD GUARD WITH A SHIELD AND A BLADE. IT CHECKS WHAT IT CAN SEE.',
+        moves: ['GUARD THE CLOUD: SHIELD 9', 'SHIELD BASH: DETECT 6', 'POSTURE CHECK: DETECT 10'],
+        note: 'A HORNED CLOUD GUARD BEHIND A HEAVY SHIELD. IT CHECKS WHAT IT CAN SEE.',
       },
       {
         sprite: mech({
@@ -2574,8 +2386,8 @@ const PAGES: readonly Page[] = [
           shoulders: 'stack',
           chest: 'grille',
           back: 'radar',
-          right: 'hammer',
-          left: 'axe',
+          right: 'fist',
+          left: 'fist',
           decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
         }),
         scale: 1,
@@ -2584,7 +2396,7 @@ const PAGES: readonly Page[] = [
         hp: 52,
         weak: 'FLOOD',
         resist: 'STEALTH',
-        moves: ['CORRELATE: DETECT 7', 'HAMMER DOWN: DETECT 11', 'HOLD THE LINE: SHIELD 10'],
+        moves: ['CORRELATE: DETECT 7', 'OFFENSE RAISED: DETECT 11', 'HOLD THE LINE: SHIELD 10'],
         note: 'A HEAVY SIEM MECH WITH A RADAR ON ITS BACK. TOO MANY ALERTS JAM IT.',
       },
       {
@@ -2596,7 +2408,7 @@ const PAGES: readonly Page[] = [
           shoulders: 'round',
           chest: 'core',
           back: 'stacks',
-          right: 'hammer',
+          right: 'fist',
           left: 'shield',
           decal: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
         }),
@@ -2625,7 +2437,7 @@ const PAGES: readonly Page[] = [
           shoulders: 'wheel',
           chest: 'glass',
           back: 'fins',
-          right: 'sword',
+          right: 'fist',
           left: 'shield',
         }),
         scale: 1,
@@ -2646,8 +2458,8 @@ const PAGES: readonly Page[] = [
           shoulders: 'slab',
           chest: 'grille',
           back: 'radar',
-          right: 'axe',
-          left: 'claw',
+          right: 'fist',
+          left: 'fist',
         }),
         scale: 1,
         name: 'VIRUSTOTAL',
@@ -2667,8 +2479,8 @@ const PAGES: readonly Page[] = [
           shoulders: 'spike',
           chest: 'core',
           back: 'stacks',
-          right: 'blade',
-          left: 'claw',
+          right: 'fist',
+          left: 'fist',
         }),
         scale: 1,
         name: 'MANAGED DEFENSE',
@@ -2677,7 +2489,7 @@ const PAGES: readonly Page[] = [
         weak: 'FLOOD',
         resist: 'CREDENTIAL',
         moves: ['RESPOND: DETECT 9', 'CONTAIN: SHIELD 12', 'EVICT: DETECT 13'],
-        note: 'THE INCIDENT RESPONSE MECH. IT ARRIVES AFTER THE BREACH, JAW OPEN, BLADE FIRST.',
+        note: 'THE INCIDENT RESPONSE MECH. IT ARRIVES AFTER THE BREACH, JAW OPEN.',
       },
       {
         sprite: mech({
@@ -2688,8 +2500,8 @@ const PAGES: readonly Page[] = [
           shoulders: 'wheel',
           chest: 'glass',
           back: 'blades',
-          right: 'sword',
-          left: 'sword',
+          right: 'fist',
+          left: 'fist',
         }),
         scale: 1,
         name: 'ADVANTAGE',
@@ -2697,7 +2509,7 @@ const PAGES: readonly Page[] = [
         hp: 56,
         weak: 'CREDENTIAL',
         resist: 'PHISH',
-        moves: ['ATTRIBUTE: DETECT 9', 'INTEL FEED: SHIELD 12', 'TWIN BLADES: DETECT 13'],
+        moves: ['ATTRIBUTE: DETECT 9', 'INTEL FEED: SHIELD 12', 'TWIN STRIKE: DETECT 13'],
         note: 'IT KNOWS EVERY THREAT ACTOR BY NAME. A STOLEN LOGIN HAS NO NAME.',
       },
     ],
