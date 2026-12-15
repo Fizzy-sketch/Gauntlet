@@ -130,6 +130,25 @@ export function reroll(state: ShopState, rng: Rng): boolean {
 
 export const REEL_LENGTH = 40;
 export const REEL_WIN = 34;
+export const REEL_MS = 4200;
+// How long the reel rests on the winning card before the card is shown.
+export const REEL_LAND_MS = 500;
+// The reel stops this far off the middle of the winning card at most, as a share of a card.
+const REEL_OFFSET = 0.38;
+export const REEL_SKIP_MS = 420;
+
+// How far the reel has run, from 0 to 1, a time after it started. The card of a crate is rolled when the crate
+// is paid for, so the reel only shows it: a skip runs the rest of the reel fast, and never picks the card.
+export function reelTravel(ms: number, skippedAt?: number): number {
+  const eased = (at: number) => 1 - (1 - Math.min(1, Math.max(0, at / REEL_MS))) ** 3;
+  if (skippedAt === undefined || ms <= skippedAt) return eased(ms);
+  const done = Math.min(1, (ms - skippedAt) / REEL_SKIP_MS);
+  return eased(skippedAt) + (1 - eased(skippedAt)) * (1 - (1 - done) ** 2);
+}
+
+export function reelEndsAt(skippedAt?: number): number {
+  return skippedAt === undefined ? REEL_MS : Math.min(REEL_MS, skippedAt + REEL_SKIP_MS);
+}
 
 export interface CrateResult extends Gain {
   crate: Crate;
@@ -137,6 +156,8 @@ export interface CrateResult extends Gain {
   jackpot: boolean;
   bonus: number;
   reel: Card[];
+  // Where on the winning card the reel stops, in cards from its middle. For show only.
+  offset: number;
 }
 
 export function openCrate(state: ShopState, crateId: string, rng: Rng): CrateResult | null {
@@ -157,7 +178,8 @@ export function openCrate(state: ShopState, crateId: string, rng: Rng): CrateRes
   const jackpot = isJackpot(card, foil);
   const bonus = jackpot ? shop.unboxing.jackpot.bonusCookies : 0;
   state.cookies += bonus;
-  return { ...addCard(state, card, foil), crate, pity, jackpot, bonus, reel };
+  const offset = (rng() * 2 - 1) * REEL_OFFSET;
+  return { ...addCard(state, card, foil), crate, pity, jackpot, bonus, reel, offset };
 }
 
 export type FightKind = 'battle' | 'mini-boss' | 'boss';

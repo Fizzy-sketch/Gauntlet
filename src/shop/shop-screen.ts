@@ -20,7 +20,10 @@ import {
   mulberry32,
   newState,
   openCrate,
+  REEL_LAND_MS,
   REEL_WIN,
+  reelEndsAt,
+  reelTravel,
   reroll,
   restock,
   rollWaveDrop,
@@ -39,7 +42,6 @@ const PAGE_SIZE = 30;
 // Leaves room for the stand-in Menu button of index.html in the top left corner.
 const MENU_GAP = 46;
 const SHAKE_MS = 400;
-const REEL_MS = 1800;
 const POP_MS = 200;
 // DESIGN.md, Motion: a full-screen flash is at most 40% opacity for 120 ms.
 const FLASH_MS = 120;
@@ -101,7 +103,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let mouse = { x: -1, y: -1 };
   let selectedCrate = shop.crates[0]?.id ?? '';
   let toast = { text: '', until: 0 };
-  let reveal: { result: CrateResult; start: number } | null = null;
+  let reveal: { result: CrateResult; start: number; skippedAt?: number } | null = null;
   let inspect: { card: Card; slot?: number } | null = null;
   let battle = 1;
   let page = 0;
@@ -398,9 +400,11 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     drawTextCentered(ctx, toast.text, W / 2, 170, P.void, BIG);
   }
 
-  function drawReel(result: CrateResult, t: number): void {
-    const p = Math.min(1, Math.max(0, t / REEL_MS));
-    const position = (1 - (1 - p) ** 4) * REEL_WIN * REEL_STEP;
+  function drawReel(result: CrateResult, t: number, skippedAt?: number): void {
+    const cards = reelTravel(t, skippedAt) * (REEL_WIN + result.offset);
+    const position = cards * REEL_STEP;
+    const landed = t >= reelEndsAt(skippedAt);
+    const tick = !landed && Math.abs(cards + 0.5 - Math.round(cards + 0.5)) < 0.12;
     panel(30, 168, 580, 92);
     ctx.save();
     ctx.beginPath();
@@ -410,8 +414,28 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const x = W / 2 - MINI_W + i * REEL_STEP - position;
       if (x > -40 && x < 640) bigMini(card, x, 176, { t: now });
     });
+    for (let fade = 0; fade < 6; fade++) {
+      ctx.globalAlpha = 0.72 - fade * 0.12;
+      rect(30 + fade * 12, 168, 12, 92, P.void);
+      rect(598 - fade * 12, 168, 12, 92, P.void);
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
-    rect(W / 2 - 1, 162, 3, 104, P.pink);
+    if (landed && Math.floor(now / 90) % 2 === 0) {
+      const x = Math.round(W / 2 - MINI_W + REEL_WIN * REEL_STEP - position);
+      const w = MINI_W * BIG;
+      const h = MINI_H * BIG;
+      rect(x - 3, 173, w + 6, 3, P.gold);
+      rect(x - 3, 176 + h, w + 6, 3, P.gold);
+      rect(x - 3, 173, 3, h + 6, P.gold);
+      rect(x + w, 173, 3, h + 6, P.gold);
+    }
+    const marker = tick || landed ? P.gold : P.pink;
+    rect(W / 2 - 1, 160, tick ? 4 : 3, 108, marker);
+    for (let row = 0; row < 5; row++) {
+      rect(W / 2 - 5 + row, 158 + row, 11 - row * 2, 1, marker);
+      rect(W / 2 - 5 + row, 269 - row, 11 - row * 2, 1, marker);
+    }
   }
 
   function drawBurst(t: number, color: string): void {
@@ -572,7 +596,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     if (!reveal) return;
     const { result } = reveal;
     const t = now - reveal.start;
-    const resultAt = SHAKE_MS + REEL_MS;
+    const resultAt = SHAKE_MS + reelEndsAt(reveal.skippedAt) + REEL_LAND_MS;
     ctx.globalAlpha = 0.92;
     rect(0, 0, W, H, P.void);
     ctx.globalAlpha = 1;
@@ -586,7 +610,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const shake = t < SHAKE_MS && !calm ? Math.sin(t / 18) * 3 : 0;
       centered(result.crate.name.toUpperCase(), W / 2, 22, P.mist);
       if (sprite) bigSprite(sprite, W / 2 - 48 + shake, 48);
-      if (t >= SHAKE_MS) drawReel(result, t - SHAKE_MS);
+      if (t >= SHAKE_MS) drawReel(result, t - SHAKE_MS, reveal.skippedAt);
       centered('CLICK TO SKIP', W / 2, 290, P.steel);
     } else {
       drawResult(result, t - resultAt);
@@ -600,8 +624,13 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
         h: H,
         click: () => {
           if (!reveal) return;
-          if (now - reveal.start < resultAt) reveal.start = now - resultAt;
-          else reveal = null;
+          const at = now - reveal.start;
+          if (at >= resultAt) reveal = null;
+          else if (reveal.skippedAt !== undefined) reveal.start = now - resultAt;
+          else if (at < SHAKE_MS) {
+            reveal.start = now - SHAKE_MS;
+            reveal.skippedAt = 0;
+          } else reveal.skippedAt = at - SHAKE_MS;
         },
       },
     ];

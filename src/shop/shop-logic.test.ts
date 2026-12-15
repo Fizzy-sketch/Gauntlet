@@ -13,7 +13,11 @@ import {
   payWin,
   pickRarity,
   REEL_LENGTH,
+  REEL_MS,
+  REEL_SKIP_MS,
   REEL_WIN,
+  reelEndsAt,
+  reelTravel,
   repeatPay,
   reroll,
   rollWaveDrop,
@@ -61,6 +65,39 @@ describe('shop logic', () => {
     expect(state.cookies).toBe(0);
     expect(pull?.reel.length).toBe(REEL_LENGTH);
     expect(pull?.reel[REEL_WIN]?.id).toBe(pull?.card.id);
+  });
+
+  it('rolls the card of a crate when it is paid for, before the reel moves', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const state = newState(mulberry32(seed));
+      state.cookies = 60;
+      const pull = openCrate(state, 'stocking-stuffer', mulberry32(seed));
+      if (!pull) throw new Error('crate did not open');
+      expect(state.owned[pull.card.id]?.count, `seed ${seed}`).toBeGreaterThanOrEqual(1);
+      expect(pull.reel[REEL_WIN]?.id).toBe(pull.card.id);
+      expect(Math.abs(pull.offset), `seed ${seed}`).toBeLessThan(0.5);
+    }
+  });
+
+  it('keeps the winning card off the marker until late in the reel', () => {
+    const underMarker = (ms: number) => Math.round(reelTravel(ms) * REEL_WIN);
+    expect(underMarker(REEL_MS * 0.7)).toBeLessThan(REEL_WIN);
+    expect(underMarker(REEL_MS)).toBe(REEL_WIN);
+  });
+
+  it('runs the rest of the reel fast on a skip, and ends on the same card', () => {
+    for (const skippedAt of [0, 300, 900, 1500]) {
+      let last = 0;
+      for (let ms = 0; ms <= REEL_MS; ms += 20) {
+        const travel = reelTravel(ms, skippedAt);
+        expect(travel, `skip ${skippedAt} at ${ms}`).toBeGreaterThanOrEqual(last);
+        last = travel;
+      }
+      expect(reelTravel(skippedAt, skippedAt)).toBeCloseTo(reelTravel(skippedAt));
+      expect(reelEndsAt(skippedAt)).toBe(Math.min(REEL_MS, skippedAt + REEL_SKIP_MS));
+      expect(reelTravel(reelEndsAt(skippedAt), skippedAt)).toBeCloseTo(1);
+    }
+    expect(reelEndsAt()).toBe(REEL_MS);
   });
 
   it('guarantees Targeted or better once the pity timer is full', () => {
