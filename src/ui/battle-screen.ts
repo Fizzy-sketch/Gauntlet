@@ -521,7 +521,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function recycle(): void {
     if (canRecycle(fight) && fight.hand[selected]) apply(recycleCard(fight, selected), 'you', now);
-    else announcer.say('You have already recycled a card this turn.');
+    else announcer.say('The draw pile is empty. There is no card to swap for.');
   }
 
   function playFrom(index: number, from: { readonly x: number; readonly y: number } | null): void {
@@ -1369,6 +1369,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const tiles = outcomeTiles(result);
     drawOutcomePanel(ctx, {
       won: result.won,
+      outOfCards: result.outOfCards,
       turns: result.turns,
       coverLeft: result.coverLeft,
       coverMost: PLAYER.cover,

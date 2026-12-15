@@ -52,7 +52,7 @@ export type FightEvent =
   | { readonly kind: 'note'; readonly text: string }
   | { readonly kind: 'turn'; readonly turn: number; readonly gained: number; readonly drew: number }
   | { readonly kind: 'won' }
-  | { readonly kind: 'lost' };
+  | { readonly kind: 'lost'; readonly outOfCards: boolean };
 
 interface Dot {
   readonly card: Card;
@@ -96,10 +96,10 @@ export interface Fight {
   shieldsOff: boolean;
   bonusBandwidth: number;
   rebranded: boolean;
-  recycledThisTurn: number;
   dots: Dot[];
   cookies: number;
   outcome: 'playing' | 'won' | 'lost';
+  outOfCards: boolean;
 }
 
 export interface FightOptions {
@@ -111,6 +111,7 @@ export interface FightOptions {
 
 export interface FightResult {
   readonly won: boolean;
+  readonly outOfCards: boolean;
   readonly turns: number;
   readonly coverLeft: number;
   readonly cardsLeftInHand: number;
@@ -211,10 +212,10 @@ export function createFight(options: FightOptions): Fight {
     shieldsOff: false,
     bonusBandwidth: 0,
     rebranded: false,
-    recycledThisTurn: 0,
     dots: [],
     cookies: 0,
     outcome: 'playing',
+    outOfCards: false,
   };
   draw(fight, PLAYER.openingHand);
   return fight;
@@ -268,6 +269,7 @@ export function nextMove(fight: Fight): EnemyMove | null {
 export function fightResult(fight: Fight): FightResult {
   return {
     won: fight.outcome === 'won',
+    outOfCards: fight.outOfCards,
     turns: fight.turn,
     coverLeft: fight.cover,
     cardsLeftInHand: fight.hand.length,
@@ -276,14 +278,10 @@ export function fightResult(fight: Fight): FightResult {
   };
 }
 
+// A used card is gone until the next fight: the used pile is never shuffled back (docs/COMBAT.md, Card conservation).
 function draw(fight: Fight, count: number): number {
   let drew = 0;
   while (drew < count && fight.hand.length < PLAYER.handLimit) {
-    if (fight.drawPile.length === 0) {
-      if (fight.discard.length === 0) break;
-      fight.drawPile = shuffled(fight.discard, fight.rng);
-      fight.discard = [];
-    }
     const card = fight.drawPile.pop();
     if (!card) break;
     fight.hand.push(card);
@@ -309,8 +307,17 @@ function loseCover(fight: Fight, amount: number, source: string, events: FightEv
   events.push({ kind: 'cover', amount, source });
   if (fight.cover === 0 && fight.outcome === 'playing') {
     fight.outcome = 'lost';
-    events.push({ kind: 'lost' });
+    events.push({ kind: 'lost', outOfCards: false });
   }
+}
+
+// With no card in the hand, in the draw pile or still doing damage, nothing can hurt the enemy any more.
+function loseIfSpent(fight: Fight, events: FightEvent[]): void {
+  const left = fight.hand.length + fight.drawPile.length + fight.dots.length;
+  if (fight.outcome !== 'playing' || left > 0 || hasQueued(fight)) return;
+  fight.outcome = 'lost';
+  fight.outOfCards = true;
+  events.push({ kind: 'lost', outOfCards: true });
 }
 
 interface Strike {
@@ -509,10 +516,9 @@ export function strikeNext(fight: Fight): FightEvent[] {
   return events;
 }
 
+// Recycling has no limit in a turn. Its price is the card: the old one is gone for the rest of the fight.
 export function canRecycle(fight: Fight): boolean {
-  const cardsToDraw = fight.drawPile.length + fight.discard.length;
-  const free = fight.outcome === 'playing' && !fight.striking;
-  return free && fight.recycledThisTurn < PLAYER.recyclePerTurn && cardsToDraw > 0;
+  return fight.outcome === 'playing' && !fight.striking && fight.drawPile.length > 0;
 }
 
 export function recycleCard(fight: Fight, index: number): FightEvent[] {
@@ -521,7 +527,6 @@ export function recycleCard(fight: Fight, index: number): FightEvent[] {
   fight.hand.splice(index, 1);
   draw(fight, 1);
   fight.discard.push(card);
-  fight.recycledThisTurn += 1;
   return [{ kind: 'note', text: `You recycle ${card.name} and draw a new card.` }];
 }
 
@@ -560,13 +565,14 @@ export function endTurn(fight: Fight): FightEvent[] {
   while (hasQueued(fight)) events.push(...strikeNext(fight));
   if (fight.outcome !== 'playing') return events;
   clearStage(fight);
+  loseIfSpent(fight, events);
+  if (fight.outcome !== 'playing') return events;
   enemyActs(fight, events);
   if (fight.outcome !== 'playing') return events;
 
   fight.turn += 1;
   fight.pending = [];
   fight.shieldsOff = false;
-  fight.recycledThisTurn = 0;
   const before = fight.bandwidth;
   fight.bandwidth = Math.min(PLAYER.bandwidthMax, before + PLAYER.bandwidthPerTurn + fight.bonusBandwidth);
   fight.bonusBandwidth = 0;
@@ -574,5 +580,6 @@ export function endTurn(fight: Fight): FightEvent[] {
   events.push({ kind: 'turn', turn: fight.turn, gained: fight.bandwidth - before, drew });
   tickDots(fight, events);
   if (fight.hp === 0) win(fight, events);
+  loseIfSpent(fight, events);
   return events;
 }

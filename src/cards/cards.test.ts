@@ -103,10 +103,10 @@ describe('cards.json', () => {
     }
   });
 
-  it('starts every player with ten basic cards that cover every damage type', () => {
+  it('starts every player with twenty basic cards that cover every damage type', () => {
     const byId = new Map(cards.map((c) => [c.id, c]));
     const deck = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
-    expect(deck.length).toBe(10);
+    expect(deck.length).toBe(20);
     const types = new Set<string>();
     for (const id of deck) {
       const card = byId.get(id);

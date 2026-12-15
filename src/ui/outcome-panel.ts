@@ -21,6 +21,7 @@ export interface Tile {
 
 export interface OutcomeView {
   readonly won: boolean;
+  readonly outOfCards?: boolean;
   readonly turns: number;
   readonly coverLeft: number;
   readonly coverMost: number;
@@ -223,7 +224,7 @@ export function drawOutcomePanel(ctx: CanvasRenderingContext2D, view: OutcomeVie
   fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, F.ink);
   ctx.globalAlpha = 1;
   drawPanel(ctx, panel, undefined, PANEL);
-  const title = view.won ? 'BREACHED' : 'CAUGHT';
+  const title = view.won ? 'BREACHED' : view.outOfCards ? 'OUT OF CARDS' : 'CAUGHT';
   const mid = inner.x + inner.w / 2;
   drawText(ctx, title, mid, inner.y, 'display', view.won ? F.cookies.light : F.damage.light, 'center');
   const chipY = inner.y + Math.round((TITLE - BODY) / 2);

@@ -125,13 +125,14 @@ suite('a turn', () => {
     expect(fight.hand).toHaveLength(PLAYER.handLimit);
   });
 
-  it('shuffles the discard pile back in when the draw pile runs out', () => {
-    const fight = fightWith([]);
-    fight.discard = [...fight.drawPile];
+  it('draws nothing when the draw pile is empty, and leaves the used pile alone', () => {
+    const fight = fightWith(['exploit-kit']);
+    const used = [...fight.drawPile];
+    fight.discard = used;
     fight.drawPile = [];
     endTurn(fight);
-    expect(fight.hand).toHaveLength(PLAYER.drawPerTurn);
-    expect(fight.discard).toHaveLength(0);
+    expect(fight.hand).toHaveLength(1);
+    expect(fight.discard).toEqual(used);
   });
 });
 
@@ -224,13 +225,58 @@ suite('recycling', () => {
     expect(fight.bandwidth).toBe(PLAYER.bandwidthMax);
   });
 
-  it('is allowed a set number of times each turn', () => {
+  it('has no limit in a turn, and stops when the draw pile is empty', () => {
     const fight = fightWith(['exploit-kit', 'mirai-botnet', 'port-scanner']);
-    for (let i = 0; i < PLAYER.recyclePerTurn; i += 1) recycleCard(fight, 0);
+    const pile = fight.drawPile.length;
+    for (let i = 0; i < pile; i += 1) expect(recycleCard(fight, 0)).not.toEqual([]);
+    expect(fight.hand).toHaveLength(3);
+    expect(fight.discard).toHaveLength(pile);
     expect(canRecycle(fight)).toBe(false);
     expect(recycleCard(fight, 0)).toEqual([]);
+  });
+});
+
+suite('card conservation', () => {
+  it('never shuffles the used pile back into the draw pile', () => {
+    const fight = fightWith(['exploit-kit']);
+    fight.drawPile = cards('mirai-botnet');
+    playCard(fight, 0);
     endTurn(fight);
-    expect(canRecycle(fight)).toBe(true);
+    expect(fight.hand.map((card) => card.id)).toEqual(['mirai-botnet']);
+    playCard(fight, 0);
+    endTurn(fight);
+    expect(fight.discard.map((card) => card.id)).toEqual(['exploit-kit', 'mirai-botnet']);
+    expect(fight.drawPile).toEqual([]);
+  });
+
+  it('loses the fight when the last card has landed and the enemy still stands', () => {
+    const fight = fightWith(['exploit-kit']);
+    fight.drawPile = [];
+    playCard(fight, 0);
+    const events = endTurn(fight);
+    expect(fight.outcome).toBe('lost');
+    expect(events.at(-1)).toEqual({ kind: 'lost', outOfCards: true });
+    expect(fightResult(fight)).toMatchObject({ won: false, outOfCards: true });
+    expect(fight.cover).toBe(PLAYER.cover);
+  });
+
+  it('goes on while a card still does damage over time', () => {
+    const fight = fightWith(['lunar-spider']);
+    fight.drawPile = [];
+    playCard(fight, 0);
+    endTurn(fight);
+    expect(fight.outcome).toBe('playing');
+    endTurn(fight);
+    endTurn(fight);
+    expect(fight.outcome).toBe('lost');
+    expect(fight.outOfCards).toBe(true);
+  });
+
+  it('does not call a fight lost by time a fight lost by cards', () => {
+    const fight = fightWith(['exploit-kit']);
+    fight.cover = 1;
+    endTurn(fight);
+    expect(fightResult(fight)).toMatchObject({ won: false, outOfCards: false });
   });
 });
 
@@ -386,7 +432,7 @@ suite('the enemy', () => {
     fight.cover = 3;
     const events = endTurn(fight);
     expect(fight.outcome).toBe('lost');
-    expect(events.at(-1)).toEqual({ kind: 'lost' });
+    expect(events.at(-1)).toEqual({ kind: 'lost', outOfCards: false });
     expect(endTurn(fight)).toEqual([]);
   });
 });

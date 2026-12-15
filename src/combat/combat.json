@@ -11,8 +11,7 @@
     "drawPerTurn": 2,
     "handLimit": 5,
     "stageAttacks": 5,
-    "stageStatus": 6,
-    "recyclePerTurn": 1
+    "stageStatus": 6
   },
   "matchup": {
     "weak": 2,

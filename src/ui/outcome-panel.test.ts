@@ -32,14 +32,20 @@ const draw = (view: OutcomeView): FitReport => checkFit((ctx) => drawOutcomePane
 const shown = (report: FitReport): string[] => report.texts.map((text) => text.text);
 
 describe('the panel at the end of a fight', () => {
-  it('keeps its text inside the panel for a win, a repeated win and a loss', () => {
+  it('keeps its text inside the panel for a win, a repeated win and the two kinds of loss', () => {
     for (const view of [
       WON,
       { ...WON, share: 0.25, total: 95 },
       { ...WON, won: false, turns: 23, coverLeft: 0, hp: 60 },
+      { ...WON, won: false, outOfCards: true, turns: 9, coverLeft: 21, hp: 12 },
     ]) {
       expect(draw(view).overflows).toEqual([]);
     }
+  });
+
+  it('names the loss by what ran out: the time of a turn, or the cards', () => {
+    expect(shown(draw({ ...WON, won: false, coverLeft: 0 }))).toContain('CAUGHT');
+    expect(shown(draw({ ...WON, won: false, outOfCards: true }))).toContain('OUT OF CARDS');
   });
 
   it('shows every turn of the rings, each ring with its amount, and the turn of the win', () => {

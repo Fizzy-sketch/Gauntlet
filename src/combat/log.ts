@@ -44,7 +44,9 @@ export function describe(event: FightEvent): string {
     case 'won':
       return 'The defense is breached. You win.';
     case 'lost':
-      return 'No time is left in a turn. You are caught.';
+      return event.outOfCards
+        ? 'No card is left to play. The defense holds.'
+        : 'No time is left in a turn. You are caught.';
   }
 }
 

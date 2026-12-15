@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import rules from '../cards/card-rules.json';
-import { cardById, enemyById } from './fight';
+import { cardById, enemiesAt, enemyById } from './fight';
 import { clearRate } from './simulate';
 
-// The entry fight should be cleared about 95% of the time (docs/COMBAT.md, Difficulty targets).
+// The first battle of the run should be cleared about 95% of the time (docs/COMBAT.md, Difficulty targets).
 const ENTRY_CLEAR_RATE = 0.9;
 const FIGHTS = 500;
 const STARTER = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
@@ -17,9 +17,13 @@ function seeded(seed: number): () => number {
 }
 
 describe('clear rates', () => {
-  it('lets the starter deck clear the entry stand-in fight at the target rate', () => {
-    const result = clearRate(STARTER.map(cardById), enemyById('stand-in-packet-filter'), FIGHTS, seeded(7));
-    expect(result.winRate).toBeGreaterThanOrEqual(ENTRY_CLEAR_RATE);
+  it('lets the starter deck clear every enemy of the first battle at the target rate', () => {
+    const pool = enemiesAt('level-1-battle-1');
+    expect(pool.length).toBeGreaterThan(0);
+    for (const enemy of pool) {
+      const result = clearRate(STARTER.map(cardById), enemy, FIGHTS, seeded(7));
+      expect(result.winRate, enemy.name).toBeGreaterThanOrEqual(ENTRY_CLEAR_RATE);
+    }
   });
 
   it('gives the same answer for the same seed', () => {

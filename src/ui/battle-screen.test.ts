@@ -124,7 +124,7 @@ describe('a turn on the stage', () => {
   const hp = (report: FitReport) => report.texts.some((drawn) => drawn.text === `${enemy.hp}`);
 
   it('keeps an attack card on the stage until the turn ends, and then it hits', () => {
-    const screen = make(['booter-service']);
+    const screen = make(['booter-service', 'booter-service']);
     draw(screen);
     screen.key?.('Enter');
     screen.key?.('Enter');

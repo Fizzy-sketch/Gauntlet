@@ -2,7 +2,6 @@
 import {
   type Card,
   canPlay,
-  canRecycle,
   costOf,
   createFight,
   type EnemyDef,
@@ -12,7 +11,6 @@ import {
   knownMatchup,
   playCard,
   type Rng,
-  recycleCard,
 } from './fight';
 
 export interface ClearRate {
@@ -44,18 +42,11 @@ function bestPlayable(fight: Fight): number {
   return best;
 }
 
-function recycleWorstResisted(fight: Fight): void {
-  if (!canRecycle(fight)) return;
-  const resisted = fight.hand.findIndex((card) => knownMatchup(fight, card.damageType) === 'resist');
-  if (resisted >= 0) recycleCard(fight, resisted);
-}
-
 function playOut(fight: Fight): void {
   while (fight.outcome === 'playing' && fight.turn < MAX_TURNS) {
     for (let pick = bestPlayable(fight); pick >= 0 && fight.outcome === 'playing'; pick = bestPlayable(fight)) {
       playCard(fight, pick);
     }
-    recycleWorstResisted(fight);
     endTurn(fight);
   }
 }

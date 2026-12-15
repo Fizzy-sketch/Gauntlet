@@ -184,44 +184,44 @@
     }
   ],
   "starterDeckProposal": {
-    "status": "Set by Cameron (aqua) on 2026-12-13: every player starts with this deck, and the shop adds to it.",
-    "rule": "Ten cards, at least one of every damage type, Commodity and Opportunistic only.",
+    "status": "Set by Cameron (aqua) on 2026-12-13: every player starts with this deck, and the shop adds to it. Doubled from ten to twenty cards by Cameron (lead) on 2026-12-15, because a used card no longer comes back in a fight (docs/COMBAT.md, Card conservation); the mix is still for Cameron (aqua) to tune.",
+    "rule": "Twenty cards, at least one of every damage type, Commodity and Opportunistic only.",
     "cards": [
       {
         "id": "exploit-kit",
-        "count": 2
+        "count": 4
       },
       {
         "id": "port-scanner",
-        "count": 1
+        "count": 2
       },
       {
         "id": "mirai-botnet",
-        "count": 1
+        "count": 2
       },
       {
         "id": "booter-service",
-        "count": 1
+        "count": 2
       },
       {
         "id": "mummy-spider",
-        "count": 1
+        "count": 2
       },
       {
         "id": "renegade-jackal",
-        "count": 1
+        "count": 2
       },
       {
         "id": "slippy-spider",
-        "count": 1
+        "count": 2
       },
       {
         "id": "prophet-spider",
-        "count": 1
+        "count": 2
       },
       {
         "id": "lunar-spider",
-        "count": 1
+        "count": 2
       }
     ]
   },

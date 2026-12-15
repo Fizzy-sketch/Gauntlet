@@ -200,19 +200,21 @@ The shop has two halves.
 - **Reveal:** a reel of cards scrolls and slows down, then the screen flashes the rarity color. Persistent and Zero-Day pulls get screen shake and a burst, plus a room-wide banner. The screen itself is built from Cameron (lead)'s shared UI pieces.
 
 ## Starter deck
-Every player starts with the same ten cards, and the shop adds to them. The deck has at least one card of every damage type, so the first fights already offer a choice.
+Every player starts with the same twenty cards, and the shop adds to them. The deck has at least one card of every damage type, so the first fights already offer a choice.
+
+Cameron (lead) doubled the deck from ten cards on 2026-12-15: a used card no longer comes back during a fight ([COMBAT.md](COMBAT.md), Card conservation), and ten cards hold about 30 damage, less than one enemy of battle 3. Each count below is twice what it was. The mix is still for Cameron (aqua) to tune.
 
 | Card | Count | Type |
 |---|---|---|
-| Exploit Kit | 2 | Exploit |
-| Port Scanner | 1 | Exploit |
-| Mirai Botnet | 1 | Flood |
-| Booter Service | 1 | Flood |
-| MUMMY SPIDER | 1 | Phish |
-| RENEGADE JACKAL | 1 | Phish |
-| SLIPPY SPIDER | 1 | Credential |
-| PROPHET SPIDER | 1 | Injection |
-| LUNAR SPIDER | 1 | Stealth |
+| Exploit Kit | 4 | Exploit |
+| Port Scanner | 2 | Exploit |
+| Mirai Botnet | 2 | Flood |
+| Booter Service | 2 | Flood |
+| MUMMY SPIDER | 2 | Phish |
+| RENEGADE JACKAL | 2 | Phish |
+| SLIPPY SPIDER | 2 | Credential |
+| PROPHET SPIDER | 2 | Injection |
+| LUNAR SPIDER | 2 | Stealth |
 
 It uses Commodity and Opportunistic cards only. `deckOf` in `src/shop/shop-logic.ts` adds every card bought or pulled to it.
 
