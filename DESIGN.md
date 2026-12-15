@@ -946,21 +946,22 @@ Owner: Cameron (aqua). The face layout below is set (D-16). The renderer is
 `src/cards/card-art.ts`; `npm run dev` then `/src/cards/preview.html` shows
 every card, and `docs/design/cards.png` is a still of it.
 
-A card is 100×124. Its border is 4 dp: a 1 dp outline, a 2 dp rarity frame
-and a 1 dp outline. Inside it:
+A card is 100×124, drawn as a game cartridge (D-81): a bevelled navy casing
+inside a 1 dp rarity trim, two screws and a gold connector at the bottom, and
+a CRT screen in the middle. Inside it:
 
 ```
 +--------------------------------------+
-| <2>      FANCY                 <11>  |  19  cost gem, name, damage gem
-|          BEAR                        |
-| +----------------------------------+ |
-| |                            BEAR  | |
-| |        ART 88 x 42               | |  42  character, family tag
-| | [PHISH]                    [x3]  | |      type chip, turns chip
-| +----------------------------------+ |
-|             [BRUISER]                |   9  specialty chip
-|            SPEARPHISH                |  18  ability name, one or two lines
-|              ADVANCED                |  12  rarity name
+| <2>  [   FANCY BEAR   ]       <11>   |  24  cost gem, engraved name plate, damage gem
+| +==================================+ |
+| | [PHISH]                   TOOL   | |
+| |      scene + character 88 x 48   | |  48  type chip, family tag, scene, character
+| | **                         [x3]  | |      stars, turns chip
+| +==================================+ |
+| |||          [BRUISER]          ||| |  11  label strip: specialty chip
+| [         SPEARPHISH               ] |  18  ability display, one or two lines
+| ///        ADVANCED            ///   |  10  rarity stripe
+|  o          ::::::::           o     |   5  screws, connector
 +--------------------------------------+
 ```
 
@@ -978,9 +979,15 @@ and a 1 dp outline. Inside it:
 - **Frame:** rarity is the 2 dp frame with a lit top-left edge and a shaded
   bottom-right edge, plus the rarity name on the bottom bar. Zero-Day frames
   are animated.
-- **Art window:** one character on a neon perspective grid tinted with the
-  card's damage type color, under faint scanlines. **Every card has its own
-  character**, 40×33, built from shaded shapes in `src/cards/sprites.ts`.
+- **Screen:** the card's own scene, 88×48 drawn at half-pixel size
+  (`src/cards/scenes/<id>.png`, in the card palette), with the character in
+  front of it, outlined in `void`, under faint scanlines. Until a scene has
+  loaded, the screen shows the old neon perspective grid in the damage type
+  color. **Every card has its own character**, 40×33, in
+  `src/cards/card-pixels.ts`, and its own scene.
+- **Family tag:** shown at the top right of the screen only when the name
+  and the rarity stripe do not already say it (FANCY BEAR, a Zero-Day). If it
+  does not fit beside the type chip, it moves to the bottom right.
   Adversary families are their animal (bear, panda, chollima, kitten, spider,
   jackal) wearing or holding something that shows that group's tradecraft:
   FANCY BEAR has a top hat, monocle and a sealed letter; WIZARD SPIDER has a
@@ -988,8 +995,8 @@ and a 1 dp outline. Inside it:
   The insider is a hooded, faceless figure. Zero-days are an artifact, not a
   creature. Characters are our own designs. Do not copy a vendor's adversary
   artwork.
-- **Stars** (duplicate level 2 and 3) are 5 dp sprites at the top left of the
-  art window.
+- **Stars** (duplicate level 2 and 3) are 5 dp sprites at the bottom left of
+  the screen.
 - **Foil** is a layer over the card, with a slow diagonal shimmer done by the
   engine. The festive foil adds its hat to the character and changes nothing
   else.
@@ -1459,6 +1466,7 @@ wait for them.
 | D-78 | The player can look at the deck during a fight. A click on the pile of the rail, or the D key, opens a popout with every card of the deck at half size, sorted by cost and name so that the draw order stays hidden. A card still in the draw pile is bright and any other card is dark; the title bar counts the cards left to draw. The card under the pointer or the focus is described on the left, with the text of the details popup. Nothing is played from the popout and the turn clock does not stop for it. The deck is one more stop of the keyboard focus, between End turn and the hand | Cameron (lead) | Set; the look was checked in a software render only, not in a browser |
 | D-79 | Cards are conserved in a fight, to playtest. A used card does not come back: the used pile is not shuffled into the draw pile, and the next fight starts with the whole deck again. Recycling has no limit in a turn, and each swap costs the card. A fight is lost when no card is left to play, with the title "OUT OF CARDS"; there is no way to buy the used pile back, and the player starts the fight again (D-54). The starter deck is twenty cards, each card of the old deck twice. The enemies of `docs/VENDORS.md` fight in the run with their proposed numbers. Changes the reshuffle and the one recycle a turn of `docs/COMBAT.md`. Waves come back as a proposal in `docs/COMBAT.md` (Waves), which changes D-53 if the team agrees | Cameron (lead) | Set for the playtest; the waves, the Bandwidth and the HP that go with it are proposed, and Tony and Cameron (aqua) have not answered |
 | D-80 | The things of the player on the world map are in the top bar, and the map says less in words. Top left: the name of the level the player is in. Top right: the Cookies in a dark well, then the deck (card icon and count) and the menu, as two flat keys in the colors of a raised key; a key in the bar is 16 dp tall and its touch target is the 22 dp of the bar. Under the map: a plate with the name of the selected battle above a track of 21 pips in the colors of the levels (won is filled, the next fight is gold, locked is hollow, a mini boss and the boss are larger, the selected stop is underlined), and the Enter key. The track replaces the count of fights won and the words NEXT FIGHT, WON and LOCKED; the STAND-IN UI and ROUGH SKETCH labels go, and the dev server says DEV BUILD in the pause menu. The deck key and D open the deck. The menu key, Escape and P open the pause menu, on the map and in a fight: Resume, the strength of the screen glow, Back to map in a fight, and Start over, which asks a second time. A paused fight stops its clock and does not draw its cards, toasts and popouts; the backdrop, the enemy, the stage and the rail stay (`paused` in `BattleOptions`). The pieces are in `src/ui` (`map-hud.ts`, `deck-view.ts`, `pause-menu.ts`); the map of `src/levels` draws the HUD and the run hosts the deck and the menu. In a fight the menu key is left of the intel key, and Escape opens the menu where it left the fight before; a fight that is over still goes back to the map with Escape. A battle with no name in `levels.json` shows BATTLE and its number, or MINI BOSS; the boss shows WORLD BOSS until the player reaches it. The strength of the glow is not saved. The shop is a place on the map and belongs to Cameron (aqua) | Cameron (lead) | Built. Tony agreed to the layout on 2026-12-15. The names of the battles are still to write |
+| D-81 | The card face is a game cartridge: a bevelled navy casing in a rarity trim, an engraved name plate, a CRT screen with a scene of its own behind every character (made with Higgsfield, cut to the card palette), a label strip, an ability display and a hatched rarity stripe. The card stays 100×124 and keeps the labels of D-16; the family tag is left off when the name or the rarity already says it | Cameron (aqua) | Set. Cameron (aqua) chose it from four concepts on 2026-12-15 |
 
 ## Open Decisions
 

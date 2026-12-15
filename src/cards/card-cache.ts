@@ -11,6 +11,7 @@ import {
   MINI_W,
   rarityOf,
 } from './card-art';
+import { sceneFor } from './card-scenes';
 import { HOLO } from './palette';
 import { drawSprite, type Sprite } from './sprites';
 
@@ -42,7 +43,8 @@ function cached(
   draw: typeof drawCard,
 ): HTMLCanvasElement {
   const step = holoStep(card, look);
-  const key = `${kind}|${card.id}|${look.stars ?? 1}|${step}|${pixel}`;
+  const scene = kind === 'card' && sceneFor(card.id) ? 's' : '';
+  const key = `${kind}|${card.id}|${look.stars ?? 1}|${step}|${pixel}|${scene}`;
   let bitmap = bitmaps.get(key);
   if (!bitmap) {
     bitmap = render(w, h, pixel, (ctx) => draw(ctx, card, 0, 0, { ...look, t: step * HOLO_STEP_MS }));

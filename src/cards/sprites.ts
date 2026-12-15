@@ -1412,6 +1412,28 @@ export function drawSprite(ctx: CanvasRenderingContext2D, s: Sprite, x: number, 
   }
 }
 
+/** Draws the outline of a sprite in one color, `reach` sprite pixels wide, to set it off from a busy background. */
+export function drawSpriteOutline(
+  ctx: CanvasRenderingContext2D,
+  s: Sprite,
+  x: number,
+  y: number,
+  color: string,
+  reach = 2,
+): void {
+  const size = 1 / (s.res ?? 1);
+  ctx.fillStyle = color;
+  for (let i = 0; i < s.px.length; i++) {
+    if (!s.px[i]) continue;
+    ctx.fillRect(
+      x + ((i % s.w) - reach) * size,
+      y + (Math.floor(i / s.w) - reach) * size,
+      size * (reach * 2 + 1),
+      size * (reach * 2 + 1),
+    );
+  }
+}
+
 /** Draws a sprite at half size, keeping the most visible pixel of each 2x2 block. */
 export function drawSpriteHalf(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: number): void {
   if ((s.res ?? 1) > 1) {

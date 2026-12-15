@@ -2,10 +2,11 @@
 // Everything is drawn in whole "art pixels"; the screen scales the canvas up by a whole number.
 
 import rules from './card-rules.json';
+import { SCENE_H, SCENE_W, sceneFor } from './card-scenes';
 import cardsFile from './cards.json';
 import { HOLO, P, TYPE_COLORS } from './palette';
 import { drawText, drawTextCentered, textWidth, wrap } from './pixel-font';
-import { drawSprite, drawSpriteHalf, SANTA_HAT, spriteFor } from './sprites';
+import { drawSprite, drawSpriteHalf, drawSpriteOutline, SANTA_HAT, spriteFor } from './sprites';
 import { TROPHY_RARITY } from './trophy';
 
 export type Card = (typeof cardsFile.cards)[number];
@@ -137,6 +138,10 @@ function gem(ctx: CanvasRenderingContext2D, cx: number, cy: number, label: strin
   drawTextCentered(ctx, label, cx + 1, cy - 3, P.void);
 }
 
+/** The family tag is left off when the name already says it (FANCY BEAR) or the rarity stripe does (ZERO-DAY). */
+const showsFamily = (card: Card): boolean =>
+  !card.name.toUpperCase().includes(card.family) && card.family.toLowerCase() !== card.rarity.toLowerCase();
+
 /** Names that are one long word get a break so they fit between the gems. */
 const NAME_BREAKS: Readonly<Record<string, string>> = { eternalblue: 'ETERNAL BLUE', shinyhunters: 'SHINY HUNTERS' };
 
@@ -146,79 +151,166 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   const r = rarityOf(card);
   const type = TYPE_COLORS[card.damageType] ?? { fill: P.steel, text: P.void };
   const mid = x + CARD_W / 2;
-  const IN = CARD_W - 12; // width of the inner plates
 
-  drawFrame(ctx, x, y, CARD_W, CARD_H, r, t, 3);
-  rect(ctx, x + 4, y + 4, CARD_W - 8, CARD_H - 8, P.deep);
+  casing(ctx, x, y, r, t);
 
-  // Name plate: one or two lines, kept clear of the two corner gems
-  rect(ctx, x + 6, y + 6, IN, 19, P.night);
-  const nameLeft = x + 20;
+  // Name plate, engraved into the casing between the two corner gems
   const dmg = damageText(card) && `${card.damage}`;
+  const nameLeft = x + 20;
   const nameRight = x + CARD_W - (dmg.length > 1 ? 26 : dmg ? 20 : 8);
-  const lines = wrap(NAME_BREAKS[card.id] ?? card.name.toUpperCase(), nameRight - nameLeft);
-  const nameY = lines.length > 1 ? y + 7 : y + 12;
+  rect(ctx, nameLeft - 1, y + 4, nameRight - nameLeft + 2, 20, P.void);
+  rect(ctx, nameLeft, y + 5, nameRight - nameLeft, 18, P.deep);
+  rect(ctx, nameLeft, y + 5, nameRight - nameLeft, 1, P.night);
+  rect(ctx, nameLeft, y + 22, nameRight - nameLeft, 1, P.indigo);
+  const lines = wrap(NAME_BREAKS[card.id] ?? card.name.toUpperCase(), nameRight - nameLeft - 2);
+  const nameY = lines.length > 1 ? y + 6 : y + 11;
   lines.slice(0, 2).forEach((line, i) => {
     drawTextCentered(ctx, line, (nameLeft + nameRight) / 2, nameY + i * 9, P.mist);
   });
 
-  // Art window with family tag, stars and character
+  // The screen: the card's scene, its character, then the CRT glass
   const ax = x + 6;
-  const ay = y + 27;
-  const AW = IN;
-  const AH = 42;
-  rect(ctx, ax - 1, ay - 1, AW + 2, AH + 2, P.void);
-  artWindow(ctx, ax, ay, AW, AH, type.fill);
-  scanlines(ctx, ax, ay, AW, AH);
-  const sprite = spriteFor(card.id);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(ax, ay, AW, AH);
-  ctx.clip();
-  drawSprite(ctx, sprite, ax + 8, ay);
-  if (look.foil) drawSprite(ctx, SANTA_HAT, ax + 8 + sprite.hat.x, ay + sprite.hat.y);
-  ctx.restore();
-  const tag = card.family;
-  const tagWidth = textWidth(tag);
-  rect(ctx, ax + AW - tagWidth - 3, ay, tagWidth + 3, 9, P.void);
-  drawText(ctx, tag, ax + AW - tagWidth - 1, ay + 1, P.lilac);
-  const stars = Math.min(look.stars ?? 1, 3);
-  if (stars > 1) for (let s = 0; s < stars; s++) star(ctx, ax + 2 + s * 6, ay + 2, P.pink);
-
-  // Type chip (bottom-left of the art) and turns chip (bottom-right) for damage over time
+  const ay = y + 28;
+  screen(ctx, card, ax, ay, type.fill, look);
   const typeLabel = card.damageType.toUpperCase();
-  rounded(ctx, ax, ay + 33, textWidth(typeLabel) + 6, 9, type.fill);
-  drawText(ctx, typeLabel, ax + 3, ay + 34, type.text);
+  const typeWidth = textWidth(typeLabel) + 6;
+  rounded(ctx, ax, ay, typeWidth, 9, type.fill);
+  drawText(ctx, typeLabel, ax + 3, ay + 1, type.text);
+  let turnsRight = ax + SCENE_W;
+  if (showsFamily(card)) {
+    const tag = card.family;
+    const tagWidth = textWidth(tag) + 3;
+    const top = typeWidth + tagWidth + 2 <= SCENE_W;
+    const tagY = top ? ay : ay + SCENE_H - 9;
+    rect(ctx, ax + SCENE_W - tagWidth, tagY, tagWidth, 9, P.void);
+    drawText(ctx, tag, ax + SCENE_W - tagWidth + 2, tagY + 1, P.lilac);
+    if (!top) turnsRight -= tagWidth + 1;
+  }
+  const stars = Math.min(look.stars ?? 1, 3);
+  if (stars > 1) for (let s = 0; s < stars; s++) star(ctx, ax + 2 + s * 6, ay + SCENE_H - 7, P.pink);
   if (card.turns > 1) {
     const turns = `×${card.turns}`;
     const turnsWidth = textWidth(turns);
-    rounded(ctx, ax + AW - turnsWidth - 6, ay + 33, turnsWidth + 6, 9, P.pink);
-    drawText(ctx, turns, ax + AW - turnsWidth - 3, ay + 34, P.void);
+    rounded(ctx, turnsRight - turnsWidth - 6, ay + SCENE_H - 9, turnsWidth + 6, 9, P.pink);
+    drawText(ctx, turns, turnsRight - turnsWidth - 3, ay + SCENE_H - 8, P.void);
   }
 
-  // Specialty chip
+  // Label strip: a grille at each end and the specialty chip
+  for (let g = 0; g < 3; g++) {
+    rect(ctx, x + 7 + g * 2, y + 81, 1, 7, P.indigo);
+    rect(ctx, x + CARD_W - 8 - g * 2, y + 81, 1, 7, P.indigo);
+  }
   const spec = (specialtyById.get(card.specialty)?.name ?? card.specialty).toUpperCase();
   const sw = textWidth(spec) + 8;
-  rounded(ctx, mid - Math.floor(sw / 2), y + 73, sw, 9, P.plum);
-  drawTextCentered(ctx, spec, mid, y + 74, P.mist);
+  rounded(ctx, mid - Math.floor(sw / 2) - 1, y + 79, sw + 2, 11, P.void);
+  rounded(ctx, mid - Math.floor(sw / 2), y + 80, sw, 9, P.plum);
+  drawTextCentered(ctx, spec, mid, y + 81, P.mist);
 
-  // Ability name: one or two lines
-  const ability = wrap(card.ability.name.toUpperCase(), IN).slice(0, 2);
-  const abilityY = ability.length > 1 ? y + 85 : y + 89;
+  // Ability display, with bracket corners
+  const dx = x + 7;
+  const dy = y + 92;
+  const DW = CARD_W - 14;
+  rect(ctx, dx - 1, dy - 1, DW + 2, 19, P.void);
+  rect(ctx, dx, dy, DW, 17, P.night);
+  brackets(ctx, dx, dy, DW, 17, P.cyan);
+  const ability = wrap(card.ability.name.toUpperCase(), DW - 8).slice(0, 2);
+  const abilityY = ability.length > 1 ? dy + 1 : dy + 5;
   ability.forEach((line, i) => {
     drawTextCentered(ctx, line, mid, abilityY + i * 9, P.ice);
   });
 
-  // Bottom bar: rarity name
-  rect(ctx, x + 6, y + 106, IN, 12, P.night);
-  drawTextCentered(ctx, r.name.toUpperCase(), mid, y + 109, r.light);
+  // Rarity stripe, hatched at both ends
+  rarityStripe(ctx, x + 8, y + 111, CARD_W - 16, r);
 
   // Corner gems: cost (cyan, left) and damage (pink, right)
   if (card.rarity !== TROPHY_RARITY.id) {
-    gem(ctx, x + 10, y + 10, `${card.cost}`, P.aqua, P.cyan);
-    if (dmg) gem(ctx, x + CARD_W - 11 - (dmg.length > 1 ? 3 : 0), y + 10, dmg, P.pink, P.orchid);
+    gem(ctx, x + 10, y + 11, `${card.cost}`, P.aqua, P.cyan);
+    if (dmg) gem(ctx, x + CARD_W - 11 - (dmg.length > 1 ? 3 : 0), y + 11, dmg, P.pink, P.orchid);
   }
-  if (look.foil) foilShine(ctx, x + 4, y + 4, CARD_W - 8, CARD_H - 8, t);
+  if (look.foil) foilShine(ctx, x + 2, y + 2, CARD_W - 4, CARD_H - 4, t);
+}
+
+/** The cartridge: rarity trim, a bevelled metal body, two screws and the gold connector. */
+function casing(ctx: CanvasRenderingContext2D, x: number, y: number, r: Rarity, t: number): void {
+  rounded(ctx, x, y, CARD_W, CARD_H, P.void);
+  for (let row = 1; row < CARD_H - 1; row++) rect(ctx, x + 1, y + row, CARD_W - 2, 1, frameColor(r, row, t));
+  rounded(ctx, x + 2, y + 2, CARD_W - 4, CARD_H - 4, P.void);
+  rect(ctx, x + 3, y + 3, CARD_W - 6, CARD_H - 6, P.navy);
+  rect(ctx, x + 3, y + 3, CARD_W - 6, 1, P.slate);
+  rect(ctx, x + 3, y + 3, 1, CARD_H - 6, P.slate);
+  rect(ctx, x + 3, y + CARD_H - 4, CARD_W - 6, 1, P.deep);
+  rect(ctx, x + CARD_W - 4, y + 3, 1, CARD_H - 6, P.deep);
+  screw(ctx, x + 4, y + CARD_H - 9);
+  screw(ctx, x + CARD_W - 9, y + CARD_H - 9);
+  const pins = 15;
+  const px = x + CARD_W / 2 - pins;
+  rect(ctx, px - 1, y + CARD_H - 4, pins * 2 + 2, 3, P.void);
+  for (let p = 0; p < pins; p++) rect(ctx, px + p * 2, y + CARD_H - 4, 1, 2, p % 2 ? P.amber : P.gold);
+}
+
+function screw(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  rounded(ctx, x, y, 5, 5, P.void);
+  rect(ctx, x + 1, y + 1, 3, 3, P.grey);
+  rect(ctx, x + 1, y + 1, 2, 1, P.silver);
+  rect(ctx, x + 1, y + 2, 3, 1, P.graphite);
+}
+
+function brackets(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
+  for (const [cx, cy, sx, sy] of [
+    [x, y, 1, 1],
+    [x + w - 1, y, -1, 1],
+    [x, y + h - 1, 1, -1],
+    [x + w - 1, y + h - 1, -1, -1],
+  ] as const) {
+    rect(ctx, Math.min(cx, cx + sx * 2), cy, 3, 1, color);
+    rect(ctx, cx, Math.min(cy, cy + sy * 2), 1, 3, color);
+  }
+}
+
+function rarityStripe(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, r: Rarity): void {
+  rect(ctx, x - 1, y - 1, w + 2, 11, P.void);
+  rect(ctx, x, y, w, 9, r.dark);
+  for (let k = 0; k < 4; k++) {
+    for (let row = 0; row < 9; row++) {
+      rect(ctx, x + 2 + k * 4 + (8 - row) / 2, y + row, 2, 1, r.color);
+      rect(ctx, x + w - 16 + k * 4 + (8 - row) / 2, y + row, 2, 1, r.color);
+    }
+  }
+  const name = r.name.toUpperCase();
+  const nw = textWidth(name) + 6;
+  rect(ctx, x + (w - nw) / 2, y, nw, 9, P.void);
+  drawTextCentered(ctx, name, x + w / 2, y + 1, r.light);
+}
+
+/** The screen of the cartridge: a bezel, the card's scene (or the neon grid until it loads), the character and scanlines. */
+function screen(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number, tint: string, look: CardLook): void {
+  rounded(ctx, x - 2, y - 2, SCENE_W + 4, SCENE_H + 4, P.void);
+  rect(ctx, x - 1, y - 1, SCENE_W + 2, SCENE_H + 2, P.deep);
+  rect(ctx, x + 10, y - 2, 12, 1, P.cyan);
+  rect(ctx, x + SCENE_W - 22, y - 2, 12, 1, P.cyan);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, SCENE_W, SCENE_H);
+  ctx.clip();
+  const scene = sceneFor(card.id);
+  if (scene) ctx.drawImage(scene, x, y, SCENE_W, SCENE_H);
+  else artWindow(ctx, x, y, SCENE_W, SCENE_H, tint);
+  const sprite = spriteFor(card.id);
+  const res = sprite.res ?? 1;
+  const sx = x + Math.round((SCENE_W - sprite.w / res) / 2);
+  const sy = y + SCENE_H - Math.round(sprite.h / res);
+  if (scene) drawSpriteOutline(ctx, sprite, sx, sy, P.void);
+  drawSprite(ctx, sprite, sx, sy);
+  if (look.foil) drawSprite(ctx, SANTA_HAT, sx + sprite.hat.x, sy + sprite.hat.y);
+  ctx.restore();
+  scanlines(ctx, x, y, SCENE_W, SCENE_H);
+  for (const [cx, cy] of [
+    [x, y],
+    [x + SCENE_W - 1, y],
+    [x, y + SCENE_H - 1],
+    [x + SCENE_W - 1, y + SCENE_H - 1],
+  ] as const)
+    rect(ctx, cx, cy, 1, 1, P.deep);
 }
 
 /** Draws the mini card (28x38) used in the reel and the hand fan. */
