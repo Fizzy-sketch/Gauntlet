@@ -1614,10 +1614,14 @@ function mech(spec: MechSpec): Sprite {
     part(x, rect(27 - h, 53, 28, 2), flat(trim));
     part(x, rect(50 - h, 122, 15, 2), flat(legTrim));
     part(x, rect(53 - h, 92, 9, 2), flat(legTrim));
+    ln(x, 53 - h, 127, 61, 127, CITY.frame);
+    dot(x, 57 - h, 110, P.silver);
+    dot(x, 59, 132, CITY.frame);
     ln(x, 51 - h, 116, 48 - h, 130, glow);
     ln(x, 61, 90, 63, 113, P.silver);
     ln(x, 62, 90, 64, 113, CITY.joint);
     ln(x, 40 - h, 56, 42 - h, 78, P.silver);
+    dot(x, 41 - h, 80, P.silver);
     for (const [a, b] of [
       [30 - h, 44],
       [46, 40],
@@ -1627,16 +1631,21 @@ function mech(spec: MechSpec): Sprite {
       dot(x, a, b, armor[0]);
     }
     if (hand !== 'cannon') ln(x, 32 - h, 86, 30 - h, 100, glow);
-    for (const fx of [34, 38, 42]) ln(x, fx - h, 106, fx - h, 111, CITY.joint);
+    for (const fx of [34, 38, 42]) {
+      ln(x, fx - h, 106, fx - h, 111, CITY.joint);
+      if (hand !== 'cannon') ln(x, fx - h, 105, fx + 1 - h, 105, P.silver);
+    }
     if (hand === 'rifle') {
       part(x, rect(17, 94, 4, 3), flat(glow));
       ln(x, 8, 102, 40 - h, 102, trim);
+      ln(x, 8, 100, 14, 100, P.silver);
     } else if (hand === 'cannon') {
       p.ell(x(37 - h), 117 * k, 6 * k, 2 * k, flat(glow));
       for (const cy of [96, 104]) ln(x, 24 - h, cy, 50 - h, cy, CITY.frame);
       ln(x, 22 - h, 85, 52 - h, 85, trim);
+      ln(x, 25 - h, 82, 35 - h, 82, P.silver);
     } else if (hand === 'gatling') {
-      for (let i = 0; i < 4; i++) dot(x, 31 - h + i * 5, 134, glow);
+      for (let i = 0; i < 4; i++) dot(x, 31 - h + i * 5, 132, glow);
     } else if (hand === 'blade') {
       ln(x, 36 - h, 113, 38.5 - h, 139, glow);
     } else if (hand === 'shield') {
