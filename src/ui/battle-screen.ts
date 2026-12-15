@@ -410,20 +410,22 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function apply(events: readonly FightEvent[], side: Side, at: number): void {
     let who = side;
     for (const event of events) {
-      announcer.say(describe(event));
+      const description = describe(event);
+      const color = eventColor(event);
+      announcer.say(description);
       if (event.kind === 'turn') {
         log.push({ kind: 'turn', turn: event.turn });
         who = 'you';
       } else {
-        log.push({ kind: 'line', text: describe(event), color: eventColor(event), side: who });
+        log.push({ kind: 'line', text: description, color, side: who });
       }
       const short = brief(event);
       const lines = wrapText(short, 'body', toastArea.w - 2 - 2 * S.sm).slice(0, TOAST_LINES);
-      if (short) toasts.push({ lines, color: eventColor(event), side: who, at });
+      if (short) toasts.push({ lines, color, side: who, at });
       if (event.kind === 'cover') hurtAt = at;
       if (event.kind === 'hit') {
-        const color = event.matchup === 'resist' ? F.muted : (TYPE_COLORS[event.card.damageType]?.fill ?? F.text);
-        pop = { text: `-${event.total}${event.matchup === 'weak' ? ' WEAK' : ''}`, color, at };
+        const popColor = event.matchup === 'resist' ? F.muted : (TYPE_COLORS[event.card.damageType]?.fill ?? F.text);
+        pop = { text: `-${event.total}${event.matchup === 'weak' ? ' WEAK' : ''}`, color: popColor, at };
       }
     }
     log = log.slice(-LOG_KEPT);
@@ -1110,6 +1112,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function drawIntel(ctx: CanvasRenderingContext2D): void {
     const rect = intelRect();
+    const moves = seenMoves();
     const x = rect.x + EDGE + S.md;
     const w = rect.w - 2 * (EDGE + S.md);
     let y = rect.y + HEAD_H + S.md;
@@ -1135,8 +1138,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
     fillPanel(ctx, { x, y, w, h: rect.y + rect.h - EDGE - S.sm - y }, F.surface);
     drawText(ctx, 'MOVES SEEN', x, y, 'label', F.muted);
     y += LABEL + S.xs;
-    if (seenMoves().length === 0) drawText(ctx, 'None yet', x, y, 'body', F.offText);
-    for (const move of seenMoves()) {
+    if (moves.length === 0) drawText(ctx, 'None yet', x, y, 'body', F.offText);
+    for (const move of moves) {
       const detect = move.kind === 'detect';
       const color = detect ? F.warning.base : F.shield.light;
       drawIcon(ctx, detect ? 'detect' : 'shield', x, y + 1, color);

@@ -261,8 +261,9 @@ export function costOf(fight: Fight, card: Card): number {
 export function canPlay(fight: Fight, index: number): boolean {
   const card = fight.hand[index];
   if (fight.outcome !== 'playing' || fight.striking || card === undefined) return false;
-  const room = isStatus(card) ? PLAYER.stageStatus : PLAYER.stageAttacks;
-  return costOf(fight, card) <= fight.bandwidth && staged(fight, isStatus(card)) < room;
+  const status = isStatus(card);
+  const room = status ? PLAYER.stageStatus : PLAYER.stageAttacks;
+  return costOf(fight, card) <= fight.bandwidth && staged(fight, status) < room;
 }
 
 export function nextMove(fight: Fight): EnemyMove | null {
@@ -440,8 +441,9 @@ function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[])
     if (fight.outcome !== 'playing') return;
     fight.hand.splice(fight.hand.indexOf(free), 1);
     fight.freePlayed.push(free);
-    events.push({ kind: 'played', card: free, cost: 0, status: isStatus(free) });
-    if (isStatus(free)) {
+    const status = isStatus(free);
+    events.push({ kind: 'played', card: free, cost: 0, status });
+    if (status) {
       actNow(fight, free, events);
       fight.discard.push(free);
     } else {
