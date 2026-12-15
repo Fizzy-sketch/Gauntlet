@@ -3,7 +3,7 @@
 // Options: ?screen=<id> ?at=<stop number> ?biome=<folder> ?crt=<0 to 1>. F2 shows the next screen. To add a screen, read docs/RUNNING.md.
 import { bareMap, createArtStage, createRunScreens } from './levels';
 import { createShopScreen } from './shop';
-import { type Announcer, type Screen, startShell } from './ui';
+import { type Announcer, clearProgress, type Screen, startShell } from './ui';
 
 interface ScreenEntry {
   readonly label: string;
@@ -23,6 +23,7 @@ const SCREENS: Readonly<Record<string, ScreenEntry>> = {
 
 const PART_PAGES = import.meta.env.DEV ? Object.keys(import.meta.glob('./*/preview.html')) : [];
 const NEXT_SCREEN_KEY = 'F2';
+const RUN_SCREEN = 'run';
 const ids = Object.keys(SCREENS);
 
 function need<T extends Element>(selector: string): T {
@@ -72,6 +73,24 @@ for (const [id, entry] of Object.entries(SCREENS)) {
   buttons.set(id, button);
   need<HTMLElement>('#menu-screens').append(button);
 }
+
+const startOver = document.createElement('button');
+startOver.type = 'button';
+startOver.textContent = 'Start over';
+startOver.addEventListener('click', () => {
+  if (!confirm('Erase your saved progress and start again from the first fight?')) return;
+  clearProgress();
+  query.delete('at');
+  show(RUN_SCREEN);
+  menu.open = false;
+  canvas.focus();
+});
+const progressTitle = document.createElement('h2');
+progressTitle.textContent = 'Progress';
+const progressRow = document.createElement('div');
+progressRow.className = 'row';
+progressRow.append(startOver);
+need<HTMLElement>('#menu-screens').after(progressTitle, progressRow);
 
 if (import.meta.env.DEV) {
   const bare = document.createElement('button');

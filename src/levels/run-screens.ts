@@ -1,11 +1,21 @@
 // The run as one screen: the world map, and the fight screen of src/ui for each stop. It keeps where the player is on the path. Owner: Tony.
 import rules from '../cards/card-rules.json';
+import cardsFile from '../cards/cards.json';
 import { cardById, type EnemyDef, enemyById } from '../combat';
-import { mulberry32, newState, payWin } from '../shop';
-import { type Announcer, createBattleScreen, type Screen } from '../ui';
+import { mulberry32, newState, payWin, type ShopState } from '../shop';
+import {
+  type Announcer,
+  createBattleScreen,
+  createNotice,
+  createSaveStore,
+  GRID_W,
+  type Progress,
+  type Screen,
+} from '../ui';
 import { backdropOf } from './backdrops';
 import { LEVELS, runPath, type Stop } from './run';
 import { createWorldMap } from './world-map';
+import mapFile from './world-map.json';
 
 export interface RunOptions {
   readonly announcer: Announcer;
@@ -16,6 +26,11 @@ export interface RunOptions {
 
 // Until the shop and the run share one deck, every fight uses the proposed starter deck (docs/CARDS.md).
 const STARTER_DECK = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
+
+const NOT_LOADED = 'Your save could not be loaded. A new run starts.';
+const NOT_SAVED = 'This browser cannot save your progress.';
+const NOTICE_AT = { x: GRID_W - 8, y: mapFile.area.y + 8 };
+const CARDS = new Map(cardsFile.cards.map((card) => [card.id, card]));
 
 // Real enemies are not designed yet. Every stop borrows the numbers of one stand-in enemy and keeps its own name.
 function standInEnemy(stop: Stop): EnemyDef {
@@ -29,6 +44,49 @@ export function createRunScreens(options: RunOptions): Screen {
   const rng = mulberry32(Date.now());
   let wallet = newState(rng);
   const paid = new Set<string>();
+  // A run that starts at a chosen stop is a developer's jump: it does not read or replace the saved progress.
+  const store = options.startAt
+    ? null
+    : createSaveStore({ stops: stops.map((stop) => stop.id), isCard: (id) => CARDS.has(id) });
+  let loaded = false;
+  let canSave = true;
+  const notice = createNotice();
+
+  function tell(words: string): void {
+    notice.show(words);
+    options.announcer.say(words);
+  }
+
+  function progress(): Progress {
+    return {
+      position,
+      cookies: wallet.cookies,
+      pity: wallet.pity,
+      owned: structuredClone(wallet.owned),
+      shelf: wallet.shelf.map((card) => card?.id ?? null),
+      paid: [...paid],
+    };
+  }
+
+  function restore(saved: Progress): void {
+    position = saved.position;
+    wallet = {
+      cookies: saved.cookies,
+      pity: saved.pity,
+      owned: structuredClone(saved.owned) as ShopState['owned'],
+      shelf: saved.shelf.map((id) => (id === null ? null : (CARDS.get(id) ?? null))),
+    };
+    paid.clear();
+    for (const id of saved.paid) paid.add(id);
+  }
+
+  function save(): void {
+    if (!store || !loaded) return;
+    store.save(progress()).then((kept) => {
+      if (!kept && canSave) tell(NOT_SAVED);
+      canSave = kept;
+    });
+  }
 
   const map = createWorldMap({
     announcer: options.announcer,
@@ -46,10 +104,12 @@ export function createRunScreens(options: RunOptions): Screen {
         pay(result) {
           const receipt = payWin(wallet, stop.kind, stop.level ?? LEVELS.length, result, rng, paid.has(stop.id));
           paid.add(stop.id);
+          save();
           return receipt;
         },
         onWin() {
           if (index === position) position = index + 1;
+          save();
           shown = map;
           map.arrive(index);
         },
@@ -63,14 +123,29 @@ export function createRunScreens(options: RunOptions): Screen {
       position = 0;
       wallet = newState(rng);
       paid.clear();
+      save();
       map.arrive(0);
     },
   });
   let shown: Screen = map;
   map.arrive(position);
+  store?.load().then((saved) => {
+    loaded = true;
+    if (saved.state === 'unreadable') tell(NOT_LOADED);
+    if (saved.state === 'unavailable') {
+      canSave = false;
+      tell(NOT_SAVED);
+    }
+    if (saved.state !== 'saved') return;
+    restore(saved.progress);
+    if (shown === map) map.arrive(position);
+  });
 
   return {
-    draw: (ctx, timeMs) => shown.draw(ctx, timeMs),
+    draw(ctx, timeMs) {
+      shown.draw(ctx, timeMs);
+      notice.draw(ctx, timeMs, NOTICE_AT);
+    },
     pointer: (input) => shown.pointer?.(input),
     key: (key) => shown.key?.(key) ?? false,
     scroll: (input) => shown.scroll?.(input) ?? false,
