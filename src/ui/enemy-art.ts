@@ -1,5 +1,6 @@
 // The pictures of the enemies in a fight. The files of ./enemy-art are baked from the sketches of Cameron (aqua) by ./enemy-art/bake.mjs. Owner: Cameron (lead).
 import manifest from './enemy-art/manifest.json';
+import { type Defeat, isDefeat } from './enemy-defeat';
 import { isMotion, type Motion } from './enemy-motion';
 
 export interface EnemyArt {
@@ -9,6 +10,7 @@ export interface EnemyArt {
   readonly size: number;
   readonly file: string;
   readonly motion: Motion;
+  readonly defeat: Defeat;
 }
 
 export interface EnemyPicture {
@@ -30,7 +32,8 @@ const URLS = import.meta.glob<string>('./enemy-art/*.png', { eager: true, import
 
 export const ENEMY_ART: readonly EnemyArt[] = manifest.art.map((art) => {
   if (!isMotion(art.motion)) throw new Error(`The motion of ${art.id} is not known: ${art.motion}`);
-  return { ...art, motion: art.motion };
+  if (!isDefeat(art.defeat)) throw new Error(`The defeat of ${art.id} is not known: ${art.defeat}`);
+  return { ...art, motion: art.motion, defeat: art.defeat };
 });
 
 export function artUrl(art: EnemyArt): string {

@@ -104,6 +104,13 @@ const { SKETCHED, MOVES, FACES, DIVE } = await server.ssrLoadModule(SKETCH);
 await server.close();
 
 const sketched = new Map(SKETCHED.flatMap((page) => page.cast).map((entry) => [entry.name, entry.sprite]));
+const kinds = new Map(SKETCHED.flatMap((page) => page.cast).map((entry) => [entry.name, entry.kind]));
+// As defeatOf of the sketch: mini bosses and the mechs of level 4 break apart, creatures run off, and machines power down.
+function defeatOf(name, stop) {
+  const kind = kinds.get(name) ?? '';
+  if (kind.includes('MINI BOSS') || stop.startsWith('level-4')) return 'break-apart';
+  return kind.includes('CREATURE') ? 'flee' : 'power-down';
+}
 const pooled = Object.values(POOLS).flat();
 const unplaced = [...sketched.keys()].filter((name) => !pooled.includes(name));
 if (unplaced.length > 0) throw new Error(`No stop in POOLS for: ${unplaced.join(', ')}`);
@@ -117,7 +124,15 @@ const art = Object.entries(POOLS).flatMap(([stop, names]) =>
     const id = name.toLowerCase().replaceAll(' ', '-');
     const file = `${id}-${sprite.w}x${sprite.h}.png`;
     writeFileSync(resolve(HERE, file), png(sprite));
-    return { id, name, stop, size: sprite.w, file, motion: MOVES[name] ?? DEFAULT_MOTION };
+    return {
+      id,
+      name,
+      stop,
+      size: sprite.w,
+      file,
+      motion: MOVES[name] ?? DEFAULT_MOTION,
+      defeat: defeatOf(name, stop),
+    };
   }),
 );
 
@@ -178,7 +193,7 @@ const manifest = {
   version: '0.1.0',
   owner: 'Cameron (lead)',
   notes:
-    'The enemy pictures of the fight screen, baked by bake.mjs from the sketches of Cameron (aqua) in docs/design/enemy-sketch. Do not edit by hand. A fight at a stop shows one enemy of that stop, picked at random (docs/VENDORS.md). size is the width and height in dp. motion is the idle motion of the enemy in the sketch.',
+    'The enemy pictures of the fight screen, baked by bake.mjs from the sketches of Cameron (aqua) in docs/design/enemy-sketch. Do not edit by hand. A fight at a stop shows one enemy of that stop, picked at random (docs/VENDORS.md). size is the width and height in dp. motion is the idle motion of the enemy in the sketch, and defeat is how it leaves the fight when it is beaten.',
   art,
 };
 const rows = art.map((entry) => `    ${JSON.stringify(entry)}`).join(',\n');

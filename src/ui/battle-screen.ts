@@ -49,6 +49,7 @@ import {
   fillRect,
 } from './components';
 import { artFor, loadEnemyPicture, SHADOW_REACH } from './enemy-art';
+import { CRUMBLE_MS, DEFEAT_MS, type DefeatSheets, drawCrumble, drawDefeat, fleeSide, sheetOf } from './enemy-defeat';
 import { drawFace, drawRattled, drawStoop, faceOf, rattling, STOOP_STRIKE_MS, stooping, stoops } from './enemy-extras';
 import { idleShift, lungeDrop, motionUnit, shakeShift, swayShift } from './enemy-motion';
 import {
@@ -122,6 +123,8 @@ const STAGE_ALPHA = 0.5;
 const TOAST_ALPHA = 0.65;
 const SPENT_DIM = 0.45;
 const DOWN_ALPHA = 0.35;
+// A moment of the final boss with his eyes open, long after the glitch of a new stage.
+const BOSS_STILL_S = 100;
 const GAME_OVER_PROMPT_Y = 248;
 const PLATE_PAD = 4;
 const PLATE_HP_W = 26;
@@ -402,6 +405,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let hurtAt = -HURT_MS;
   let endLockedUntil = 0;
   let endedAt = 0;
+  let panelAt = 0;
+  let fallen: DefeatSheets | null = null;
   let receipt: Payout | null = null;
   let open: Popout | null = null;
   let scroll = 0;
@@ -443,11 +448,36 @@ export function createBattleScreen(options: BattleOptions): Screen {
     open = null;
     grab = null;
     endedAt = at;
+    panelAt = at;
     if (fight.outcome !== 'won') return;
+    fallen = calm ? null : fallenSheets();
+    if (fallen) panelAt = at + (finale ? CRUMBLE_MS : DEFEAT_MS);
     const result = fightResult(fight);
     receipt = options.pay?.(result) ?? null;
     const total = receipt?.total ?? (turnBonus(result.turns)?.amount ?? 0) + result.cookiesFromCards;
     announcer.say(`Won on turn ${result.turns}. Plus ${total} Cookies.`);
+  }
+
+  // The final boss has no picture file: his last stage is drawn once, on a view of its own, after the glitch of that view is over.
+  function fallenSheets(): DefeatSheets | null {
+    const still = finale ? createFinalBossView() : null;
+    const image = picture?.image;
+    if (!still && !image) return null;
+    const draw = (ctx: CanvasRenderingContext2D): void => {
+      if (image) ctx.drawImage(image, 0, 0);
+      still?.draw(ctx, 0, 0, 0, 0, false);
+      if (still) ctx.clearRect(0, 0, size, size);
+      still?.draw(ctx, 0, 0, BOSS_STILL_S, 0, false);
+    };
+    const normal = sheetOf(size, null, draw);
+    const flash = sheetOf(size, F.strong, draw);
+    const dark = sheetOf(size, F.ink, draw);
+    return normal && flash && dark ? { normal, flash, dark } : null;
+  }
+
+  // A press while the enemy falls shows the panel at once.
+  function falling(): boolean {
+    return fight.outcome === 'won' && now < panelAt;
   }
 
   function boxOf(entry: Staged): Box {
@@ -503,6 +533,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function restart(): void {
     endLockedUntil = 0;
     receipt = null;
+    fallen = null;
     fight = createFight({ deck: options.deck, enemy, intel });
     log = [{ kind: 'turn', turn: 1 }];
     toasts = [];
@@ -824,6 +855,16 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function drawEnemy(ctx: CanvasRenderingContext2D): void {
+    if (fight.outcome === 'won' && fallen) {
+      const sheets = fallen;
+      const seconds = (now - endedAt) / 1000;
+      if (!falling()) return;
+      clipTo(ctx, play, () => {
+        if (finale) drawCrumble(ctx, sheets, foe, seconds);
+        else if (art) drawDefeat(ctx, art.defeat, sheets, foe, seconds, unit, fleeSide(art.id));
+      });
+      return;
+    }
     const dive = (now - stoopAt) / 1000;
     const sheets =
       picture?.image && picture.flash && picture.trail
@@ -1405,7 +1446,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       total: receipt?.total ?? tiles.reduce((sum, tile) => sum + tile.amount, 0),
       share: receipt?.share ?? 1,
       bank: receipt?.bank ?? null,
-      sinceMs: now - endedAt,
+      sinceMs: now - panelAt,
     });
     outcomeButtons().forEach((button, i) => {
       const look = button.kind === 'confirm' ? FIGHT_BUTTONS.confirm : FIGHT_BUTTONS.neutral;
@@ -1702,17 +1743,23 @@ export function createBattleScreen(options: BattleOptions): Screen {
         drawGameOver(ctx, (now - endedAt) / 1000);
         if (gameOverDone((now - endedAt) / 1000))
           drawText(ctx, 'CLICK TO GO BACK TO THE MAP', mid, GAME_OVER_PROMPT_Y, 'body', F.ink, 'center');
-      } else if (fight.outcome !== 'playing') drawOutcome(ctx);
+      } else if (fight.outcome !== 'playing' && !falling()) drawOutcome(ctx);
     },
     pointer(input) {
       if (gameOver()) {
         if (input.kind === 'up') leaveGameOver();
+      } else if (falling()) {
+        if (input.kind === 'up') panelAt = now;
       } else if (fight.outcome === 'playing') fightPointer(input);
       else outcomePointer(input);
     },
     key(key) {
       if (gameOver()) {
         if (key === 'Enter' || key === ' ' || key === 'Escape') leaveGameOver();
+        return true;
+      }
+      if (falling()) {
+        panelAt = now;
         return true;
       }
       if (fight.outcome !== 'playing') return outcomeKey(key);

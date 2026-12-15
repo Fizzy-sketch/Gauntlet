@@ -217,6 +217,8 @@ FortiGuard Labs also has a face that moves: its two eyes blink shut every few se
 
 The timings and distances are in `drawEnemy` in `docs/design/enemy-sketch/sketch.ts`, for Tony and Cameron (lead) to lift into the fight screen.
 
+All four are in the fight screen. The defeat is there since 2026-12-15 (`src/ui/enemy-defeat.ts`): the enemy leaves when the player wins, and the result panel shows when it is gone, or at once on a click or a key. The kind of defeat of each enemy is baked to `src/ui/enemy-art/manifest.json`. A player who asks for reduced motion sees the panel at once, with the enemy dimmed.
+
 ## Final boss: Hsiawen Hull (proposal for Tony)
 
 The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC commander. He starts as a man and turns into a machine as he loses health. He is in the game since 2026-12-15: Cameron (lead) applied the handover patch of Cameron (aqua). His three stages, the glitch between them, the blink, the lasers, the Claude Code mascot and the honey GAME OVER are in `src/boss/final-boss.ts`, the win screen in `src/boss/ending.ts`, and his pictures in `src/boss/boss-art.ts`. His numbers are the entry `hsiawen-hull` of `src/combat/combat.json`, `src/ui/battle-screen.ts` draws him, and the last stop of `src/levels/run-screens.ts` fights him and shows the win screen. The target is that 20% to 30% of the players who reach him win; with the numbers below nobody does yet ([COMBAT.md](COMBAT.md), How to measure). The sketch is page 13 (`?page=13`), and it plays the whole fight in a loop.
