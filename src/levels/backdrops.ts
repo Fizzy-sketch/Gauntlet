@@ -285,6 +285,7 @@ const BACKDROPS: Record<string, Backdrop> = {
   'level-1-battle-2': pictureBackdrop('wastes-battle-2-568x360', plain, driftingSky('wastes-battle-2', true)),
   'level-1-battle-3': pictureBackdrop('wastes-battle-3-568x360', wastesCrater),
   'level-1-battle-4': pictureBackdrop('wastes-battle-4-568x360', plain),
+  'level-1-mini-boss': pictureBackdrop('wastes-mini-boss-568x360', plain),
 };
 
 export function backdropOf(stop: Stop): Backdrop | undefined {
