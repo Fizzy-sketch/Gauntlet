@@ -47,6 +47,8 @@ import {
   fillRect,
 } from './components';
 import { artFor, loadEnemyPicture, SHADOW_REACH } from './enemy-art';
+import { drawFace, drawRattled, drawStoop, faceOf, rattling, STOOP_STRIKE_MS, stooping, stoops } from './enemy-extras';
+import { idleShift, lungeDrop, motionUnit, shakeShift, swayShift } from './enemy-motion';
 import {
   drawFightCard,
   drawMark,
@@ -118,6 +120,7 @@ const TOAST_ALPHA = 0.65;
 const SPENT_DIM = 0.45;
 const DOWN_ALPHA = 0.35;
 const PLATE_PAD = 4;
+const PLATE_HP_W = 26;
 const WATERMARK = { scale: 3, alpha: 0.3 };
 const DASH = 3;
 const RAIL_PAD = 2;
@@ -134,7 +137,6 @@ const POINTER = 5;
 const KEY = { w: 28, h: 24 };
 const END_H = 28;
 const STRIKE_SCALE = 0.6;
-const ACT_DROP = 8;
 const HEAD_H = 30;
 const BAR_W = 8;
 const WHEEL_STEP = 1;
@@ -314,9 +316,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const play: Rect = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
   const mid = Math.round(play.x + play.w / 2);
   const art = artFor(enemy.id);
-  const picture = art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink }) : null;
+  const title = (art?.name ?? enemy.name).toUpperCase();
+  const picture = art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink, trail: F.damage.base }) : null;
   const size = art?.size ?? tokens.sprite.enemy;
   const foe = enemySpot(regions.enemies, size);
+  const unit = motionUnit(size);
+  const motion = art?.motion ?? 'breathe';
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const face = art && !calm ? faceOf(art.id) : undefined;
+  const dives = art !== undefined && !calm && stoops(art.id);
   const plateFrame = enemyPlate(regions.enemies);
   const railX = RAIL_PAD;
   const railW = regions.rail.w - EDGE - 1 - 2 * RAIL_PAD;
@@ -356,6 +364,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let flight: { entry: Staged; from: Box; at: number } | null = null;
   let arrivals = new WeakMap<Staged, { from: Box; at: number }>();
   let actAt = Number.NEGATIVE_INFINITY;
+  let stoopAt = Number.NEGATIVE_INFINITY;
   let pop: { text: string; color: string; at: number } | null = null;
   let hurtAt = -HURT_MS;
   let endLockedUntil = 0;
@@ -422,7 +431,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const entry = fight.stage.find((waiting) => !waiting.done);
     if (!entry || !hasQueued(fight)) {
       actAt = at;
-      steps.push({ at: at + ACT_MS, run: enemyActs });
+      stoopAt = dives && nextMove(fight)?.kind === 'detect' ? at : Number.NEGATIVE_INFINITY;
+      steps.push({ at: at + (stoopAt === at ? STOOP_STRIKE_MS : ACT_MS), run: enemyActs });
       return;
     }
     flight = { entry, from: boxOf(entry), at };
@@ -472,7 +482,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     spot = 'hand';
     grab = null;
     pop = null;
-    announcer.say(`A fight against ${enemy.name} starts. Each turn lasts ${fight.cover} seconds.`);
+    announcer.say(`A fight against ${art?.name ?? enemy.name} starts. Each turn lasts ${fight.cover} seconds.`);
   }
 
   function select(index: number): void {
@@ -729,13 +739,30 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawText(ctx, text, chip.x + 3 + ICON_SIZE + 3, chip.y, 'body', F.ink);
   }
 
-  function drawFoe(ctx: CanvasRenderingContext2D, body: Rect, struck: boolean): void {
+  function drawBent(ctx: CanvasRenderingContext2D, image: CanvasImageSource, body: Rect, reach: number): void {
+    const w = body.w + 2 * reach;
+    for (let row = 0; row < body.h + 2 * reach; row += 1) {
+      const x = body.x - reach + swayShift(now / 1000, row - reach, body.h, unit);
+      ctx.drawImage(image, 0, row, w, 1, x, body.y - reach + row, w, 1);
+    }
+  }
+
+  function drawFoe(ctx: CanvasRenderingContext2D, body: Rect, struck: boolean, bent: boolean): void {
     if (picture) {
       const image = struck ? picture.flash : picture.image;
       if (!image) return;
       ctx.globalAlpha = fight.hp === 0 ? DOWN_ALPHA : 1;
-      if (picture.shadow) ctx.drawImage(picture.shadow, body.x - SHADOW_REACH, body.y - SHADOW_REACH);
-      ctx.drawImage(image, body.x, body.y);
+      if (bent) {
+        if (picture.shadow) drawBent(ctx, picture.shadow, body, SHADOW_REACH);
+        drawBent(ctx, image, body, 0);
+      } else {
+        const whole = body.w === size;
+        const moving = whole && face && fight.hp > 0 ? face : undefined;
+        if (picture.shadow && whole) ctx.drawImage(picture.shadow, body.x - SHADOW_REACH, body.y - SHADOW_REACH);
+        if (moving && rattling(moving, now / 1000)) drawRattled(ctx, moving, image, body, now / 1000);
+        else ctx.drawImage(image, body.x, body.y, body.w, body.h);
+        if (moving) drawFace(ctx, moving, image, body, now / 1000);
+      }
       ctx.globalAlpha = 1;
       return;
     }
@@ -751,31 +778,46 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function drawEnemy(ctx: CanvasRenderingContext2D): void {
-    const acting = now - actAt;
-    const drop = acting >= 0 && acting < ACT_MS ? Math.round(ACT_DROP * Math.sin((acting / ACT_MS) * Math.PI)) : 0;
-    const struck = pop !== null && now - pop.at >= 0 && now - pop.at < tokens.timing['hitstop-big'];
-    drawFoe(ctx, { ...foe, y: foe.y + drop }, struck);
+    const dive = (now - stoopAt) / 1000;
+    const sheets =
+      picture?.image && picture.flash && picture.trail
+        ? { normal: picture.image, flash: picture.flash, trail: picture.trail }
+        : null;
+    if (sheets && stooping(dive) && fight.hp > 0) {
+      clipTo(ctx, play, () => drawStoop(ctx, sheets, foe, dive));
+      return;
+    }
+    const drop = stoopAt === actAt ? 0 : lungeDrop((now - actAt) / ACT_MS, unit);
+    const hit = pop ? now - pop.at : -1;
+    const struck = hit >= 0 && hit < tokens.timing['hitstop-big'];
+    const shake = calm ? 0 : shakeShift(hit, unit);
+    const idle = !calm && fight.hp > 0 && drop === 0 && shake === 0;
+    const shift = idle ? idleShift(motion, now / 1000, unit) : { x: shake, y: 0 };
+    const body = { ...foe, x: foe.x + shift.x, y: foe.y + drop + shift.y };
+    drawFoe(ctx, body, struck, idle && motion === 'sway');
+  }
 
-    const name = enemy.name.toUpperCase();
+  function drawPlate(ctx: CanvasRenderingContext2D): void {
     const frame = plateFrame;
     const plate = grown(frame, -PLATE_PAD);
-    const center = plate.x + plate.w / 2;
+    const right = plate.x + plate.w;
     drawIntent(ctx, foe.x - SHADOW_REACH - S.sm, foe.y + S.md);
-    fillRect(ctx, grown(frame, 1), F.ink);
+    ctx.globalAlpha = TOAST_ALPHA;
+    fillPanel(ctx, frame, F.ink);
+    ctx.globalAlpha = 1;
     drawEdge(ctx, frame);
-    fillPanel(ctx, plate, F.ink);
-    drawText(ctx, name, center, plate.y, 'label', F.strong, 'center');
-    const bar = { x: center - 60, y: plate.y + LABEL + S.xs, w: 120, h: 6 };
+    pixelText(ctx, title, plate.x, plate.y + 2, F.strong);
+    if (fight.shield > 0) {
+      const amount = `${fight.shield}`;
+      drawText(ctx, amount, right, plate.y - 1, 'body', F.shield.light, 'right');
+      drawIcon(ctx, 'shield', right - textWidth(amount, 'body') - 2 - ICON_SIZE, plate.y, F.shield.light);
+    }
+    const bar = { x: plate.x, y: plate.y + ICON_SIZE + 3, w: plate.w - PLATE_HP_W, h: 6 };
     const shieldW = Math.min(bar.w, Math.round((bar.w * fight.shield) / enemy.hp));
     fillRect(ctx, bar, F.off);
     fillRect(ctx, { ...bar, w: Math.round((bar.w * fight.hp) / enemy.hp) }, F.damage.base);
-    fillRect(ctx, { x: bar.x, y: bar.y - 3, w: shieldW, h: 2 }, F.shield.base);
-    drawText(ctx, `${fight.hp}`, bar.x + bar.w + S.sm, bar.y - 4, 'body', F.damage.light);
-    if (fight.shield > 0) {
-      drawText(ctx, `${fight.shield}`, bar.x - S.sm, bar.y - 4, 'body', F.shield.light, 'right');
-      const numberW = textWidth(`${fight.shield}`, 'body');
-      drawIcon(ctx, 'shield', bar.x - S.sm - numberW - 2 - ICON_SIZE, bar.y - 3, F.shield.light);
-    }
+    fillRect(ctx, { x: bar.x, y: bar.y - 2, w: shieldW, h: 2 }, F.shield.base);
+    drawText(ctx, `${fight.hp}`, right, bar.y - 4, 'body', F.damage.light, 'right');
 
     if (!pop || now - pop.at > POP_MS || now < pop.at) return;
     const rise = Math.round(((now - pop.at) / POP_MS) * 12);
@@ -1033,8 +1075,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const w = rect.w - 2 * (EDGE + S.md);
     let y = rect.y + HEAD_H + S.md;
     drawPopout(ctx, rect, 'INTEL', 'detect', F.cookies.base);
-    drawFoe(ctx, { x, y: y + 2, w: 24, h: 24 }, false);
-    drawText(ctx, enemy.name.toUpperCase(), x + 24 + S.md, y, 'label', F.strong);
+    drawFoe(ctx, { x, y: y + 2, w: 24, h: 24 }, false, false);
+    drawText(ctx, title, x + 24 + S.md, y, 'label', F.strong);
     const shield = fight.shield > 0 ? `  +${fight.shield} SHIELD` : '';
     drawText(ctx, `${fight.hp} / ${enemy.hp} HP${shield}`, x + 24 + S.md, y + BODY, 'body', F.damage.light);
     drawIntent(ctx, x + w, y + Math.round(BODY / 2));
@@ -1203,7 +1245,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       turns: result.turns,
       coverLeft: result.coverLeft,
       coverMost: PLAYER.cover,
-      enemyName: enemy.name,
+      enemyName: title,
       hp: fight.hp,
       hpMost: enemy.hp,
       rings: RINGS.map((ring) => ({ under: ring.under, amount: ring.amount[levelIndex] ?? 0 })),
@@ -1443,8 +1485,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
       const card = fight.hand[selected];
       const popup = popupLayout();
       drawBackdrop(ctx);
-      drawStage(ctx);
       drawEnemy(ctx);
+      drawStage(ctx);
+      drawPlate(ctx);
       drawHand(ctx);
       drawToasts(ctx);
       drawIconKey(ctx, intelKey, 'intel', 'detect', F.cookies.base);

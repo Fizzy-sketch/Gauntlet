@@ -1,5 +1,6 @@
 // The pictures of the enemies in a fight. The files of ./enemy-art are baked from the sketches of Cameron (aqua) by ./enemy-art/bake.mjs. Owner: Cameron (lead).
 import manifest from './enemy-art/manifest.json';
+import { isMotion, type Motion } from './enemy-motion';
 
 export interface EnemyArt {
   readonly id: string;
@@ -7,25 +8,30 @@ export interface EnemyArt {
   readonly stop: string;
   readonly size: number;
   readonly file: string;
+  readonly motion: Motion;
 }
 
 export interface EnemyPicture {
   readonly art: EnemyArt;
   image: CanvasImageSource | null;
   flash: CanvasImageSource | null;
+  trail: CanvasImageSource | null;
   shadow: CanvasImageSource | null;
 }
 
-// The shadow is the shape of the enemy in ink, grown on every side: a dark ring close to it and a paler one around that.
-export const SHADOW_REACH = 5;
+// The shadow is the shape of the enemy, grown on every side: a dark ring close to it and a paler one around that. Its color is the mean color of the picture, made much darker, so a picture that is drawn again brings its own shadow.
+export const SHADOW_REACH = 2;
 const SHADOW_RINGS = [
-  { reach: SHADOW_REACH, alpha: 0.4 },
-  { reach: 2, alpha: 0.9 },
+  { reach: SHADOW_REACH, alpha: 0.35 },
+  { reach: 1, alpha: 0.85 },
 ] as const;
 
 const URLS = import.meta.glob<string>('./enemy-art/*.png', { eager: true, import: 'default', query: '?url' });
 
-export const ENEMY_ART: readonly EnemyArt[] = manifest.art;
+export const ENEMY_ART: readonly EnemyArt[] = manifest.art.map((art) => {
+  if (!isMotion(art.motion)) throw new Error(`The motion of ${art.id} is not known: ${art.motion}`);
+  return { ...art, motion: art.motion };
+});
 
 export function artUrl(art: EnemyArt): string {
   const url = URLS[`./enemy-art/${art.file}`];
@@ -37,6 +43,34 @@ export function artUrl(art: EnemyArt): string {
 export function artFor(id: string, random: () => number = Math.random): EnemyArt | undefined {
   const pool = ENEMY_ART.filter((art) => art.id === id || art.stop === id);
   return pool[Math.floor(random() * pool.length)];
+}
+
+const SHADOW_SHADE = 0.35;
+const SOLID = 128;
+
+// data is the pixels of a picture as red, green, blue and alpha bytes. A picture with no solid pixel has no color.
+export function shadowColor(data: ArrayLike<number>): string | null {
+  const sum = [0, 0, 0];
+  let solid = 0;
+  for (let at = 0; at + 3 < data.length; at += 4) {
+    if ((data[at + 3] ?? 0) < SOLID) continue;
+    for (let part = 0; part < 3; part += 1) sum[part] = (sum[part] ?? 0) + (data[at + part] ?? 0);
+    solid += 1;
+  }
+  if (solid === 0) return null;
+  const hex = sum.map((part) =>
+    Math.round((part / solid) * SHADOW_SHADE)
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  return `#${hex.join('')}`;
+}
+
+function pixelsOf(image: HTMLImageElement): ArrayLike<number> {
+  const made = blank(image.width, image.height);
+  if (!made) return [];
+  made.ctx.drawImage(image, 0, 0);
+  return made.ctx.getImageData(0, 0, image.width, image.height).data;
 }
 
 function blank(w: number, h: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
@@ -82,14 +116,18 @@ function flashOf(image: HTMLImageElement, color: string): HTMLCanvasElement | nu
 }
 
 // The picture is empty until its file has loaded. Where there is no browser, as in a test, it stays empty.
-export function loadEnemyPicture(art: EnemyArt, colors: { flash: string; shadow: string }): EnemyPicture {
-  const picture: EnemyPicture = { art, image: null, flash: null, shadow: null };
+export function loadEnemyPicture(
+  art: EnemyArt,
+  colors: { flash: string; shadow: string; trail: string },
+): EnemyPicture {
+  const picture: EnemyPicture = { art, image: null, flash: null, trail: null, shadow: null };
   if (typeof Image === 'undefined') return picture;
   const image = new Image();
   image.onload = () => {
     picture.image = image;
     picture.flash = flashOf(image, colors.flash);
-    picture.shadow = shadowOf(image, colors.shadow);
+    picture.trail = flashOf(image, colors.trail);
+    picture.shadow = shadowOf(image, shadowColor(pixelsOf(image)) ?? colors.shadow);
   };
   image.src = artUrl(art);
   return picture;

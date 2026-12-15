@@ -34,11 +34,13 @@ const MARGIN = tokens.grid.margin;
 const POPUP_GAP = 7;
 export const HAND_FOOT = 4;
 const HAND_H = FIGHT_CARD.h + tokens.card['select-lift'] + HAND_FOOT;
-// The largest enemy picture, a boss, is 128 dp. A smaller one is in the middle of the same slot. The top leaves room for the shadow of the picture.
+// The slot of an enemy is the room above the stage. A smaller picture is in the middle of it. The top leaves room for the shadow of the picture.
 export const ENEMY_SLOT = tokens.sprite.boss;
+// A picture can be taller than the slot, up to the size of a mini boss. It starts at the top of the slot, and its foot is under the stage (DESIGN.md, D-74).
+export const ENEMY_LARGEST = 192;
 const ENEMY_TOP = 5;
 // The plate with the name, shield and health of the enemy, with its frame: in the top left corner of the play area, so that the enemy has the height of the area (DESIGN.md, D-72).
-const PLATE = { w: 204, h: 36 } as const;
+const PLATE = { w: 132, h: 29 } as const;
 const ENEMIES_H = 135;
 // The stage ends 9 dp above the hand, inside the room that a selected card lifts into.
 const STAGE_H = FIGHT_CARD.h + 12;
@@ -64,10 +66,10 @@ export function combatRegions(): CombatRegions {
   };
 }
 
-// Where an enemy picture of this size is: in the middle of its slot.
+// Where an enemy picture of this size is: in the middle of its slot, or from the top of the slot when it is taller.
 export function enemySpot(enemies: Rect, size: number): Rect {
   const x = Math.round(enemies.x + enemies.w / 2 - size / 2);
-  return { x, y: enemies.y + ENEMY_TOP + Math.round((ENEMY_SLOT - size) / 2), w: size, h: size };
+  return { x, y: enemies.y + ENEMY_TOP + Math.max(0, Math.round((ENEMY_SLOT - size) / 2)), w: size, h: size };
 }
 
 export function enemyPlate(enemies: Rect): Rect {
