@@ -2300,7 +2300,7 @@ const PAGES: readonly Page[] = [
     cast: [
       {
         sprite: falconMech(),
-        scale: 1,
+        scale: 2,
         name: 'OVERWATCH',
         kind: 'CROWDSTRIKE MINI BOSS',
         hp: 130,
