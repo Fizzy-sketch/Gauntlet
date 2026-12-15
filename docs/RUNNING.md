@@ -20,6 +20,7 @@ the game has a start screen.
 | In the menu | What it does |
 | --- | --- |
 | The buttons below "Screens of the game" | Show one screen of the game |
+| "Start over", below "Progress" | Asks first, then erases the saved progress and starts the run again from the first fight |
 | The links below "Parts alone" | Open the preview page of one area. Use the Back button of the browser to come back. The links show on the dev server only, because the build has no preview pages |
 
 If port 5173 is in use, Vite uses the next free port and prints it. To choose
@@ -82,7 +83,7 @@ owner.
 | Part | State | Owner |
 | --- | --- | --- |
 | World map: the picture, the path, the 21 stops, the hidden boss | Real. Proxy Marsh is drawn with its own picture and sprites. The other three biomes are still the sketch, and the map says "ROUGH SKETCH" | Tony |
-| Bars and button on the world map | Stand-in, made from the shared UI pieces | Cameron (lead) |
+| Stops, bars and button on the world map | The stops are raised keys with a shadow: grey for a locked stop, bright with a gold ring for the next fight, indigo with a green check for a won stop. A gold pin is above the next fight, the button is a raised key, and the text on the map has an outline (DESIGN.md D-76, proposed: Tony has not seen it). The stop and pin sprites of `assets/world` are not drawn; the building of the boss still is. The two bars are a stand-in made from the shared UI pieces, and say "STAND-IN UI" | Cameron (lead) |
 | A fight | The rules are real ([COMBAT.md](COMBAT.md)). The run opens the fight screen of `src/ui` at every stop. The backdrop is a plain grid in the color of the level, but Battle 1, Battle 2 and Battle 3 of Null Route Wastes have their drawn pictures, which move (Tony, [LEVEL_ART.md](LEVEL_ART.md)). Every stop uses the numbers of one stand-in enemy under its own name, and the proposed starter deck. A battle or mini boss shows the sketch of one enemy of its pool, drawn at random ([VENDORS.md](VENDORS.md)); the pictures are baked from the sketches of Cameron (aqua) with `node src/ui/enemy-art/bake.mjs`. Escape with no card selected goes back to the map. The run saves itself in the browser after each won fight: the fights won, the Cookies and the cards (`src/ui/save.ts`, DESIGN.md D-77). "Start over" in the Menu erases it. A run opened with `&at=` is not saved | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |
 | Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |

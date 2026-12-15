@@ -3,9 +3,14 @@
 A cybersecurity RPG card game in pixel art, in the spirit of Balatro.
 Runs in the browser. Built to be hosted on GitHub Pages.
 
-Status: early. The game starts and shows one screen at a time. Cards, the
-shop, the UI shell and the level art each have a page of their own. There is
-no full run to play yet. The concept is in [docs/CONCEPT.md](docs/CONCEPT.md).
+Status: early. The game starts on the world map, and a run can be played
+from stop to stop: each stop opens a fight, and a won fight pays Cookies. The
+run saves itself in the browser after each won fight. The enemies still use
+stand-in numbers, and the run does not open the shop yet. Cards, the shop,
+the UI shell and the level art each have a page of their own. What is real
+and what is a stand-in is in
+[docs/RUNNING.md](docs/RUNNING.md#what-is-real-and-what-is-a-stand-in). The
+concept is in [docs/CONCEPT.md](docs/CONCEPT.md).
 
 ## Run the dev server
 
@@ -24,7 +29,7 @@ server with Ctrl+C.
 
 | Open | To see |
 | --- | --- |
-| `/` | The game frame with one screen. `?screen=<id>` picks the screen, F2 goes to the next one |
+| `/` | The game: the run, from the world map. `?screen=<id>` picks a different screen, F2 goes to the next one |
 | `/src/cards/preview.html` | All cards |
 | `/src/shop/preview.html` | The shop |
 | `/src/ui/preview.html` | The UI shell and the combat layout |
