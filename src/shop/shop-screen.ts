@@ -1,5 +1,7 @@
 // The shop screen: Market, Crates and My Cards tabs, card inspect and the crate reveal. Owner: Cameron (aqua).
 // It is a Screen for the UI shell (docs/RUNNING.md): the shell gives it the frame context and the input.
+
+import { type CrateReveal, duckMusic, playCrateReveal, playShopMusic, stopMusic } from '../audio';
 import { ALL_CARDS, CARD_H, CARD_W, type Card, type CardLook, MINI_H, MINI_W, rarityOf } from '../cards/card-art';
 import { drawCardAt, drawMiniCardAt, drawSpriteAt } from '../cards/card-cache';
 import rules from '../cards/card-rules.json';
@@ -104,6 +106,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let selectedCrate = shop.crates[0]?.id ?? '';
   let toast = { text: '', until: 0 };
   let reveal: { result: CrateResult; start: number; skippedAt?: number } | null = null;
+  let crateSound: CrateReveal | undefined;
   let inspect: { card: Card; slot?: number } | null = null;
   let battle = 1;
   let page = 0;
@@ -180,6 +183,19 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       result.bonus = result.jackpot ? shop.unboxing.jackpot.bonusCookies : 0;
     }
     reveal = { result, start: now };
+    crateSound?.stop();
+    crateSound = playCrateReveal(
+      {
+        shakeMs: SHAKE_MS,
+        landMs: REEL_LAND_MS,
+        jackpotHoldMs: JACKPOT_HOLD_MS,
+        cards: REEL_WIN + result.offset,
+        travel: reelTravel,
+        endsAt: reelEndsAt,
+      },
+      { tier: rankOf.get(result.card.rarity) ?? 1, foil: result.foil, jackpot: result.jackpot },
+    );
+    duckMusic(true);
   }
 
   function buy(slot: number): void {
@@ -221,7 +237,10 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     });
     const leave = options.onLeave;
     if (leave) {
-      button(458, 31, 172, 'BACK TO MAP', true, leave);
+      button(458, 31, 172, 'BACK TO MAP', true, () => {
+        stopMusic();
+        leave();
+      });
     } else {
       button(458, 31, 172, 'DEV: WIN BATTLE', true, () => {
         for (let wave = 0; wave < economy.run.wavesPerBattle; wave++) state.cookies += rollWaveDrop(1, rng);
@@ -625,12 +644,20 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
         click: () => {
           if (!reveal) return;
           const at = now - reveal.start;
-          if (at >= resultAt) reveal = null;
-          else if (reveal.skippedAt !== undefined) reveal.start = now - resultAt;
-          else if (at < SHAKE_MS) {
+          if (at >= resultAt) {
+            reveal = null;
+            duckMusic(false);
+          } else if (reveal.skippedAt !== undefined) {
+            reveal.start = now - resultAt;
+            crateSound?.jump();
+          } else if (at < SHAKE_MS) {
             reveal.start = now - SHAKE_MS;
             reveal.skippedAt = 0;
-          } else reveal.skippedAt = at - SHAKE_MS;
+            crateSound?.skip(0);
+          } else {
+            reveal.skippedAt = at - SHAKE_MS;
+            crateSound?.skip(reveal.skippedAt);
+          }
         },
       },
     ];
@@ -668,6 +695,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       ctx.imageSmoothingEnabled = false;
       rect(0, 0, W, H, P.night);
       drawTopBar();
+      playShopMusic(tab);
       drawTabs();
       if (tab === 'market') drawMarket();
       else if (tab === 'crates') drawCrates();
