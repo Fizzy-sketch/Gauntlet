@@ -4,9 +4,9 @@ import tokens from '../../../design/tokens.json';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
 import { drawSprite, flat, Pen, type Sprite, tone } from '../../../src/cards/sprites';
+import { BOSS_ART, BOSS_INK } from './boss-art';
 import { OVERWATCH_INK, OVERWATCH_ROWS, OVERWATCH_SIZE } from './overwatch-art';
 import { ART, ART_INK } from './pixel-art';
-import { BOSS_ART, BOSS_INK } from './boss-art';
 
 const W = 640;
 const H = 360;
