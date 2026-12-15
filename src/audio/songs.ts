@@ -1,6 +1,6 @@
-// The music of the shop and the mini bosses, written as original chiptune. Owner: unassigned (DESIGN.md O-8).
+// The music of the maps, fights and shop, written as original chiptune. Owner: unassigned (DESIGN.md O-8).
 export type Section = { lead: string[]; harmony: string[]; bass: string[]; drums: string[] };
-export type SongKind = 'shop' | 'crate' | 'mini-boss';
+export type SongKind = 'map' | 'battle' | 'mini-boss' | 'boss' | 'shop' | 'crate';
 export type Song = {
   id: string;
   kind: SongKind;
@@ -9,6 +9,7 @@ export type Song = {
   level?: string;
   echo?: number;
   intro?: Section;
+  battleIntros?: Record<string, Section>;
   loop: Section;
 };
 
@@ -310,7 +311,322 @@ export const SUBNET_SPRAWL_MINI_BOSS: Song = {
   },
 };
 
+const C = 'C4+E4+G4';
+const EM = 'E4+G4+B4';
+const B = 'B3+D#4+F#4';
+const offbeat = (chord: string) => `. . ${chord} - . . ${chord} - . . ${chord} - . . ${chord} -`;
+const wade = (root: string, fifth: string, high: string) =>
+  `${root} - - ${fifth} ${high} - - ${fifth} ${root} - - ${fifth} ${high} - ${fifth} -`;
+const musicBox = (low: string, mid: string, high: string) =>
+  `${low} . . ${mid} . . ${high} . . ${mid} . . ${low} . . .`;
+const HEARTBEAT = ['k . . k . . . . . . . . . . . .', '. . . . . . . . . . . . . . h .'];
+const AB = 'Ab3+C4+Eb4';
+const DB = 'Db4+F4+Ab4';
+const BDIM = 'B3+D4+F4';
+const G7B9 = 'G3+B3+D4+Ab4';
+const toll = (chord: string) => `${chord} - - - - - . . ${chord} - - - - - . .`;
+const quake = (low: string, high: string) => `${low} - - ${low} - - ${low} - ${high} - - - ${low} - ${low} -`;
+const CSDIM = 'C#4+E4+G4';
+const BBM = 'Bb3+Db4+F4';
+const AAUG = 'A3+C#4+F4';
+
+const NULL_ROUTE_BATTLE_INTROS: Record<string, Section> = {
+  'level-1-battle-1': {
+    lead: ['D6 . D6 . A5 . D6 . D6 . A5 . F6 . . .', 'D5 . F5 . A5 . D6 . C#6 - . . A5 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . ${AMAJ} - . . ${AMAJ} - - -`],
+    bass: ['D2 - - - . . . . D2 - - - . . . .', 'D2 - . D2 - . D2 - A1 - - - A1 - - -'],
+    drums: ['h . h . h . h . h . h . h h h h', 'k . . k . . k . s . s . s s s s'],
+  },
+  'level-1-battle-2': {
+    lead: ['A5 Bb5 A5 Bb5 A5 Bb5 A5 Bb5 . . . . . . . .', 'F5 G5 F5 G5 F5 G5 F5 G5 E5 - - - C#5 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . ${AMAJ} - - - - - - -`],
+    bass: ['D2 - - - - - - - - - - - - - - -', 'D2 - - - - - - - A1 - - - - - - -'],
+    drums: ['h h h h h h h h . . . . . . . .', '. . . . . . . . k . . k s s s s'],
+  },
+  'level-1-battle-3': {
+    lead: ['A6 - - - . . . . A6 - - - . . . .', 'D4 - - - F4 - - - A4 - - - C#5 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `${DMIN} - - - - - - - ${AMAJ} - - - - - - -`],
+    bass: ['D1 - D1 - D1 - D1 - Eb1 - Eb1 - Eb1 - Eb1 -', 'D1 - - - - - - - A1 - - - - - - -'],
+    drums: ['k . . . . . . . k . . . . . . .', 'k . . . k . . . k . k . s s s s'],
+  },
+  'level-1-battle-4': {
+    lead: ['D5 - . D5 - . D5 - . Eb5 - . D5 - - -', 'A4 - . A4 - . A4 - . Bb4 - . A4 - - -'],
+    harmony: [stab(DMIN), stab(AMAJ)],
+    bass: ['D2 - . D2 - . D2 - . Eb2 - . D2 - - -', 'A1 - . A1 - . A1 - . Bb1 - . A1 - - -'],
+    drums: ['k . . k . . k . . k . . k . . .', 'k . . k . . k . . k . . s s s s'],
+  },
+};
+
+const FIREWALL_RIDGE_BATTLE_INTROS: Record<string, Section> = {
+  'level-2-battle-1': {
+    lead: ['. . . . . . . . . . . . . . . .', 'G6 F#6 G6 F#6 G6 F#6 G6 F#6 G6 - - - G5 - - -'],
+    harmony: [`${CM} - - - . . . . ${CM} - - - . . . .`, `${G7B9} - - - - - - - ${G7B9} - - - - - - -`],
+    bass: ['C1 - - - . . . . C1 - - - . . . .', 'G1 - - - - - - - G1 - - - - - - -'],
+    drums: ['k . . . s . . . k . . . s . . .', 'h h h h h h h h k . k . s s s s'],
+  },
+  'level-2-battle-2': {
+    lead: ['C5 Eb5 G5 C6 C5 Eb5 G5 C6 Db5 F5 Ab5 Db6 Db5 F5 Ab5 Db6', 'B4 D5 F5 Ab5 B4 D5 F5 Ab5 G5 - - - . . . .'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . ${G7B9} - - - - - - -`],
+    bass: ['C2 - - - - - - - Db2 - - - - - - -', 'B1 - - - - - - - G1 - - - - - - -'],
+    drums: ['h . h h h . h h h . h h h . h h', 'h . h h h . h h k . k . s s s s'],
+  },
+  'level-2-battle-3': {
+    lead: ['C4 . Eb4 . C4 . Eb4 . Db4 . F4 . Db4 . F4 .', 'C4 . Eb4 . C4 . Eb4 . G4 - - - . . . .'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . ${G7B9} - - - . . . .`],
+    bass: ['C2 . . C2 . . C2 . Db2 . . Db2 . . Db2 .', 'C2 . . C2 . . C2 . G1 - - - G1 - - -'],
+    drums: ['k . . s . . k . k . . s . . k .', 'k . . s . . k . s . s . s s s s'],
+  },
+  'level-2-battle-4': {
+    lead: ['C5 Db5 D5 Eb5 E5 F5 Gb5 G5 Ab5 A5 Bb5 B5 C6 - - -', 'C6 B5 Bb5 A5 Ab5 G5 Gb5 F5 G5 - - - G4 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . ${G7B9} - - - ${G7B9} - - -`],
+    bass: [drive('C2', 'C3'), drive('G1', 'G2')],
+    drums: ['k . h . k . h . k . h . k . h .', 'k . h . k . h . s s s s s s s s'],
+  },
+};
+
+const PROXY_MARSH_BATTLE_INTROS: Record<string, Section> = {
+  'level-3-battle-1': {
+    lead: ['B5 . . . . . . . B5 . . . . . . .', 'G4 . . D5 . . G4 . . D5 . . F#5 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . . . . . ${DMAJ} - - -`],
+    bass: ['G1 - - - - - - - - - - - - - - -', 'G1 . . G1 . . G1 . . G1 . . D2 - - -'],
+    drums: ['k . . . . . . . . . . . . . . .', 'k . . k . . k . . k . . s s s s'],
+  },
+  'level-3-battle-2': {
+    lead: ['G4 Bb4 D5 G5 Bb5 D6 G6 - G4 Bb4 D5 G5 Bb5 D6 G6 -', 'D6 - - - . . . . A5 - - - F#5 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `${DMAJ} - - - - - - - - - - - - - - -`],
+    bass: ['G2 - - - - - - - G2 - - - - - - -', 'D2 - - - . . . . D2 - - - . . . .'],
+    drums: ['h . . . h . . . h . . . h . . .', 'k . . . . . . . k . . . s s s s'],
+  },
+  'level-3-battle-3': {
+    lead: ['G5 A5 Bb5 A5 G5 F#5 G5 A5 Bb5 C6 D6 C6 Bb5 A5 G5 F#5', 'G5 - - - D5 - - - Bb4 - - - A4 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `${GMIN} - - - - - - - ${DMAJ} - - - - - - -`],
+    bass: ['G2 - . . D2 - . . G2 - . . D2 - . .', 'G2 - - - - - - - D2 - - - - - - -'],
+    drums: ['k . h . s . h . k . h . s . h .', 'k . h . s . h . s s s s s s s s'],
+  },
+  'level-3-battle-4': {
+    lead: ['D6 . D6 . D6 . . . Bb5 . Bb5 . Bb5 . . .', 'G5 . G5 . A5 . A5 . F#5 - - - . . D5 .'],
+    harmony: [
+      `${GMIN} - . . ${GMIN} - . . ${EBMAJ} - . . ${EBMAJ} - . .`,
+      `${C} - . . ${C} - . . ${DMAJ} - - - - - - -`,
+    ],
+    bass: ['G1 - . . G1 - . . Eb2 - . . Eb2 - . .', 'C2 - . . C2 - . . D2 - - - D2 - - -'],
+    drums: ['k . s . k . s . k . s . k . s .', 'k . s . k . s . s . s . s s s s'],
+  },
+};
+
+export const NULL_ROUTE_WASTES: Song = {
+  id: 'null-route-wastes',
+  kind: 'map',
+  title: 'Dead Racks',
+  bpm: 76,
+  level: 'level-1',
+  echo: 0.45,
+  loop: {
+    lead: [
+      'D5 - - - - - - - Eb5 - - - D5 - - -',
+      'G5 - - - - - - - . . . . Bb4 - - -',
+      'A4 - - - - - - - Ab4 - - - - - - -',
+      'G4 - - - - - - - - - - - . . . .',
+      'F5 - - - - - - - E5 - - - Db5 - - -',
+      'C5 - - - - - - - D5 - - - - - - -',
+      'F5 - - - E5 - - - Eb5 - - - D5 - - -',
+      'C#5 - - - - - - - - - - - . . . .',
+    ],
+    harmony: [
+      musicBox('D6', 'F6', 'A6'),
+      musicBox('Eb6', 'G6', 'Bb6'),
+      musicBox('D6', 'F6', 'A6'),
+      musicBox('C#6', 'E6', 'G6'),
+      musicBox('Bb5', 'Db6', 'F6'),
+      musicBox('Ab5', 'C6', 'Eb6'),
+      musicBox('D6', 'F6', 'A6'),
+      musicBox('A5', 'C#6', 'F6'),
+    ],
+    bass: ['D2', 'Eb2', 'D2', 'C#2', 'Bb1', 'Ab1', 'D2', 'A1'].map(hum),
+    drums: [...HEARTBEAT, ...HEARTBEAT, ...HEARTBEAT, ...HEARTBEAT],
+  },
+};
+
+export const FIREWALL_RIDGE: Song = {
+  id: 'firewall-ridge',
+  kind: 'map',
+  title: 'Magma Perimeter',
+  bpm: 108,
+  level: 'level-2',
+  echo: 0.35,
+  loop: {
+    lead: [
+      'C5 - - - - - - - Db5 - - - C5 - - -',
+      'Ab4 - - - - - - - G4 - - - Gb4 - - -',
+      'C5 - - - Eb5 - - - G5 - - - Gb5 - - -',
+      'F5 - - - - - - - D5 - - - B4 - - -',
+      'C6 - - - - - - - B5 - - - Ab5 - - -',
+      'Ab5 - - - G5 - Gb5 - F5 - - - Db5 - - -',
+      'Eb5 - D5 - Db5 - C5 - G4 - - - Gb4 - - -',
+      'G4 - - - - - - - . . . . . . . .',
+    ],
+    harmony: [CM, DB, CM, BDIM, AB, DB, CM, G7B9].map(toll),
+    bass: [
+      quake('C1', 'C2'),
+      quake('Db1', 'Db2'),
+      quake('C1', 'C2'),
+      quake('B0', 'B1'),
+      quake('Ab1', 'Ab2'),
+      quake('Db1', 'Db2'),
+      quake('C1', 'C2'),
+      quake('G1', 'G2'),
+    ],
+    drums: bars('k . . k . . k . s . . . k . k s'),
+  },
+};
+
+export const PROXY_MARSH: Song = {
+  id: 'proxy-marsh',
+  kind: 'map',
+  title: 'Bog Relay',
+  bpm: 92,
+  level: 'level-3',
+  echo: 0.35,
+  loop: {
+    lead: [
+      'E5 - - B4 G4 - - . . . B3 B3 . . . .',
+      'C5 - - G4 E5 - - - D5 - C5 - B4 - - -',
+      'A4 - - C5 E5 - - A5 - - - - G5 - E5 -',
+      'F#5 - - - D#5 - - - B4 - - - . . E3 E3',
+      'G5 - - F#5 E5 - - B4 - - - - . . B3 B3',
+      'C5 - - E5 G5 - - C6 B5 - - - G5 - E5 -',
+      'A5 - - G5 E5 - - C5 B4 - A4 - G4 - - -',
+      'F#4 - - - B4 - - - D#5 - - - F#5 - - -',
+    ],
+    harmony: [EM, C, AM, B, EM, C, AM, B].map(offbeat),
+    bass: [
+      wade('E2', 'B1', 'E3'),
+      wade('C2', 'G2', 'C3'),
+      wade('A1', 'E2', 'A2'),
+      wade('B1', 'F#2', 'B2'),
+      wade('E2', 'B1', 'E3'),
+      wade('C2', 'G2', 'C3'),
+      wade('A1', 'E2', 'A2'),
+      wade('B1', 'F#2', 'B2'),
+    ],
+    drums: bars('k . . . . . h . s . . . k . h .'),
+  },
+};
+
+export const NULL_ROUTE_BATTLE: Song = {
+  id: 'null-route-battle',
+  kind: 'battle',
+  title: 'Scavenger Signal',
+  bpm: 150,
+  level: 'level-1',
+  echo: 0.25,
+  battleIntros: NULL_ROUTE_BATTLE_INTROS,
+  intro: {
+    lead: ['D6 . . . Ab5 . . . D6 . . . Ab5 . . .', 'D5 Eb5 D5 Eb5 D5 Eb5 D5 Eb5 F5 - Ab5 - A5 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . . . . . ${DMIN} - - -`],
+    bass: ['D2 - - - . . . . D2 - - - . . . .', drive('D2', 'D3')],
+    drums: ['k . . k . . . . k . . k . . . .', '. . . . . . . . s . s . s s s s'],
+  },
+  loop: {
+    lead: [
+      'D5 - - - A4 - D5 - Eb5 - - - D5 - A4 -',
+      'G5 - - - F5 - Eb5 - D5 - Eb5 - G5 - Bb5 -',
+      'A5 - - - - - Ab5 - A5 - F5 - D5 - - -',
+      'E5 - - - G5 - - - C#5 - - - . . . .',
+      'F5 - - - Db5 - F5 - Bb5 - - - Ab5 - F5 -',
+      'Eb5 - - - C5 - Eb5 - D5 - - - - - - -',
+      'F5 - E5 - Eb5 - D5 - A5 - Ab5 - A5 - D6 -',
+      'C#6 - - - A5 - - - F5 - - - C#5 - - -',
+    ],
+    harmony: [DMIN, EBMAJ, DMIN, CSDIM, BBM, AB, DMIN, AAUG].map(stab),
+    bass: [
+      drive('D2', 'D3'),
+      drive('Eb2', 'Eb3'),
+      drive('D2', 'D3'),
+      drive('C#2', 'C#3'),
+      drive('Bb1', 'Bb2'),
+      drive('Ab1', 'Ab2'),
+      drive('D2', 'D3'),
+      drive('A1', 'A2'),
+    ],
+    drums: bars('k . h . s . h k . k h . s . h .'),
+  },
+};
+
+export const FIREWALL_RIDGE_BATTLE: Song = {
+  id: 'firewall-ridge-battle',
+  kind: 'battle',
+  title: 'Lava Line',
+  bpm: 150,
+  level: 'level-2',
+  echo: 0.2,
+  battleIntros: FIREWALL_RIDGE_BATTLE_INTROS,
+  loop: {
+    lead: [
+      'C5 - - - G4 - C5 - Db5 - - - C5 - G4 -',
+      'Ab5 - - - F5 - Db5 - F5 - Ab5 - Db6 - - -',
+      'C6 - - - G5 - Eb5 - C5 - - - D5 - Eb5 -',
+      'D5 - - - B4 - - - G4 - - - . . . .',
+      'Ab4 - C5 - Eb5 - Ab5 - G5 - - - Eb5 - C5 -',
+      'Db5 - F5 - Ab5 - Db6 - C6 - - - Ab5 - - -',
+      'B4 - D5 - F5 - Ab5 - G5 - F5 - D5 - B4 -',
+      'G5 - - - Ab5 - - - G5 - - - F#5 - G5 -',
+    ],
+    harmony: [CM, DB, CM, G7B9, AB, DB, BDIM, G7B9].map(stab),
+    bass: [
+      drive('C2', 'C3'),
+      drive('Db2', 'Db3'),
+      drive('C2', 'C3'),
+      drive('G1', 'G2'),
+      drive('Ab1', 'Ab2'),
+      drive('Db2', 'Db3'),
+      drive('B1', 'B2'),
+      drive('G1', 'G2'),
+    ],
+    drums: bars('k . h k s . h . k k h . s . h s'),
+  },
+};
+
+export const PROXY_MARSH_BATTLE: Song = {
+  id: 'proxy-marsh-battle',
+  kind: 'battle',
+  title: 'Reed Runner',
+  bpm: 146,
+  level: 'level-3',
+  battleIntros: PROXY_MARSH_BATTLE_INTROS,
+  loop: {
+    lead: [
+      'G5 - - Bb5 - - D6 - C6 - Bb5 - G5 - - -',
+      'E5 - - G5 - - C6 - Bb5 - - - G5 - E5 -',
+      'D5 - - G5 - - Bb5 - A5 - G5 - F5 - G5 -',
+      'A5 - - - F5 - - - C5 - - - . . . .',
+      'Bb5 - - G5 - - Eb5 - G5 - Bb5 - Eb6 - - -',
+      'C6 - - A5 - - F5 - A5 - C6 - F6 - - -',
+      'D6 - - Bb5 - - G5 - A5 - Bb5 - G5 - - -',
+      'F#5 - - - A5 - - - D6 - - - C6 - A5 -',
+    ],
+    harmony: [GMIN, C, GMIN, F, EBMAJ, F, GMIN, DMAJ].map(offbeat),
+    bass: [
+      wade('G2', 'D2', 'G3'),
+      wade('C2', 'G2', 'C3'),
+      wade('G2', 'D2', 'G3'),
+      wade('F2', 'C2', 'F3'),
+      wade('Eb2', 'Bb1', 'Eb3'),
+      wade('F2', 'C2', 'F3'),
+      wade('G2', 'D2', 'G3'),
+      wade('D2', 'A1', 'D3'),
+    ],
+    drums: bars('k . . h s . . h k . h . s . h h'),
+  },
+};
+
 export const SONGS: readonly Song[] = [
+  NULL_ROUTE_WASTES,
+  FIREWALL_RIDGE,
+  PROXY_MARSH,
+  NULL_ROUTE_BATTLE,
+  FIREWALL_RIDGE_BATTLE,
+  PROXY_MARSH_BATTLE,
   SHOP,
   CRATES,
   NULL_ROUTE_MINI_BOSS,

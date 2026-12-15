@@ -15,12 +15,13 @@ const KITS: Record<SoundStyle, KitMaker> = { snes: snesKit, 'game-boy': gameBoyK
 type Steps = { lead: NoteEvent[][]; harmony: NoteEvent[][]; bass: NoteEvent[][]; drums: DrumEvent[][]; length: number };
 
 export type MusicPlayer = {
-  play(song: Song): void;
+  play(song: Song, battle?: string): void;
   stop(): void;
   setVolume(volume: number): void;
   setStyle(style: SoundStyle): void;
   readonly style: SoundStyle;
   readonly playing: Song | undefined;
+  readonly battle: string | undefined;
   readonly bar: number;
 };
 
@@ -46,6 +47,7 @@ export function createMusicPlayer(initialStyle: SoundStyle = 'snes'): MusicPlaye
   let master: GainNode | undefined;
   let timer: number | undefined;
   let current: Song | undefined;
+  let currentBattle: string | undefined;
   let style = initialStyle;
   let volume = 0.5;
   let position = 0;
@@ -61,9 +63,10 @@ export function createMusicPlayer(initialStyle: SoundStyle = 'snes'): MusicPlaye
     return { ctx, out: master };
   }
 
-  function start(song: Song): void {
+  function start(song: Song, battle: string | undefined): void {
     const { ctx: c, out } = audio();
-    const intro = song.intro ? compile(song.intro) : undefined;
+    const introSection = (battle ? song.battleIntros?.[battle] : undefined) ?? song.intro;
+    const intro = introSection ? compile(introSection) : undefined;
     const loop = compile(song.loop);
     const stepSec = 60 / song.bpm / 4;
     const kit: Kit = KITS[style](c, out, song, stepSec);
@@ -90,6 +93,7 @@ export function createMusicPlayer(initialStyle: SoundStyle = 'snes'): MusicPlaye
     if (timer !== undefined) window.clearInterval(timer);
     timer = undefined;
     current = undefined;
+    currentBattle = undefined;
     if (ctx && master) {
       const old = master;
       old.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
@@ -98,10 +102,11 @@ export function createMusicPlayer(initialStyle: SoundStyle = 'snes'): MusicPlaye
     }
   }
 
-  function play(song: Song): void {
+  function play(song: Song, battle?: string): void {
     stop();
     current = song;
-    start(song);
+    currentBattle = battle;
+    start(song, battle);
   }
 
   return {
@@ -113,13 +118,16 @@ export function createMusicPlayer(initialStyle: SoundStyle = 'snes'): MusicPlaye
     },
     setStyle(next) {
       style = next;
-      if (current) play(current);
+      if (current) play(current, currentBattle);
     },
     get style() {
       return style;
     },
     get playing() {
       return current;
+    },
+    get battle() {
+      return currentBattle;
     },
     get bar() {
       return Math.floor(position / STEPS_PER_BAR);

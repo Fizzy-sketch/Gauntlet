@@ -1,7 +1,7 @@
-// Plays the shop music in the game and adds the Sound part of the Menu. Owner: unassigned (DESIGN.md O-8).
+// Plays the music of the maps, fights and shop in the game and adds the Sound part of the Menu. Owner: unassigned (DESIGN.md O-8).
 import { setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
 import { createMusicPlayer } from './player';
-import { CRATES, SHOP, SONGS, type Song } from './songs';
+import { CRATES, SHOP, SONGS, type Song, type SongKind } from './songs';
 
 const VOLUME = 0.4;
 const SETTINGS_KEY = 'gauntlet-sound';
@@ -16,19 +16,28 @@ function applyVolume(): void {
   if (CAN_PLAY) player.setVolume(muted || ducked ? 0 : VOLUME * musicLevel);
 }
 
-function play(song: Song): void {
-  if (!CAN_PLAY || player.playing === song) return;
-  player.play(song);
+function play(song: Song, battle?: string): void {
+  if (!CAN_PLAY || (player.playing === song && player.battle === battle)) return;
+  player.play(song, battle);
+}
+
+const songOf = (kind: SongKind, level: number | null): Song | undefined =>
+  SONGS.find((s) => s.kind === kind && s.level === `level-${level}`);
+
+export function playMapMusic(level: number | null): void {
+  const song = songOf('map', level);
+  if (song) play(song);
+  else stopMusic();
+}
+
+export function playFightMusic(stop: { id: string; kind: string; level: number | null }): void {
+  const song = stop.kind === 'battle' || stop.kind === 'mini-boss' ? songOf(stop.kind, stop.level) : undefined;
+  if (song) play(song, stop.kind === 'battle' ? stop.id : undefined);
+  else stopMusic();
 }
 
 export function playShopMusic(tab?: string): void {
   play(tab === 'crates' ? CRATES : SHOP);
-}
-
-export function playMiniBossMusic(level: number | null): void {
-  const song = SONGS.find((s) => s.kind === 'mini-boss' && s.level === `level-${level}`);
-  if (song) play(song);
-  else stopMusic();
 }
 
 export function duckMusic(on: boolean): void {
@@ -131,7 +140,7 @@ function addSoundMenu(): void {
 // Browsers keep audio silent until the first click or key, so the song that was asked for starts again then.
 function unlock(): void {
   const song = player.playing;
-  if (song) player.play(song);
+  if (song) player.play(song, player.battle);
 }
 
 if (CAN_PLAY) {
