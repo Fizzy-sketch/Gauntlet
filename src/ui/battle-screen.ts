@@ -1,4 +1,4 @@
-// The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal and intel (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68, D-69). Owner: Cameron (lead).
+// The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal, intel and the deck (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68, D-69, D-78). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
 import rules from '../cards/card-rules.json';
 import { TYPE_COLORS } from '../cards/palette';
@@ -78,7 +78,7 @@ import {
   statusSlot,
 } from './layout';
 import { drawOutcomePanel, outcomeButtonRects, type Tile } from './outcome-panel';
-import { clampScroll, scrollAt, scrollBar } from './scroll-bar';
+import { clampScroll, maxScroll, scrollAt, scrollBar } from './scroll-bar';
 import type { PointerInput, Screen } from './shell';
 import { drawText, lineHeight, textWidth, wrapText } from './text';
 import { GRID_H, GRID_W } from './viewport';
@@ -146,6 +146,12 @@ const HELD_LIFT = 2;
 const TERMINAL: Rect = { x: 136, y: 30, w: 440, h: 290 };
 const INTEL_W = 300;
 const INTEL_GAP = 2;
+const MINI = { w: FIGHT_CARD.w * STATUS_SCALE, h: FIGHT_CARD.h * STATUS_SCALE };
+const DECK_COLUMNS = 5;
+const DECK_GAP = 4;
+const DECK_STEP = { x: MINI.w + DECK_GAP, y: MINI.h + DECK_GAP };
+const DETAIL_W = POPUP_W + S.sm;
+const DRAWN_DIM = 0.65;
 const MATCHUP_TEXT: Record<Matchup, string> = {
   weak: 'WEAK SPOT: DOUBLE',
   resist: 'RESISTED: HALF',
@@ -232,7 +238,8 @@ interface Toast {
   readonly at: number;
 }
 
-type Spot = 'hand' | 'end' | 'terminal' | 'intel';
+type Popout = 'terminal' | 'intel' | 'deck';
+type Spot = 'hand' | 'end' | 'deck' | 'terminal' | 'intel';
 type Choice = 'play' | 'recycle';
 
 // A card of the hand under the pointer. It is held once the pointer has moved far enough to be a drag.
@@ -276,12 +283,15 @@ function moveText(move: EnemyMove): string {
   return move.kind === 'detect' ? `-${move.amount}s` : `+${move.amount}`;
 }
 
-interface PopupLayout {
-  readonly rect: Rect;
+interface Details {
   readonly tags: readonly string[];
   readonly aka: string | null;
   readonly ability: readonly string[];
   readonly flavor: readonly string[];
+}
+
+interface PopupLayout extends Details {
+  readonly rect: Rect;
   readonly play: Rect;
   readonly recycle: Rect;
 }
@@ -344,6 +354,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
     h: TERMINAL.h - HEAD_H - EDGE - 2 * S.sm,
   };
   const track: Rect = { x: termView.x + termView.w + S.sm, y: termView.y, w: BAR_W, h: termView.h };
+  const deckTop = S.sm + 2 + LABEL + S.sm + 22 + S.sm + 6 + S.lg + 14 + S.sm + 2 * PIP + S.sm + S.lg + ICON_SIZE + S.lg;
+  const deckPile: Rect = { x: Math.round((regions.rail.w - DECK.w) / 2), y: deckTop, ...DECK };
+  const deckKey: Rect = { ...deckPile, h: DECK.h + 2 * DECK_MAX_LAYERS };
+  const detailPane: Rect = { ...termView, w: DETAIL_W - S.sm };
+  const deckView: Rect = { ...termView, x: termView.x + DETAIL_W, w: termView.w - DETAIL_W };
+  const deckPad = Math.round((deckView.w - (DECK_COLUMNS * DECK_STEP.x - DECK_GAP)) / 2);
+  // The deck is listed by cost and name, so the list never tells which card is drawn next.
+  const loadout = [...options.deck].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
+  const deckTotal = Math.ceil(loadout.length / DECK_COLUMNS) * DECK_STEP.y - DECK_GAP + 2 * S.sm;
 
   let fight = createFight({ deck: options.deck, enemy, intel });
   let log: LogRow[] = [];
@@ -370,9 +389,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let endLockedUntil = 0;
   let endedAt = 0;
   let receipt: Payout | null = null;
-  let open: 'terminal' | 'intel' | null = null;
+  let open: Popout | null = null;
   let scroll = 0;
-  let termTotal = 0;
+  let listTotal = 0;
+  let picked = 0;
   let drag: { grab: number } | null = null;
 
   const strip = createHandStrip(() => ({ count: fight.hand.length, hand: regions.hand }));
@@ -653,7 +673,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     }
   }
 
-  function drawDeck(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  function drawDeck(ctx: CanvasRenderingContext2D): void {
+    const { x } = deckPile;
+    const y = deckPile.y + (pressed === 'deck' ? 1 : 0);
+    const edge = contains(deckKey, mouse.x, mouse.y) || open === 'deck' ? F.bandwidth.light : F.bandwidth.base;
     const count = fight.drawPile.length;
     const layers = Math.min(DECK_MAX_LAYERS, Math.ceil(count / DECK_CARDS_PER_LAYER));
     for (let layer = 0; layer < layers; layer += 1) {
@@ -661,9 +684,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
       fillRect(ctx, { x, y: y + DECK.h + layer * 2 + 1, w: DECK.w, h: 1 }, F.ink);
     }
     fillRect(ctx, { x, y, w: DECK.w, h: DECK.h }, F.ink);
-    fillRect(ctx, { x: x + 1, y: y + 1, w: DECK.w - 2, h: DECK.h - 2 }, F.bandwidth.base);
+    fillRect(ctx, { x: x + 1, y: y + 1, w: DECK.w - 2, h: DECK.h - 2 }, edge);
     fillRect(ctx, { x: x + 3, y: y + 3, w: DECK.w - 6, h: DECK.h - 6 }, F.ink);
     drawText(ctx, `${count}`, x + DECK.w / 2, y + (DECK.h - BODY) / 2, 'body', F.strong, 'center');
+    if (ringOn('deck')) drawFocusRing(ctx, deckPile);
   }
 
   function keyState(id: string, rect: Rect, enabled = true): KeyState {
@@ -680,7 +704,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function drawIconKey(ctx: CanvasRenderingContext2D, rect: Rect, id: string, icon: IconName, color: string): void {
     const face = drawKey(ctx, rect, keyState(id, rect));
     drawIcon(ctx, icon, face.x + (face.w - ICON_SIZE) / 2, face.y + (face.h - ICON_SIZE) / 2, color);
-    if (id === 'close' || ((id === 'intel' || id === 'terminal') && ringOn(id))) drawFocusRing(ctx, face);
+    if ((id === 'close' && open !== 'deck') || ((id === 'intel' || id === 'terminal') && ringOn(id)))
+      drawFocusRing(ctx, face);
   }
 
   function drawRail(ctx: CanvasRenderingContext2D, rail: Rect): void {
@@ -713,8 +738,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const bonus = turnBonus(fight.turn)?.amount ?? 0;
     drawIcon(ctx, 'cookie', railX + 3, y, F.cookies.base);
     pixelText(ctx, `+${bonus}`, numberX, y + 3, F.cookies.base);
-    y += ICON_SIZE + S.lg;
-    drawDeck(ctx, rail.x + Math.round((rail.w - DECK.w) / 2), y);
+    drawDeck(ctx);
 
     const ready = !busy && now >= endLockedUntil;
     const face = drawKey(ctx, endButton, keyState('end', endButton, ready));
@@ -1037,18 +1061,22 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function drawTerminal(ctx: CanvasRenderingContext2D): void {
     drawPopout(ctx, TERMINAL, 'TERMINAL', 'terminal', F.bandwidth.light);
     const visuals = logVisuals(ctx, termView);
-    termTotal = visuals.reduce((sum, visual) => sum + visual.h, 0);
-    scroll = clampScroll(scroll, termTotal, termView.h);
+    listTotal = visuals.reduce((sum, visual) => sum + visual.h, 0);
+    scroll = clampScroll(scroll, listTotal, termView.h);
     clipTo(ctx, termView, () => {
-      let y = termTotal < termView.h ? termView.y : termView.y + termView.h - termTotal + scroll;
+      let y = listTotal < termView.h ? termView.y : termView.y + termView.h - listTotal + scroll;
       for (const visual of visuals) {
         if (y + visual.h > termView.y && y < termView.y + termView.h) visual.draw(y);
         y += visual.h;
       }
     });
+    drawScrollBar(ctx);
+  }
+
+  function drawScrollBar(ctx: CanvasRenderingContext2D): void {
     fillRect(ctx, grown(track, 1), F.frame.edge);
     fillRect(ctx, track, F.ink);
-    const bar = scrollBar(termTotal, termView.h, scroll, track.h);
+    const bar = scrollBar(listTotal, termView.h, scroll, track.h);
     if (!bar) return;
     const thumb = { x: track.x, y: track.y + bar.top, w: track.w, h: bar.h };
     fillRect(ctx, thumb, F.bandwidth.base);
@@ -1145,47 +1173,37 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (busy) dimRect(ctx, hand);
   }
 
-  function drawPopup(ctx: CanvasRenderingContext2D, card: Card, layout: PopupLayout): void {
-    const { rect } = layout;
-    const slot = slotOf(selected);
+  // What the details popup and the deck popout say of a card: name, tags, cost, damage, type, what is known of the type, and the ability.
+  function drawDetails(
+    ctx: CanvasRenderingContext2D,
+    card: Card,
+    at: { readonly x: number; readonly y: number; readonly w: number },
+    parts: Details,
+    cost: number,
+  ): void {
     const rarity = rarityOf(card);
-    const x = rect.x + POPUP_PAD;
-    const cost = costOf(fight, card);
+    const { x } = at;
     const status = isStatus(card);
     const matchup = knownMatchup(fight, card.damageType);
     const type = TYPE_COLORS[card.damageType];
     const typeName = TYPE_NAME.get(card.damageType) ?? card.damageType;
-    let y = rect.y + 7;
+    let y = at.y;
     const line = (text: string, color: string, indent = 0) => {
       pixelText(ctx, text, x + indent, y, color);
       y += PIXEL_LINE;
     };
-
-    dimRect(ctx, play, SCRIM);
-    if (slot) {
-      drawFightCard(ctx, card, slot.x, slot.y, cardState(card));
-    }
-    fillRect(ctx, grown(rect, POPUP_EDGE + 1), F.ink);
-    const edge = grown(rect, POPUP_EDGE);
-    fillRect(ctx, edge, rarity.color);
-    fillPanel(ctx, rect, F.raised);
-    const tip = slot ? slot.x + slot.w / 2 : rect.x + rect.w / 2;
-    for (let row = 0; row < POINTER; row += 1) {
-      fillRect(ctx, { x: tip - POINTER + row, y: edge.y + edge.h + row, w: 2 * (POINTER - row), h: 1 }, rarity.color);
-    }
-
     line(card.name, F.strong);
     y += 2;
-    for (const [i, text] of layout.tags.entries()) {
+    for (const [i, text] of parts.tags.entries()) {
       if (i === 0) pixelText(ctx, rarity.name, x, y, rarity.light);
       line(i === 0 ? text.slice(rarity.name.length) : text, F.muted, i === 0 ? pixelWidth(rarity.name) + 1 : 0);
     }
     y += 2;
-    if (layout.aka) {
-      line(layout.aka, F.muted);
+    if (parts.aka) {
+      line(parts.aka, F.muted);
       y += 2;
     }
-    fillRect(ctx, { x: rect.x + POPUP_PAD - 2, y, w: rect.w - 2 * POPUP_PAD + 4, h: STAT_H }, F.ink);
+    fillRect(ctx, { x: x - 2, y, w: at.w + 4, h: STAT_H }, F.ink);
     const damage = card.turns > 1 ? `${card.damage} ×${card.turns} TURNS` : `${card.damage} AT END`;
     drawIcon(ctx, 'bandwidth', x + 1, y + 2, F.bandwidth.light);
     pixelText(ctx, `${cost}`, x + 1 + ICON_SIZE + 3, y + 5, F.bandwidth.light);
@@ -1208,9 +1226,118 @@ export function createBattleScreen(options: BattleOptions): Screen {
     }
     y += PIXEL_LINE + 2 + S.sm;
     line(card.ability.name, F.accent);
-    for (const text of layout.ability) line(text, F.text);
+    for (const text of parts.ability) line(text, F.text);
     y += S.sm;
-    for (const text of layout.flavor) line(text, F.muted);
+    for (const text of parts.flavor) line(text, F.muted);
+  }
+
+  function deckCell(index: number): Rect {
+    const up = maxScroll(deckTotal, deckView.h) - clampScroll(scroll, deckTotal, deckView.h);
+    return {
+      x: deckView.x + deckPad + (index % DECK_COLUMNS) * DECK_STEP.x,
+      y: deckView.y + S.sm - up + Math.floor(index / DECK_COLUMNS) * DECK_STEP.y,
+      ...MINI,
+    };
+  }
+
+  function deckAt(x: number, y: number): number {
+    if (!contains(deckView, x, y)) return -1;
+    return loadout.findIndex((_, index) => contains(deckCell(index), x, y));
+  }
+
+  // For each card of the list, true while a copy of it is still in the draw pile.
+  function toDraw(): boolean[] {
+    const left = new Map<Card, number>();
+    for (const card of fight.drawPile) left.set(card, (left.get(card) ?? 0) + 1);
+    return loadout.map((card) => {
+      const copies = left.get(card) ?? 0;
+      left.set(card, copies - 1);
+      return copies > 0;
+    });
+  }
+
+  function pick(index: number, bring: boolean): void {
+    const card = loadout[index];
+    if (!card || index === picked) return;
+    picked = index;
+    const where = toDraw()[index] ? 'Still in the deck.' : 'Already drawn.';
+    announcer.say(`${card.name}. ${where} Costs ${card.cost} Bandwidth. ${card.ability.text}`);
+    if (!bring) return;
+    const most = maxScroll(deckTotal, deckView.h);
+    const top = Math.floor(index / DECK_COLUMNS) * DECK_STEP.y;
+    const up = most - clampScroll(scroll, deckTotal, deckView.h);
+    scroll = clampScroll(
+      most - Math.max(top + MINI.h + 2 * S.sm - deckView.h, Math.min(top, up)),
+      deckTotal,
+      deckView.h,
+    );
+  }
+
+  function deckDetails(card: Card, width: number): Details {
+    const tags = tagLines(card, width);
+    const aka = card.aka.length > 0 ? (wrap(`AKA ${card.aka.join(', ')}`, width)[0] ?? null) : null;
+    const ability = wrap(card.ability.text, width);
+    const used =
+      7 +
+      (1 + tags.length + 1 + 1 + ability.length) * PIXEL_LINE +
+      6 +
+      (aka ? PIXEL_LINE + 2 : 0) +
+      STAT_H +
+      3 * S.sm +
+      POPUP_PAD;
+    const room = Math.max(0, Math.floor((detailPane.h - used) / PIXEL_LINE));
+    return { tags, aka, ability, flavor: wrap(card.flavor, width).slice(0, room) };
+  }
+
+  // The whole deck, small. A card that is no longer in the draw pile is dark. The card under the pointer or the focus is described on the left.
+  function drawLoadout(ctx: CanvasRenderingContext2D): void {
+    const waits = toDraw();
+    const title = `DECK  ${fight.drawPile.length} / ${loadout.length}`;
+    drawPopout(ctx, TERMINAL, title, 'card', F.bandwidth.light);
+    listTotal = deckTotal;
+    scroll = clampScroll(scroll, deckTotal, deckView.h);
+    clipTo(ctx, deckView, () => {
+      loadout.forEach((card, index) => {
+        const cell = deckCell(index);
+        if (cell.y + cell.h <= deckView.y || cell.y >= deckView.y + deckView.h) return;
+        const status = isStatus(card);
+        const matchup = status ? null : knownMatchup(fight, card.damageType);
+        const state = { cost: card.cost, affordable: true, matchup, timeMs: now, status };
+        drawCard(ctx, card, { x: cell.x, y: cell.y, scale: STATUS_SCALE }, state);
+        if (!waits[index]) dimRect(ctx, cell, DRAWN_DIM);
+        if (index === picked) drawFocusRing(ctx, cell);
+      });
+    });
+    if (maxScroll(deckTotal, deckView.h) > 0) drawScrollBar(ctx);
+    const card = loadout[picked];
+    if (!card) return;
+    const width = detailPane.w - 2 * POPUP_PAD;
+    fillPanel(ctx, detailPane, F.raised);
+    fillRect(ctx, { ...detailPane, h: POPUP_EDGE }, rarityOf(card).color);
+    const text = { x: detailPane.x + POPUP_PAD, y: detailPane.y + 7, w: width };
+    drawDetails(ctx, card, text, deckDetails(card, width), card.cost);
+  }
+
+  function drawPopup(ctx: CanvasRenderingContext2D, card: Card, layout: PopupLayout): void {
+    const { rect } = layout;
+    const slot = slotOf(selected);
+    const rarity = rarityOf(card);
+    const x = rect.x + POPUP_PAD;
+    const cost = costOf(fight, card);
+
+    dimRect(ctx, play, SCRIM);
+    if (slot) {
+      drawFightCard(ctx, card, slot.x, slot.y, cardState(card));
+    }
+    fillRect(ctx, grown(rect, POPUP_EDGE + 1), F.ink);
+    const edge = grown(rect, POPUP_EDGE);
+    fillRect(ctx, edge, rarity.color);
+    fillPanel(ctx, rect, F.raised);
+    const tip = slot ? slot.x + slot.w / 2 : rect.x + rect.w / 2;
+    for (let row = 0; row < POINTER; row += 1) {
+      fillRect(ctx, { x: tip - POINTER + row, y: edge.y + edge.h + row, w: 2 * (POINTER - row), h: 1 }, rarity.color);
+    }
+    drawDetails(ctx, card, { x, y: rect.y + 7, w: rect.w - 2 * POPUP_PAD }, layout, cost);
 
     const able = canPlay(fight, selected);
     const label = able ? `Play for ${cost}` : cost > fight.bandwidth ? `Needs ${cost}` : 'Stage full';
@@ -1274,20 +1401,22 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function dragThumb(y: number): void {
-    if (drag) scroll = scrollAt(y - track.y - drag.grab, termTotal, termView.h, track.h);
+    if (drag) scroll = scrollAt(y - track.y - drag.grab, listTotal, termView.h, track.h);
   }
 
   function popoutPointer(input: PointerInput): void {
-    const rect = open === 'terminal' ? TERMINAL : intelRect();
+    const rect = open === 'intel' ? intelRect() : TERMINAL;
     const overClose = contains(closeKey(rect), input.x, input.y);
     const outside = !contains(rect, input.x, input.y);
+    const looks = open === 'deck' && !drag && (input.kind === 'move' || input.kind === 'down');
+    if (looks) pick(deckAt(input.x, input.y), false);
     if (input.kind === 'leave') {
       pressed = null;
       drag = null;
     } else if (input.kind === 'move') {
       dragThumb(input.y);
     } else if (input.kind === 'down') {
-      const bar = open === 'terminal' ? scrollBar(termTotal, termView.h, scroll, track.h) : null;
+      const bar = open !== 'intel' ? scrollBar(listTotal, termView.h, scroll, track.h) : null;
       pressed = overClose ? 'close' : outside ? 'scrim' : null;
       if (!bar || !contains(grown(track, 2), input.x, input.y)) return;
       const onThumb = input.y >= track.y + bar.top && input.y < track.y + bar.top + bar.h;
@@ -1300,10 +1429,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
     }
   }
 
-  function show(which: 'terminal' | 'intel'): void {
+  // The terminal opens at its newest line, at the bottom. The deck opens at its top.
+  function show(which: Popout): void {
     open = open === which ? null : which;
-    scroll = 0;
+    scroll = open === 'deck' ? maxScroll(deckTotal, deckView.h) : 0;
     selected = -1;
+    if (open !== 'deck') return;
+    listTotal = deckTotal;
+    picked = 0;
+    announcer.say(`Your deck. ${fight.drawPile.length} of ${loadout.length} cards are still to draw.`);
   }
 
   function pressAt(input: PointerInput, popup: PopupLayout | null): string | null {
@@ -1312,6 +1446,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (over(popup?.play)) return 'play';
     if (over(popup?.recycle)) return 'recycle';
     if (over(endButton)) return 'end';
+    if (over(deckKey)) return 'deck';
     if (over(intelKey)) return 'intel';
     if (over(termKey)) return 'terminal';
     return !popup && over(lastWaiting()) ? 'back' : null;
@@ -1323,6 +1458,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (id === 'end') finishTurn();
     if (id === 'intel') show('intel');
     if (id === 'terminal') show('terminal');
+    if (id === 'deck') show('deck');
     if (id === 'back') takeBackLast();
   }
 
@@ -1398,9 +1534,18 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (key === 'Escape' || key === 'Enter' || key === ' ') open = null;
     else if (key.toLowerCase() === 't') show('terminal');
     else if (key.toLowerCase() === 'i') show('intel');
-    else if (key === 'ArrowUp') scroll = clampScroll(scroll + step, termTotal, termView.h);
-    else if (key === 'ArrowDown') scroll = clampScroll(scroll - step, termTotal, termView.h);
+    else if (key.toLowerCase() === 'd') show('deck');
+    else if (open === 'deck') return deckArrow(key);
+    else if (key === 'ArrowUp') scroll = clampScroll(scroll + step, listTotal, termView.h);
+    else if (key === 'ArrowDown') scroll = clampScroll(scroll - step, listTotal, termView.h);
     else return false;
+    return true;
+  }
+
+  function deckArrow(key: string): boolean {
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -DECK_COLUMNS, ArrowDown: DECK_COLUMNS }[key];
+    if (by === undefined) return false;
+    pick(picked + by, true);
     return true;
   }
 
@@ -1410,6 +1555,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     else if (letter === 'r' && selected >= 0) recycle();
     else if (letter === 't') show('terminal');
     else if (letter === 'i') show('intel');
+    else if (letter === 'd') show('deck');
     else if (key === 'Backspace' && canTakeBack(fight)) takeBackLast();
     else return false;
     return true;
@@ -1424,11 +1570,12 @@ export function createBattleScreen(options: BattleOptions): Screen {
     return true;
   }
 
-  // Left and right go round End turn, the cards of the hand, the terminal key and the intel key, in that order.
+  // Left and right go round End turn, the deck, the cards of the hand, the terminal key and the intel key, in that order.
   function moveFocus(by: number): void {
     const cards = fight.hand.map((_, index) => ({ spot: 'hand' as Spot, index }));
     const ring = [
       { spot: 'end' as Spot, index: 0 },
+      { spot: 'deck' as Spot, index: 0 },
       ...cards,
       { spot: 'terminal' as Spot, index: 0 },
       { spot: 'intel' as Spot, index: 0 },
@@ -1498,6 +1645,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       drawFlight(ctx);
       if (open === 'terminal') drawTerminal(ctx);
       if (open === 'intel') drawIntel(ctx);
+      if (open === 'deck') drawLoadout(ctx);
       drawRail(ctx, regions.rail);
       if (fight.outcome !== 'playing') drawOutcome(ctx);
     },
@@ -1513,8 +1661,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
     },
     scroll(input) {
       if (fight.outcome !== 'playing') return false;
-      if (open !== 'terminal') return !open && contains(regions.hand, input.x, input.y) && strip.scrollBy(input.delta);
-      scroll = clampScroll(scroll - input.delta * WHEEL_STEP, termTotal, termView.h);
+      if (!open) return contains(regions.hand, input.x, input.y) && strip.scrollBy(input.delta);
+      if (open === 'intel') return false;
+      scroll = clampScroll(scroll - input.delta * WHEEL_STEP, listTotal, termView.h);
       return true;
     },
   };

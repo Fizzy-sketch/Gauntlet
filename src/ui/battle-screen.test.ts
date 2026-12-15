@@ -257,3 +257,65 @@ describe('the focus of the keyboard', () => {
     expect(draw(screen).texts.some((drawn) => drawn.text === `${enemy.hp}`)).toBe(false);
   });
 });
+
+describe('the deck popout', () => {
+  const enemy = ENEMIES[0];
+  if (!enemy) throw new Error('combat.json has no enemy');
+  const seven = Array.from({ length: PLAYER.openingHand + 2 }, () => cardById('booter-service'));
+  const make = (deck = seven) => createBattleScreen({ announcer: silent, deck, enemy });
+  const left = `2 / ${seven.length}`;
+
+  it('opens and closes with D, and counts the cards that are still to draw', () => {
+    const screen = make();
+    draw(screen);
+    screen.key?.('d');
+    const report = draw(screen);
+    expect(shows(report, left)).toBe(true);
+    expect(problems(report)).toEqual([]);
+    screen.key?.('d');
+    expect(shows(draw(screen), left)).toBe(false);
+  });
+
+  it('opens with a click on the deck of the rail, and closes with a click outside it', () => {
+    const screen = make();
+    const pile = draw(screen).texts.find((drawn) => drawn.text === '2' && drawn.x < combatRegions().rail.w);
+    if (!pile) throw new Error('The rail shows no deck');
+    const at = { x: pile.x + 1, y: pile.y + 1 };
+    screen.pointer?.({ kind: 'down', ...at });
+    screen.pointer?.({ kind: 'up', ...at });
+    expect(shows(draw(screen), left)).toBe(true);
+    screen.pointer?.({ kind: 'down', ...at });
+    screen.pointer?.({ kind: 'up', ...at });
+    expect(shows(draw(screen), left)).toBe(false);
+  });
+
+  it('is reached from the hand with the left arrow key', () => {
+    const screen = make();
+    draw(screen);
+    screen.key?.('ArrowLeft');
+    screen.key?.('Enter');
+    expect(shows(draw(screen), left)).toBe(true);
+    screen.key?.('Enter');
+    screen.key?.('ArrowLeft');
+    screen.key?.('Enter');
+    screen.key?.('Enter');
+    expect(shows(draw(screen), 'TURN 2')).toBe(true);
+  });
+
+  it('fits a deck of every card, and tells of each card as the focus moves down the list', () => {
+    const said: string[] = [];
+    const announcer = { say: (text: string) => said.push(text), remove: () => undefined };
+    const screen = createBattleScreen({ announcer, deck: ALL_CARDS, enemy });
+    draw(screen);
+    screen.key?.('d');
+    expect(said.at(-1)).toContain(`${ALL_CARDS.length - PLAYER.openingHand} of ${ALL_CARDS.length}`);
+    for (let row = 0; row < ALL_CARDS.length; row += 1) {
+      screen.key?.('ArrowDown');
+      screen.key?.('ArrowRight');
+      expect(problems(draw(screen))).toEqual([]);
+    }
+    const last = [...ALL_CARDS].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)).at(-1);
+    expect(said.at(-1)).toContain(last?.name);
+    expect(shows(draw(screen), 'TURN 1')).toBe(true);
+  });
+});

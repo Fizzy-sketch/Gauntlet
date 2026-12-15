@@ -685,6 +685,19 @@ bar and a close key, the play area behind it is dark, and it closes with its
 key, a click outside it, or Escape. The terminal has its own scroll bar, in
 the colors of the screen: a dark track and a cyan thumb with a bevel.
 
+**The deck** (D-78). The pile in the rail is the draw pile, with the number
+of cards left in it. A click on the pile, or the D key, opens the deck
+popout: every card of the deck at half size, in rows of five, in the order of
+cost and then name, so the list never tells which card comes next. A card
+that is still in the draw pile is bright, and a card that is in the hand, on
+the stage or used is dark. The title bar counts the bright ones: "5 / 10".
+The card under the pointer or the focus has a ring, and the left of the
+popout says what the details popup says of a card. The popout has no button
+that plays a card, and the turn clock runs on while it is open, as with the
+terminal and intel. A deck with more than four rows scrolls, with the scroll
+bar of the terminal. The pile is brighter under the pointer and while the
+popout is open.
+
 **The raised key** (D-67). Intel, the terminal, the close key of a popout and
 End turn are raised keys: an `indigo` face, a 2 dp bevel that is `periwinkle`
 on the top and left and `navy` on the bottom and right, and a dark lip under
@@ -703,11 +716,13 @@ tinted, and a chip above the stage says what a drop does: "Drop to play for
 goes back to the hand.
 
 **Keyboard focus** (D-68). The focus ring is always on one thing that Enter
-would use. Left and right go round End turn, the cards of the hand, the
-terminal key and the intel key. Up and down go between the terminal key and
-the intel key. While the details popup is open, the ring is on its Play or
-Recycle button and the arrow keys move between the two. While a popout is
-open, the ring is on its close key.
+would use. Left and right go round End turn, the deck, the cards of the
+hand, the terminal key and the intel key. Up and down go between the terminal
+key and the intel key. While the details popup is open, the ring is on its
+Play or Recycle button and the arrow keys move between the two. While a
+popout is open, the ring is on its close key. The deck popout is the
+exception: its ring is on a card of the list and the four arrow keys move it
+(D-78).
 
 The enemy stands in the middle of the play area, above the middle of the
 stage. Its slot is 128 dp, the size of a boss, and a smaller picture is in
@@ -1441,6 +1456,7 @@ wait for them.
 | D-75 | Not used. The number was skipped | | |
 | D-76 | What the player clicks on the world map is raised above the picture. A battle and a mini boss are raised keys like those of the fight screen (D-67), with a dark shadow on the ground below: a locked stop is a grey key with its number, or a skull for a mini boss, and is partly transparent, less than the stand-in markers were; the next fight is the bright key with a gold ring that pulses; a won stop is a solid indigo key with a green check, so the way behind the player shows. The marker of the player is a gold pin, 13 dp, above the next fight. The button under the map is a raised key. All the text on the map has an ink outline and a 2 dp shadow. Changes the faint stops of the stand-in markers; the stop and pin sprites of `assets/world` are no longer drawn, the building of the boss still is | Cameron (lead) | Proposed; Tony has not seen it |
 | D-77 | The run saves itself in the storage of the browser after each won fight: the fights won, the Cookies, the cards, the pity count, the shelf and the stops that were paid. The entry is sealed (AES-GCM, key in the page), so it cannot be read or edited by hand, and an entry that does not open or does not fit the game is dropped and the run starts fresh; a notice in the top right corner of the map tells the player, in the look of a fight toast, for 8 seconds. The same notice says when the browser cannot save. A fight is not saved part way: a page that is loaded again in a fight opens on the map. This is not proof against a player who reads the code, and a copy of an entry still loads; a page with no server cannot stop either. "Start over" in the stand-in Menu erases the entry after a question, and will move to the pause menu. A browser with no storage, or a page not on HTTPS, plays without saving | Cameron (lead) | Set |
+| D-78 | The player can look at the deck during a fight. A click on the pile of the rail, or the D key, opens a popout with every card of the deck at half size, sorted by cost and name so that the draw order stays hidden. A card still in the draw pile is bright and any other card is dark; the title bar counts the cards left to draw. The card under the pointer or the focus is described on the left, with the text of the details popup. Nothing is played from the popout and the turn clock does not stop for it. The deck is one more stop of the keyboard focus, between End turn and the hand | Cameron (lead) | Set; the look was checked in a software render only, not in a browser |
 
 ## Open Decisions
 
