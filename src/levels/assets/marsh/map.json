@@ -15,6 +15,17 @@
     {"asset": "marsh-cypress-young", "at": [341, 205]},
     {"asset": "marsh-mangrove", "at": [350, 212]},
     {"asset": "marsh-mangrove", "at": [340, 214]},
-    {"asset": "marsh-mangrove", "at": [308, 207]}
+    {"asset": "marsh-mangrove", "at": [308, 207]},
+    {"asset": "marsh-gator", "at": [341, 188]},
+    {"asset": "marsh-heron", "at": [269, 182]},
+    {"asset": "marsh-egret", "at": [316, 219]},
+    {"asset": "marsh-fireflies", "at": [294, 198]},
+    {"asset": "marsh-fireflies", "at": [311, 177]},
+    {"asset": "marsh-frog", "at": [282, 199]},
+    {"asset": "marsh-fish-rings", "at": [339, 218]},
+    {"asset": "marsh-fish-rings", "at": [345, 180]},
+    {"asset": "marsh-fish-rings", "at": [285, 210]},
+    {"asset": "marsh-turtle", "at": [353, 201]},
+    {"asset": "marsh-glow-wake", "at": [280, 255]}
   ]
 }
