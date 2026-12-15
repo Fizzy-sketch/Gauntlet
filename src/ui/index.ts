@@ -6,6 +6,8 @@ export type { ButtonSet, ButtonSpec } from './buttons';
 export { createButtonSet } from './buttons';
 export type { ButtonKind } from './components';
 export { BUTTON_H, drawBanner, drawButton, drawFocusRing, drawPanel, drawWell, fillRect } from './components';
+export type { DeckView, DeckViewOptions } from './deck-view';
+export { createDeckView } from './deck-view';
 export type { DevMenu, DevMenuOptions, MenuLink, MenuScreen } from './dev-menu';
 export { menuLinks, mountDevMenu } from './dev-menu';
 export type { DrawnText, FitReport, Overflow } from './fit-check';
@@ -14,6 +16,8 @@ export type { KeyState } from './key-button';
 export { drawKey, drawTextKey } from './key-button';
 export type { CombatRegions, Rect } from './layout';
 export { combatRegions, contains, FIGHT_CARD, handSlots, POPUP_W, popupRect, RAIL_W, topCardAt } from './layout';
+export type { MapHud, MapHudOptions, MapHudView, MapPip } from './map-hud';
+export { createMapHud, MAP_HUD } from './map-hud';
 export type { StopKeyKind, StopState } from './map-kit';
 export {
   drawGroundShadow,
@@ -26,6 +30,8 @@ export {
 } from './map-kit';
 export type { Notice } from './notice';
 export { createNotice } from './notice';
+export type { PauseMenu, PauseMenuOptions } from './pause-menu';
+export { createPauseMenu } from './pause-menu';
 export type { Loaded, OwnedCard, Progress, ProgressLimits, SaveStore } from './save';
 export { clearProgress, createSaveStore } from './save';
 export type { PointerInput, Screen, Shell, ShellOptions } from './shell';

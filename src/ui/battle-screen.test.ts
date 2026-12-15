@@ -340,6 +340,25 @@ describe('a paused fight', () => {
     expect(shows(draw(screen), 'TURN 1')).toBe(false);
   });
 
+  it('opens the menu with Escape, with P and with the menu key, and Escape leaves the fight when there is no menu', () => {
+    let menus = 0;
+    let backs = 0;
+    const base = { announcer: silent, deck: ALL_CARDS, enemy: ENEMIES[0] ?? never() };
+    const withMenu = createBattleScreen({ ...base, onMenu: () => menus++, onBack: () => backs++ });
+    draw(withMenu);
+    withMenu.key?.('Escape');
+    withMenu.key?.('p');
+    withMenu.pointer?.({ kind: 'down', x: 590, y: 14 });
+    withMenu.pointer?.({ kind: 'up', x: 590, y: 14 });
+    expect([menus, backs]).toEqual([3, 0]);
+    const plain = createBattleScreen({ ...base, onBack: () => backs++ });
+    draw(plain);
+    plain.key?.('Escape');
+    plain.pointer?.({ kind: 'down', x: 590, y: 14 });
+    plain.pointer?.({ kind: 'up', x: 590, y: 14 });
+    expect([menus, backs]).toEqual([3, 1]);
+  });
+
   it('keeps the rail, with no text out of place', () => {
     const screen = fightWith(() => true);
     const report = draw(screen);

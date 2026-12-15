@@ -17,7 +17,16 @@ const query = new URLSearchParams(location.search);
 const SCREENS: Readonly<Record<string, ScreenEntry>> = {
   run: {
     label: 'Run',
-    make: (announcer) => createRunScreens({ announcer, startAt: Number(query.get('at') ?? '0') || 0 }),
+    make: (announcer) =>
+      createRunScreens({
+        announcer,
+        startAt: Number(query.get('at') ?? '0') || 0,
+        glow: glowNow,
+        setGlow(strength) {
+          glowNow = strength;
+          shell.setCrt(strength);
+        },
+      }),
   },
   'levels-art': { label: 'Level art', make: () => createArtStage(query.get('biome') ?? 'marsh') },
   shop: { label: 'Shop', make: () => createShopScreen() },
@@ -37,7 +46,8 @@ function need<T extends Element>(selector: string): T {
 const canvas = need<HTMLCanvasElement>('#game');
 const menu = need<HTMLDetailsElement>('#menu');
 const crt = Number(query.get('crt') ?? '1');
-const shell = startShell(canvas, { draw: () => undefined }, { crt: Number.isNaN(crt) ? 1 : crt });
+let glowNow = Number.isNaN(crt) ? 1 : crt;
+const shell = startShell(canvas, { draw: () => undefined }, { crt: glowNow });
 const buttons = new Map<string, HTMLButtonElement>();
 
 function show(id: string): void {
@@ -49,6 +59,7 @@ function show(id: string): void {
   shell.show({
     draw: (ctx, timeMs) => screen.draw(ctx, timeMs),
     pointer: (input) => screen.pointer?.(input),
+    scroll: (input) => screen.scroll?.(input) ?? false,
     key(key) {
       if (key !== NEXT_SCREEN_KEY) return screen.key?.(key) ?? false;
       show(next);

@@ -1,4 +1,4 @@
-// The run as one screen: the world map, and the fight screen of src/ui for each stop. It keeps where the player is on the path. Owner: Tony.
+// The run as one screen: the world map, the fight screen of src/ui for each stop, and over them the deck and the pause menu (DESIGN.md, D-80). It keeps where the player is on the path. Owner: Tony.
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
 import { cardById, type EnemyDef, enemiesAt, enemyById } from '../combat';
@@ -15,8 +15,11 @@ import {
 import {
   type Announcer,
   createBattleScreen,
+  createDeckView,
   createNotice,
+  createPauseMenu,
   createSaveStore,
+  type DeckView,
   GRID_W,
   type Progress,
   type Screen,
@@ -31,6 +34,9 @@ export interface RunOptions {
   readonly startAt?: number;
   // Every stop can be entered from the map. The default is on in the dev server and off in the built game.
   readonly unlockAll?: boolean;
+  // The strength of the screen glow, 0 to 1, and how the pause menu changes it.
+  readonly glow?: number;
+  readonly setGlow?: (strength: number) => void;
 }
 
 // A fight uses the proposed starter deck (docs/CARDS.md) and every card bought in the shop.
@@ -99,12 +105,64 @@ export function createRunScreens(options: RunOptions): Screen {
     });
   }
 
+  // The stop of the fight on the screen, or null on the map and in the shop.
+  let fighting: number | null = null;
+  let paused = false;
+  let deckView: DeckView | null = null;
+
+  function toMap(from: number): void {
+    fighting = null;
+    paused = false;
+    shown = map;
+    map.arrive(from);
+  }
+
+  function pause(): void {
+    paused = true;
+    menu.open();
+  }
+
+  const menu = createPauseMenu({
+    announcer: options.announcer,
+    inFight: () => fighting !== null,
+    ...(options.glow === undefined ? {} : { glow: options.glow }),
+    ...(options.setGlow ? { setGlow: options.setGlow } : {}),
+    dev: import.meta.env.DEV,
+    onResume() {
+      paused = false;
+    },
+    onMap() {
+      if (fighting !== null) toMap(fighting);
+    },
+    onStartOver() {
+      position = 0;
+      wallet = newState(rng);
+      paid.clear();
+      save();
+      toMap(0);
+      tell('The run starts over.');
+    },
+  });
+
   const map = createWorldMap({
     announcer: options.announcer,
     position: () => position,
     unlocked: options.unlockAll ?? import.meta.env.DEV,
+    cookies: () => wallet.cookies,
+    deckSize: () => deckOf(wallet, STARTER_DECK).length,
+    onDeck() {
+      deckView = createDeckView({
+        announcer: options.announcer,
+        deck: deckOf(wallet, STARTER_DECK).map(cardById),
+        onClose() {
+          deckView = null;
+        },
+      });
+    },
+    onMenu: pause,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
+      fighting = index;
       shown = createBattleScreen({
         announcer: options.announcer,
         deck: deckOf(wallet, STARTER_DECK).map(cardById),
@@ -118,16 +176,14 @@ export function createRunScreens(options: RunOptions): Screen {
           save();
           return receipt;
         },
+        paused: () => paused,
+        onMenu: pause,
         onWin() {
           if (index === position) position = index + 1;
           save();
-          shown = map;
-          map.arrive(index);
+          toMap(index);
         },
-        onBack() {
-          shown = map;
-          map.arrive(index);
-        },
+        onBack: () => toMap(index),
       });
     },
     onNewRun() {
@@ -172,8 +228,12 @@ export function createRunScreens(options: RunOptions): Screen {
       shown.draw(ctx, timeMs);
       if (shown === map) drawMerchantShip(ctx, timeMs, overShip);
       notice.draw(ctx, timeMs, NOTICE_AT);
+      deckView?.draw(ctx, timeMs);
+      if (paused) menu.draw(ctx);
     },
     pointer(input) {
+      if (paused) return menu.pointer(input);
+      if (deckView) return deckView.pointer(input);
       if (shown === map) {
         overShip = input.kind !== 'leave' && overMerchantShip(input.x, input.y);
         if (overShip && input.kind === 'down') return openShop();
@@ -181,7 +241,15 @@ export function createRunScreens(options: RunOptions): Screen {
       }
       shown.pointer?.(input);
     },
-    key: (key) => shown.key?.(key) ?? false,
-    scroll: (input) => shown.scroll?.(input) ?? false,
+    key(key) {
+      if (paused) return menu.key(key);
+      if (deckView) return deckView.key(key);
+      return shown.key?.(key) ?? false;
+    },
+    scroll(input) {
+      if (paused) return false;
+      if (deckView) return deckView.scroll(input.delta);
+      return shown.scroll?.(input) ?? false;
+    },
   };
 }

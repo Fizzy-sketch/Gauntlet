@@ -1,11 +1,11 @@
 // The world map screen: the map picture, the path, the 21 stops and the marker (DESIGN.md, Levels and Bosses). Owner: Tony.
-// The two bars and the button are stand-in UI made from the shared pieces of Cameron (lead). The layout of the map HUD is his.
+// The two bars and the button are the map HUD of Cameron (lead), src/ui/map-hud.ts (DESIGN.md, D-80).
 import tokens from '../../design/tokens.json';
 import bossFile from '../boss/boss.json';
 import {
   type Announcer,
-  BUTTON_H,
   contains,
+  createMapHud,
   drawBanner,
   drawFocusRing,
   drawGroundShadow,
@@ -13,13 +13,12 @@ import {
   drawHereRing,
   drawOutlinedText,
   drawStopKey,
-  drawText,
-  drawTextKey,
   fillRect,
   GRID_H,
   GRID_W,
   keyBounds,
   lineHeight,
+  type MapHudView,
   type PointerInput,
   type Rect,
   type Screen,
@@ -59,9 +58,6 @@ const HIDDEN_NAME = 'UNIDENTIFIED';
 const GLITCH = '#%&$@?!<>/=+*';
 const GLITCH_SHARE = 45;
 const BOSS_NAME_AT = { x: 590, y: 134 };
-const SKETCH_NOTE = 'ROUGH SKETCH';
-const BUTTON: Rect = { x: GRID_W - S.md - 152, y: AREA.y + AREA.h + 12, w: 152, h: BUTTON_H };
-const DETAILS: Rect = { x: S.md, y: AREA.y + AREA.h + 8, w: BUTTON.x - 2 * S.md, h: 32 };
 // A stop that is still locked is partly transparent. A won stop is solid, so the way behind the player shows (D-76).
 const LOCKED_STOP = 0.5;
 const BOSS_SPRITE = 'world-stop-boss';
@@ -74,6 +70,11 @@ export interface WorldMapOptions {
   // shows the map bare (bare-map.ts).
   readonly unlocked?: boolean;
   readonly onNewRun: () => void;
+  // What the top bar of the HUD shows and opens.
+  readonly cookies: () => number;
+  readonly deckSize: () => number;
+  readonly onDeck: () => void;
+  readonly onMenu: () => void;
 }
 
 export interface WorldMap extends Screen {
@@ -105,12 +106,17 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   const target = (): number => (options.unlocked ? selected : here());
   let selected = here();
   let hovered = -1;
-  let overButton = false;
-  let pressed = false;
   let keyboard = false;
   let travel: { from: number; to: number; start: number | null; ms: number } | null = null;
   let banner: { text: string; until: number | null } | null = null;
 
+  const hud = createMapHud({
+    cookies: options.cookies,
+    deckSize: options.deckSize,
+    onDeck: options.onDeck,
+    onMenu: options.onMenu,
+    onEnter: act,
+  });
   const stateOf = (index: number): State =>
     index < options.position() ? 'cleared' : index === options.position() ? 'current' : 'locked';
   const pointOf = (index: number) => TRACK.at(TRACK.stops[index] ?? 0);
@@ -237,40 +243,30 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     }
   }
 
-  function drawBars(ctx: CanvasRenderingContext2D): void {
-    fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: AREA.y - 2 }, C.surface);
-    fillRect(ctx, { x: 0, y: AREA.y - 2, w: GRID_W, h: 2 }, C.ink);
-    const top = S.sm;
-    drawText(ctx, 'WORLD MAP', S.md, top, 'label', C['text-muted']);
-    const stop = STOPS[here()];
-    const where = !stop ? '' : stop.level === null ? levelName(stop) : `LEVEL ${stop.level}: ${levelName(stop)}`;
-    drawText(ctx, where, S.md + textWidth('WORLD MAP', 'label') + S.lg, top, 'body', C.text);
-    const won = `${Math.min(options.position(), STOPS.length)} OF ${STOPS.length} FIGHTS WON`;
-    drawText(ctx, won, GRID_W - S.md, top, 'body', C['text-strong'], 'right');
-
-    const base = AREA.y + AREA.h;
-    fillRect(ctx, { x: 0, y: base, w: GRID_W, h: 1 }, C.ink);
-    fillRect(ctx, { x: 0, y: base + 1, w: GRID_W, h: GRID_H - base - 1 }, C.surface);
-    fillRect(ctx, DETAILS, C.ink);
-    const text = describe(selected);
-    const tone = { WON: C.paper, 'NEXT FIGHT': C.shield.light, LOCKED: C['text-muted'] }[text.state] ?? C.text;
-    drawText(ctx, text.head, DETAILS.x + S.md, DETAILS.y + 2, 'body', C['text-strong']);
-    drawText(ctx, text.line, DETAILS.x + S.md, DETAILS.y + 16, 'body', C.text);
-    drawText(ctx, text.state, DETAILS.x + DETAILS.w - S.md, DETAILS.y + 3, 'label', tone, 'right');
-    drawTextKey(ctx, BUTTON, buttonLabel(), pressed ? 'pressed' : overButton ? 'hover' : 'idle');
-    drawText(ctx, 'STAND-IN UI', DETAILS.x + DETAILS.w - S.md, DETAILS.y + 20, 'body', C.line, 'right');
-    if (keyboard && selected === here()) drawFocusRing(ctx, BUTTON);
+  // The name of a battle is on the plate under the map. A battle that Tony has not named yet shows its number.
+  function titleOf(index: number): string {
+    const stop = STOPS[index];
+    if (!stop) return '';
+    if (stop.kind === 'boss') return options.position() >= last ? bossFile.boss.name.toUpperCase() : 'WORLD BOSS';
+    if (!stop.placeholder) return stop.name.toUpperCase();
+    return stop.kind === 'mini-boss' ? 'MINI BOSS' : `BATTLE ${stop.battle}`;
   }
 
-  function drawSketchNote(ctx: CanvasRenderingContext2D): void {
-    const plate = {
-      x: S.md,
-      y: AREA.y + S.sm,
-      w: textWidth(SKETCH_NOTE, 'body') + 2 * S.sm,
-      h: tokens.typography.body.lineHeight,
+  function hudView(): MapHudView {
+    const stop = STOPS[here()];
+    return {
+      level: stop ? levelName(stop) : '',
+      title: titleOf(selected),
+      pips: STOPS.map((entry, index) => ({
+        kind: entry.kind,
+        state: stateOf(index),
+        field: entry.field,
+        first: entry.battle === 1 || entry.kind === 'boss',
+      })),
+      selected,
+      enter: buttonLabel(),
+      focused: keyboard && selected === here(),
     };
-    fillRect(ctx, plate, C.ink);
-    drawText(ctx, SKETCH_NOTE, plate.x + S.sm, plate.y, 'body', C.paper);
   }
 
   function drawPin(ctx: CanvasRenderingContext2D, timeMs: number, at: { x: number; y: number }, top: number): void {
@@ -302,7 +298,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       if (backdrop) drawFrame(ctx, backdrop, still ? 0 : frameAt(backdrop.asset, timeMs), 0, 0);
       for (const { map } of drawn) map.draw(ctx, still ? 0 : timeMs);
       if (bareMap.on) {
-        drawBars(ctx);
+        hud.draw(ctx, hudView());
         return;
       }
       // All the text of the map is one layer above every picture, so no picture cuts a word (DESIGN.md, Levels, D-48).
@@ -343,8 +339,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       drawStops(ctx, timeMs);
       drawBossName(ctx, timeMs);
       drawPin(ctx, timeMs, at, at.y - lift);
-      drawSketchNote(ctx);
-      drawBars(ctx);
+      hud.draw(ctx, hudView());
       if (banner) {
         banner.until ??= timeMs + BANNER_MS;
         if (timeMs > banner.until) banner = null;
@@ -353,13 +348,11 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     },
 
     pointer(input: PointerInput) {
-      if (input.kind === 'leave') {
+      const onHud = hud.pointer(input);
+      if (input.kind === 'leave' || onHud) {
         hovered = -1;
-        overButton = false;
-        pressed = false;
         return;
       }
-      overButton = contains(BUTTON, input.x, input.y);
       hovered = STOPS.findIndex((_, index) => {
         const box = boxOf(index);
         return contains(
@@ -371,13 +364,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       if (input.kind === 'down') {
         keyboard = false;
         banner = null;
-        if (overButton) pressed = true;
-        else if (hovered >= 0) select(hovered);
-      }
-      if (input.kind === 'up') {
-        const fire = pressed && overButton;
-        pressed = false;
-        if (fire) act();
+        if (hovered >= 0) select(hovered);
       }
     },
 
@@ -386,6 +373,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       if (step !== undefined) select(selected + step);
       else if (key === 'Home') select(here());
       else if (key === 'Enter' || key === ' ') act();
+      else if (key.toLowerCase() === 'd') options.onDeck();
+      else if (key === 'Escape' || key.toLowerCase() === 'p') options.onMenu();
       else if (options.unlocked && key.toLowerCase() === 'b') {
         const bare = bareMap.toggle();
         options.announcer.say(bare ? 'Bare map: the names, the path and the stops are hidden.' : 'The map shows all.');

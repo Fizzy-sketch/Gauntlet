@@ -1,10 +1,9 @@
-// Dev preview of the UI shell. Owner: Cameron (lead). Options: ?view=map-hud (the map HUD designs), ?crt=<0 to 1>, ?enemy=<id from combat.json>, ?art=<a stop or an enemy of enemy-art/manifest.json>
+// Dev preview of the UI shell. Owner: Cameron (lead). Options: ?crt=<0 to 1>, ?enemy=<id from combat.json>, ?art=<a stop or an enemy of enemy-art/manifest.json>
 import rules from '../cards/card-rules.json';
 import { cardById, ENEMIES, type FightResult } from '../combat';
 import { createBattleScreen, type Payout } from './battle-screen';
 import { mountDevMenu } from './dev-menu';
 import { ENEMY_ART } from './enemy-art';
-import { createMapHudPreview } from './map-hud-preview';
 import { startShell } from './shell';
 
 // A stand-in deck: the proposed starter deck plus a few crate pulls, so every damage type can be tried.
@@ -40,32 +39,6 @@ function standInPay(result: FightResult): Payout {
   bank += total;
   return { win: 36, drop: 8, speed, cards: result.cookiesFromCards, share, total, bank };
 }
-let paused = false;
-const battle = createBattleScreen({
-  announcer: shell.announcer,
-  deck,
-  enemy,
-  field: 'plum',
-  pay: standInPay,
-  paused: () => paused,
-});
-if (params.get('view') === 'map-hud') {
-  const map = new Image();
-  map.src = new URL('../levels/assets/world/world-map-sketch-640x360.png', import.meta.url).href;
-  shell.show(
-    createMapHudPreview({
-      announcer: shell.announcer,
-      deck: starter.map(cardById),
-      backdrop: () => (map.complete && map.naturalWidth > 0 ? map : null),
-      fight: battle,
-      setPaused(on) {
-        paused = on;
-      },
-      setCrt: (strength) => shell.setCrt(strength),
-      crt: Number.isNaN(crt) ? 1 : crt,
-      dev: import.meta.env.DEV,
-    }),
-  );
-} else shell.show(battle);
+shell.show(createBattleScreen({ announcer: shell.announcer, deck, enemy, field: 'plum', pay: standInPay }));
 mountDevMenu({ root: '../../', here: 'ui' });
 display.focus();

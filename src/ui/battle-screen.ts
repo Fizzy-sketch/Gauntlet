@@ -78,6 +78,7 @@ import {
   statusSlot,
 } from './layout';
 import { drawOutcomePanel, outcomeButtonRects, type Tile } from './outcome-panel';
+import { drawMenuIcon } from './popout';
 import { clampScroll, maxScroll, scrollAt, scrollBar } from './scroll-bar';
 import type { PointerInput, Screen } from './shell';
 import { drawText, lineHeight, textWidth, wrapText } from './text';
@@ -173,6 +174,8 @@ export interface BattleOptions {
   readonly pay?: (result: FightResult) => Payout;
   readonly onWin?: (result: FightResult) => void;
   readonly onBack?: () => void;
+  // With this the fight has a menu key beside the intel key, and the key, Escape and P call it. Without it Escape calls onBack.
+  readonly onMenu?: () => void;
   // While this gives true the fight stands still and its clock stops. The cards, the toasts and the popouts are not
   // drawn, so a pause gives no time to read the hand; the backdrop, the enemy, the stage and the rail stay.
   readonly paused?: () => boolean;
@@ -344,6 +347,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const endButton: Rect = { x: railX + 1, y: GRID_H - S.md - END_H - LIP, w: railW - 2, h: END_H };
   const intelKey: Rect = { x: GRID_W - S.md - KEY.w, y: S.sm + 1, w: KEY.w, h: KEY.h };
   const termKey: Rect = { ...intelKey, y: GRID_H - S.md - KEY.h - LIP };
+  const menuKey: Rect = { ...intelKey, x: intelKey.x - S.sm - KEY.w };
+  const leave = options.onMenu ?? options.onBack;
   const toastArea: Rect = {
     x: regions.side.x + S.sm,
     y: regions.side.y,
@@ -1456,6 +1461,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (over(deckKey)) return 'deck';
     if (over(intelKey)) return 'intel';
     if (over(termKey)) return 'terminal';
+    if (options.onMenu && over(menuKey)) return 'menu';
     return !popup && over(lastWaiting()) ? 'back' : null;
   }
 
@@ -1467,6 +1473,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (id === 'terminal') show('terminal');
     if (id === 'deck') show('deck');
     if (id === 'back') takeBackLast();
+    if (id === 'menu') options.onMenu?.();
   }
 
   // A click on a card opens its details, and a second click closes them. A card is played with the Play button or by a drag to the stage.
@@ -1564,6 +1571,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     else if (letter === 'i') show('intel');
     else if (letter === 'd') show('deck');
     else if (key === 'Backspace' && canTakeBack(fight)) takeBackLast();
+    else if (letter === 'p' && options.onMenu) options.onMenu();
     else return false;
     return true;
   }
@@ -1603,7 +1611,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     else if (key === 'ArrowDown' && spot === 'intel') spot = 'terminal';
     else if (confirm && spot === 'hand' && fight.hand.length > 0) select(focused);
     else if (confirm && spot !== 'hand') fire(spot);
-    else if (key === 'Escape' && options.onBack) options.onBack();
+    else if (key === 'Escape' && leave) leave();
     else return shortcut(key);
     if (spot === 'hand') strip.reveal(focused);
     return true;
@@ -1657,6 +1665,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
       drawToasts(ctx);
       drawIconKey(ctx, intelKey, 'intel', 'detect', F.cookies.base);
       drawIconKey(ctx, termKey, 'terminal', 'terminal', F.bandwidth.light);
+      if (options.onMenu && fight.outcome === 'playing')
+        drawMenuIcon(ctx, drawKey(ctx, menuKey, keyState('menu', menuKey)));
       if (grab?.held) drawDropTarget(ctx, grab);
       if (card && popup) drawPopup(ctx, card, popup);
       if (grab?.held) drawHeld(ctx, grab);
