@@ -59,9 +59,8 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 
 ## Not built yet
 
-- A fight has one enemy. "Hits all enemies" does nothing.
 - Enemies have two kinds of move: detect (each later turn is shorter) and shield. The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. VENDORS.md gives no moves for the regular enemies of levels 2 to 4, nor for the EX Switch and the Junos Rat: those entries have `placeholder: true` and stand-in moves inside its ranges ("Harden", "Scan", "Alert"), for Tony to replace. The world boss is Hsiawen Hull, the entry `hsiawen-hull`, in the game since 2026-12-15 with the numbers of VENDORS.md.
-- BEAR combo: each BEAR after the first in a turn gets +4. The first BEAR does not, because it has already landed.
+- BEAR combo: each BEAR after the first in a battle gets +4. PANDA: after the first PANDA of a battle, the damage over time of a PANDA lasts 1 more turn. CHOLLIMA: with two or more played in a battle, each enemy that falls pays 25 Cookies. These three count the cards played in the whole battle since 2026-12-15, because a turn rarely has the Bandwidth for two of them.
 - JACKAL combo: each JACKAL after the first in a turn gets +2, in the same way.
 - SPIDER combo: +1 for each SPIDER that has already landed this turn, and no more than +3.
 - KITTEN combo: while a KITTEN is on the stage, a Phish card costs 1 less.
@@ -110,7 +109,44 @@ Measured on 2026-12-15 with card conservation, the twenty-card starter deck and 
 - Levels 1 and 2 have no curve: every regular battle is won.
 - In levels 3 and 4 the losses are by time, not by cards. Bandwidth is 2 a turn, and the cards a deck gains from the shop cost more Bandwidth for their damage (Commodity 4.7 damage for a Bandwidth, Targeted 2.9, Advanced 2.7), so a grown deck is slower.
 
-## Waves (proposal)
+## Waves
+
+**Built on 2026-12-15 by Cameron (lead), to try out; the team agreed to try it.** `src/combat/fight.ts` plays a battle as waves, and `wavesAt(stop)` builds them. What is built differs from the proposal below in one thing: the goal of Cameron (lead) is that **the last enemy of every battle has its HP of [VENDORS.md](VENDORS.md)**, so no HP of an enemy was changed. The levers are in `waves` of `src/combat/combat.json`:
+
+- `share`: the part of its HP a returning enemy fights with, by level, for battles 2, 3 and 4. Level 1: 1, 0.9, 0.65. Level 2: 1, 1, 0.85. Level 3: 1, 1, 0.75. Level 4: 1, 0.7, 0.45.
+- `coverBack`: 10 seconds for each enemy that falls, never above a full turn.
+- Detect moves are scaled in `combat.json` against VENDORS.md: regular enemies 1.4 in level 3 and 1.1 in level 4; mini bosses 1.2, 0.82, 0.62 and 0.47 by level.
+
+The rules as built:
+
+- When an enemy falls and another waits, the fallen enemy does not move, the attack cards that had not landed go back to the hand, and the next enemy steps in on a new turn with every matchup hidden again.
+- A card that "also hits the next enemy of the battle for half" keeps half of the damage it dealt, rounded up, for the next enemy. It lands when that enemy steps in. On the last wave it does nothing more.
+- A card that reveals weak spots also names the next enemy and its weak spots, and they show at once when it steps in.
+- The win pays one drop for each wave, and each wave after the first gives every ring of the turn bonus 2 more turns (`turnBonus.perWave` in `src/economy/economy.json`).
+- A loss starts the battle again at wave 1.
+- The fight screen shows one mark for each wave above the plate of the enemy.
+
+**Measured in the game's code** (`wholeRun` of `src/economy/whole-run.ts`, 300 runs, first try at each stop, 72 cards). The auto-player of `src/combat/simulate.ts` plays every card it can each turn and never saves or recycles, so it reads lower than a player who does in levels 3 and 4.
+
+| Habit | 1-1 | 1-2 | 1-3 | 1-4 | 1-MB | 2-1 | 2-2 | 2-3 | 2-4 | 2-MB | 3-1 | 3-2 | 3-3 | 3-4 | 3-MB | 4-1 | 4-2 | 4-3 | 4-4 | 4-MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Target | 100 | 95 | 90 | 85 | 80 | 90 | 85 | 80 | 75 | 70 | 80 | 75 | 70 | 65 | 60 | 70 | 65 | 60 | 55 | 50 |
+| Market only | 100 | 100 | 95 | 94 | 82 | 100 | 100 | 99 | 93 | 64 | 100 | 95 | 73 | 62 | 22 | 98 | 68 | 47 | 37 | 18 |
+| Mixed | 100 | 100 | 95 | 82 | 86 | 100 | 100 | 94 | 78 | 62 | 100 | 97 | 65 | 52 | 34 | 99 | 68 | 52 | 35 | 27 |
+| Holiday Haul | 100 | 100 | 78 | 63 | 79 | 100 | 100 | 83 | 58 | 67 | 100 | 96 | 63 | 48 | 39 | 100 | 67 | 61 | 40 | 28 |
+| Nightmare Eclipse | 100 | 100 | 39 | 33 | 51 | 100 | 98 | 41 | 4 | 38 | 100 | 84 | 23 | 10 | 40 | 100 | 62 | 41 | 23 | 38 |
+| No shop | 100 | 100 | 40 | 7 | 27 | 100 | 67 | 0 | 0 | 0 | 100 | 4 | 0 | 0 | 0 | 99 | 0 | 0 | 0 | 0 |
+
+- Battles 1 and 2 of each level are above target and only the moves of their enemies can bring them down, because their HP is fixed by the goal.
+- A player who saves for big crates holds few cards and runs out in battles 3 and 4 of levels 1 and 2. This is open for the team.
+- The world boss is not won in any run. Its numbers are not tuned ([VENDORS.md](VENDORS.md), Final boss).
+
+Not built: a Persistent or Zero-Day card that comes back when an enemy falls, damage from stars, and new kinds of enemy move.
+
+### The proposal of 2026-12-15
+
+The text below is the proposal as it was written, kept for its questions. Its HP table is not what is built.
+
 
 A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read and answer** before it is built. Cameron (lead) gave his own answers to the questions on the same day; they are in the table at the end, and the other two can still object. It brings waves back (D-53 had them; the team dropped them on 2026-12-14) so that card conservation is a choice inside a battle, not only a count.
 
@@ -184,8 +220,8 @@ None. Tony answered the last two in [DESIGN.md](../DESIGN.md): the difficulty
 targets are the starting values for the first playtest (D-55), and a regular
 battle is three waves of one to four enemies (D-53).
 
-Open: the questions W-1 to W-7 of the waves proposal above.
+Open: W-2 of the waves proposal above, and the win rates of levels 3 and 4
+in the table of [Waves](#waves).
 
-Not built yet: `src/combat/fight.ts` has one enemy and no waves. A loss still
-ends the fight screen with "Caught" and does not start the battle again
-(D-54). Cookies do not drop after each wave (D-59).
+Not built yet: a loss still ends the fight screen with "Caught" and does not
+start the battle again by itself (D-54).

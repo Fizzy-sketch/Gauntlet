@@ -42,7 +42,7 @@ Answered on 2026-12-14: level 1 is Juniper, so its mini boss is a Juniper device
 
 ## How a battle picks its enemy
 
-Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from the pool of that battle**, so each run is different. A mini boss and the boss are always the same enemy. This replaces the three waves of D-53, and it fits combat as it is today, which shows one enemy at a time.
+Since 2026-12-15 a battle has waves, to try out ([COMBAT.md](COMBAT.md), Waves): the enemy below is its last wave, at the HP below, and an enemy of each earlier battle of the level comes before it. The detect amounts in `src/combat/combat.json` are scaled against this file as COMBAT.md says. Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from the pool of that battle**, so each run is different. A mini boss and the boss are always the same enemy. This replaces the three waves of D-53, and it fits combat as it is today, which shows one enemy at a time.
 
 | Level 1 | Pool | HP |
 |---|---|---|

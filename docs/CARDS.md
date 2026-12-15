@@ -6,7 +6,7 @@ Players attack with threat-actor cards and buy more from loot crates between lev
 
 | File | What it holds |
 |---|---|
-| `src/cards/cards.json` | All 54 cards |
+| `src/cards/cards.json` | All 72 cards |
 | `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, starter deck |
 | `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per level |
 | `src/shop/shop.json` | Market shelf and prices, crates and odds, crate-only rarities, pity timer, foil and duplicate shards |
@@ -27,7 +27,7 @@ Every card has one damage type. How each type fares against an enemy is decided 
 | Stealth | Living off the land; damage over time |
 
 ## Kinds of card
-The 54 cards are of five kinds.
+The 72 cards are of five kinds.
 
 | Kind | Cards | What it is |
 |---|---|---|
@@ -98,44 +98,82 @@ Total damage is damage times turns. Both tables are in `costBands` in `src/cards
 
 There are no exceptions: every card follows both tables.
 
+The table is written from `src/cards/cards.json` (72 cards since 2026-12-15: Cameron (lead) added 18 after the review of cards and enemies, with the agreement of the team to try them). A status card acts when it is placed and deals no damage, so it shows none.
+
 | Card | Also known as | Rarity | Specialty | Type | Cost | Damage | Signature move |
 |---|---|---|---|---|---|---|---|
-| Exploit Kit |  | Commodity | Swarm | Exploit | 0 | 2 | Copy-paste: +1 per Exploit Kit already played |
-| Port Scanner |  | Commodity | Fixer | Exploit | 0 | 1 | Recon: reveal weaknesses, draw 1 |
-| Mirai Botnet |  | Commodity | Swarm | Flood | 1 | 4 | Infect: +2 per other Flood this turn |
-| BOUNTY JACKAL | NoName057(16) | Commodity | Swarm | Flood | 1 | 3 | Crowdsourced DDoS: hits all enemies; +1 per other Flood this turn |
-| Booter Service | DDoS-for-hire | Commodity | Bruiser | Flood | 1 | 4 | Lose 1 Cover |
-| MUMMY SPIDER | Emotet | Opportunistic | Fixer | Phish | 2 | 5 | Loader: next attack card costs 1 less |
-| RENEGADE JACKAL | Arid Viper | Opportunistic | Swarm | Phish | 1 | 4 | Lure campaign: hits all enemies |
-| SLIPPY SPIDER | Lapsus$ | Opportunistic | Fixer | Credential | 1 | 4 | Leak channel: draw 2 |
-| Rogue Insider |  | Opportunistic | Infiltrator | Credential | 2 | 7 | Badge access: ignores resistances |
-| ShinyHunters |  | Opportunistic | Fixer | Credential | 1 | 4 | Data dump: gain 15 Cookies. Draw 1 card |
-| PROPHET SPIDER |  | Opportunistic | Fixer | Injection | 1 | 4 | Broker: your next attack card this turn costs 1 less |
-| GEKKO JACKAL | Lizard Squad | Opportunistic | Bruiser | Flood | 2 | 6 | Christmas raid: +3 damage against a full-HP enemy |
-| LUNAR SPIDER | IcedID | Opportunistic | Infiltrator | Stealth | 2 | 2 × 3 turns | Quiet loader: can't be blocked. Deals 2 damage each turn for 3 turns |
-| CARBON SPIDER | FIN7 | Targeted | Fixer | Phish | 3 | 8 | Cash out: +1 Bandwidth next turn |
-| WIZARD SPIDER | Conti | Targeted | Bruiser | Exploit | 3 | 8 | Double extortion: +5 if enemy below half HP |
-| PIONEER KITTEN | Fox Kitten | Targeted | Fixer | Exploit | 2 | 5 | Sell access: next SPIDER attack card this turn costs 1 less and deals +2 |
-| GRACEFUL SPIDER | Clop | Targeted | Bruiser | Injection | 3 | 9 | Mass exploit: hits twice vs a WAF |
-| BITWISE SPIDER | LockBit | Targeted | Saboteur | Exploit | 3 | 8 | Encrypt: enemy skips next action |
-| SCATTERED SPIDER | Octo Tempest | Targeted | Infiltrator | Phish | 3 | 8 | Help-desk call: bypasses shields, +1 Bandwidth next turn |
-| INDRIK SPIDER | Evil Corp | Targeted | Bruiser | Phish | 2 | 7 | Rebrand: returns to your hand the first time it is played each fight |
-| ALPHA SPIDER | ALPHV | Targeted | Saboteur | Exploit | 3 | 8 | Triple extortion: +2 damage for each card already played this turn |
-| PINCHY SPIDER | REvil | Targeted | Swarm | Exploit | 2 | 7 | One to many: hits all enemies |
-| FRATERNAL JACKAL | Operation Ababil | Targeted | Bruiser | Flood | 3 | 5 × 2 turns | Siege: deals 5 damage this turn and 5 again next turn |
-| CHARMING KITTEN | APT35 | Advanced | Saboteur | Phish | 3 | 9 | Lure: next Credential card ×2 |
-| FAMOUS CHOLLIMA | North Korean IT workers | Advanced | Infiltrator | Phish | 4 | 4 × 3 turns | Remote hire: bypasses shields; +10 Cookies each turn |
-| OPERATOR PANDA | linked to Salt Typhoon | Advanced | Saboteur | Stealth | 4 | 10 | Log wipe: removes one enemy resistance |
-| FANCY BEAR | APT28 | Advanced | Bruiser | Phish | 4 | 11 | Spearphish: draw 1; +4 vs full-HP enemy |
-| WICKED PANDA | APT41 | Advanced | Bruiser | Injection | 4 | 10 | Double life: gain Cookies equal to half the damage dealt |
-| VELVET CHOLLIMA | Kimsuky | Advanced | Saboteur | Phish | 3 | 8 | Fake interview: reveal the enemy's weaknesses. Your next Credential card deals double damage |
-| VANGUARD PANDA | Volt Typhoon | Persistent | Infiltrator | Stealth | 5 | 6 × 3 turns | Live off the land: can't be blocked |
-| COZY BEAR | APT29 | Persistent | Infiltrator | Credential | 4 | 12 | Supply chain: all cards ignore shields this turn |
-| VOODOO BEAR | Sandworm | Persistent | Bruiser | Exploit | 5 | 16 | Wiper: destroys shield; you lose 3 Cover |
-| PRESSURE CHOLLIMA | part of Lazarus | Persistent | Fixer | Credential | 4 | 12 | Heist: gain Cookies equal to damage |
-| Log4Shell | CVE-2021-44228 | Zero-Day | Bruiser | Injection | 5 | 15 | Hits all enemies, ignores WAF resistance |
-| EternalBlue | MS17-010 | Zero-Day | Swarm | Exploit | 5 | 12 | Wormable: plays every Exploit card in hand free |
-| Stuxnet |  | Zero-Day | Infiltrator | Stealth | 6 | 8 × 3 turns | Air-gap jumper: can't be blocked |
+| Exploit Kit |  | Commodity | Swarm | Exploit | 0 | 2 | Copy-paste: +1 damage for each Exploit Kit already played this fight. |
+| Port Scanner |  | Commodity | Fixer | Exploit | 0 | status | Recon: Reveal the enemy's weaknesses. Draw 1 card. |
+| Mirai Botnet |  | Commodity | Swarm | Flood | 1 | 4 | Infect: +2 damage for each other Flood card played this turn. |
+| BOUNTY JACKAL | NoName057(16) | Commodity | Swarm | Flood | 1 | 3 | Crowdsourced DDoS: Also hits the next enemy of the battle for half. +1 damage for each other Flood card played this turn. |
+| Booter Service | DDoS-for-hire | Commodity | Bruiser | Flood | 1 | 4 | DDoS-for-hire: Lose 1 Cover (it's noisy). |
+| sqlmap |  | Commodity | Swarm | Injection | 0 | 2 | Tamper script: +2 damage for each Injection card already played this fight. |
+| Mimikatz |  | Commodity | Fixer | Credential | 1 | 3 | Credential dump: +1 Bandwidth next turn. |
+| Metasploit |  | Commodity | Fixer | Exploit | 1 | 4 | Payload: Your next attack card this turn costs 1 less. |
+| Evilginx |  | Commodity | Saboteur | Phish | 1 | 3 | Session theft: Your next Credential card deals double damage. |
+| Cobalt Strike |  | Commodity | Infiltrator | Stealth | 1 | 1 × 3 turns | Beacon: Can't be blocked. Deals 1 damage each turn for 3 turns. |
+| Residential Proxy |  | Commodity | Infiltrator | Stealth | 1 | status | Blend in: The enemy's next detection takes 4 fewer seconds. |
+| EDR Killer | BYOVD | Commodity | Saboteur | Stealth | 1 | status | Bring your own driver: Destroys the enemy's shield. |
+| Amplifier | DNS reflection | Commodity | Swarm | Flood | 0 | 2 | Reflection: +1 damage for each other Flood card played this turn. |
+| Credential Stuffing |  | Commodity | Swarm | Credential | 0 | 2 | Combo list: +1 damage for each Credential card already played this fight. |
+| MUMMY SPIDER | Emotet | Opportunistic | Fixer | Phish | 2 | 6 | Loader: Your next attack card this turn costs 1 less. |
+| RENEGADE JACKAL | Arid Viper | Opportunistic | Swarm | Phish | 1 | 5 | Lure campaign: Also hits the next enemy of the battle for half. |
+| SLIPPY SPIDER | Lapsus$ | Opportunistic | Fixer | Credential | 1 | status | Leak channel: Draw 2 cards. |
+| Rogue Insider |  | Opportunistic | Infiltrator | Credential | 2 | 9 | Badge access: Ignores resistances. |
+| ShinyHunters |  | Opportunistic | Fixer | Credential | 1 | status | Data dump: Gain 15 Cookies. Draw 1 card. |
+| PROPHET SPIDER |  | Opportunistic | Fixer | Injection | 1 | status | Broker: Your next attack card this turn costs 2 less. |
+| GEKKO JACKAL | Lizard Squad | Opportunistic | Bruiser | Flood | 2 | 8 | Christmas raid: +3 damage against a full-HP enemy. |
+| LUNAR SPIDER | IcedID | Opportunistic | Infiltrator | Stealth | 2 | 3 × 3 turns | Quiet loader: Can't be blocked. Deals 3 damage each turn for 3 turns. |
+| WormGPT |  | Opportunistic | Fixer | Phish | 2 | 6 | Endless lures: Your next attack card this turn costs 1 less. |
+| THUNDERBOLT JACKAL | Ayyildiz Tim | Opportunistic | Swarm | Flood | 1 | 5 | Rally: +2 damage for each enemy already beaten in this battle. |
+| TeamTNT |  | Opportunistic | Fixer | Stealth | 2 | 3 × 3 turns | Cryptojack: Can't be blocked. Deals 3 damage each turn for 3 turns and earns 5 Cookies each turn. |
+| MALLARD SPIDER | QakBot | Opportunistic | Fixer | Phish | 2 | 7 | Comes back: Returns your last used attack card to your hand. |
+| RADIANT SPIDER | Magecart style | Opportunistic | Fixer | Injection | 2 | 8 | Skimmer: Gain 10 Cookies. |
+| CARBON SPIDER | FIN7 | Targeted | Fixer | Phish | 3 | 16 | Cash out: +1 Bandwidth next turn. |
+| WIZARD SPIDER | Conti | Targeted | Bruiser | Exploit | 3 | 16 | Double extortion: +5 damage if the enemy is below half HP. |
+| PIONEER KITTEN | Fox Kitten | Targeted | Fixer | Exploit | 2 | 10 | Sell access: Your next SPIDER attack card this turn costs 1 less and deals +2 damage. |
+| GRACEFUL SPIDER | Clop | Targeted | Bruiser | Injection | 3 | 18 | Mass exploit: +2 damage for each Injection card already played this fight. |
+| BITWISE SPIDER | LockBit | Targeted | Saboteur | Exploit | 3 | 16 | Encrypt: The enemy skips its next action. |
+| SCATTERED SPIDER | Octo Tempest | Targeted | Infiltrator | Phish | 3 | 16 | Help-desk call: Bypasses shields. +1 Bandwidth next turn. |
+| INDRIK SPIDER | Evil Corp | Targeted | Bruiser | Phish | 2 | 14 | Rebrand: Returns to your hand the first time it is played each fight. |
+| ALPHA SPIDER | ALPHV | Targeted | Saboteur | Exploit | 3 | 16 | Triple extortion: +2 damage for each card already played this turn. |
+| PINCHY SPIDER | REvil | Targeted | Swarm | Exploit | 2 | 14 | One to many: Also hits the next enemy of the battle for half. |
+| FRATERNAL JACKAL | Operation Ababil | Targeted | Bruiser | Flood | 3 | 10 × 2 turns | Siege: Deals 10 damage this turn and 10 again next turn. |
+| Deepfake Voice |  | Targeted | Saboteur | Phish | 2 | 12 | Cloned boss: Reveal the enemy's weaknesses. Your next Credential card deals double damage. |
+| Prompt Injection |  | Targeted | Infiltrator | Injection | 2 | 14 | Ignore all rules: Ignores resistances. |
+| IMPERIAL KITTEN | Tortoiseshell | Targeted | Saboteur | Phish | 3 | 16 | Wiper strike: The enemy skips its next action. |
+| Claude Code |  | Targeted | Fixer | Exploit | 2 | 14 | Agent loop: Returns to your hand the first time it is played each fight. |
+| Codex |  | Targeted | Bruiser | Injection | 3 | 16 | Finish the task: +5 damage if the enemy is below half HP. |
+| Conti | Conti ransomware | Targeted | Saboteur | Exploit | 3 | 16 | Lock it all: The enemy skips its next action. |
+| PUNK SPIDER | Akira | Targeted | Infiltrator | Credential | 3 | 16 | Valid account: The enemy's next detection takes 4 fewer seconds. |
+| Anonymous Sudan |  | Targeted | Swarm | Flood | 3 | 15 | Layer 7: +3 damage for each other Flood card played this turn. |
+| HYDRO KITTEN | CyberAv3ngers | Targeted | Bruiser | Credential | 2 | 12 | Default password: +6 damage against a full-HP enemy. |
+| CHARMING KITTEN | APT35 | Advanced | Saboteur | Phish | 3 | 22 | Lure: Your next Credential card deals double damage. |
+| FAMOUS CHOLLIMA | North Korean IT workers | Advanced | Infiltrator | Phish | 4 | 10 × 3 turns | Remote hire: Bypasses shields. Deals 10 damage each turn for 3 turns and earns 10 Cookies each turn (the paycheck). |
+| OPERATOR PANDA | Salt Typhoon (linked) | Advanced | Saboteur | Stealth | 4 | 24 | Log wipe: Permanently remove one of the enemy's resistances. |
+| FANCY BEAR | APT28 | Advanced | Bruiser | Phish | 4 | 26 | Spearphish: Draw 1 card. +4 damage against a full-HP enemy. |
+| WICKED PANDA | APT41 | Advanced | Bruiser | Injection | 4 | 24 | Double life: Gain Cookies equal to half the damage dealt. |
+| VELVET CHOLLIMA | Kimsuky | Advanced | Saboteur | Phish | 3 | 19 | Fake interview: Reveal the enemy's weaknesses. Your next Credential card deals double damage. |
+| Data Poisoning |  | Advanced | Saboteur | Stealth | 3 | 19 | Bad training: Permanently remove one of the enemy's resistances. |
+| Agent Swarm |  | Advanced | Swarm | Exploit | 4 | 24 | Autonomous chain: +2 damage for each card already played this turn. |
+| MUSTANG PANDA | Bronze President | Advanced | Infiltrator | Stealth | 3 | 7 × 3 turns | USB worm: Can't be blocked. Deals 7 damage each turn for 3 turns. |
+| GOSSAMER BEAR | Star Blizzard | Advanced | Fixer | Credential | 4 | 24 | Harvested logins: +1 Bandwidth next turn. |
+| SILENT CHOLLIMA | Andariel | Advanced | Bruiser | Flood | 4 | 24 | Flood and wipe: +6 damage against a shield. |
+| REFINED KITTEN | APT33 | Advanced | Swarm | Credential | 3 | 19 | Password spray: +3 damage for each Credential card already played this fight. |
+| AQUATIC PANDA |  | Advanced | Infiltrator | Injection | 4 | 24 | Unseen: The enemy's next detection takes 5 fewer seconds. |
+| VANGUARD PANDA | Volt Typhoon | Persistent | Infiltrator | Stealth | 5 | 14 × 3 turns | Live off the land: Can't be blocked. Deals 14 damage each turn for 3 turns. |
+| COZY BEAR | APT29 | Persistent | Infiltrator | Credential | 4 | 27 | Supply chain: All your cards ignore shields this turn. |
+| VOODOO BEAR | Sandworm | Persistent | Bruiser | Exploit | 5 | 36 | Wiper: Destroy the enemy's shield. You lose 3 Cover. |
+| PRESSURE CHOLLIMA | Part of Lazarus Group | Persistent | Fixer | Credential | 4 | 27 | Heist: Gain Cookies equal to the damage dealt. |
+| LABYRINTH CHOLLIMA | Lazarus Group | Persistent | Bruiser | Exploit | 5 | 32 | Crypto theft: Gain Cookies equal to half the damage dealt. |
+| ARTEX |  | Persistent | Infiltrator | Exploit | 4 | 27 | Point and shoot: All your cards ignore shields this turn. |
+| VENOMOUS BEAR | Turla | Persistent | Infiltrator | Stealth | 5 | 12 × 3 turns | Hijacked link: Can't be blocked. Deals 12 damage each turn for 3 turns. The enemy's next detection finds nothing. |
+| COMMENT PANDA | APT1 | Persistent | Bruiser | Credential | 4 | 26 | Long dwell: +2 damage for each turn of the battle so far, up to +10. |
+| Log4Shell | CVE-2021-44228 | Zero-Day | Bruiser | Injection | 5 | 38 | Christmas zero-day: Also hits the next enemy of the battle for half. Ignores resistances. |
+| EternalBlue | MS17-010 | Zero-Day | Swarm | Exploit | 5 | 31 | Wormable: Also plays every Exploit card in your hand for free. |
+| Stuxnet |  | Zero-Day | Infiltrator | Stealth | 6 | 20 × 3 turns | Air-gap jumper: Can't be blocked. Deals 20 damage each turn for 3 turns. |
+| Rapid Reset | CVE-2023-44487 | Zero-Day | Swarm | Flood | 5 | 38 | Record flood: +4 damage for each Flood card already played this fight. |
+| Heartbleed | CVE-2014-0160 | Zero-Day | Fixer | Credential | 5 | 34 | Memory leak: Reveals every matchup of the enemy. Draw 2 cards. |
 
 ## Market
 ### How a run pays out
