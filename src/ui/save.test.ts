@@ -97,10 +97,22 @@ describe('readProgress', () => {
       { shelf: Array(17).fill(null) },
       { paid: ['stop-9'] },
       { paid: ['stop-1', 'stop-1'] },
+      { orb: null },
+      { orb: { claimed: 'easy', asked: [] } },
+      { orb: { claimed: ['easy', 'easy'], asked: [] } },
+      { orb: { claimed: [], asked: [7] } },
+      { orb: { claimed: [] } },
     ];
     for (const change of bad) expect(read(change), JSON.stringify(change)).toBeNull();
     expect(readProgress(null, LIMITS)).toBeNull();
     expect(readProgress('progress', LIMITS)).toBeNull();
+  });
+
+  it('reads the orb entry, and a save without one', () => {
+    const orb = { claimed: ['easy'], asked: ['easy-phish', 'medium-ssh'] };
+    expect(read({ orb })).toEqual({ ...PROGRESS, orb });
+    expect(read({ orb: { claimed: [], asked: [] } })?.orb).toEqual({ claimed: [], asked: [] });
+    expect(read({})?.orb).toBeUndefined();
   });
 });
 

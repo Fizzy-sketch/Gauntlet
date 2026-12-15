@@ -7,6 +7,12 @@ export interface OwnedCard {
   readonly foil: boolean;
 }
 
+// The orb quiz: the levels already paid and the questions already asked. An older save has none of it.
+export interface OrbProgress {
+  readonly claimed: readonly string[];
+  readonly asked: readonly string[];
+}
+
 export interface Progress {
   readonly position: number;
   readonly cookies: number;
@@ -14,6 +20,7 @@ export interface Progress {
   readonly owned: Readonly<Record<string, OwnedCard>>;
   readonly shelf: readonly (string | null)[];
   readonly paid: readonly string[];
+  readonly orb?: OrbProgress;
 }
 
 export interface ProgressLimits {
@@ -38,6 +45,7 @@ const VERSION = 1;
 const PREFIX = `g${VERSION}.`;
 const IV_BYTES = 12;
 const MAX_SHELF = 16;
+const MAX_ORB = 64;
 // biome-ignore format: 32 random bytes, kept as one block
 const SEAL_KEY = new Uint8Array([
   22, 156, 56, 121, 145, 147, 10, 149, 252, 85, 234, 93, 162, 118, 182, 73,
@@ -60,6 +68,19 @@ function readOwned(value: unknown, limits: ProgressLimits): Record<string, Owned
   return owned;
 }
 
+const isIdList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length <= MAX_ORB &&
+  value.every((id) => typeof id === 'string' && id.length > 0 && id.length <= 64) &&
+  new Set(value).size === value.length;
+
+// undefined: the save has no orb entry. null: it has one that does not fit.
+function readOrb(value: unknown): OrbProgress | undefined | null {
+  if (value === undefined) return undefined;
+  if (!isRecord(value) || !isIdList(value.claimed) || !isIdList(value.asked)) return null;
+  return { claimed: value.claimed, asked: value.asked };
+}
+
 export function readProgress(value: unknown, limits: ProgressLimits): Progress | null {
   if (!isRecord(value) || value.version !== VERSION) return null;
   const { position, cookies, pity, shelf, paid } = value;
@@ -71,7 +92,9 @@ export function readProgress(value: unknown, limits: ProgressLimits): Progress |
   );
   const stopsPaid = paid.every((id): id is string => typeof id === 'string' && limits.stops.includes(id));
   if (!onShelf || !stopsPaid || new Set(paid).size !== paid.length) return null;
-  return { position, cookies, pity, owned, shelf, paid };
+  const orb = readOrb(value.orb);
+  if (orb === null) return null;
+  return { position, cookies, pity, owned, shelf, paid, ...(orb ? { orb } : {}) };
 }
 
 function sealKey(subtle: SubtleCrypto): Promise<CryptoKey> {

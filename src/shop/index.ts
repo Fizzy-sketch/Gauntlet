@@ -3,6 +3,7 @@
 export { drawMerchantShip, MERCHANT_SHIP, overMerchantShip } from './merchant-ship';
 export type { Card, Crate, CrateResult, FightKind, Gain, Owned, Rng, ShopState, WinPay } from './shop-logic';
 export {
+  addCard,
   buyFromShelf,
   crateById,
   deckOf,
@@ -14,6 +15,8 @@ export {
   newState,
   openCrate,
   payWin,
+  pickCard,
+  pickRarity,
   repeatPay,
   reroll,
   restock,

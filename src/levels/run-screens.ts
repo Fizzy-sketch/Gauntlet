@@ -4,6 +4,7 @@ import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
 import { cardById, type EnemyDef, enemyById, wavesAt } from '../combat';
+import { createQuizPopup, isTier, overOrb, type Tier } from '../quiz';
 import {
   createShopScreen,
   deckOf,
@@ -66,6 +67,8 @@ export function createRunScreens(options: RunOptions): Screen {
   const rng = mulberry32(Date.now());
   let wallet = newState(rng);
   const paid = new Set<string>();
+  const asked = new Set<string>();
+  const claimed = new Set<Tier>();
   // A run that starts at a chosen stop is a developer's jump: it does not read or replace the saved progress.
   const store = options.startAt
     ? null
@@ -87,6 +90,7 @@ export function createRunScreens(options: RunOptions): Screen {
       owned: structuredClone(wallet.owned),
       shelf: wallet.shelf.map((card) => card?.id ?? null),
       paid: [...paid],
+      orb: { claimed: [...claimed], asked: [...asked] },
     };
   }
 
@@ -100,6 +104,10 @@ export function createRunScreens(options: RunOptions): Screen {
     };
     paid.clear();
     for (const id of saved.paid) paid.add(id);
+    asked.clear();
+    claimed.clear();
+    for (const id of saved.orb?.asked ?? []) asked.add(id);
+    for (const id of saved.orb?.claimed ?? []) if (isTier(id)) claimed.add(id);
   }
 
   function save(): void {
@@ -149,6 +157,8 @@ export function createRunScreens(options: RunOptions): Screen {
       position = 0;
       wallet = newState(rng);
       paid.clear();
+      asked.clear();
+      claimed.clear();
       save();
       toMap(0);
       tell('The run starts over.');
@@ -206,15 +216,34 @@ export function createRunScreens(options: RunOptions): Screen {
       position = 0;
       wallet = newState(rng);
       paid.clear();
+      asked.clear();
+      claimed.clear();
       save();
       map.arrive(0);
       mapMusic();
     },
   });
   let shown: Screen = map;
+  let quiz: Screen | null = null;
   let overShip = false;
   map.arrive(position);
   mapMusic();
+
+  function openQuiz(): void {
+    options.announcer.say('The orb stirs.');
+    quiz = createQuizPopup({
+      state: wallet,
+      rng,
+      used: asked,
+      claimed,
+      changed: save,
+      say: (words) => options.announcer.say(words),
+      onClose() {
+        quiz = null;
+        save();
+      },
+    });
+  }
 
   function openShop(): void {
     options.announcer.say('The merchant ship: the shop.');
@@ -249,6 +278,7 @@ export function createRunScreens(options: RunOptions): Screen {
     draw(ctx, timeMs) {
       shown.draw(ctx, timeMs);
       if (shown === map) drawMerchantShip(ctx, timeMs, overShip);
+      quiz?.draw(ctx, timeMs);
       notice.draw(ctx, timeMs, NOTICE_AT);
       deckView?.draw(ctx, timeMs);
       if (paused) menu.draw(ctx);
@@ -256,16 +286,19 @@ export function createRunScreens(options: RunOptions): Screen {
     pointer(input) {
       if (paused) return menu.pointer(input);
       if (deckView) return deckView.pointer(input);
+      if (quiz) return quiz.pointer?.(input);
       if (shown === map) {
         overShip = input.kind !== 'leave' && overMerchantShip(input.x, input.y);
         if (overShip && input.kind === 'down') return openShop();
         if (overShip) return;
+        if (input.kind === 'down' && overOrb(input.x, input.y)) return openQuiz();
       }
       shown.pointer?.(input);
     },
     key(key) {
       if (paused) return menu.key(key);
       if (deckView) return deckView.key(key);
+      if (quiz) return quiz.key?.(key) ?? false;
       return shown.key?.(key) ?? false;
     },
     scroll(input) {

@@ -75,7 +75,7 @@ export interface Gain {
   starUp: boolean;
 }
 
-function addCard(state: ShopState, card: Card, foil: boolean): Gain {
+export function addCard(state: ShopState, card: Card, foil: boolean): Gain {
   const had = state.owned[card.id];
   const before = had ? starsFor(had.count) : 0;
   const now: Owned = { count: (had?.count ?? 0) + 1, foil: (had?.foil ?? false) || foil };
