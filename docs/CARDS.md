@@ -33,7 +33,7 @@ The 54 cards are of five kinds.
 |---|---|---|
 | Adversary | 33 | A real threat group, under its CrowdStrike name |
 | Tool | 9 | Malware, botnets and attack tools anyone can get: always Commodity |
-| AI | 8 | AI used for attacks: WormGPT, Deepfake Voice, Prompt Injection, Data Poisoning, Agent Swarm, and the agents Claude Code, Codex and ARTEX. The family is `AI`, with no combo yet |
+| AI | 8 | AI used for attacks: WormGPT, Deepfake Voice, Prompt Injection, Data Poisoning, Agent Swarm, and the agents Claude Code, Codex and ARTEX. The family is `AI`, with the Automation combo |
 | Zero-day | 3 | Famous vulnerabilities |
 | Wildcard | 1 | The Rogue Insider |
 
@@ -44,12 +44,14 @@ Adversary cards use CrowdStrike's naming: the animal tells you where the attacke
 
 | Animal | Means | Combo (2+ in one turn) |
 |---|---|---|
-| BEAR | Russia | **Pack hunt:** each BEAR after the first gets +3 damage |
+| BEAR | Russia | **Pack hunt:** each BEAR after the first gets +4 damage |
 | PANDA | China | **Patience:** damage-over-time lasts 1 extra turn |
 | CHOLLIMA | North Korea | **Revenue:** +25 Cookies on a kill |
-| KITTEN | Iran | **Lure:** Phish cards cost 1 less |
-| SPIDER | eCrime | **Web:** each SPIDER already played adds +1 damage to every card after it (works from the first SPIDER) |
-| JACKAL | Hacktivist | **Mob:** next card hits all enemies |
+| KITTEN | Iran | **Lure:** after a KITTEN, Phish cards cost 1 less this turn (works from the first KITTEN) |
+| SPIDER | eCrime | **Web:** each SPIDER already played adds +1 damage to every card after it, up to +3 (works from the first SPIDER) |
+| JACKAL | Hacktivist | **Mob:** each JACKAL after the first gets +2 damage |
+| TOOL | Tools anyone can get | **Toolkit:** the second TOOL in a turn draws 1 card |
+| AI | AI used for attacks | **Automation:** each AI card after the first costs 1 less |
 
 Tools, insiders and zero-days keep plain names, because CrowdStrike only names adversary groups. ShinyHunters also keeps its common name: CrowdStrike has no public name for it, so its family is WILDCARD.
 

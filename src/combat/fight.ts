@@ -124,7 +124,10 @@ export const ENEMIES: readonly EnemyDef[] = combat.enemies;
 export const DAMAGE_TYPES: readonly string[] = rules.damageTypes.map((type) => type.id);
 
 const CHOLLIMA_KILL_COOKIES = 25;
-const BEAR_BONUS = 3;
+const BEAR_BONUS = 4;
+const JACKAL_BONUS = 2;
+const WEB_MOST = 3;
+const TOOLKIT_AT = 2;
 const comboNames = new Map(rules.families.map((family) => [family.id, family.combo?.name ?? family.id]));
 
 export function enemyById(id: string): EnemyDef {
@@ -249,9 +252,10 @@ export function knownMatchup(fight: Fight, damageType: string): Matchup | null {
 
 export function costOf(fight: Fight, card: Card): number {
   const cuts = waiting(fight, card).reduce((sum, p) => sum + p.discount, 0);
-  const kittens = fight.stage.filter((entry) => entry.card.family === 'KITTEN').length;
-  const lure = card.damageType === 'phish' && kittens >= 2 ? 1 : 0;
-  return Math.max(0, card.cost - cuts - lure);
+  const placed = (family: string) => fight.stage.some((entry) => entry.card.family === family);
+  const lure = card.damageType === 'phish' && placed('KITTEN') ? 1 : 0;
+  const automation = card.family === 'AI' && placed('AI') ? 1 : 0;
+  return Math.max(0, card.cost - cuts - lure - automation);
 }
 
 export function canPlay(fight: Fight, index: number): boolean {
@@ -356,7 +360,9 @@ function bonusesFor(fight: Fight, card: Card, ability: Ability, setup: readonly 
   const setupBonus = setup.reduce((sum, p) => sum + p.bonus, 0);
   add(card.ability.name, ability.bonus?.(fight) ?? 0);
   add('Setup', setupBonus);
-  add(comboNames.get('SPIDER') ?? 'Web', familyCount(fight, 'SPIDER'), true);
+  add(comboNames.get('SPIDER') ?? 'Web', Math.min(WEB_MOST, familyCount(fight, 'SPIDER')), true);
+  if (card.family === 'JACKAL' && familyCount(fight, 'JACKAL') >= 1)
+    add(comboNames.get('JACKAL') ?? 'Mob', JACKAL_BONUS, true);
   if (card.family === 'BEAR' && familyCount(fight, 'BEAR') >= 1)
     add(comboNames.get('BEAR') ?? 'Pack hunt', BEAR_BONUS, true);
   return bonuses;
@@ -425,6 +431,10 @@ function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[])
   if (fight.outcome !== 'playing') return;
   const drew = ability.draw ? draw(fight, ability.draw) : 0;
   if (drew > 0) events.push({ kind: 'note', text: `${card.name}: you draw ${drew}.` });
+  if (card.family === 'TOOL' && familyCount(fight, 'TOOL') === TOOLKIT_AT) {
+    events.push({ kind: 'combo', name: comboNames.get('TOOL') ?? 'Toolkit' });
+    if (draw(fight, 1) > 0) events.push({ kind: 'note', text: 'Toolkit: you draw 1.' });
+  }
   if (!ability.freeType) return;
   for (const free of fight.hand.filter((held) => held.damageType === ability.freeType)) {
     if (fight.outcome !== 'playing') return;

@@ -61,7 +61,13 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 
 - A fight has one enemy. "Hits all enemies" does nothing.
 - Enemies have two kinds of move: detect (each later turn is shorter) and shield. The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. VENDORS.md gives no moves for the regular enemies of levels 2 to 4, nor for the EX Switch and the Junos Rat: those entries have `placeholder: true` and stand-in moves inside its ranges ("Harden", "Scan", "Alert"), for Tony to replace. The world boss has no numbers and uses a stand-in enemy.
-- BEAR combo: each BEAR after the first in a turn gets +3. The first BEAR does not, because it has already landed.
+- BEAR combo: each BEAR after the first in a turn gets +4. The first BEAR does not, because it has already landed.
+- JACKAL combo: each JACKAL after the first in a turn gets +2, in the same way.
+- SPIDER combo: +1 for each SPIDER that has already landed this turn, and no more than +3.
+- KITTEN combo: while a KITTEN is on the stage, a Phish card costs 1 less.
+- AI combo: while an AI card is on the stage, another AI card costs 1 less.
+- TOOL combo: when the second TOOL of a turn lands, the player draws 1 card. A status TOOL counts.
+- These six were tuned by Cameron (aqua) on 2026-12-15, with the OK of Cameron (lead) for the change in `fight.ts`.
 
 ## Difficulty targets
 

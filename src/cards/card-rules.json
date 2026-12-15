@@ -124,7 +124,7 @@
       "meaning": "Russia (nation-state)",
       "combo": {
         "name": "Pack hunt",
-        "text": "Each BEAR played after the first in a turn gets +3 damage."
+        "text": "Each BEAR played after the first in a turn gets +4 damage."
       }
     },
     {
@@ -148,7 +148,7 @@
       "meaning": "Iran (nation-state)",
       "combo": {
         "name": "Lure",
-        "text": "2+ KITTENs in one turn: Phish cards cost 1 less."
+        "text": "After a KITTEN is played, your Phish cards cost 1 less for the rest of the turn."
       }
     },
     {
@@ -156,7 +156,7 @@
       "meaning": "eCrime (money-motivated)",
       "combo": {
         "name": "Web",
-        "text": "Each SPIDER already played this turn adds +1 damage to every card you play after it."
+        "text": "Each SPIDER already played this turn adds +1 damage to every card you play after it, up to +3."
       }
     },
     {
@@ -164,18 +164,24 @@
       "meaning": "Hacktivist",
       "combo": {
         "name": "Mob",
-        "text": "2+ JACKALs in one turn: the next card hits all enemies."
+        "text": "Each JACKAL played after the first in a turn gets +2 damage."
       }
     },
     {
       "id": "TOOL",
       "meaning": "Malware, botnets and services (no CrowdStrike name)",
-      "combo": null
+      "combo": {
+        "name": "Toolkit",
+        "text": "The second TOOL you play in a turn draws 1 card."
+      }
     },
     {
       "id": "AI",
       "meaning": "AI used for attacks: models, agents and tricks played on them",
-      "combo": null
+      "combo": {
+        "name": "Automation",
+        "text": "Each AI card played after the first in a turn costs 1 less."
+      }
     },
     {
       "id": "WILDCARD",

@@ -385,6 +385,63 @@ suite('the order of cards', () => {
     expect(events.find((event) => event.kind === 'hit')).toMatchObject({ total: 6 });
   });
 
+  it('stops the SPIDER bonus at 3', () => {
+    const fight = fightWith(['mummy-spider', 'slippy-spider', 'prophet-spider', 'lunar-spider', 'mirai-botnet']);
+    fight.hp = 200;
+    fight.bandwidth = 20;
+    for (let i = 0; i < 5; i += 1) playCard(fight, 0);
+    const hits: FightEvent[] = [];
+    for (let i = 0; i < 5; i += 1) hits.push(...strikeNext(fight).filter((event) => event.kind === 'hit'));
+    expect(hits.at(-1)).toMatchObject({
+      card: { id: 'mirai-botnet' },
+      bonuses: expect.arrayContaining([{ label: 'Web', amount: 3, combo: true }]),
+    });
+  });
+
+  it('adds 2 damage to each JACKAL after the first in a turn', () => {
+    const fight = fightWith(['renegade-jackal', 'bounty-jackal']);
+    fight.hp = 200;
+    playCard(fight, 0);
+    playCard(fight, 0);
+    const first = strikeNext(fight);
+    const second = strikeNext(fight);
+    expect(first).not.toContainEqual({ kind: 'combo', name: 'Mob' });
+    expect(second).toContainEqual({ kind: 'combo', name: 'Mob' });
+    expect(second.find((event) => event.kind === 'hit')).toMatchObject({
+      bonuses: expect.arrayContaining([{ label: 'Mob', amount: 2, combo: true }]),
+    });
+  });
+
+  it('makes each AI card after the first in a turn cost 1 less', () => {
+    const fight = fightWith(['prompt-injection', 'data-poisoning', 'rogue-insider']);
+    const poisoning = cardById('data-poisoning');
+    expect(costOf(fight, poisoning)).toBe(poisoning.cost);
+    playCard(fight, 0);
+    expect(costOf(fight, poisoning)).toBe(poisoning.cost - 1);
+    expect(costOf(fight, cardById('rogue-insider'))).toBe(cardById('rogue-insider').cost);
+  });
+
+  it('makes Phish cards cost 1 less once a KITTEN is placed', () => {
+    const fight = fightWith(['pioneer-kitten', 'fancy-bear', 'rogue-insider']);
+    const bear = cardById('fancy-bear');
+    expect(costOf(fight, bear)).toBe(bear.cost);
+    playCard(fight, 0);
+    expect(costOf(fight, bear)).toBe(bear.cost - 1);
+    expect(costOf(fight, cardById('rogue-insider'))).toBe(cardById('rogue-insider').cost);
+  });
+
+  it('draws 1 card when the second TOOL of a turn lands', () => {
+    const fight = fightWith(['booter-service', 'mirai-botnet']);
+    fight.hp = 200;
+    playCard(fight, 0);
+    playCard(fight, 0);
+    expect(strikeNext(fight)).not.toContainEqual({ kind: 'combo', name: 'Toolkit' });
+    const pileBefore = fight.drawPile.length;
+    expect(strikeNext(fight)).toContainEqual({ kind: 'combo', name: 'Toolkit' });
+    expect(fight.drawPile.length).toBe(pileBefore - 1);
+    expect(fight.hand.length).toBe(1);
+  });
+
   it('doubles the next Credential card after CHARMING KITTEN', () => {
     const fight = fightWith(['charming-kitten', 'rogue-insider']);
     fight.hp = 200;
