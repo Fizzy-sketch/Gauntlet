@@ -112,7 +112,7 @@ Measured on 2026-12-15 with card conservation, the twenty-card starter deck and 
 
 ## Waves (proposal)
 
-A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read and answer** before it is built. It brings waves back (D-53 had them; the team dropped them on 2026-12-14) so that card conservation is a choice inside a battle, not only a count.
+A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read and answer** before it is built. Cameron (lead) gave his own answers to the questions on the same day; they are in the table at the end, and the other two can still object. It brings waves back (D-53 had them; the team dropped them on 2026-12-14) so that card conservation is a choice inside a battle, not only a count.
 
 **The shape.** Battle 1 of a level is one wave, battle 2 is two, battle 3 is three and battle 4 is four. The last wave is the new enemy of that battle. Each wave before it is an enemy the player already beat in this level: one drawn from the pool of each earlier battle, in order. Battle 3 of level 1 is an enemy of battle 1 (MX Router, EX Switch or Junos Rat), then one of battle 2 (Mist AP or Mist Moth), then the PTX Dish or the QFX Crawler. A mini boss fights alone. Every enemy has its sprite already.
 
@@ -121,56 +121,61 @@ A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read 
 - The deck does not come back. The hand, the draw pile, the used pile and the Bandwidth go on to the next wave.
 - A card on the stage that did not land, because the enemy fell first, comes back to the hand.
 - The next wave starts a new turn: Bandwidth and two cards, as after any turn. The enemy that fell does not move.
-- Cover does not come back. The seconds a detect move took stay lost through every later wave of the battle (Cameron (lead), 2026-12-15), so the detect moves of an early wave matter to the end. Matchups start hidden for each wave.
+- Lost Cover goes on. The seconds a detect move took stay lost through every later wave of the battle (Cameron (lead), 2026-12-15), so the detect moves of an early wave matter to the end. Each enemy that falls gives 10 seconds back, up to the 45 of a full turn. Matchups start hidden for each wave.
 - A returning enemy has half the HP it had in its own battle. The player knows its weak spot from before, but the game still hides it (intel does not carry over).
 - The rail shows the waves of the battle as a row of marks, the coming ones dark. Port Scanner, and any card that reveals weak spots, also shows the next wave: its enemy and its weak spot. This gives hidden matchups a use across waves: hold the card the next enemy is weak to.
 - A loss starts the battle again at wave 1 (D-54), not the level.
+- Cookies are paid once, when the battle is won: one drop for each wave. A wave pays nothing at the time it falls, and a lost battle pays nothing.
+- The rings of the turn bonus grow with the waves. A first number to test: each wave after the first adds 2 turns to every ring (under 4, 6, 8 for one wave; under 10, 12, 14 for four). The auto-player wins a battle of one wave in 3 to 10 turns and one of four waves in 9 to 15.
 
-**The numbers that reach the difficulty targets.** The table is the auto-player's first try at each battle, 2000 runs, with a deck that buys one card or crate after each win. HP is the mean of a pool. To get there, three things change besides the waves:
+**The numbers that reach the difficulty targets.** The table is the auto-player's first try at each battle, 2000 runs, with a deck that buys one card or crate after each win. HP is the mean of a pool. Bandwidth stays at 2 a turn in every level (Cameron (lead), 2026-12-15: the review of the cards comes first). To get there, two things change besides the waves:
 
-- The HP of a battle is set by what a deck of that point can deal, not by the HP of VENDORS.md. The HP of a mini boss goes down (70, 90, 110, 130 to about 43, 65, 90, 75).
+- The HP of a battle is set by what a deck of that point can deal, not by the HP of VENDORS.md. The HP of a mini boss goes down (70, 90, 110, 130 to about 46, 72, 60, 44).
 - Detect moves are smaller: regular enemies 0.8 of VENDORS.md in level 3 and 0.7 in level 4; mini bosses 0.6, 0.5, 0.45 and 0.4 by level.
-- Bandwidth is 3 a turn in levels 3 and 4, not 2. Without it a grown deck cannot be played in time, and no HP reaches the targets.
 
-| Battle | Waves | HP of each wave | HP in all | Target | Shop | No shop | Turns | Lost by cards / by time |
-|---|---|---|---|---|---|---|---|---|
-| 1-1 | 1 | 22 | 22 | 100% | 100% | 100% | 3.1 | 0% / 0% |
-| 1-2 | 2 | 15 + 35 | 50 | 95% | 96% | 84% | 6.8 | 5% / 0% |
-| 1-3 | 3 | 10 + 11 + 24 | 45 | 90% | 90% | 61% | 8.1 | 10% / 0% |
-| 1-4 | 4 | 8 + 9 + 10 + 22 | 49 | 85% | 89% | 50% | 8.8 | 11% / 0% |
-| 1-MB | 1 | 43 | 43 | 80% | 81% | 3% | 9.1 | 19% / 0% |
-| 2-1 | 1 | 54 | 54 | 90% | 87% | 48% | 8.8 | 13% / 0% |
-| 2-2 | 2 | 17 + 37 | 54 | 85% | 85% | 31% | 9.4 | 12% / 3% |
-| 2-3 | 3 | 13 + 14 + 30 | 56 | 80% | 85% | 8% | 10.3 | 13% / 3% |
-| 2-4 | 4 | 11 + 12 + 12 + 26 | 61 | 75% | 75% | 1% | 11.4 | 20% / 6% |
-| 2-MB | 1 | 65 | 65 | 70% | 72% | 0% | 10 | 5% / 23% |
-| 3-1 | 1 | 78 | 78 | 80% | 81% | 0% | 8.5 | 19% / 0% |
-| 3-2 | 2 | 27 + 56 | 82 | 75% | 75% | 0% | 10.1 | 25% / 0% |
-| 3-3 | 3 | 21 + 22 + 47 | 91 | 70% | 71% | 0% | 10.6 | 26% / 3% |
-| 3-4 | 4 | 16 + 16 + 17 + 36 | 86 | 65% | 64% | 0% | 11 | 35% / 2% |
-| 3-MB | 1 | 90 | 90 | 60% | 67% | 0% | 11.2 | 11% / 21% |
-| 4-1 | 1 | 84 | 84 | 70% | 71% | 0% | 10.1 | 3% / 26% |
-| 4-2 | 2 | 31 + 69 | 100 | 65% | 72% | 0% | 10.9 | 2% / 27% |
-| 4-3 | 3 | 21 + 23 + 48 | 92 | 60% | 58% | 0% | 12.3 | 10% / 32% |
-| 4-4 | 4 | 17 + 19 + 19 + 40 | 95 | 55% | 57% | 0% | 12.6 | 9% / 34% |
-| 4-MB | 1 | 75 | 75 | 50% | 52% | 0% | 11.3 | 0% / 48% |
+"HP, no bonus" is the HP that meets the same target when a fallen enemy gives no Cover back.
 
+| Battle | Waves | HP of each wave | HP in all | HP, no bonus | Target | Shop | No shop | Turns | Lost by cards / by time |
+|---|---|---|---|---|---|---|---|---|---|
+| 1-1 | 1 | 22 | 22 | 22 | 100% | 100% | 100% | 2.9 | 0% / 0% |
+| 1-2 | 2 | 15 + 35 | 50 | 50 | 95% | 95% | 81% | 6.7 | 5% / 0% |
+| 1-3 | 3 | 10 + 11 + 24 | 46 | 46 | 90% | 90% | 61% | 7.9 | 10% / 0% |
+| 1-4 | 4 | 9 + 10 + 11 + 23 | 52 | 52 | 85% | 86% | 40% | 8.9 | 14% / 0% |
+| 1-MB | 1 | 46 | 46 | 46 | 80% | 75% | 0% | 9 | 25% / 0% |
+| 2-1 | 1 | 54 | 54 | 54 | 90% | 90% | 49% | 8.6 | 10% / 0% |
+| 2-2 | 2 | 18 + 39 | 58 | 57 | 85% | 86% | 24% | 9.3 | 14% / 0% |
+| 2-3 | 3 | 14 + 15 + 31 | 59 | 58 | 80% | 80% | 5% | 10.5 | 20% / 0% |
+| 2-4 | 4 | 11 + 12 + 13 + 27 | 63 | 63 | 75% | 75% | 1% | 11.4 | 25% / 0% |
+| 2-MB | 1 | 72 | 72 | 72 | 70% | 72% | 0% | 9.9 | 6% / 23% |
+| 3-1 | 1 | 62 | 62 | 62 | 80% | 79% | 14% | 9.8 | 5% / 16% |
+| 3-2 | 2 | 22 + 47 | 70 | 64 | 75% | 76% | 0% | 12.5 | 13% / 10% |
+| 3-3 | 3 | 18 + 18 + 39 | 75 | 67 | 70% | 72% | 0% | 13.1 | 16% / 13% |
+| 3-4 | 4 | 13 + 13 + 14 + 30 | 70 | 63 | 65% | 67% | 1% | 13.1 | 17% / 16% |
+| 3-MB | 1 | 60 | 60 | 60 | 60% | 63% | 0% | 10.6 | 0% / 37% |
+| 4-1 | 1 | 54 | 54 | 54 | 70% | 70% | 23% | 9.4 | 0% / 30% |
+| 4-2 | 2 | 22 + 51 | 74 | 64 | 65% | 64% | 2% | 11.8 | 0% / 36% |
+| 4-3 | 3 | 15 + 17 + 36 | 69 | 57 | 60% | 58% | 0% | 14.1 | 1% / 41% |
+| 4-4 | 4 | 13 + 14 + 15 + 31 | 74 | 57 | 55% | 54% | 0% | 15.1 | 2% / 44% |
+| 4-MB | 1 | 44 | 44 | 44 | 50% | 50% | 0% | 9.9 | 0% / 50% |
+
+- Returning enemies have half HP so that a battle of four waves stays inside what one deck can deal. The new enemy is scaled too: the whole battle is sized to the deck, so the last wave of battle 2 of level 1 has 35 HP where VENDORS.md has about 25, and the last wave of battle 4 has 23 where it has about 29.
+- With 2 Bandwidth the HP of levels 3 and 4 is below the HP of level 2. A deck grown in the shop holds cards that cost more Bandwidth for their damage, so it deals less in the turns it has. The mini boss of level 4 has 44 HP for a deck of 39 cards, and the player ends with 18 cards unplayed: the limit there is time, not cards. This is what the review of the cards has to change; a cheaper rare card would let the HP rise again.
+- The 10 seconds for a fallen enemy let the HP rise only where a battle is lost by time: 9% to 12% in the battles of two to four waves of level 3, and 16% to 30% in those of level 4. In levels 1 and 2 a battle is lost by cards and the HP does not move. A battle of one wave and a mini boss get nothing from it.
 - "No shop" is the twenty-card starter deck alone. It stops in level 2. The shop is now what carries a run, which is the curve Cameron (lead) asked for; it also means **the run must open the shop** before this can be played.
-- In levels 1 to 3 a battle is lost by cards, so conservation is the pressure. In level 4, and at the mini bosses of levels 2 to 4, it is lost by time more than by cards: Cover that does not come back is what bites there.
 - Battle 1 of level 1 keeps the HP of VENDORS.md (20 to 24): it is the first fight of the game, and its target is 100%.
-- The rates are steep in HP. In battle 1 of level 3, 74 HP gave 87% and 79 HP gave 80%. A playtest will move these numbers.
+- The rates are steep in HP. At the mini boss of level 1, 45 HP gave 82% and 46 HP gave 75%. A playtest will move these numbers.
 
 **Questions.**
 
-| # | Question | For |
-|---|---|---|
-| W-1 | Is the shape right: one more wave each battle, older enemies first, the new enemy last, the mini boss alone? | Tony |
-| W-2 | The HP above replaces the HP of VENDORS.md, and returning enemies have half. Are these the numbers to playtest, or does Tony set his own against the same targets? | Tony |
-| W-3 | Answered by Cameron (lead) on 2026-12-15: Cover goes on through the waves of a battle and does not start again. Does Tony agree? | Tony |
-| W-4 | Bandwidth 3 a turn from level 3: is this the fix, or do the costs of the rarer cards come down? | Cameron (aqua), Cameron (lead) |
-| W-5 | The turn bonus pays by the turn a fight is won on (under 4, 6, 8). A battle of four waves takes 9 to 13 turns. Do the rings grow with the waves, or is the bonus paid for each wave? | Cameron (aqua) |
-| W-6 | Is the starter deck right at twenty cards, each card of the old deck twice, or does it get a new mix? | Cameron (aqua) |
-| W-7 | D-59 paid a Cookie drop after each wave. Does that come back with the waves? | Cameron (aqua) |
+| # | Question | For | Answer of Cameron (lead), 2026-12-15 |
+|---|---|---|---|
+| W-1 | Is the shape right: one more wave each battle, older enemies first, the new enemy last, the mini boss alone? | Tony | Yes. Each battle brings a new enemy and the enemies of the battles before it. |
+| W-2 | The HP above replaces the HP of VENDORS.md, and returning enemies have half. Are these the numbers to playtest, or does Tony set his own against the same targets? | Tony | Open. |
+| W-3 | Cover goes on through the waves of a battle and does not start again. Does Tony agree? | Tony | Yes, and each enemy that falls gives 10 seconds back, to test whether the HP can rise. |
+| W-4 | Bandwidth 3 a turn from level 3, or do the costs of the rarer cards come down? | Cameron (aqua) | Bandwidth stays at 2. The review of the cards comes first; measure again after it. |
+| W-5 | The turn bonus pays by the turn a fight is won on (under 4, 6, 8). Do the rings grow with the waves, or is the bonus paid for each wave? | Cameron (aqua) | The rings grow with the waves. The size of the step (2 turns a wave above) is open. |
+| W-6 | Is the starter deck right at twenty cards, each card of the old deck twice, or does it get a new mix? | Cameron (aqua) | Twenty is right: the first level is easier to move through. The mix can change with the review of the cards. |
+| W-7 | D-59 paid a Cookie drop after each wave. Does that come back with the waves? | Cameron (aqua) | Yes, counted for each wave but paid at the end of the battle, not after each wave. |
 
 
 ## Open questions
