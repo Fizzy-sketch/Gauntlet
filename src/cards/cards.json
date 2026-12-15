@@ -740,7 +740,7 @@
         "name": "Agent loop",
         "text": "Returns to your hand the first time it is played each fight."
       },
-      "flavor": "Anthropic's coding agent for the terminal. Built to write software; Anthropic has caught and blocked attackers misusing it.",
+      "flavor": "Anthropic's coding agent for the terminal. Built to write software. Anthropic has caught and blocked attackers misusing it.",
       "sources": []
     },
     {
@@ -804,7 +804,7 @@
         "name": "Lure",
         "text": "Your next Credential card deals double damage."
       },
-      "flavor": "Iran-nexus; known for credential phishing of journalists, academics and officials.",
+      "flavor": "Iran-nexus. Known for credential phishing of journalists, academics and officials.",
       "sources": []
     },
     {
@@ -851,7 +851,7 @@
         "name": "Log wipe",
         "text": "Permanently remove one of the enemy's resistances."
       },
-      "flavor": "Linked to Salt Typhoon's telecom intrusions; known for scrubbing logs on hacked network switches.",
+      "flavor": "Linked to Salt Typhoon's telecom intrusions. Known for scrubbing logs on hacked network switches.",
       "sources": [
         "https://www.crowdstrike.com/adversaries/operator-panda/",
         "https://www.cisa.gov/news-events/alerts/2025/08/27/cisa-and-partners-release-joint-advisory-countering-chinese-state-sponsored-actors-compromise"
@@ -899,7 +899,7 @@
         "name": "Double life",
         "text": "Gain Cookies equal to half the damage dealt."
       },
-      "flavor": "China-based. Spies for the state and steals for itself; one of the most prolific groups of the past decade.",
+      "flavor": "China-based. Spies for the state and steals for itself. One of the most prolific groups of the past decade.",
       "sources": [
         "https://www.crowdstrike.com/en-us/adversaries/wicked-panda/",
         "https://attack.mitre.org/groups/G0096/"
@@ -1196,7 +1196,7 @@
         "name": "Wormable",
         "text": "Also plays every Exploit card in your hand for free."
       },
-      "flavor": "Leaked in 2017; powered both WannaCry and NotPetya.",
+      "flavor": "Leaked in 2017. Powered both WannaCry and NotPetya.",
       "sources": []
     },
     {

@@ -67,6 +67,10 @@ describe('cards.json', () => {
     }
   });
 
+  it('uses no semicolon in card text, because the pixel font has none', () => {
+    for (const c of cards) expect(`${c.flavor} ${c.ability.text}`, c.id).not.toContain(';');
+  });
+
   it('has a chip color for every damage type', () => {
     for (const type of damageTypes) expect(Object.keys(TYPE_COLORS), type).toContain(type);
   });
