@@ -1472,28 +1472,117 @@ function drawFace(face: Face, sheet: HTMLCanvasElement, x: number, y: number, sc
 
 const ANIMATE = typeof requestAnimationFrame === 'function' && new URLSearchParams(location.search).get('anim') !== '0';
 const CYCLE = 6;
-const baked = new Map<Sprite, readonly [HTMLCanvasElement, HTMLCanvasElement]>();
+const baked = new Map<Sprite, readonly [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement]>();
 
-function bake(sprite: Sprite): readonly [HTMLCanvasElement, HTMLCanvasElement] {
+function bake(sprite: Sprite): readonly [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
   const done = baked.get(sprite);
   if (done) return done;
-  const make = (white: boolean): HTMLCanvasElement => {
+  const make = (tint: string | null): HTMLCanvasElement => {
     const sheet = document.createElement('canvas');
     sheet.width = sprite.w;
     sheet.height = sprite.h;
     const pen = sheet.getContext('2d');
     if (!pen) throw new Error('2D canvas unavailable');
-    if (white) {
-      const all = sprite.px.map((c) => (c ? C['text-strong'] : null));
+    if (tint) {
+      const all = sprite.px.map((c) => (c ? tint : null));
       drawSprite(pen, { ...sprite, px: all }, 0, 0, 1);
     } else {
       drawSprite(pen, sprite, 0, 0, 1);
     }
     return sheet;
   };
-  const pair = [make(false), make(true)] as const;
+  const pair = [make(null), make(C['text-strong']), make(C.damage.base)] as const;
   baked.set(sprite, pair);
   return pair;
+}
+
+// The stoop of OverWatch: it rises and charges, dives at the player with red afterimages, strikes with
+// three talon slashes, then pulls back up. The numbers are seconds into the move.
+const STOOP = { name: 'OVERWATCH', from: 1.4, core: [64, 94], eye: [37, 80] } as const;
+
+function stoop(sheets: readonly HTMLCanvasElement[], x: number, y: number, scale: number, at: number): boolean {
+  const [normal, white, red] = sheets;
+  if (!normal || !white || !red || at < 0 || at > 2.1) return false;
+  const size = normal.width * scale;
+  const ease = (v: number) => v * v * (3 - 2 * v);
+  const pose = (time: number): readonly [number, number] => {
+    if (time < 0.9) return [1, -10 * ease(time / 0.9)];
+    if (time < 1.15) return [1 + 0.42 * ((time - 0.9) / 0.25), -10 + 26 * ease((time - 0.9) / 0.25)];
+    if (time < 1.5) return [1.42, 16];
+    const back = ease((time - 1.5) / 0.6);
+    return [1.42 - 0.42 * back, 16 - 16 * back];
+  };
+  const place = (sheet: HTMLCanvasElement, time: number, dx: number) => {
+    const [grow, drop] = pose(time);
+    const side = size * grow;
+    ctx.drawImage(
+      sheet,
+      Math.round(x + (size - side) / 2 + dx),
+      Math.round(y + (size - side) / 2 + drop * scale),
+      side,
+      side,
+    );
+  };
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - 4, CARD_TOP + 4, size + 8, CARD_H - 8);
+  ctx.clip();
+  if (at >= 0.9 && at < 1.5) {
+    for (const [lag, fade] of [
+      [0.21, 0.18],
+      [0.14, 0.3],
+      [0.07, 0.45],
+    ] as const) {
+      ctx.globalAlpha = fade;
+      place(red, Math.max(0.9, Math.min(at, 1.15) - lag), 0);
+    }
+    ctx.globalAlpha = 1;
+  }
+  const striking = at >= 1.15 && at < 1.5;
+  const shake = striking ? (Math.floor(at / 0.04) % 2 ? 3 : -3) * scale : 0;
+  place(striking && Math.floor(at / 0.06) % 2 === 0 ? white : normal, at, shake);
+  if (at < 0.9) {
+    const [, drop] = pose(at);
+    const pulse = 0.45 + 0.3 * Math.sin(at * 30);
+    for (const [gx, gy, reach] of [
+      [STOOP.core[0], STOOP.core[1], 6 + 18 * (at / 0.9)],
+      [STOOP.eye[0], STOOP.eye[1], 3 + 8 * (at / 0.9)],
+    ] as const) {
+      for (const [part, color, glow] of [
+        [1, C.damage.base, pulse * 0.6],
+        [0.6, C.damage.light, pulse],
+        [0.3, C['text-strong'], 0.9],
+      ] as const) {
+        ctx.globalAlpha = glow;
+        ctx.fillStyle = color;
+        const r = Math.round(reach * part);
+        for (let row = -r; row <= r; row++) {
+          const half = Math.round(Math.sqrt(r * r - row * row));
+          ctx.fillRect(x + (gx - half) * scale, y + (gy + row + drop) * scale, half * 2 * scale, scale);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (striking) {
+    const cut = (at - 1.15) / 0.35;
+    ctx.globalAlpha = 1 - cut * 0.7;
+    for (const lane of [-1, 0, 1]) {
+      const long = Math.round(Math.min(1, cut * 3) * 60);
+      for (let i = 0; i < long; i++) {
+        const sx = x + size * 0.78 + lane * 26 * scale - i * 2 * scale;
+        const sy = y + size * 0.12 + lane * 8 * scale + i * 2.4 * scale;
+        const wide = (3 + Math.round(4 * Math.sin((i / 60) * Math.PI))) * scale;
+        ctx.fillStyle = C.damage.base;
+        ctx.fillRect(Math.round(sx) - scale, Math.round(sy), wide + 2 * scale, 3 * scale);
+        ctx.fillStyle = C['text-strong'];
+        ctx.fillRect(Math.round(sx), Math.round(sy), wide, 2 * scale);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  return true;
 }
 
 function drawEnemy(entry: Entry, x: number, y: number, scale: number, t: number): void {
@@ -1502,7 +1591,9 @@ function drawEnemy(entry: Entry, x: number, y: number, scale: number, t: number)
     drawSprite(ctx, sprite, x, y, scale);
     return;
   }
-  const [normal, white] = bake(sprite);
+  const sheets = bake(sprite);
+  const [normal, white] = sheets;
+  if (entry.name === STOOP.name && stoop(sheets, x, y, scale, (t % CYCLE) - STOOP.from)) return;
   const unit = Math.max(1, Math.round(3 / scale)) * scale;
   const motion = MOTION[entry.name] ?? 'breathe';
   const phase = t % CYCLE;
