@@ -8,7 +8,7 @@ This is a proposal for the player character in a fight. Nothing in the game uses
 - The hacker holds a glowing cyan laptop. The look is gender-neutral.
 - The hacker sits on the floor, typing, with the laptop glowing on their face.
 - The art is 103 by 128 pixels, two to a game pixel, so it fills 52 by 64 game pixels. It uses only game palette colors.
-- The concept image was made first. Each pixel was then matched to its nearest palette color, which keeps the face and the outlines.
+- The concept image was made first. Each pixel was then matched to its nearest palette color, which keeps the face and the outlines. The dark tones below the hands are lifted one step and a thin outline runs around the figure, so the legs do not sink into the dark background.
 
 ## Files
 
@@ -18,7 +18,7 @@ This is a proposal for the player character in a fight. Nothing in the game uses
 
 ## The idle animation
 
-- The upper body bobs 1 pixel at 0.4 Hz. These values come from `idle` in `design/tokens.json`.
+- The whole figure bobs at 0.4 Hz, as one piece. These values come from `idle` in `design/tokens.json`.
 - The laptop glow pulses.
 - With reduced motion on, everything holds still.
 

@@ -4,7 +4,6 @@ import { P } from '../../../src/cards/palette';
 import { AVATAR_H, AVATAR_INK, AVATAR_ROWS, AVATAR_W, LAPTOP } from './avatar-art';
 
 const C = tokens.colors;
-const SPLIT = Math.round(AVATAR_H * 0.62);
 const GLOW_HZ = 0.8;
 const MARGIN = 8;
 
@@ -20,8 +19,8 @@ const scale = Math.max(2, Math.floor(Math.min(window.innerWidth, window.innerHei
 canvas.width = (AVATAR_W + MARGIN * 2) * scale;
 canvas.height = (AVATAR_H + MARGIN * 2) * scale;
 
-function drawRows(from: number, to: number, dy: number): void {
-  for (let y = from; y < to; y++) {
+function drawRows(dy: number): void {
+  for (let y = 0; y < AVATAR_H; y++) {
     [...(AVATAR_ROWS[y] ?? '')].forEach((c, x) => {
       const color = AVATAR_INK[c];
       if (!color) return;
@@ -48,8 +47,7 @@ function frame(t: number): void {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   const lift = calm ? 0 : Math.round(Math.sin(2 * Math.PI * tokens.idle['bob-hz'] * (t / 1000)) * tokens.idle.bob * 2);
   drawGlow(t, lift);
-  drawRows(SPLIT, AVATAR_H, 0);
-  drawRows(0, SPLIT, lift);
+  drawRows(lift);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
