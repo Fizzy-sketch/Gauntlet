@@ -399,7 +399,16 @@ Battle 2 of Firewall Ridge is the toll yard, seen from the stop on the lane insi
 the right, its passage glows with lava light, a scanner gantry and a raised barrier stand at the mouth, and smoke
 from the volcano drifts over the east wall. It has 32 frames: the smoke drifts west, the scan bar sweeps, the gantry
 lamps blink, the light in the passage breathes and grit drifts along the lane. The scripts are in `battle-2/` of the
-same folder. Battles 3, 4 and the mini boss of the ridge have no picture yet.
+same folder.
+
+Battle 3 of Firewall Ridge is the proving ground, seen from its stop north-west of the bunker, raised to see over the
+crates into the blast pit. The bunker stands in the middle distance, three blast crates line the near ground, and
+the pit sits in its ring wall to the right of the enemy. It has 256 frames (32 seconds, 8 across by 32 down): two
+charges go off at uneven times and sizes, each with a flash, a dust ring over the ground and a thick dust column that
+rises, lifts off, drifts downwind and thins away, with long quiet rests between. Grass bows, dust and embers drift,
+the rim lamps and crate beacons pulse, the bunker dish turns, the windsock flutters and a scan line climbs the
+Firewall. Its geometry is taken from the map cells, not drawn by hand. The scripts are in
+`battle-3/` of the same folder. Battle 4 and the mini boss of the ridge have no picture yet.
 
 ## Add or change an asset
 
