@@ -3,8 +3,10 @@
 // Ported from the sketch of Cameron (aqua) in docs/design/enemy-sketch.
 import tokens from '../../design/tokens.json';
 import { playSfx } from '../audio';
+import { drawCard } from '../cards/card-art';
 import { P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth } from '../cards/pixel-font';
+import { TROPHY } from '../cards/trophy';
 import type { PointerInput, Screen } from '../ui';
 import { noise } from './final-boss';
 
@@ -27,6 +29,7 @@ const RAIN_COLUMN = 8;
 const RAIN_ROW = 9;
 const RAIN_TAIL = 13;
 const PANEL_PAD = 12;
+const TROPHY_AT = { x: 528, y: 132 } as const;
 
 function mixWinColor(from: string, to: string, amount: number): string {
   const channel = (color: string, offset: number) => Number.parseInt(color.slice(offset, offset + 2), 16);
@@ -282,6 +285,12 @@ export function createWinScreen(options: WinScreenOptions): Screen {
       start ??= timeMs;
       const t = seconds();
       drawWin(ctx, t >= ALL_SAID ? ALL_SAID + (t % 1) : t % WIN_LOOP);
+      if (t >= ALL_SAID) {
+        ctx.fillStyle = P.void;
+        ctx.fillRect(TROPHY_AT.x, TROPHY_AT.y - 15, 100, 11);
+        drawTextCentered(ctx, 'TROPHY WON', TROPHY_AT.x + 50, TROPHY_AT.y - 12, P.gold, 1);
+        drawCard(ctx, TROPHY, TROPHY_AT.x, TROPHY_AT.y + Math.round(Math.sin(t * 2) * 2), { t: timeMs, foil: true });
+      }
       if (t >= ALL_SAID + 1) drawTextCentered(ctx, 'CLICK TO GO ON', W / 2, 290, P.mist, 1);
     },
     pointer(input: PointerInput) {

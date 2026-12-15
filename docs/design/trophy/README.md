@@ -10,4 +10,4 @@ The card is already in the game code (`src/cards/trophy.ts`, `src/cards/trophy-a
 
 `trophy.patch` shows the card on the win screen of `src/boss/ending.ts`, once every line has been said. It sits to the right of the text, with a gentle bob, a foil shine and the label TROPHY WON. `win-screen.png` is how it looks.
 
-Apply it with `git apply docs/design/trophy/trophy.patch`. With the patch, the full check passes: lint, the repo rules, the typecheck and every test.
+Done: with Tony's OK, the trophy is on the win screen in `src/boss/ending.ts` (2026-12-15). The patch is kept for the record.

@@ -35,6 +35,13 @@ const BLINK = { every: 3.4, shut: 0.15 } as const;
 const LASER = { lasts: 1.3, half: { first: 3.2, every: 6 }, machine: { first: 2, every: 3 } } as const;
 const CRITTER_VISIT = { every: 8, stay: 3.4, slide: 0.35, scale: 3 } as const;
 const HONEY = { columns: 40, text: 3.5, done: 5 } as const;
+// The machine stage is animated from sheets in src/boss/anim (docs/design/enemy-anim): seconds per frame of each move.
+const MOVES = { idle: 0.16, attack: 0.07, hit: 0.06 } as const;
+const MOVE_FRAMES = { idle: 16, attack: 12, hit: 8 } as const;
+// The eyes charge for this long before a laser fires; frames 1 to 4 of the attack charge them, 8 to 11 cool them.
+const CHARGE_S = 0.35;
+const MACHINE_URLS = import.meta.glob<string>('./anim/*.png', { eager: true, import: 'default', query: '?url' });
+type Move = keyof typeof MOVES;
 
 export const noise = (a: number, b: number): number => {
   const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -55,6 +62,37 @@ export function laserAt(stage: Stage, since: number): number | null {
   if (!plan || since < plan.first) return null;
   const at = (since - plan.first) % plan.every;
   return at < LASER.lasts ? at / LASER.lasts : null;
+}
+
+// The frame of the machine stage to draw: a hit right after a blow, the attack around each laser, and else the idle loop.
+export function machineFrame(seconds: number, since: number, hitFor: number): { move: Move; frame: number } {
+  if (hitFor >= 0 && hitFor < MOVE_FRAMES.hit * MOVES.hit)
+    return { move: 'hit', frame: Math.floor(hitFor / MOVES.hit) };
+  const plan = LASER.machine;
+  const into = since - plan.first + CHARGE_S;
+  if (into >= 0) {
+    const at = into % plan.every;
+    if (at < CHARGE_S) return { move: 'attack', frame: 1 + Math.floor((at / CHARGE_S) * 4) };
+    if (at < CHARGE_S + LASER.lasts) return { move: 'attack', frame: 4 };
+    const cool = Math.floor((at - CHARGE_S - LASER.lasts) / MOVES.attack);
+    if (cool < 4) return { move: 'attack', frame: 8 + cool };
+  }
+  return { move: 'idle', frame: Math.floor(seconds / MOVES.idle) % MOVE_FRAMES.idle };
+}
+
+function loadMoves(): Partial<Record<Move, HTMLImageElement>> {
+  const moves: Partial<Record<Move, HTMLImageElement>> = {};
+  if (typeof Image === 'undefined') return moves;
+  for (const move of Object.keys(MOVES) as Move[]) {
+    const url = MACHINE_URLS[`./anim/machine-${move}.png`];
+    if (!url) continue;
+    const image = new Image();
+    image.onload = () => {
+      moves[move] = image;
+    };
+    image.src = url;
+  }
+  return moves;
 }
 
 function stageSprite(stage: number): Sprite {
@@ -124,6 +162,9 @@ export function createFinalBossView(): FinalBossView {
   let earlier: Stage = 0;
   let changedAt = Number.NEGATIVE_INFINITY;
   let spot = { x: 0, y: 0 };
+  let moves: Partial<Record<Move, HTMLImageElement>> | null = null;
+  let hitAt = Number.NEGATIVE_INFINITY;
+  let wasStruck = false;
 
   const ready = (): readonly Sheets[] | null => {
     if (typeof document === 'undefined') return null;
@@ -137,6 +178,7 @@ export function createFinalBossView(): FinalBossView {
   return {
     draw(ctx, x, y, seconds, hpShare, struck) {
       const all = ready();
+      moves ??= loadMoves();
       const next = stageOf(hpShare);
       if (next !== stage) {
         if (next > stage && seconds > 0) playSfx('boss-glitch');
@@ -160,9 +202,14 @@ export function createFinalBossView(): FinalBossView {
         }
         return;
       }
-      ctx.drawImage(struck ? now.white : now.normal, x, y);
+      if (struck && !wasStruck) hitAt = seconds;
+      wasStruck = struck;
+      const pose = stage === 2 ? machineFrame(seconds, since, seconds - hitAt) : null;
+      const sheet = pose ? moves[pose.move] : undefined;
+      if (pose && sheet) ctx.drawImage(sheet, pose.frame * size, 0, size, size, x, y, size, size);
+      else ctx.drawImage(struck ? now.white : now.normal, x, y);
       const eyes = EYES[stage] ?? [];
-      if (seconds % BLINK.every < BLINK.shut) {
+      if (!sheet && seconds % BLINK.every < BLINK.shut) {
         for (const [ex, ey, ew, eh] of eyes) {
           ctx.fillStyle = now.sprite.px[(ey - 2) * size + ex + Math.floor(ew / 2)] ?? C.ink;
           ctx.fillRect(x + ex, y + ey, ew, eh);
@@ -170,7 +217,7 @@ export function createFinalBossView(): FinalBossView {
           ctx.fillRect(x + ex, y + ey + eh - 1, ew, 1);
         }
       }
-      if (stage === 2) {
+      if (stage === 2 && pose?.move !== 'hit') {
         ctx.globalAlpha = 0.25 + 0.2 * Math.sin(seconds * 9);
         ctx.fillStyle = C.damage.light;
         for (const [ex, ey, ew, eh] of eyes) ctx.fillRect(x + ex - 2, y + ey - 2, ew + 4, eh + 4);
