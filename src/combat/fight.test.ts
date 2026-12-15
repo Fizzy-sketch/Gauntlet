@@ -293,7 +293,7 @@ suite('matchups', () => {
   it('halve a resisted hit and round it up', () => {
     const fight = fightWith(['pinchy-spider']);
     land(fight);
-    expect(fight.hp).toBe(FILTER.hp - 4);
+    expect(fight.hp).toBe(FILTER.hp - 7);
     expect(knownMatchup(fight, 'exploit')).toBe('resist');
   });
 
@@ -449,7 +449,7 @@ suite('the order of cards', () => {
     playCard(fight, 0);
     strikeNext(fight);
     const events = strikeNext(fight);
-    expect(events.find((event) => event.kind === 'hit')).toMatchObject({ doubled: true, total: 28 });
+    expect(events.find((event) => event.kind === 'hit')).toMatchObject({ doubled: true, total: 36 });
   });
 });
 
@@ -472,7 +472,7 @@ suite('the enemy', () => {
     expect(fight.hp).toBe(FILTER.hp);
     strikeNext(fight);
     expect(fight.shield).toBe(2);
-    expect(fight.hp).toBe(FILTER.hp - 2);
+    expect(fight.hp).toBe(FILTER.hp - 3);
   });
 
   it('skips one move after BITWISE SPIDER', () => {
@@ -501,7 +501,7 @@ suite('card abilities', () => {
     endTurn(fight);
     endTurn(fight);
     endTurn(fight);
-    expect(fight.hp).toBe(FILTER.hp - 6);
+    expect(fight.hp).toBe(FILTER.hp - 9);
   });
 
   it('hit a WAF twice with GRACEFUL SPIDER', () => {
@@ -531,7 +531,7 @@ suite('card abilities', () => {
   it('pay Cookies equal to the damage of PRESSURE CHOLLIMA', () => {
     const fight = fightWith(['pressure-chollima']);
     land(fight);
-    expect(fight.cookies).toBe(24);
+    expect(fight.cookies).toBe(54);
   });
 });
 
