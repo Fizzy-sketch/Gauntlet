@@ -39,12 +39,10 @@ const RIDGE = {
   shade: C['surface-raised'],
   dark: C.surface,
   basalt: C.field['indigo-dark'],
-  rust: C.field['rust-light'],
   lava: C.warning.light,
   lavaHot: C.warning.base,
   red: C.damage.base,
   redDeep: C.damage.deep,
-  white: C['text-strong'],
   steam: C.text,
 };
 const FIRE = tone(RIDGE.lava, RIDGE.lavaHot, RIDGE.red);
@@ -58,7 +56,6 @@ const MARSH = {
   light: C['text-muted'],
   base: C.line,
   shade: C['surface-raised'],
-  dark: C.surface,
   field: C.field['teal-dark'],
   water: C.field['teal-light'],
   mint: C.energy.base,
@@ -745,11 +742,6 @@ function purpleGator(): Sprite {
 const CITY = {
   field: C.field['plum-dark'],
   ink: C.ink,
-  frame: P.dusk,
-  joint: P.graphite,
-  white: C['text-strong'],
-  cable: P.grape,
-  cableLit: P.navy,
 };
 
 // OverWatch: a giant war falcon coming in to land. Its pixels are in overwatch-art.ts.
