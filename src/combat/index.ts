@@ -21,6 +21,7 @@ export {
   DAMAGE_TYPES,
   ENEMIES,
   endTurn,
+  enemiesAt,
   enemyById,
   fightResult,
   hasQueued,

@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "owner": "Cameron (lead)",
-  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The enemies here are stand-ins so combat can run; real enemies belong to Tony. An entry with placeholder true will change.",
+  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The two stand-in enemies come first and have no stop. Every other enemy is a proposal of docs/VENDORS.md, with the id of its picture (src/ui/enemy-art/manifest.json) and the stop of the run where it fights; the enemies of one stop are the pool that a fight draws from. An entry with placeholder true has moves that VENDORS.md does not give yet: they are stand-ins inside its ranges, for Tony to replace.",
   "player": {
     "cover": 45,
     "bandwidthStart": 3,
@@ -18,20 +18,42 @@
     "weak": 2,
     "resist": 0.5
   },
-  "moveKinds": ["detect", "shield"],
+  "moveKinds": [
+    "detect",
+    "shield"
+  ],
   "enemies": [
     {
       "id": "stand-in-packet-filter",
       "placeholder": true,
       "name": "Packet Filter",
       "hp": 45,
-      "tags": ["firewall"],
-      "weak": ["phish", "credential"],
-      "resist": ["exploit"],
+      "tags": [
+        "firewall"
+      ],
+      "weak": [
+        "phish",
+        "credential"
+      ],
+      "resist": [
+        "exploit"
+      ],
       "moves": [
-        { "kind": "detect", "amount": 5, "name": "Log the connection" },
-        { "kind": "shield", "amount": 6, "name": "Add a block rule" },
-        { "kind": "detect", "amount": 8, "name": "Alert the SOC" }
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Log the connection"
+        },
+        {
+          "kind": "shield",
+          "amount": 6,
+          "name": "Add a block rule"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Alert the SOC"
+        }
       ]
     },
     {
@@ -39,13 +61,1177 @@
       "placeholder": true,
       "name": "Web App Firewall",
       "hp": 60,
-      "tags": ["waf"],
-      "weak": ["credential", "phish"],
-      "resist": ["injection", "flood"],
+      "tags": [
+        "waf"
+      ],
+      "weak": [
+        "credential",
+        "phish"
+      ],
+      "resist": [
+        "injection",
+        "flood"
+      ],
       "moves": [
-        { "kind": "shield", "amount": 8, "name": "Update the rule set" },
-        { "kind": "detect", "amount": 6, "name": "Flag the request" },
-        { "kind": "detect", "amount": 9, "name": "Block the source" }
+        {
+          "kind": "shield",
+          "amount": 8,
+          "name": "Update the rule set"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Flag the request"
+        },
+        {
+          "kind": "detect",
+          "amount": 9,
+          "name": "Block the source"
+        }
+      ]
+    },
+    {
+      "id": "mx-router",
+      "placeholder": false,
+      "name": "MX Router",
+      "stop": "level-1-battle-1",
+      "hp": 24,
+      "tags": [],
+      "weak": [
+        "exploit"
+      ],
+      "resist": [
+        "flood"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 4,
+          "name": "Null-route the source"
+        },
+        {
+          "kind": "detect",
+          "amount": 3,
+          "name": "Log the session"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Raise an alarm"
+        }
+      ]
+    },
+    {
+      "id": "ex-switch",
+      "placeholder": true,
+      "name": "EX Switch",
+      "stop": "level-1-battle-1",
+      "hp": 22,
+      "tags": [],
+      "weak": [
+        "credential"
+      ],
+      "resist": [],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 4,
+          "name": "Lock the port"
+        },
+        {
+          "kind": "detect",
+          "amount": 3,
+          "name": "Log the login"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Raise an alarm"
+        }
+      ]
+    },
+    {
+      "id": "junos-rat",
+      "placeholder": true,
+      "name": "Junos Rat",
+      "stop": "level-1-battle-1",
+      "hp": 20,
+      "tags": [],
+      "weak": [
+        "flood"
+      ],
+      "resist": [
+        "phish"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 4,
+          "name": "Dig in"
+        },
+        {
+          "kind": "detect",
+          "amount": 3,
+          "name": "Squeal"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Call the pack"
+        }
+      ]
+    },
+    {
+      "id": "mist-ap",
+      "placeholder": false,
+      "name": "Mist AP",
+      "stop": "level-1-battle-2",
+      "hp": 26,
+      "tags": [],
+      "weak": [
+        "phish"
+      ],
+      "resist": [
+        "stealth"
+      ],
+      "moves": [
+        {
+          "kind": "detect",
+          "amount": 3,
+          "name": "Scan the air"
+        },
+        {
+          "kind": "shield",
+          "amount": 4,
+          "name": "Kick a client"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Rogue alert"
+        }
+      ]
+    },
+    {
+      "id": "mist-moth",
+      "placeholder": false,
+      "name": "Mist Moth",
+      "stop": "level-1-battle-2",
+      "hp": 24,
+      "tags": [],
+      "weak": [
+        "exploit"
+      ],
+      "resist": [
+        "flood"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 3,
+          "name": "Flutter"
+        },
+        {
+          "kind": "detect",
+          "amount": 4,
+          "name": "Swarm the signal"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "White noise"
+        }
+      ]
+    },
+    {
+      "id": "ptx-dish",
+      "placeholder": false,
+      "name": "PTX Dish",
+      "stop": "level-1-battle-3",
+      "hp": 28,
+      "tags": [],
+      "weak": [
+        "injection"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 5,
+          "name": "Lock on"
+        },
+        {
+          "kind": "detect",
+          "amount": 4,
+          "name": "Beam the logs"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Wide sweep"
+        }
+      ]
+    },
+    {
+      "id": "qfx-crawler",
+      "placeholder": false,
+      "name": "QFX Crawler",
+      "stop": "level-1-battle-3",
+      "hp": 26,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "flood"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 4,
+          "name": "Burrow"
+        },
+        {
+          "kind": "detect",
+          "amount": 4,
+          "name": "Lash out"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Coil and strike"
+        }
+      ]
+    },
+    {
+      "id": "session-smart",
+      "placeholder": false,
+      "name": "Session Smart",
+      "stop": "level-1-battle-4",
+      "hp": 30,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "credential"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 5,
+          "name": "Drop the session"
+        },
+        {
+          "kind": "detect",
+          "amount": 4,
+          "name": "Check the token"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Revoke access"
+        }
+      ]
+    },
+    {
+      "id": "threat-labs",
+      "placeholder": false,
+      "name": "Threat Labs",
+      "stop": "level-1-mini-boss",
+      "hp": 70,
+      "tags": [],
+      "weak": [
+        "injection"
+      ],
+      "resist": [
+        "flood",
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Wail on every port"
+        },
+        {
+          "kind": "shield",
+          "amount": 8,
+          "name": "Coil the cables"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Trace the route"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Scream through the Wastes"
+        }
+      ]
+    },
+    {
+      "id": "fortigate",
+      "placeholder": true,
+      "name": "FortiGate",
+      "stop": "level-2-battle-1",
+      "hp": 32,
+      "tags": [
+        "firewall"
+      ],
+      "weak": [
+        "credential"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 5,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 4,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "fortibat",
+      "placeholder": true,
+      "name": "FortiBat",
+      "stop": "level-2-battle-1",
+      "hp": 30,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "flood"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 5,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 4,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "fortiweb",
+      "placeholder": true,
+      "name": "FortiWeb",
+      "stop": "level-2-battle-2",
+      "hp": 34,
+      "tags": [
+        "waf"
+      ],
+      "weak": [
+        "phish"
+      ],
+      "resist": [
+        "injection"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 6,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 7,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "fortibeetle",
+      "placeholder": true,
+      "name": "FortiBeetle",
+      "stop": "level-2-battle-2",
+      "hp": 32,
+      "tags": [],
+      "weak": [
+        "injection"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 6,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 7,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "fortisandbox",
+      "placeholder": true,
+      "name": "FortiSandbox",
+      "stop": "level-2-battle-3",
+      "hp": 36,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 7,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "forticrab",
+      "placeholder": true,
+      "name": "FortiCrab",
+      "stop": "level-2-battle-3",
+      "hp": 34,
+      "tags": [],
+      "weak": [
+        "flood"
+      ],
+      "resist": [
+        "phish"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 7,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "fortianalyzer",
+      "placeholder": true,
+      "name": "FortiAnalyzer",
+      "stop": "level-2-battle-4",
+      "hp": 38,
+      "tags": [],
+      "weak": [
+        "flood"
+      ],
+      "resist": [
+        "stealth"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 8,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "fortiworm",
+      "placeholder": true,
+      "name": "FortiWorm",
+      "stop": "level-2-battle-4",
+      "hp": 36,
+      "tags": [],
+      "weak": [
+        "exploit"
+      ],
+      "resist": [
+        "credential"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 8,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "fortiguard-labs",
+      "placeholder": false,
+      "name": "FortiGuard Labs",
+      "stop": "level-2-mini-boss",
+      "hp": 90,
+      "tags": [
+        "firewall"
+      ],
+      "weak": [
+        "phish"
+      ],
+      "resist": [
+        "flood",
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 10,
+          "name": "Seal the gate"
+        },
+        {
+          "kind": "detect",
+          "amount": 7,
+          "name": "Deep inspection"
+        },
+        {
+          "kind": "detect",
+          "amount": 9,
+          "name": "Geo-block"
+        },
+        {
+          "kind": "detect",
+          "amount": 12,
+          "name": "Firestorm"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-agent",
+      "placeholder": true,
+      "name": "Sentinel Agent",
+      "stop": "level-3-battle-1",
+      "hp": 40,
+      "tags": [],
+      "weak": [
+        "credential"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 7,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-frog",
+      "placeholder": true,
+      "name": "Sentinel Frog",
+      "stop": "level-3-battle-1",
+      "hp": 38,
+      "tags": [],
+      "weak": [
+        "flood"
+      ],
+      "resist": [
+        "stealth"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 7,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 5,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "ranger",
+      "placeholder": true,
+      "name": "Ranger",
+      "stop": "level-3-battle-2",
+      "hp": 42,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "credential"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 8,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 9,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "ranger-heron",
+      "placeholder": true,
+      "name": "Ranger Heron",
+      "stop": "level-3-battle-2",
+      "hp": 40,
+      "tags": [],
+      "weak": [
+        "injection"
+      ],
+      "resist": [
+        "flood"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 8,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 6,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 9,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "storyline",
+      "placeholder": true,
+      "name": "Storyline",
+      "stop": "level-3-battle-3",
+      "hp": 44,
+      "tags": [],
+      "weak": [
+        "flood"
+      ],
+      "resist": [
+        "stealth"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 9,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 7,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "storyline-eel",
+      "placeholder": true,
+      "name": "Storyline Eel",
+      "stop": "level-3-battle-3",
+      "hp": 42,
+      "tags": [],
+      "weak": [
+        "exploit"
+      ],
+      "resist": [
+        "injection"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 9,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 7,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "purple-ai",
+      "placeholder": true,
+      "name": "Purple AI",
+      "stop": "level-3-battle-4",
+      "hp": 46,
+      "tags": [],
+      "weak": [
+        "injection"
+      ],
+      "resist": [
+        "phish"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 10,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 11,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "purple-gator",
+      "placeholder": true,
+      "name": "Purple Gator",
+      "stop": "level-3-battle-4",
+      "hp": 44,
+      "tags": [],
+      "weak": [
+        "phish"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 10,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 11,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "sentinellabs",
+      "placeholder": false,
+      "name": "SentinelLabs",
+      "stop": "level-3-mini-boss",
+      "hp": 110,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "exploit",
+        "injection"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 12,
+          "name": "Rollback"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Reverse engineer"
+        },
+        {
+          "kind": "detect",
+          "amount": 11,
+          "name": "Hunt query"
+        },
+        {
+          "kind": "detect",
+          "amount": 14,
+          "name": "Publish the report"
+        }
+      ]
+    },
+    {
+      "id": "cortex-xdr",
+      "placeholder": true,
+      "name": "Cortex XDR",
+      "stop": "level-4-battle-1",
+      "hp": 48,
+      "tags": [],
+      "weak": [
+        "credential"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 9,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 7,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "prisma-cloud",
+      "placeholder": true,
+      "name": "Prisma Cloud",
+      "stop": "level-4-battle-1",
+      "hp": 46,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "injection"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 9,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 7,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "qradar",
+      "placeholder": true,
+      "name": "QRadar",
+      "stop": "level-4-battle-2",
+      "hp": 52,
+      "tags": [],
+      "weak": [
+        "flood"
+      ],
+      "resist": [
+        "stealth"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 10,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 11,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "guardium",
+      "placeholder": true,
+      "name": "Guardium",
+      "stop": "level-4-battle-2",
+      "hp": 54,
+      "tags": [],
+      "weak": [
+        "phish"
+      ],
+      "resist": [
+        "injection"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 10,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 8,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 11,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "secops",
+      "placeholder": true,
+      "name": "SecOps",
+      "stop": "level-4-battle-3",
+      "hp": 56,
+      "tags": [],
+      "weak": [
+        "injection"
+      ],
+      "resist": [
+        "flood"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 11,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 9,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 12,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "virustotal",
+      "placeholder": true,
+      "name": "VirusTotal",
+      "stop": "level-4-battle-3",
+      "hp": 54,
+      "tags": [],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 11,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 9,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 12,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "managed-defense",
+      "placeholder": true,
+      "name": "Managed Defense",
+      "stop": "level-4-battle-4",
+      "hp": 58,
+      "tags": [],
+      "weak": [
+        "flood"
+      ],
+      "resist": [
+        "credential"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 12,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 13,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "advantage",
+      "placeholder": true,
+      "name": "Advantage",
+      "stop": "level-4-battle-4",
+      "hp": 56,
+      "tags": [],
+      "weak": [
+        "credential"
+      ],
+      "resist": [
+        "phish"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 12,
+          "name": "Harden"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Scan"
+        },
+        {
+          "kind": "detect",
+          "amount": 13,
+          "name": "Alert"
+        }
+      ]
+    },
+    {
+      "id": "overwatch",
+      "placeholder": false,
+      "name": "OverWatch",
+      "stop": "level-4-mini-boss",
+      "hp": 130,
+      "tags": [],
+      "weak": [
+        "credential"
+      ],
+      "resist": [
+        "stealth",
+        "exploit"
+      ],
+      "moves": [
+        {
+          "kind": "shield",
+          "amount": 14,
+          "name": "Wings up"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Hunt from above"
+        },
+        {
+          "kind": "detect",
+          "amount": 13,
+          "name": "Talon strike"
+        },
+        {
+          "kind": "detect",
+          "amount": 16,
+          "name": "Stoop"
+        }
       ]
     }
   ]

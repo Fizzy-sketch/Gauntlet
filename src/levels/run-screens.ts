@@ -1,7 +1,7 @@
 // The run as one screen: the world map, and the fight screen of src/ui for each stop. It keeps where the player is on the path. Owner: Tony.
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
-import { cardById, type EnemyDef, enemyById } from '../combat';
+import { cardById, type EnemyDef, enemiesAt, enemyById } from '../combat';
 import { mulberry32, newState, payWin, type ShopState } from '../shop';
 import {
   type Announcer,
@@ -32,9 +32,11 @@ const NOT_SAVED = 'This browser cannot save your progress.';
 const NOTICE_AT = { x: GRID_W - 8, y: mapFile.area.y + 8 };
 const CARDS = new Map(cardsFile.cards.map((card) => [card.id, card]));
 
-// Real enemies are not designed yet. Every stop borrows the numbers of one stand-in enemy and keeps its own name.
-function standInEnemy(stop: Stop): EnemyDef {
-  return { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true };
+// A fight draws one enemy from the pool of its stop (docs/VENDORS.md). A stop with no enemy yet, as the world boss, borrows the numbers of a stand-in enemy and keeps its own name.
+function enemyOf(stop: Stop, random: () => number): EnemyDef {
+  const pool = enemiesAt(stop.id);
+  const drawn = pool[Math.floor(random() * pool.length)];
+  return drawn ?? { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true };
 }
 
 export function createRunScreens(options: RunOptions): Screen {
@@ -97,7 +99,7 @@ export function createRunScreens(options: RunOptions): Screen {
       shown = createBattleScreen({
         announcer: options.announcer,
         deck: STARTER_DECK.map(cardById),
-        enemy: standInEnemy(stop),
+        enemy: enemyOf(stop, rng),
         field: stop.field,
         backdrop: backdropOf(stop),
         level: stop.level ?? LEVELS.length,

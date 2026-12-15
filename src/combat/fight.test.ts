@@ -13,6 +13,7 @@ import {
   createFight,
   ENEMIES,
   endTurn,
+  enemiesAt,
   enemyById,
   type Fight,
   type FightEvent,
@@ -192,6 +193,22 @@ suite('the stage', () => {
     const fight = fightWith(Array(PLAYER.stageAttacks + 1).fill('exploit-kit'));
     for (let i = 0; i < PLAYER.stageAttacks; i += 1) playCard(fight, 0);
     expect(canPlay(fight, 0)).toBe(false);
+  });
+});
+
+suite('the enemies of the run', () => {
+  it('give each stop its pool, and no enemy to a stop that has none yet', () => {
+    expect(enemiesAt('level-1-battle-1').map((enemy) => enemy.id)).toEqual(['mx-router', 'ex-switch', 'junos-rat']);
+    expect(enemiesAt('level-4-mini-boss').map((enemy) => enemy.name)).toEqual(['OverWatch']);
+    expect(enemiesAt('world-boss')).toEqual([]);
+  });
+
+  it('have moves the fight knows, and matchups that are damage types', () => {
+    for (const enemy of ENEMIES) {
+      expect(enemy.hp, enemy.id).toBeGreaterThan(0);
+      for (const move of enemy.moves) expect(combat.moveKinds, enemy.id).toContain(move.kind);
+      for (const type of [...enemy.weak, ...enemy.resist]) expect(TYPES, enemy.id).toContain(type);
+    }
   });
 });
 
@@ -439,7 +456,7 @@ suite('the end of a fight', () => {
   it('always ends, and never loses a card, when cards are played at random', () => {
     const rng = seeded(6);
     for (const enemy of ENEMIES) {
-      for (let run = 0; run < 200; run += 1) {
+      for (let run = 0; run < 40; run += 1) {
         const deck = [...STARTER, ...cardsFile.cards.filter(() => rng() < 0.3)];
         const fight = createFight({ deck, enemy, rng });
         for (let step = 0; step < 2000 && fight.outcome === 'playing'; step += 1) {

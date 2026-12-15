@@ -18,6 +18,7 @@ export interface EnemyDef {
   readonly id: string;
   readonly placeholder: boolean;
   readonly name: string;
+  readonly stop?: string;
   readonly hp: number;
   readonly tags: readonly string[];
   readonly weak: readonly string[];
@@ -129,6 +130,11 @@ export function enemyById(id: string): EnemyDef {
   const enemy = ENEMIES.find((entry) => entry.id === id);
   if (!enemy) throw new Error(`Unknown enemy ${id}`);
   return enemy;
+}
+
+// The pool of a stop of the run: a fight there draws one of these (docs/VENDORS.md). A stop with no enemy yet has none.
+export function enemiesAt(stop: string): readonly EnemyDef[] {
+  return ENEMIES.filter((entry) => entry.stop === stop);
 }
 
 export function cardById(id: string): Card {

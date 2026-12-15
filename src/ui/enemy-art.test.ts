@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENEMIES } from '../combat';
 import { runPath } from '../levels';
 import { artFor, artUrl, ENEMY_ART, shadowColor } from './enemy-art';
 import { combatRegions, ENEMY_LARGEST, ENEMY_SLOT, enemySpot } from './layout';
@@ -7,6 +8,11 @@ describe('the enemy pictures', () => {
   it('have a picture for every battle and mini boss of the run', () => {
     const bare = runPath().filter((stop) => stop.kind !== 'boss' && !ENEMY_ART.some((art) => art.stop === stop.id));
     expect(bare.map((stop) => stop.id)).toEqual([]);
+  });
+
+  it('are the enemies of combat.json, each at the same stop', () => {
+    const fought = ENEMIES.filter((enemy) => enemy.stop !== undefined).map((enemy) => `${enemy.id} at ${enemy.stop}`);
+    expect(ENEMY_ART.map((art) => `${art.id} at ${art.stop}`).sort()).toEqual(fought.sort());
   });
 
   it('belong to a stop of the run, and have one id each', () => {

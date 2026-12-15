@@ -83,8 +83,11 @@ describe('text in the battle screen stays inside its panel, button and well', ()
       expect(problems(playUntil(make(), 'CAUGHT', false))).toEqual([]);
     });
 
+    // The keys below play cards with no plan, and that does not beat a mini boss. The panel of a win shows the name and the HP of the enemy, not its moves, so this enemy only waits.
     it(`in the popup of a fight won against ${enemy.name}`, () => {
-      expect(problems(playUntil(make(), 'BREACHED', true))).toEqual([]);
+      const tame = { ...enemy, moves: [{ kind: 'shield', amount: 0, name: 'Wait' }] };
+      const screen = createBattleScreen({ announcer: silent, deck: ALL_CARDS, enemy: tame, onWin: () => undefined });
+      expect(problems(playUntil(screen, 'BREACHED', true))).toEqual([]);
     });
   }
 });
