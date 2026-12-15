@@ -193,6 +193,19 @@ describe('shop logic', () => {
     expect(pay.bank).toBe(state.cookies);
   });
 
+  it('pays one drop for each wave of a battle, and gives the rings of the turn bonus more turns', () => {
+    const rng = mulberry32(3);
+    const state = newState(rng);
+    const pay = payWin(state, 'battle', 2, { turns: 9, cookiesFromCards: 0, waves: 4 }, rng);
+    expect(pay.drop).toBeGreaterThanOrEqual(4 * (economy.rewards.waveDrop.min[1] ?? 0));
+    expect(pay.drop).toBeLessThanOrEqual(4 * (economy.rewards.waveDrop.max[1] ?? 0));
+    const grown = 3 * economy.rewards.turnBonus.perWave;
+    expect(turnBonus(1, 3 + grown, 4)).toBe(turnBonus(1, 3));
+    expect(turnBonus(1, 7 + grown, 4)).toBe(turnBonus(1, 7));
+    expect(turnBonus(1, 8 + grown, 4)).toBe(0);
+    expect(pay.speed).toBe(turnBonus(2, 9, 4));
+  });
+
   it('pays the repeat share, rounded down, for a fight that was already paid for', () => {
     const rng = mulberry32(3);
     const state = newState(rng);

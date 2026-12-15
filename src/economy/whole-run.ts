@@ -1,7 +1,7 @@
 // Plays whole runs with their fights, to tune cards, the starter deck and the shop together. Owner: Cameron (aqua).
-// A fight uses the starter deck and every card the shop sold so far. A lost fight pays nothing, and the run goes on as if the player won it on a retry.
+// A fight has the waves of its stop (docs/COMBAT.md, Waves) and uses the starter deck and every card the shop sold so far. A lost fight pays nothing, and the run goes on as if the player won it on a retry.
 import rules from '../cards/card-rules.json';
-import { cardById, clearRate, enemiesAt, enemyById } from '../combat';
+import { cardById, clearRate, enemyById, wavesAt } from '../combat';
 import { deckOf, type FightKind, mulberry32, newState, payWin } from '../shop';
 import economy from './economy.json';
 import { type Habit, newTally, visitShop } from './simulate';
@@ -47,15 +47,14 @@ export function wholeRun(habit: Habit | 'none', runs: number, firstSeed = 1): St
     const state = newState(rng);
     const tally = newTally();
     stops.forEach((stop, i) => {
-      const pool = stop.kind === 'boss' ? [enemyById(FINAL_BOSS)] : enemiesAt(stop.id);
-      const enemy = pool[Math.floor(rng() * pool.length)];
+      const [enemy, ...next] = stop.kind === 'boss' ? [enemyById(FINAL_BOSS)] : wavesAt(stop.id, rng);
       if (!enemy) return;
       const deck = deckOf(state, STARTER).map(cardById);
       decks[i] = (decks[i] ?? 0) + deck.length;
-      const fight = clearRate(deck, enemy, 1, rng);
+      const fight = clearRate(deck, enemy, 1, rng, next);
       if (fight.winRate === 0) return;
       wins[i] = (wins[i] ?? 0) + 1;
-      payWin(state, stop.kind, stop.level, { turns: fight.turns, cookiesFromCards: 0 }, rng);
+      payWin(state, stop.kind, stop.level, { turns: fight.turns, cookiesFromCards: 0, waves: next.length + 1 }, rng);
       if (habit !== 'none') visitShop(state, rng, habit, tally);
     });
   }

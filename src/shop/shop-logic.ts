@@ -212,8 +212,10 @@ function perLevel(table: readonly number[], level: number): number {
   return table[Math.min(Math.max(level, 1), table.length) - 1] ?? 0;
 }
 
-export function turnBonus(level: number, turns: number): number {
-  const ring = economy.rewards.turnBonus.rings.find((entry) => turns < entry.under);
+// A battle of more waves takes more turns, so each wave after the first gives every ring more turns.
+export function turnBonus(level: number, turns: number, waves = 1): number {
+  const { rings, perWave } = economy.rewards.turnBonus;
+  const ring = rings.find((entry) => turns < entry.under + (waves - 1) * perWave);
   return ring ? perLevel(ring.amount, level) : 0;
 }
 
@@ -250,13 +252,15 @@ export function payWin(
   state: ShopState,
   kind: FightKind,
   level: number,
-  fight: { readonly turns: number; readonly cookiesFromCards: number },
+  fight: { readonly turns: number; readonly cookiesFromCards: number; readonly waves?: number },
   rng: Rng,
   repeat = false,
 ): WinPay {
   const win = winReward(kind, level);
-  const drop = rollWaveDrop(level, rng);
-  const speed = turnBonus(level, fight.turns);
+  // One drop for each wave of the battle, paid together when the battle is won (docs/COMBAT.md, Waves).
+  let drop = 0;
+  for (let wave = 0; wave < (fight.waves ?? 1); wave += 1) drop += rollWaveDrop(level, rng);
+  const speed = turnBonus(level, fight.turns, fight.waves);
   const cards = fight.cookiesFromCards;
   const full = win + drop + speed + cards;
   const total = repeat ? repeatPay(full) : full;

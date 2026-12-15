@@ -8,7 +8,7 @@
   },
   "startingAmount": 100,
   "run": {
-    "note": "The run as DESIGN.md sets it (D-34). One enemy per battle, drawn at random from the battle's pool, so a battle is one wave (team decision 2026-12-14, docs/VENDORS.md; it changes D-53). Levels and bosses belong to Tony; it is mirrored here only so rewards can be balanced.",
+    "note": "The run as DESIGN.md sets it (D-34). Since 2026-12-15 battle N of a level has N waves and a mini boss has one (docs/COMBAT.md, Waves), and a win pays one drop for each wave. wavesPerBattle is the count the money-only simulation of src/economy/simulate.ts still uses: one. Levels and bosses belong to Tony; it is mirrored here only so rewards can be balanced.",
     "levels": 4,
     "battlesPerLevel": 5,
     "miniBossBattle": 5,
@@ -53,7 +53,8 @@
         { "under": 6, "amount": [25, 31, 38, 44] },
         { "under": 8, "amount": [10, 13, 15, 18] }
       ],
-      "text": "Paid on a win, by the turn the enemy was beaten on. The first ring the turn fits pays its amount: a win on a turn under 4 pays the first ring, under 6 the second, under 8 the third. A slower win pays no bonus. Asked for by Cameron (lead) on 2026-12-15; it replaces the pay for cards left in hand and unspent Bandwidth, which could be farmed by stalling. The amounts are starting values for Cameron (aqua) to tune."
+      "perWave": 2,
+      "text": "Each wave of a battle after the first adds perWave turns to every ring, so a battle of four waves pays its rings under 10, 12 and 14 turns (docs/COMBAT.md, Waves). Paid on a win, by the turn the enemy was beaten on. The first ring the turn fits pays its amount: a win on a turn under 4 pays the first ring, under 6 the second, under 8 the third. A slower win pays no bonus. Asked for by Cameron (lead) on 2026-12-15; it replaces the pay for cards left in hand and unspent Bandwidth, which could be farmed by stalling. The amounts are starting values for Cameron (aqua) to tune."
     }
   }
 }
