@@ -1139,7 +1139,7 @@ function mech(spec: MechSpec): Sprite {
       t,
     );
   const aim = (tx: number, ty: number) => {
-    const gx = 39 - h;
+    const gx = 32 - h;
     const len = Math.hypot(tx - gx, ty - 108);
     return [gx, (tx - gx) / len, (ty - 108) / len, len] as const;
   };
@@ -1360,190 +1360,6 @@ function mech(spec: MechSpec): Sprite {
       ],
       armor,
     );
-    part(x, rect(32 - h, 104, 14, 8), GREASE);
-    if (hand === 'sword') {
-      const [gx, ux, uy, len] = aim(13, 28);
-      slab(x, gx - ux, 108 - uy, ux, uy, 8, 1.5, GREASE);
-      loc(
-        x,
-        gx,
-        108,
-        ux,
-        uy,
-        [
-          [-9, 0],
-          [-11.5, -2.5],
-          [-14, 0],
-          [-11.5, 2.5],
-        ],
-        CHROME,
-      );
-      loc(
-        x,
-        gx,
-        108,
-        ux,
-        uy,
-        [
-          [9, -4.5],
-          [len * 0.3, -5.5],
-          [len * 0.8, -3.5],
-          [len, 0],
-          [len * 0.8, 3.5],
-          [len * 0.3, 5.5],
-          [9, 4.5],
-        ],
-        edge,
-      );
-      loc(
-        x,
-        gx,
-        108,
-        ux,
-        uy,
-        [
-          [6, -11],
-          [10, -9],
-          [10, 9],
-          [6, 11],
-          [7.5, 0],
-        ],
-        armor,
-      );
-    } else if (hand === 'axe') {
-      const [gx, ux, uy, len] = aim(18, 126);
-      slab(x, gx + ux * (len / 2 - 5), 108 + uy * (len / 2 - 5), ux, uy, len / 2 + 8, 1.5, CHROME);
-      loc(
-        x,
-        18,
-        126,
-        ux,
-        uy,
-        [
-          [-3, 2],
-          [-6, 7],
-          [-12, 11],
-          [-8, 16],
-          [0, 19],
-          [8, 16],
-          [12, 11],
-          [6, 7],
-          [3, 2],
-        ],
-        edge,
-      );
-      loc(
-        x,
-        18,
-        126,
-        ux,
-        uy,
-        [
-          [-3, -2],
-          [3, -2],
-          [0, -10],
-        ],
-        CHROME,
-      );
-      loc(
-        x,
-        18,
-        126,
-        ux,
-        uy,
-        [
-          [5, -2],
-          [5, 2],
-          [12, 0],
-        ],
-        CHROME,
-      );
-      slab(x, 18, 126, ux, uy, 5, 3.5, armor);
-    } else if (hand === 'hammer') {
-      const [gx, ux, uy, len] = aim(19, 127);
-      slab(x, gx + ux * (len / 2 - 5), 108 + uy * (len / 2 - 5), ux, uy, len / 2 + 7, 1.5, CHROME);
-      for (const side2 of [-1, 1]) {
-        loc(
-          x,
-          19,
-          127,
-          ux,
-          uy,
-          [
-            [-6, 12 * side2],
-            [6, 12 * side2],
-            [5, 15 * side2],
-            [-5, 15 * side2],
-          ],
-          CHROME,
-        );
-      }
-      loc(
-        x,
-        19,
-        127,
-        ux,
-        uy,
-        [
-          [-7, -10],
-          [-4, -13],
-          [4, -13],
-          [7, -10],
-          [7, 10],
-          [4, 13],
-          [-4, 13],
-          [-7, 10],
-        ],
-        armor,
-      );
-    } else if (hand === 'blade') {
-      part(x, rect(33 - h, 108, 12, 4), GREASE);
-      part(
-        x,
-        [
-          [35 - h, 112],
-          [43 - h, 112],
-          [40 - h, 140],
-          [38 - h, 140],
-        ],
-        tone(CITY.white, P.silver, P.grey),
-      );
-    } else if (hand === 'shield') {
-      part(
-        x,
-        [
-          [14 - h, 58],
-          [44 - h, 54],
-          [46 - h, 108],
-          [30 - h, 124],
-          [12 - h, 108],
-        ],
-        armor,
-      );
-      part(
-        x,
-        [
-          [20 - h, 64],
-          [40 - h, 61],
-          [41 - h, 104],
-          [30 - h, 115],
-          [18 - h, 104],
-        ],
-        armor,
-      );
-    } else if (hand === 'claw') {
-      for (const d of [-6, 0, 6]) {
-        part(
-          x,
-          [
-            [36 - h + d, 110],
-            [42 - h + d, 110],
-            [39 - h + d * 1.5, 130],
-          ],
-          CHROME,
-        );
-      }
-    }
     if (spec.shoulders === 'round') {
       p.ell(x(40 - h), 46 * k, (17 + h) * k, 14 * k, armor);
     } else {
@@ -1595,6 +1411,178 @@ function mech(spec: MechSpec): Sprite {
     } else if (spec.shoulders === 'wheel') {
       wheel(x, 30 - h, 50, 9);
     }
+    if (hand === 'sword') {
+      const [gx, ux, uy, len] = aim(27 - h, 18);
+      slab(x, gx - ux, 108 - uy, ux, uy, 9, 1.5, GREASE);
+      loc(
+        x,
+        gx,
+        108,
+        ux,
+        uy,
+        [
+          [-10, 0],
+          [-12, -2],
+          [-14, 0],
+          [-12, 2],
+        ],
+        CHROME,
+      );
+      loc(
+        x,
+        gx,
+        108,
+        ux,
+        uy,
+        [
+          [9, -3],
+          [len * 0.3, -4.5],
+          [len * 0.85, -3],
+          [len, 0],
+          [len * 0.85, 3],
+          [len * 0.3, 4.5],
+          [9, 3],
+        ],
+        edge,
+      );
+      loc(
+        x,
+        gx,
+        108,
+        ux,
+        uy,
+        [
+          [6.5, -8],
+          [9.5, -7],
+          [9.5, 7],
+          [6.5, 8],
+          [7.5, 0],
+        ],
+        armor,
+      );
+    } else if (hand === 'axe') {
+      const [gx, ux, uy, len] = aim(28 - h, 32);
+      slab(x, gx + (ux * (len - 8)) / 2, 108 + (uy * (len - 8)) / 2, ux, uy, (len + 22) / 2, 2, CHROME);
+      loc(
+        x,
+        28 - h,
+        32,
+        ux,
+        uy,
+        [
+          [-3, -2],
+          [-6, -7],
+          [-12, -10],
+          [-8, -15],
+          [0, -18],
+          [8, -15],
+          [12, -10],
+          [6, -7],
+          [3, -2],
+        ],
+        edge,
+      );
+      loc(
+        x,
+        28 - h,
+        32,
+        ux,
+        uy,
+        [
+          [-2.5, 1.5],
+          [2.5, 1.5],
+          [0, 8],
+        ],
+        CHROME,
+      );
+      slab(x, 28 - h, 32, ux, uy, 4, 3, armor);
+    } else if (hand === 'hammer') {
+      const [gx, ux, uy, len] = aim(28 - h, 30);
+      slab(x, gx + (ux * (len - 14)) / 2, 108 + (uy * (len - 14)) / 2, ux, uy, (len + 14) / 2, 2, CHROME);
+      for (const face of [-1, 1]) {
+        loc(
+          x,
+          28 - h,
+          30,
+          ux,
+          uy,
+          [
+            [-5, 10 * face],
+            [5, 10 * face],
+            [4.5, 13 * face],
+            [-4.5, 13 * face],
+          ],
+          CHROME,
+        );
+      }
+      loc(
+        x,
+        28 - h,
+        30,
+        ux,
+        uy,
+        [
+          [-6, -8],
+          [-4, -10],
+          [4, -10],
+          [6, -8],
+          [6, 8],
+          [4, 10],
+          [-4, 10],
+          [-6, 8],
+        ],
+        armor,
+      );
+    } else if (hand === 'blade') {
+      part(x, rect(33 - h, 108, 12, 4), GREASE);
+      part(
+        x,
+        [
+          [35 - h, 112],
+          [43 - h, 112],
+          [40 - h, 140],
+          [38 - h, 140],
+        ],
+        tone(CITY.white, P.silver, P.grey),
+      );
+    } else if (hand === 'shield') {
+      part(
+        x,
+        [
+          [14 - h, 58],
+          [44 - h, 54],
+          [46 - h, 108],
+          [30 - h, 124],
+          [12 - h, 108],
+        ],
+        armor,
+      );
+      part(
+        x,
+        [
+          [20 - h, 64],
+          [40 - h, 61],
+          [41 - h, 104],
+          [30 - h, 115],
+          [18 - h, 104],
+        ],
+        armor,
+      );
+    } else if (hand === 'claw') {
+      for (const d of [-6, 0, 6]) {
+        part(
+          x,
+          [
+            [36 - h + d, 110],
+            [42 - h + d, 110],
+            [39 - h + d * 1.5, 130],
+          ],
+          CHROME,
+        );
+      }
+    }
+    part(x, rect(32 - h, 103, 14, 9), GREASE);
+    part(x, rect(29 - h, 104, 6, 7), armor);
   }
 
   part(
@@ -1761,24 +1749,24 @@ function mech(spec: MechSpec): Sprite {
       dot(x, a, b, armor[0]);
     }
     ln(x, 32 - h, 86, 30 - h, 100, glow);
-    for (const fx of [34, 38, 42]) ln(x, fx - h, 106, fx - h, 111, CITY.joint);
+    for (const fy of [105, 107, 109]) ln(x, 35 - h, fy, 45 - h, fy, CITY.joint);
     if (hand === 'sword') {
-      const [gx, ux, uy, len] = aim(13, 28);
-      ln(x, gx + ux * 13, 108 + uy * 13, gx + ux * len * 0.78, 108 + uy * len * 0.78, glow);
-      ln(x, gx + ux * 8 - uy * 9, 108 + uy * 8 + ux * 9, gx + ux * 8 + uy * 9, 108 + uy * 8 - ux * 9, trim);
+      const [gx, ux, uy, len] = aim(27 - h, 18);
+      ln(x, gx + ux * 13, 108 + uy * 13, gx + ux * len * 0.8, 108 + uy * len * 0.8, glow);
+      ln(x, gx + ux * 8 - uy * 6, 108 + uy * 8 + ux * 6, gx + ux * 8 + uy * 6, 108 + uy * 8 - ux * 6, trim);
     } else if (hand === 'axe') {
-      const [, ux, uy] = aim(18, 126);
-      const at = (a: number, b: number): Pt => [18 + ux * a - uy * b, 126 + uy * a + ux * b];
-      const arc = [at(-8, 15), at(0, 18), at(8, 15)] as const;
+      const [, ux, uy] = aim(28 - h, 32);
+      const at = (a: number, b: number): Pt => [28 - h + ux * a - uy * b, 32 + uy * a + ux * b];
+      const arc = [at(-7, -14), at(0, -16.5), at(7, -14)] as const;
       ln(x, arc[0][0], arc[0][1], arc[1][0], arc[1][1], glow);
       ln(x, arc[1][0], arc[1][1], arc[2][0], arc[2][1], glow);
-      ln(x, at(0, -3)[0], at(0, -3)[1], at(0, 3)[0], at(0, 3)[1], trim);
+      ln(x, at(0, -2)[0], at(0, -2)[1], at(0, 2)[0], at(0, 2)[1], trim);
     } else if (hand === 'hammer') {
-      const [, ux, uy] = aim(19, 127);
-      const at = (a: number, b: number): Pt => [19 + ux * a - uy * b, 127 + uy * a + ux * b];
-      for (const b of [-8, 8]) ln(x, at(-6, b)[0], at(-6, b)[1], at(6, b)[0], at(6, b)[1], trim);
-      p.ell(x(19), 127 * k, 3 * k, 3 * k, flat(CITY.ink));
-      p.ell(x(19), 127 * k, 2 * k, 2 * k, flat(glow));
+      const [, ux, uy] = aim(28 - h, 30);
+      const at = (a: number, b: number): Pt => [28 - h + ux * a - uy * b, 30 + uy * a + ux * b];
+      for (const b of [-7, 7]) ln(x, at(-5, b)[0], at(-5, b)[1], at(5, b)[0], at(5, b)[1], trim);
+      p.ell(x(28 - h), 30 * k, 3 * k, 3 * k, flat(CITY.ink));
+      p.ell(x(28 - h), 30 * k, 2 * k, 2 * k, flat(glow));
     } else if (hand === 'blade') {
       ln(x, 36 - h, 113, 38.5 - h, 139, glow);
     } else if (hand === 'shield') {
