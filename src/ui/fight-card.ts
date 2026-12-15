@@ -1,8 +1,9 @@
 // The compact card of the fight: the frame, picture and colors of the shop card, with only what a turn needs (DESIGN.md, D-16, D-43). Owner: Cameron (lead).
 import rules from '../cards/card-rules.json';
+import { SCENE_H, SCENE_W, sceneFor } from '../cards/card-scenes';
 import { HOLO, P, TYPE_COLORS } from '../cards/palette';
 import { drawText as pixelText, textWidth as pixelWidth, wrap } from '../cards/pixel-font';
-import { drawSprite, spriteFor } from '../cards/sprites';
+import { drawSprite, drawSpriteOutline, spriteFor } from '../cards/sprites';
 import type { Card, Matchup } from '../combat';
 import { F } from './fight-theme';
 import { drawIcon, ICON_SIZE, type IconName } from './icons';
@@ -189,12 +190,18 @@ export function drawFightCard(
     pixelText(ctx, text, Math.round(mid - pixelWidth(text) / 2), at, color);
 
   drawFrame(ctx, card, x, y, state.timeMs);
-  drawArtWindow(ctx, left, top, type.fill);
+  if (!sceneFor(card.id)) drawArtWindow(ctx, left, top, type.fill);
   ctx.save();
   ctx.beginPath();
   ctx.rect(left, top, INNER_W, ART_H);
   ctx.clip();
-  drawSprite(ctx, spriteFor(card.id), left + SPRITE_AT.x, top + SPRITE_AT.y);
+  // The scene of the cartridge (D-81) is cut to this window with no scaling, so it stays on the pixel grid. The character stands on its floor.
+  const scene = sceneFor(card.id);
+  if (scene)
+    ctx.drawImage(scene, left - Math.floor((SCENE_W - INNER_W) / 2), top - (SCENE_H - ART_H), SCENE_W, SCENE_H);
+  const sprite = spriteFor(card.id);
+  if (scene) drawSpriteOutline(ctx, sprite, left + SPRITE_AT.x, top + SPRITE_AT.y, P.void, 1);
+  drawSprite(ctx, sprite, left + SPRITE_AT.x, top + SPRITE_AT.y);
   ctx.restore();
   if (!state.status) {
     rect(ctx, left + INNER_W - MARK_BOX.w, top + ART_H - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);

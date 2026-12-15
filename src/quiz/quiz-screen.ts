@@ -1,20 +1,22 @@
 // The popup of the orb: choose how hard a question you want, answer it, and take what it pays. It is drawn over the world map.
 
 import type { Rng, ShopState } from '../shop';
+import type { KeyState } from '../ui';
 import {
   BUTTON_H,
   type ButtonSpec,
+  contains,
   createButtonSet,
-  drawPanel,
   drawText,
-  fillRect,
   GRID_H,
   GRID_W,
   lineHeight,
   type Screen,
   wrapText,
 } from '../ui';
+import { dimRect } from '../ui/components';
 import { F } from '../ui/fight-theme';
+import { drawPopoutFrame, POPOUT_HEAD, popoutClose } from '../ui/popout';
 import { drawQuestion, pay, type Question, shuffled, TIERS, type Tier } from './quiz-logic';
 
 export interface QuizOptions {
@@ -27,7 +29,7 @@ export interface QuizOptions {
   onClose(): void;
 }
 
-const PANEL = { x: Math.round((GRID_W - 420) / 2), y: 46, w: 420, h: 268 };
+const PANEL = { x: Math.round((GRID_W - 420) / 2), y: 36, w: 420, h: 288 };
 const PAD = 16;
 const GAP = 8;
 const BODY_W = PANEL.w - 2 * PAD;
@@ -46,6 +48,10 @@ const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export function createQuizPopup(options: QuizOptions): Screen {
   let phase: Phase = { kind: 'pick' };
+  let mouse = { x: -1, y: -1 };
+  let pressedClose = false;
+  const closeState = (): KeyState =>
+    pressedClose ? 'pressed' : contains(popoutClose(PANEL), mouse.x, mouse.y) ? 'hover' : 'idle';
 
   const row = (index: number, count: number) => ({
     x: PANEL.x + PAD,
@@ -117,11 +123,9 @@ export function createQuizPopup(options: QuizOptions): Screen {
 
   return {
     draw(ctx) {
-      ctx.globalAlpha = 0.7;
-      fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, F.ink);
-      ctx.globalAlpha = 1;
-      drawPanel(ctx, PANEL, 'The Orb');
-      const top = PANEL.y + 22;
+      dimRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, 0.6);
+      drawPopoutFrame(ctx, PANEL, 'THE ORB', 'detect', closeState());
+      const top = PANEL.y + POPOUT_HEAD + 10;
       const line = lineHeight('body');
       const write = (text: string, y: number, color: string) =>
         wrapText(text, 'body', BODY_W).forEach((words, i) => {
@@ -158,6 +162,20 @@ export function createQuizPopup(options: QuizOptions): Screen {
       buttons.draw(ctx);
     },
     pointer(input) {
+      if (input.kind === 'leave') {
+        mouse = { x: -1, y: -1 };
+        pressedClose = false;
+      } else {
+        mouse = { x: input.x, y: input.y };
+        const onClose = contains(popoutClose(PANEL), input.x, input.y);
+        if (input.kind === 'down' && onClose) pressedClose = true;
+        if (input.kind === 'up') {
+          const fire = pressedClose && onClose;
+          pressedClose = false;
+          if (fire) return options.onClose();
+        }
+        if (pressedClose) return;
+      }
       buttons.pointer(input);
     },
     key(key) {

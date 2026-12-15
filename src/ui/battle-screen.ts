@@ -4,6 +4,7 @@ import tokens from '../../design/tokens.json';
 import { lowerMusic, playCoverWarning, playFightSounds } from '../audio';
 import { createFinalBossView, drawGameOver, FINAL_BOSS_ID, FINAL_BOSS_SIZE, gameOverDone } from '../boss';
 import rules from '../cards/card-rules.json';
+import { preloadScenes } from '../cards/card-scenes';
 import { TYPE_COLORS } from '../cards/palette';
 import { drawText as pixelText, textWidth as pixelWidth, wrap } from '../cards/pixel-font';
 import {
@@ -330,6 +331,7 @@ const FLOOR_SPANS: readonly Rect[] = (() => {
 })();
 
 export function createBattleScreen(options: BattleOptions): Screen {
+  preloadScenes();
   const intel = options.intel ?? new Set<string>();
   const { announcer } = options;
   const waves = 1 + (options.next?.length ?? 0);

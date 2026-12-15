@@ -298,12 +298,14 @@ export function createRunScreens(options: RunOptions): Screen {
     key(key) {
       if (paused) return menu.key(key);
       if (deckView) return deckView.key(key);
+      if (quiz && key.toLowerCase() === 'p') return (pause(), true);
       if (quiz) return quiz.key?.(key) ?? false;
       return shown.key?.(key) ?? false;
     },
     scroll(input) {
       if (paused) return false;
       if (deckView) return deckView.scroll(input.delta);
+      if (quiz) return false;
       return shown.scroll?.(input) ?? false;
     },
   };
