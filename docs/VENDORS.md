@@ -200,7 +200,7 @@ Colors: Unit 42 is charcoal with orange, X-Force is blue with white, Google is w
 | Moves | Wings up: shield 14. Hunt from above: detect 10. Talon strike: detect 13. Stoop: detect 16 |
 | Sprite | 192 pixels, drawn at scale 1 |
 
-The mechs are 144 pixels and the mini boss 192, drawn at scale 1. Like OverWatch, each mech started as a detailed concept image made with Codex's image generator (in `docs/design/enemy-sketch/concepts/`), and its shapes were then redrawn as flat beveled plates in the colors of the game palette (`pixel-art.ts`): layered armor, exposed cables and pistons, glowing cores and optics. The designs are our own.
+The enemies of levels 1 to 3 were redrawn the same way on 2026-12-15, each from its own concept image, with the same design, name and numbers. The mechs are 144 pixels and the mini boss 192, drawn at scale 1. Like OverWatch, each mech started as a detailed concept image made with Codex's image generator (in `docs/design/enemy-sketch/concepts/`), and its shapes were then redrawn as flat beveled plates in the colors of the game palette (`pixel-art.ts`): layered armor, exposed cables and pistons, glowing cores and optics. The designs are our own.
 
 ## Animations (proposal)
 

@@ -4,13 +4,12 @@ import tokens from '../../../design/tokens.json';
 import { BOSS_ART, BOSS_INK } from '../../../src/boss/boss-art';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
-import { drawSprite, flat, Pen, type Sprite, tone } from '../../../src/cards/sprites';
+import { drawSprite, Pen, type Sprite } from '../../../src/cards/sprites';
 import { OVERWATCH_INK, OVERWATCH_ROWS, OVERWATCH_SIZE } from './overwatch-art';
 import { ART, ART_INK } from './pixel-art';
 
 const W = 640;
 const H = 360;
-const SIZE = 48;
 
 // The Null Route Wastes palette: the field and surfaces of level 1 (DESIGN.md, D-39), with Juniper-green lights.
 const C = tokens.colors;
@@ -45,10 +44,6 @@ const RIDGE = {
   redDeep: C.damage.deep,
   steam: C.text,
 };
-const FIRE = tone(RIDGE.lava, RIDGE.lavaHot, RIDGE.red);
-const ROCK = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
-const METAL = tone(WASTES.light, WASTES.base, WASTES.shade);
-const DARK = tone(WASTES.base, WASTES.shade, WASTES.dark);
 
 // Proxy Marsh: teal water, reeds and boardwalks (DESIGN.md, D-39), with SentinelOne-purple lights.
 const MARSH = {
@@ -77,667 +72,10 @@ const MARSH = {
   white: C['text-strong'],
   bone: C.text,
 };
-const VIOLET = tone(MARSH.purpleLit, MARSH.purple, MARSH.purpleDeep);
-
-function ripples(p: Pen, y: number, spots: readonly (readonly [number, number])[]): void {
-  for (const [x, w] of spots) {
-    p.box(x + 1, y, w - 2, 1, MARSH.water);
-    p.box(x + 2, y, Math.min(3, w - 4), 1, MARSH.mint);
-  }
-}
-
-function reeds(p: Pen, xs: readonly number[], foot: number): void {
-  xs.forEach((x, i) => {
-    const top = foot - 9 - (i % 3) * 3;
-    const tip = x + (i % 2 ? 1 : -1);
-    p.line(x, foot, tip, top, MARSH.reedDark);
-    p.line(x - 1, foot - 2, tip - 1, top + 2, MARSH.reed);
-    p.box(tip, top - 2, 1, 3, MARSH.wood);
-  });
-}
-
-function purpleEye(p: Pen, cx: number, cy: number, rx: number, ry: number): void {
-  p.ell(cx, cy, rx + 1.5, ry + 1.5, flat(MARSH.ink));
-  p.ell(cx, cy, rx, ry, VIOLET);
-  p.ell(cx, cy, rx * 0.35, ry * 0.6, flat(MARSH.ink));
-  p.box(cx - 1, cy - 1, 2, 1, MARSH.white);
-}
-
-function roundBox(p: Pen, x: number, y: number, w: number, h: number, r: number, c: string): void {
-  for (let yy = 0; yy < h; yy++) {
-    for (let xx = 0; xx < w; xx++) {
-      const dx = Math.max(r - xx - 0.5, xx + 0.5 - (w - r), 0);
-      const dy = Math.max(r - yy - 0.5, yy + 0.5 - (h - r), 0);
-      if (dx * dx + dy * dy <= r * r) p.set(x + xx, y + yy, c);
-    }
-  }
-}
-
-function edgeRouter(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 15, 3, DARK);
-  p.box(22, 24, 4, 22, WASTES.shade);
-  p.box(22, 24, 1, 22, WASTES.base);
-  p.line(24, 30, 12, 44, WASTES.shade);
-  p.line(25, 30, 37, 44, WASTES.shade);
-  p.box(11, 4, 2, 12, WASTES.light);
-  p.box(35, 4, 2, 12, WASTES.light);
-  roundBox(p, 5, 15, 38, 11, 2, WASTES.base);
-  p.box(5, 15, 38, 2, WASTES.light);
-  p.box(5, 24, 38, 2, WASTES.shade);
-  p.box(40, 15, 3, 11, WASTES.shade);
-  for (let i = 0; i < 8; i++) p.box(8 + i * 4, 19, 3, 3, WASTES.port);
-  p.outline(WASTES.ink);
-  for (const i of [0, 1, 3, 6]) p.box(9 + i * 4, 20, 1, 1, WASTES.glowDeep);
-  p.box(11, 2, 2, 2, WASTES.glowDeep);
-  p.box(35, 2, 2, 2, WASTES.glowDeep);
-  p.box(38, 22, 2, 2, WASTES.glow);
-  p.line(7, 25, 4, 34, WASTES.moss);
-  p.line(15, 26, 16, 31, WASTES.moss);
-  p.line(31, 26, 31, 32, WASTES.rust);
-  p.line(19, 26, 18, 30, WASTES.rustDark);
-  p.box(21, 43, 6, 2, WASTES.moss);
-  p.set(26, 42, WASTES.mossDark);
-  return p.done();
-}
-
-function accessSwitch(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 13, 3, DARK);
-  p.box(9, 8, 3, 38, WASTES.shade);
-  p.box(36, 8, 3, 38, WASTES.shade);
-  p.box(9, 8, 30, 2, WASTES.shade);
-  roundBox(p, 11, 18, 26, 8, 2, WASTES.base);
-  p.box(11, 18, 26, 2, WASTES.light);
-  p.box(11, 24, 26, 2, WASTES.shade);
-  roundBox(p, 11, 30, 26, 7, 2, WASTES.shade);
-  p.box(11, 30, 26, 1, WASTES.base);
-  for (let i = 0; i < 6; i++) p.box(13 + i * 4, 21, 2, 2, WASTES.port);
-  p.outline(WASTES.ink);
-  p.box(13, 21, 1, 1, WASTES.glowDeep);
-  p.box(25, 21, 1, 1, WASTES.glowDeep);
-  p.box(34, 20, 2, 2, WASTES.glow);
-  p.line(17, 26, 15, 36, WASTES.rust);
-  p.line(21, 26, 24, 41, WASTES.moss);
-  p.line(29, 26, 31, 34, WASTES.rust);
-  p.line(10, 12, 10, 20, WASTES.rust);
-  p.box(12, 43, 8, 2, WASTES.moss);
-  p.set(37, 30, WASTES.rustDark);
-  return p.done();
-}
-
-function cableRat(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.line(10, 36, 4, 32, WASTES.base);
-  p.line(4, 32, 3, 25, WASTES.base);
-  p.line(3, 25, 7, 21, WASTES.base);
-  p.ell(21, 34, 12, 8, METAL);
-  p.ell(34, 30, 6.5, 5.5, METAL);
-  p.ell(31, 23, 3, 3.5, METAL);
-  p.ell(31, 23, 1.5, 2, flat(WASTES.moss));
-  p.box(13, 40, 3, 4, WASTES.shade);
-  p.box(25, 40, 3, 4, WASTES.shade);
-  p.box(40, 30, 2, 2, WASTES.moss);
-  p.outline(WASTES.ink);
-  p.box(35, 28, 2, 2, WASTES.glowDeep);
-  p.line(41, 31, 45, 35, WASTES.rust);
-  p.line(45, 35, 44, 42, WASTES.rust);
-  p.box(41, 26, 2, 2, WASTES.spark);
-  p.line(38, 32, 42, 34, WASTES.bone);
-  return p.done();
-}
-
-function sessionRouter(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 17, 3, DARK);
-  roundBox(p, 6, 12, 36, 32, 2, WASTES.shade);
-  p.box(6, 12, 36, 3, WASTES.base);
-  p.box(8, 16, 32, 10, WASTES.base);
-  p.box(8, 16, 32, 2, WASTES.light);
-  p.box(8, 28, 32, 14, WASTES.base);
-  p.box(8, 28, 32, 2, WASTES.light);
-  p.box(38, 16, 2, 26, WASTES.shade);
-  for (let i = 0; i < 6; i++) p.box(10 + i * 5, 19, 3, 4, WASTES.port);
-  for (let i = 0; i < 3; i++) p.box(11 + i * 9, 32, 7, 7, WASTES.port);
-  p.box(18, 4, 12, 8, WASTES.shade);
-  p.box(18, 4, 12, 2, WASTES.base);
-  p.outline(WASTES.ink);
-  for (const i of [0, 2, 3, 5]) p.box(11 + i * 5, 20, 1, 2, WASTES.glowDeep);
-  for (let i = 0; i < 3; i++) p.box(13 + i * 9, 34, 3, 3, WASTES.berry);
-  p.box(22, 6, 4, 2, WASTES.glow);
-  p.line(4, 26, 2, 40, WASTES.moss);
-  p.line(43, 30, 46, 42, WASTES.rust);
-  p.line(7, 16, 7, 28, WASTES.rust);
-  p.box(10, 42, 10, 2, WASTES.moss);
-  p.box(30, 43, 6, 1, WASTES.mossDark);
-  return p.done();
-}
 
 /** The mini boss, Threat Labs: a lattice relay tower with a core switch for a head, wrapped in cable. */
 
-function accessPoint(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 12, 3, DARK);
-  p.box(22, 18, 4, 27, WASTES.shade);
-  p.box(22, 18, 1, 27, WASTES.base);
-  p.box(18, 40, 12, 4, WASTES.shade);
-  p.ell(24, 16, 14, 5, DARK);
-  p.ell(24, 13, 14, 5, METAL);
-  p.line(26, 18, 33, 31, WASTES.moss);
-  p.outline(WASTES.ink);
-  p.ring(24, 13, 8, 2.5, WASTES.glowDeep);
-  p.set(16, 13, WASTES.glow);
-  for (const [r, color] of [
-    [17, WASTES.glowDeep],
-    [21, WASTES.moss],
-  ] as const) {
-    p.ring(24, 14, r, r * 0.6, color, 0, Math.PI * 1.15, Math.PI * 1.85);
-  }
-  p.line(21, 17, 21, 27, WASTES.rust);
-  return p.done();
-}
-
-function staticMoth(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const wing = tone(WASTES.light, WASTES.base, WASTES.shade);
-  p.ell(14, 18, 11, 9, wing);
-  p.ell(34, 18, 11, 9, wing);
-  p.ell(16, 32, 8, 7, DARK);
-  p.ell(32, 32, 8, 7, DARK);
-  p.ell(24, 26, 3.5, 12, tone(WASTES.base, WASTES.shade, WASTES.dark));
-  p.ell(24, 13, 3.5, 3, METAL);
-  p.ell(14, 18, 4, 3, flat(WASTES.port));
-  p.ell(34, 18, 4, 3, flat(WASTES.port));
-  p.outline(WASTES.ink);
-  p.line(22, 11, 17, 3, WASTES.base);
-  p.line(26, 11, 31, 3, WASTES.base);
-  p.set(23, 13, WASTES.glow);
-  p.set(25, 13, WASTES.glow);
-  p.set(14, 18, WASTES.glowDeep);
-  p.set(34, 18, WASTES.glowDeep);
-  for (const [x, y] of [
-    [7, 13],
-    [41, 13],
-    [10, 34],
-    [38, 34],
-  ] as const)
-    p.box(x, y, 2, 2, WASTES.spark);
-  return p.done();
-}
-
-function uplinkDish(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 15, 3, DARK);
-  p.line(24, 28, 12, 44, WASTES.shade);
-  p.line(24, 28, 36, 44, WASTES.shade);
-  p.line(24, 28, 24, 44, WASTES.shade);
-  p.ell(22, 18, 16, 13, METAL);
-  p.ell(23, 19, 11, 9, DARK);
-  p.outline(WASTES.ink);
-  p.line(10, 12, 18, 22, WASTES.ink);
-  p.line(11, 13, 18, 22, WASTES.light);
-  p.line(18, 22, 16, 28, WASTES.ink);
-  p.line(23, 19, 36, 8, WASTES.light);
-  roundBox(p, 35, 6, 4, 4, 1, WASTES.shade);
-  p.box(36, 7, 2, 2, WASTES.glow);
-  p.line(8, 20, 9, 28, WASTES.rust);
-  p.box(14, 42, 8, 2, WASTES.moss);
-  return p.done();
-}
-
-function pitCrawler(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const shell = tone(WASTES.base, WASTES.shade, WASTES.dark);
-  for (const [x, r] of [
-    [8, 4],
-    [15, 5],
-    [23, 6],
-    [31, 5.5],
-  ] as const) {
-    p.line(x - 2, 38, x - 4, 44, WASTES.shade);
-    p.line(x + 2, 38, x + 4, 44, WASTES.shade);
-    p.ell(x, 36 - r * 0.6, r, r, shell);
-  }
-  p.ell(39, 31, 7, 6, METAL);
-  p.outline(WASTES.ink);
-  for (const x of [10, 17, 25]) p.line(x, 31, x + 2, 36, WASTES.rust);
-  p.box(40, 29, 2, 2, WASTES.glow);
-  p.box(43, 30, 2, 2, WASTES.glow);
-  p.line(41, 26, 38, 16, WASTES.moss);
-  p.line(44, 26, 46, 15, WASTES.moss);
-  p.box(38, 15, 2, 2, WASTES.spark);
-  p.box(45, 14, 2, 2, WASTES.spark);
-  return p.done();
-}
-
-function branchFirewall(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 18, 3, DARK);
-  roundBox(p, 6, 16, 36, 26, 2, RIDGE.shade);
-  p.box(6, 16, 36, 3, RIDGE.light);
-  p.box(8, 21, 30, 9, RIDGE.base);
-  p.box(8, 21, 30, 1, RIDGE.light);
-  for (let i = 0; i < 6; i++) p.box(10 + i * 5, 24, 3, 4, RIDGE.basalt);
-  p.box(8, 32, 30, 8, RIDGE.dark);
-  for (const y of [34, 37]) p.box(10, y, 26, 1, RIDGE.shade);
-  p.box(38, 16, 4, 26, RIDGE.dark);
-  flame(p, 12, 16, 7, 9);
-  flame(p, 21, 16, 7, 12);
-  flame(p, 30, 16, 7, 8);
-  p.outline(RIDGE.ink);
-  for (const i of [0, 2, 4]) p.box(11 + i * 5, 25, 1, 2, RIDGE.red);
-  p.box(33, 22, 3, 2, RIDGE.lava);
-  return p.done();
-}
-
-function cinderBat(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const wing = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
-  p.tri(24, 18, 1, 8, 9, 32, wing);
-  p.tri(24, 18, 47, 8, 39, 32, wing);
-  p.tri(9, 32, 14, 24, 19, 34, wing);
-  p.tri(39, 32, 34, 24, 29, 34, wing);
-  p.ell(24, 25, 6, 9, tone(RIDGE.shade, RIDGE.dark, RIDGE.basalt));
-  p.tri(19, 18, 20, 9, 23, 17, wing);
-  p.tri(29, 18, 28, 9, 25, 17, wing);
-  p.outline(RIDGE.ink);
-  p.set(22, 22, RIDGE.lava);
-  p.set(26, 22, RIDGE.lava);
-  p.set(23, 27, RIDGE.steam);
-  p.set(25, 27, RIDGE.steam);
-  for (const [x, y] of [
-    [2, 10],
-    [45, 10],
-    [10, 30],
-    [38, 30],
-  ] as const)
-    p.box(x, y, 2, 2, RIDGE.lavaHot);
-  return p.done();
-}
-
-function webFirewall(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 16, 3, DARK);
-  roundBox(p, 9, 6, 30, 38, 2, RIDGE.shade);
-  p.box(9, 6, 30, 2, RIDGE.light);
-  p.box(37, 6, 2, 38, RIDGE.dark);
-  p.box(13, 11, 22, 4, RIDGE.light);
-  p.tri(13, 14, 35, 14, 24, 35, METAL);
-  p.tri(17, 17, 31, 17, 24, 30, flat(RIDGE.basalt));
-  p.box(12, 37, 24, 4, RIDGE.dark);
-  p.outline(RIDGE.ink);
-  for (let x = 19; x <= 29; x += 2) p.line(x, 18, x, 24 - Math.abs(x - 24) * 0.3, RIDGE.shade);
-  p.box(22, 21, 4, 2, RIDGE.red);
-  for (const x of [14, 18, 22, 26, 30]) p.set(x, 39, RIDGE.red);
-  p.set(34, 39, RIDGE.lava);
-  return p.done();
-}
-
-function slagBeetle(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  for (const y of [20, 28, 36]) {
-    p.line(12, y, 3, y + 6, RIDGE.dark);
-    p.line(36, y, 45, y + 6, RIDGE.dark);
-  }
-  p.ell(10, 27, 7, 15, ROCK);
-  p.ell(38, 27, 7, 15, ROCK);
-  p.ell(24, 29, 14, 16, tone(RIDGE.base, RIDGE.shade, RIDGE.dark));
-  p.ell(24, 10, 7, 6, tone(RIDGE.shade, RIDGE.dark, RIDGE.basalt));
-  p.tri(17, 13, 21, 13, 16, 19, ROCK);
-  p.tri(31, 13, 27, 13, 32, 19, ROCK);
-  p.line(20, 5, 16, 1, RIDGE.dark);
-  p.line(28, 5, 32, 1, RIDGE.dark);
-  p.outline(RIDGE.ink);
-  for (const y of [18, 40, 43]) p.line(16, y, 32, y, RIDGE.dark);
-  for (const r of [0, 1, 2]) {
-    for (const c of [0, 1, 2]) {
-      if (r === 1 && c === 1) continue;
-      const x0 = 17 + c * 5;
-      const y0 = 23 + r * 4;
-      for (let y = y0; y < y0 + 3; y++) {
-        for (let x = x0; x < x0 + 4; x++) {
-          const cornerX = (c === 0 && x === x0) || (c === 2 && x === x0 + 3);
-          const cornerY = (r === 0 && y === y0) || (r === 2 && y === y0 + 2);
-          if (cornerX && cornerY) continue;
-          const shaded = y === y0 + 2 || c === 2 || (r === 2 && x === x0 + 3);
-          p.set(x, y, shaded ? RIDGE.redDeep : RIDGE.red);
-        }
-      }
-      if (r === 0 || c === 0) p.set(x0 + (c === 0 ? 1 : 0), y0 + (r === 0 ? 1 : 0), C.damage.light);
-    }
-  }
-  p.line(9, 14, 11, 24, RIDGE.lavaHot);
-  p.line(39, 14, 37, 24, RIDGE.lavaHot);
-  p.line(8, 30, 10, 38, RIDGE.lava);
-  p.line(40, 30, 38, 38, RIDGE.lava);
-  p.set(21, 9, RIDGE.lava);
-  p.set(27, 9, RIDGE.lava);
-  return p.done();
-}
-
-function sandbox(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 17, 3, DARK);
-  roundBox(p, 6, 9, 36, 35, 2, RIDGE.shade);
-  p.box(6, 9, 36, 3, RIDGE.light);
-  p.box(40, 9, 2, 35, RIDGE.dark);
-  p.box(10, 14, 28, 19, RIDGE.ink);
-  p.box(11, 15, 26, 17, RIDGE.basalt);
-  for (let i = 0; i < 6; i++) p.box(8 + i * 5, 36, 3, 5, i % 2 ? RIDGE.dark : RIDGE.lava);
-  for (const [x, y] of [
-    [8, 11],
-    [38, 11],
-  ] as const) {
-    p.box(x, y, 2, 2, RIDGE.base);
-  }
-  p.outline(RIDGE.ink);
-  p.ell(24, 24, 5, 4, FIRE);
-  p.line(20, 27, 17, 30, RIDGE.red);
-  p.line(28, 27, 31, 30, RIDGE.red);
-  p.line(19, 22, 15, 20, RIDGE.red);
-  p.line(29, 22, 33, 20, RIDGE.red);
-  p.set(13, 17, RIDGE.light);
-  p.set(14, 16, RIDGE.light);
-  return p.done();
-}
-
-function basaltCrab(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  for (const x of [14, 20, 28, 34]) p.line(x, 34, x + (x < 24 ? -6 : 6), 43, RIDGE.dark);
-  p.line(16, 28, 9, 22, RIDGE.dark);
-  p.line(32, 28, 39, 22, RIDGE.dark);
-  p.ell(8, 19, 6, 5, ROCK);
-  p.ell(40, 19, 6, 5, ROCK);
-  p.line(5, 17, 8, 16, RIDGE.light);
-  p.line(37, 17, 40, 16, RIDGE.base);
-  p.ell(24, 31, 14, 9, ROCK);
-  p.line(20, 23, 19, 15, RIDGE.dark);
-  p.line(28, 23, 29, 15, RIDGE.dark);
-  p.outline(RIDGE.ink);
-  p.box(18, 14, 2, 2, RIDGE.lava);
-  p.box(28, 14, 2, 2, RIDGE.lava);
-  p.line(16, 31, 23, 28, RIDGE.lavaHot);
-  p.line(26, 34, 31, 30, RIDGE.lavaHot);
-  p.line(5, 17, 9, 21, RIDGE.ink);
-  p.line(43, 17, 39, 21, RIDGE.ink);
-  return p.done();
-}
-
-function logAnalyzer(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.ell(24, 45, 15, 3, DARK);
-  roundBox(p, 10, 3, 28, 41, 2, RIDGE.shade);
-  p.box(10, 3, 28, 2, RIDGE.light);
-  p.box(36, 3, 2, 41, RIDGE.dark);
-  p.box(13, 7, 22, 16, RIDGE.ink);
-  for (const y of [27, 32, 37]) {
-    p.box(12, y, 24, 3, RIDGE.base);
-    p.box(12, y, 24, 1, RIDGE.light);
-  }
-  p.outline(RIDGE.ink);
-  for (const [y, w, color] of [
-    [9, 14, RIDGE.red],
-    [12, 10, RIDGE.lava],
-    [15, 17, RIDGE.red],
-    [18, 8, RIDGE.lava],
-    [21, 12, RIDGE.red],
-  ] as const) {
-    p.box(15, y, w, 1, color);
-  }
-  for (const y of [28, 33, 38]) p.set(33, y, RIDGE.red);
-  return p.done();
-}
-
-function ventWorm(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const hide = tone(RIDGE.base, RIDGE.shade, RIDGE.dark);
-  p.ell(24, 41, 15, 5, ROCK);
-  p.ell(24, 40, 9, 3, flat(RIDGE.ink));
-  for (const [x, y, r] of [
-    [24, 35, 5],
-    [22, 28, 5],
-    [21, 21, 5.5],
-    [24, 13, 7],
-  ] as const) {
-    p.ell(x, y, r, r, hide);
-  }
-  p.ell(25, 11, 3.5, 3, flat(RIDGE.ink));
-  p.outline(RIDGE.ink);
-  for (const x of [23, 25, 27]) p.set(x, 9, RIDGE.steam);
-  p.set(20, 12, RIDGE.lava);
-  p.set(30, 12, RIDGE.lava);
-  p.line(17, 33, 31, 33, RIDGE.lavaHot);
-  for (const [x, y] of [
-    [34, 30],
-    [35, 24],
-    [33, 18],
-    [13, 26],
-  ] as const)
-    p.ell(x, y, 2, 1.5, flat(RIDGE.steam));
-  return p.done();
-}
-
 /** The mini boss of level 2: the gate of the Firewall, two towers with fire on top. */
-function flame(p: Pen, x: number, base: number, w: number, h: number): void {
-  const mid = x + w / 2;
-  p.tri(x, base, x + w, base, mid - 1, base - h, flat(RIDGE.red));
-  p.tri(x + 1, base, x + w - 1, base, mid + 1, base - h * 0.72, flat(RIDGE.lavaHot));
-  p.tri(mid - 1, base, mid + 2, base, mid, base - h * 0.42, flat(RIDGE.lava));
-}
-
-function sentinelAgent(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.box(22, 33, 4, 12, MARSH.wood);
-  p.box(8, 31, 32, 3, MARSH.woodLit);
-  p.box(8, 33, 32, 1, MARSH.wood);
-  roundBox(p, 11, 5, 26, 21, 3, MARSH.base);
-  p.box(12, 6, 24, 2, MARSH.light);
-  roundBox(p, 8, 26, 32, 4, 1, MARSH.light);
-  p.box(8, 29, 32, 1, MARSH.shade);
-  p.outline(MARSH.ink);
-  roundBox(p, 13, 8, 22, 15, 2, MARSH.ink);
-  purpleEye(p, 24, 15, 6, 4);
-  for (const x of [15, 31]) p.box(x, 20, 3, 1, MARSH.mint);
-  for (let x = 11; x < 37; x += 3) p.set(x, 27, MARSH.shade);
-  ripples(p, 46, [
-    [6, 9],
-    [29, 11],
-  ]);
-  return p.done();
-}
-
-function sentinelFrog(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const skin = tone(MARSH.leaf, MARSH.reed, MARSH.reedDark);
-  p.ell(24, 42, 20, 3, flat(MARSH.reedDark));
-  p.ell(9, 37, 7, 4, skin);
-  p.ell(39, 37, 7, 4, skin);
-  p.ell(24, 31, 14, 10, skin);
-  p.ell(24, 22, 11, 8, skin);
-  p.ell(16, 14, 5, 5, skin);
-  p.ell(32, 14, 5, 5, skin);
-  p.outline(MARSH.ink);
-  purpleEye(p, 16, 14, 2.5, 2.5);
-  purpleEye(p, 32, 14, 2.5, 2.5);
-  p.ring(24, 21, 8, 5, MARSH.reedDark, 0, 0.3, Math.PI - 0.3);
-  p.ell(24, 33, 7, 5, tone(MARSH.white, MARSH.bone, MARSH.leaf));
-  for (const [x, y] of [
-    [12, 27],
-    [36, 28],
-    [14, 33],
-    [34, 34],
-  ] as const) {
-    p.box(x, y, 2, 2, MARSH.purple);
-  }
-  p.line(6, 39, 14, 39, MARSH.leaf);
-  return p.done();
-}
-
-function ranger(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  roundBox(p, 6, 43, 36, 3, 1, MARSH.woodLit);
-  p.box(6, 45, 36, 1, MARSH.wood);
-  for (const d of [0, 1]) {
-    p.line(23 + d, 27, 12 + d, 43, MARSH.shade);
-    p.line(24 + d, 27, 35 + d, 43, MARSH.shade);
-    p.line(23 + d, 27, 23 + d, 43, MARSH.base);
-  }
-  p.box(22, 4, 2, 7, MARSH.shade);
-  roundBox(p, 13, 10, 22, 17, 5, MARSH.base);
-  p.box(17, 11, 14, 2, MARSH.light);
-  p.box(31, 14, 3, 9, MARSH.shade);
-  p.outline(MARSH.ink);
-  purpleEye(p, 23, 18, 5, 4);
-  p.box(22, 4, 2, 2, MARSH.mintLit);
-  for (const r of [12, 16]) {
-    p.ring(23, 18, r + 4, r, MARSH.mint, 0, -0.5, 0.5);
-    p.ring(23, 18, r + 4, r, MARSH.mint, 0, Math.PI - 0.5, Math.PI + 0.5);
-  }
-  return p.done();
-}
-
-function rangerHeron(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const feather = tone(MARSH.white, MARSH.bone, MARSH.light);
-  p.line(21, 33, 20, 45, MARSH.beak);
-  p.line(26, 33, 28, 45, MARSH.beak);
-  p.tri(6, 24, 15, 26, 13, 33, tone(MARSH.light, MARSH.base, MARSH.shade));
-  p.ell(22, 28, 10, 7, feather);
-  for (const d of [0, 1, 2]) {
-    p.line(28 + d, 24, 32 + d, 17, MARSH.bone);
-    p.line(32 + d, 17, 29 + d, 10, MARSH.bone);
-  }
-  p.ell(31, 8, 4, 3.5, feather);
-  p.tri(34, 6, 34, 10, 45, 9, flat(MARSH.beak));
-  p.outline(MARSH.ink);
-  p.ell(19, 29, 7, 4, tone(MARSH.light, MARSH.base, MARSH.shade));
-  p.line(29, 5, 22, 3, MARSH.purple);
-  p.line(29, 6, 23, 6, MARSH.purpleDeep);
-  p.box(31, 7, 2, 2, MARSH.purple);
-  p.set(31, 7, MARSH.white);
-  reeds(p, [5, 9, 40, 43], 46);
-  ripples(p, 46, [
-    [14, 8],
-    [30, 6],
-  ]);
-  return p.done();
-}
-
-function storyline(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  p.box(22, 31, 4, 10, MARSH.shade);
-  roundBox(p, 13, 40, 22, 4, 2, MARSH.light);
-  roundBox(p, 5, 5, 38, 27, 4, MARSH.base);
-  p.box(9, 6, 30, 2, MARSH.light);
-  p.box(39, 10, 3, 18, MARSH.shade);
-  p.outline(MARSH.ink);
-  roundBox(p, 8, 8, 31, 21, 3, MARSH.ink);
-  const nodes = [
-    [12, 12],
-    [21, 18],
-    [31, 11],
-    [15, 24],
-    [32, 23],
-  ] as const;
-  for (const [a, b] of [
-    [0, 1],
-    [1, 2],
-    [1, 3],
-    [1, 4],
-  ] as const) {
-    const from = nodes[a];
-    const to = nodes[b];
-    p.line(from[0] + 1, from[1] + 1, to[0] + 1, to[1] + 1, MARSH.mint);
-  }
-  for (const [x, y] of nodes) p.box(x, y, 3, 3, MARSH.purple);
-  p.box(21, 18, 3, 3, MARSH.purpleLit);
-  reeds(p, [4, 43], 46);
-  return p.done();
-}
-
-function storylineEel(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const skin = tone(MARSH.eel, MARSH.eelDark, MARSH.eelDeep);
-  const at = (i: number): readonly [number, number, number] => [4 + i * 1.6, 25 + 9 * Math.sin(i * 0.42), 2 + i * 0.13];
-  for (let i = 0; i < 24; i++) {
-    const [x, y, r] = at(i);
-    p.ell(x, y, r, r, skin);
-  }
-  p.ell(42, 17, 5, 4, skin);
-  p.tri(0, 22, 0, 30, 5, 25, skin);
-  p.outline(MARSH.ink);
-  for (let i = 2; i < 23; i += 4) {
-    const [x, y] = at(i);
-    p.box(x, y, 2, 2, MARSH.purpleLit);
-    if (i > 2) {
-      const [px, py] = at(i - 4);
-      p.line(px + 2, py + 1, x - 1, y, MARSH.purple);
-    }
-  }
-  p.box(43, 15, 2, 2, MARSH.purple);
-  p.set(43, 15, MARSH.white);
-  p.line(43, 19, 46, 19, MARSH.ink);
-  ripples(p, 42, [
-    [4, 10],
-    [22, 8],
-    [36, 9],
-  ]);
-  return p.done();
-}
-
-function purpleAi(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  roundBox(p, 7, 36, 34, 5, 2, MARSH.light);
-  roundBox(p, 10, 27, 28, 11, 4, MARSH.base);
-  p.box(34, 29, 3, 7, MARSH.shade);
-  p.ell(24, 18, 13, 13, VIOLET);
-  p.outline(MARSH.ink);
-  p.ring(24, 18, 9, 9, MARSH.purpleLit, 0, Math.PI, Math.PI * 1.5);
-  for (const x of [18, 27]) {
-    p.box(x, 15, 3, 5, MARSH.white);
-    p.box(x + 1, 17, 2, 3, MARSH.ink);
-  }
-  p.ring(24, 21, 5, 3, MARSH.white, 0, 0.3, Math.PI - 0.3);
-  for (const x of [14, 22, 30]) p.box(x, 31, 4, 2, MARSH.mint);
-  for (const [x, y] of [
-    [11, 13],
-    [36, 11],
-    [37, 27],
-  ] as const) {
-    p.box(x - 1, y, 3, 1, MARSH.mintLit);
-    p.box(x, y - 1, 1, 3, MARSH.mintLit);
-  }
-  ripples(p, 43, [
-    [2, 8],
-    [36, 10],
-  ]);
-  return p.done();
-}
-
-function purpleGator(): Sprite {
-  const p = new Pen(SIZE, SIZE);
-  const hide = tone(MARSH.moss, MARSH.reedDark, MARSH.mossDark);
-  p.tri(1, 27, 12, 27, 11, 35, hide);
-  p.ell(20, 31, 13, 6, hide);
-  roundBox(p, 28, 26, 19, 8, 3, MARSH.reedDark);
-  p.box(30, 26, 15, 2, MARSH.moss);
-  p.ell(31, 24, 3.5, 3.5, hide);
-  for (const x of [12, 25]) roundBox(p, x, 34, 5, 6, 2, MARSH.mossDark);
-  for (let x = 4; x < 28; x += 5) p.tri(x, 26, x + 5, 26, x + 2.5, 21, VIOLET);
-  p.outline(MARSH.ink);
-  p.box(30, 23, 3, 2, MARSH.purple);
-  p.set(31, 23, MARSH.white);
-  p.line(32, 31, 46, 31, MARSH.ink);
-  for (let x = 34; x < 46; x += 3) p.tri(x, 32, x + 2, 32, x + 1, 35, flat(MARSH.white));
-  p.set(45, 27, MARSH.ink);
-  ripples(p, 40, [
-    [0, 12],
-    [18, 6],
-    [30, 14],
-  ]);
-  return p.done();
-}
-
 // Subnet Sprawl: the megacorp city, where each security team fields its own war mechs in its own colors.
 const CITY = {
   field: C.field['plum-dark'],
@@ -793,7 +131,8 @@ const DRAWN_PAGES: readonly Page[] = [
     field: WASTES.mossDark,
     cast: [
       {
-        sprite: edgeRouter(),
+        sprite: art('mx-router'),
+        scale: 1,
         name: 'MX ROUTER',
         kind: 'DEFENSE',
         hp: 24,
@@ -803,7 +142,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'A BACKBONE ROUTER ON A LEANING RELAY MAST. EXPOSED AND UNPATCHED.',
       },
       {
-        sprite: accessSwitch(),
+        sprite: art('ex-switch'),
+        scale: 1,
         name: 'EX SWITCH',
         kind: 'DEFENSE',
         hp: 22,
@@ -813,7 +153,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'A SWITCH IN A BROKEN RACK, STILL ON ITS FACTORY PASSWORD.',
       },
       {
-        sprite: cableRat(),
+        sprite: art('junos-rat'),
+        scale: 1,
         name: 'JUNOS RAT',
         kind: 'CREATURE',
         hp: 20,
@@ -830,7 +171,8 @@ const DRAWN_PAGES: readonly Page[] = [
     field: WASTES.mossDark,
     cast: [
       {
-        sprite: accessPoint(),
+        sprite: art('mist-ap'),
+        scale: 1,
         name: 'MIST AP',
         kind: 'BATTLE 2',
         hp: 26,
@@ -840,7 +182,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'A CLOUD-RUN ACCESS POINT ON A DEAD LAMP POST. IT HEARS EVERY DEVICE, BUT TRUSTS A FRIENDLY LOGIN PAGE.',
       },
       {
-        sprite: staticMoth(),
+        sprite: art('mist-moth'),
+        scale: 1,
         name: 'MIST MOTH',
         kind: 'BATTLE 2 CREATURE',
         hp: 24,
@@ -850,7 +193,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'DRAWN TO RADIO NOISE. A FLOOD OF TRAFFIC ONLY FEEDS IT.',
       },
       {
-        sprite: uplinkDish(),
+        sprite: art('ptx-dish'),
+        scale: 1,
         name: 'PTX DISH',
         kind: 'BATTLE 3',
         hp: 28,
@@ -860,7 +204,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'A CRACKED DISH ON THE CRATER RIM. IT RELAYS ANY SIGNAL IT IS SENT.',
       },
       {
-        sprite: pitCrawler(),
+        sprite: art('qfx-crawler'),
+        scale: 1,
         name: 'QFX CRAWLER',
         kind: 'BATTLE 3 CREATURE',
         hp: 26,
@@ -877,7 +222,8 @@ const DRAWN_PAGES: readonly Page[] = [
     field: WASTES.mossDark,
     cast: [
       {
-        sprite: sessionRouter(),
+        sprite: art('session-smart'),
+        scale: 1,
         name: 'SESSION SMART',
         kind: 'DEFENSE',
         hp: 30,
@@ -910,7 +256,8 @@ const DRAWN_PAGES: readonly Page[] = [
     field: RIDGE.dark,
     cast: [
       {
-        sprite: branchFirewall(),
+        sprite: art('fortigate'),
+        scale: 1,
         name: 'FORTIGATE',
         kind: 'BATTLE 1',
         hp: 32,
@@ -920,7 +267,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT STOPS ATTACKS, NOT STOLEN LOGINS.',
       },
       {
-        sprite: cinderBat(),
+        sprite: art('fortibat'),
+        scale: 1,
         name: 'FORTIBAT',
         kind: 'BATTLE 1 CREATURE',
         hp: 30,
@@ -930,7 +278,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT ROOSTS IN WARM VENTS AND HUNTS BY NOISE.',
       },
       {
-        sprite: webFirewall(),
+        sprite: art('fortiweb'),
+        scale: 1,
         name: 'FORTIWEB',
         kind: 'BATTLE 2',
         hp: 34,
@@ -940,7 +289,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT BLOCKS BAD REQUESTS, NOT TRICKED USERS.',
       },
       {
-        sprite: slagBeetle(),
+        sprite: art('fortibeetle'),
+        scale: 1,
         name: 'FORTIBEETLE',
         kind: 'BATTLE 2 CREATURE',
         hp: 32,
@@ -957,7 +307,8 @@ const DRAWN_PAGES: readonly Page[] = [
     field: RIDGE.dark,
     cast: [
       {
-        sprite: sandbox(),
+        sprite: art('fortisandbox'),
+        scale: 1,
         name: 'FORTISANDBOX',
         kind: 'BATTLE 3',
         hp: 36,
@@ -967,7 +318,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT RUNS SAMPLES TO SEE WHAT THEY DO. QUIET CODE SLIPS BY.',
       },
       {
-        sprite: basaltCrab(),
+        sprite: art('forticrab'),
+        scale: 1,
         name: 'FORTICRAB',
         kind: 'BATTLE 3 CREATURE',
         hp: 34,
@@ -977,7 +329,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT WEARS A SHELL OF BASALT FROM THE LAVA FIELDS.',
       },
       {
-        sprite: logAnalyzer(),
+        sprite: art('fortianalyzer'),
+        scale: 1,
         name: 'FORTIANALYZER',
         kind: 'BATTLE 4',
         hp: 38,
@@ -987,7 +340,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT READS EVERY LOG. A FLOOD OF EVENTS BURIES IT.',
       },
       {
-        sprite: ventWorm(),
+        sprite: art('fortiworm'),
+        scale: 1,
         name: 'FORTIWORM',
         kind: 'BATTLE 4 CREATURE',
         hp: 36,
@@ -1022,7 +376,8 @@ const DRAWN_PAGES: readonly Page[] = [
     field: MARSH.field,
     cast: [
       {
-        sprite: sentinelAgent(),
+        sprite: art('sentinel-agent'),
+        scale: 1,
         name: 'SENTINEL AGENT',
         kind: 'BATTLE 1',
         hp: 40,
@@ -1032,7 +387,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT WATCHES WHAT CODE DOES. A VALID LOGIN LOOKS NORMAL.',
       },
       {
-        sprite: sentinelFrog(),
+        sprite: art('sentinel-frog'),
+        scale: 1,
         name: 'SENTINEL FROG',
         kind: 'BATTLE 1 CREATURE',
         hp: 38,
@@ -1042,7 +398,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT SITS STILL AND SEES EVERY RIPPLE.',
       },
       {
-        sprite: ranger(),
+        sprite: art('ranger'),
+        scale: 1,
         name: 'RANGER',
         kind: 'BATTLE 2',
         hp: 42,
@@ -1052,7 +409,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT MAPS EVERY DEVICE IT CAN SEE. HIDE AND IT FINDS NOTHING.',
       },
       {
-        sprite: rangerHeron(),
+        sprite: art('ranger-heron'),
+        scale: 1,
         name: 'RANGER HERON',
         kind: 'BATTLE 2 CREATURE',
         hp: 40,
@@ -1069,7 +427,8 @@ const DRAWN_PAGES: readonly Page[] = [
     field: MARSH.field,
     cast: [
       {
-        sprite: storyline(),
+        sprite: art('storyline'),
+        scale: 1,
         name: 'STORYLINE',
         kind: 'BATTLE 3',
         hp: 44,
@@ -1079,7 +438,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'IT LINKS EVENTS INTO ONE STORY. A FLOOD TANGLES IT.',
       },
       {
-        sprite: storylineEel(),
+        sprite: art('storyline-eel'),
+        scale: 1,
         name: 'STORYLINE EEL',
         kind: 'BATTLE 3 CREATURE',
         hp: 42,
@@ -1089,7 +449,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'LIGHTS RUN DOWN ITS BODY, LINKED IN A LINE.',
       },
       {
-        sprite: purpleAi(),
+        sprite: art('purple-ai'),
+        scale: 1,
         name: 'PURPLE AI',
         kind: 'BATTLE 4',
         hp: 46,
@@ -1099,7 +460,8 @@ const DRAWN_PAGES: readonly Page[] = [
         note: 'AN AI ANALYST. FEED IT THE WRONG WORDS AND IT OBEYS.',
       },
       {
-        sprite: purpleGator(),
+        sprite: art('purple-gator'),
+        scale: 1,
         name: 'PURPLE GATOR',
         kind: 'BATTLE 4 CREATURE',
         hp: 44,
