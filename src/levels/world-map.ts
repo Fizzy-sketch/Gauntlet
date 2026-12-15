@@ -20,7 +20,7 @@ import {
   type Screen,
   textWidth,
 } from '../ui';
-import { ASSETS, drawFrame, loadSprite, mapOf, type Sprite } from './assets';
+import { ASSETS, drawFrame, frameAt, loadSprite, mapOf, type Sprite } from './assets';
 import { bareMap } from './bare-map';
 import { createBiomeMap } from './biome-map';
 import { LEVELS, runPath, type Stop } from './run';
@@ -309,7 +309,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     draw(ctx, timeMs) {
       const backdrop = sprites.get('world-map-sketch');
       fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, C.ink);
-      if (backdrop) drawFrame(ctx, backdrop, 0, 0, 0);
+      if (backdrop) drawFrame(ctx, backdrop, still ? 0 : frameAt(backdrop.asset, timeMs), 0, 0);
       for (const { map } of drawn) map.draw(ctx, still ? 0 : timeMs);
       if (bareMap.on) {
         drawBars(ctx);
