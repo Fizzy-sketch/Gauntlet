@@ -1439,8 +1439,49 @@ function drawHoney(at: number): void {
   }
 }
 
+// Every other loop the player wins: at the end of the fight he crumbles to dust, instead of the honey.
+function finaleWon(t: number): boolean {
+  return Math.floor(t / FINALE.loop) % 2 === 1;
+}
+
+function crumble(x: number, y: number, at: number): void {
+  const sprite = FINALE_ART[2];
+  if (!sprite) return;
+  const [normal, white] = bake(sprite);
+  const size = sprite.w;
+  if (at < 0.4) {
+    ctx.drawImage(Math.floor(at / 0.06) % 2 ? normal : white, x, y);
+    return;
+  }
+  const fall = Math.min(1, (at - 0.4) / 2.6);
+  for (let top = 0; top < size; top += 2) {
+    for (let left = 0; left < size; left += 12) {
+      const late = noise(left, top) * 0.6 + (1 - top / size) * 0.3;
+      const go = Math.max(0, (fall - late) / (1 - late));
+      if (go >= 1) continue;
+      ctx.globalAlpha = 1 - go;
+      ctx.drawImage(
+        normal,
+        left,
+        top,
+        12,
+        2,
+        x + left + Math.round((noise(top, left) - 0.5) * 30 * go),
+        y + top + Math.round(go * go * 140),
+        12,
+        2,
+      );
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 function finalBoss(x: number, y: number, t: number): void {
   const at = t % FINALE.loop;
+  if (at >= FINALE.lost && finaleWon(t)) {
+    crumble(x, y, at - FINALE.lost);
+    return;
+  }
   const stage = at < FINALE.stage2 ? 0 : at < FINALE.stage3 ? 1 : 2;
   const since = at - (stage === 0 ? 0 : stage === 1 ? FINALE.stage2 : FINALE.stage3);
   const sprite = FINALE_ART[stage];
@@ -1998,10 +2039,107 @@ function drawFace(face: Face, sheet: HTMLCanvasElement, x: number, y: number, sc
 }
 
 const ANIMATE = typeof requestAnimationFrame === 'function' && new URLSearchParams(location.search).get('anim') !== '0';
-const CYCLE = 6;
-const baked = new Map<Sprite, readonly [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement]>();
+const CYCLE = 8;
+// The defeat: from this time in the loop the enemy falls, for DEFEAT_FOR seconds, then it is back.
+const DEFEAT_FROM = 6;
+const DEFEAT_FOR = 1.8;
+type Defeat = 'power-down' | 'flee' | 'break-apart';
 
-function bake(sprite: Sprite): readonly [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
+// Machines power down, creatures run away, and mini bosses and the mechs of level 4 break apart.
+function defeatOf(entry: Entry): Defeat {
+  if (entry.kind.includes('MINI BOSS') || page?.title.startsWith('LEVEL 4')) return 'break-apart';
+  return entry.kind.includes('CREATURE') ? 'flee' : 'power-down';
+}
+
+function drawSparks(cx: number, cy: number, reach: number, at: number, count: number): void {
+  for (let i = 0; i < count; i++) {
+    const angle = noise(i, 41) * Math.PI * 2;
+    const far = reach * at * (0.5 + noise(i, 42) * 0.5);
+    ctx.globalAlpha = Math.max(0, 1 - at);
+    ctx.fillStyle = i % 3 ? C.currency.base : C['text-strong'];
+    ctx.fillRect(Math.round(cx + Math.cos(angle) * far), Math.round(cy + Math.sin(angle) * far), 2, 2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawDefeat(
+  kind: Defeat,
+  sheets: readonly HTMLCanvasElement[],
+  sprite: Sprite,
+  x: number,
+  y: number,
+  scale: number,
+  at: number,
+): void {
+  const [normal, white, , dark] = sheets;
+  if (!normal || !white || !dark) return;
+  const w = sprite.w * scale;
+  const h = sprite.h * scale;
+  const unit = Math.max(1, Math.round(3 / scale)) * scale;
+  if (kind === 'power-down') {
+    if (at < 0.6) {
+      const flicker = Math.floor(at / 0.05) % 2 === 0;
+      ctx.drawImage(flicker ? white : normal, x + (flicker ? unit : 0), y, w, h);
+      drawSparks(x + w * noise(Math.floor(at * 10), 7), y + h * 0.4, w * 0.4, (at % 0.2) / 0.2, 8);
+      return;
+    }
+    const off = Math.min(1, (at - 0.6) / 0.8);
+    ctx.drawImage(normal, x, y + Math.round(off * 2 * unit), w, h);
+    ctx.globalAlpha = 0.82 * off;
+    ctx.drawImage(dark, x, y + Math.round(off * 2 * unit), w, h);
+    for (let puff = 0; puff < 3; puff++) {
+      const rise = ((at - 0.6) * 0.8 + puff / 3) % 1;
+      const size = Math.round((3 + rise * 7) * unit * 0.5);
+      ctx.globalAlpha = 0.45 * (1 - rise) * off;
+      ctx.fillStyle = C.line;
+      ctx.fillRect(Math.round(x + w * (0.35 + puff * 0.15) - size / 2), Math.round(y - rise * h * 0.5), size, size);
+    }
+    ctx.globalAlpha = 1;
+    return;
+  }
+  if (kind === 'flee') {
+    if (at < 0.25) {
+      ctx.drawImage(Math.floor(at / 0.06) % 2 === 0 ? white : normal, x, y, w, h);
+      return;
+    }
+    const run = (at - 0.25) / (DEFEAT_FOR - 0.25);
+    const away = noise(Math.floor(x), 3) > 0.5 ? 1 : -1;
+    const hop = Math.round(Math.abs(Math.sin(run * Math.PI * 5)) * 3 * unit);
+    ctx.globalAlpha = Math.max(0, 1 - run);
+    ctx.drawImage(normal, Math.round(x + away * run * (w + 40)), y - hop, w, h);
+    ctx.globalAlpha = 1;
+    return;
+  }
+  if (at < 0.2) {
+    ctx.drawImage(white, x, y, w, h);
+    drawSparks(x + w / 2, y + h / 2, w * 0.7, at / 0.2, 24);
+    return;
+  }
+  const fall = (at - 0.2) / (DEFEAT_FOR - 0.2);
+  const band = Math.max(4, Math.round(sprite.h / 12));
+  for (let top = 0, piece = 0; top < sprite.h; top += band, piece++) {
+    const drift = (noise(piece, 51) - 0.5) * w * 0.5 * fall;
+    const drop = fall * fall * h * (0.4 + noise(piece, 52) * 0.6);
+    ctx.globalAlpha = Math.max(0, 1 - fall * 1.1);
+    const rows = Math.min(band, sprite.h - top);
+    ctx.drawImage(
+      normal,
+      0,
+      top,
+      sprite.w,
+      rows,
+      Math.round(x + drift),
+      Math.round(y + top * scale + drop),
+      w,
+      rows * scale,
+    );
+  }
+  ctx.globalAlpha = 1;
+  drawSparks(x + w / 2, y + h / 2, w * 0.9, Math.min(1, fall * 1.5), 30);
+}
+const baked = new Map<Sprite, readonly [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement]>();
+
+function bake(sprite: Sprite): readonly [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
   const done = baked.get(sprite);
   if (done) return done;
   const make = (tint: string | null): HTMLCanvasElement => {
@@ -2018,7 +2156,7 @@ function bake(sprite: Sprite): readonly [HTMLCanvasElement, HTMLCanvasElement, H
     }
     return sheet;
   };
-  const pair = [make(null), make(C['text-strong']), make(C.damage.base)] as const;
+  const pair = [make(null), make(C['text-strong']), make(C.damage.base), make(C.ink)] as const;
   baked.set(sprite, pair);
   return pair;
 }
@@ -2124,6 +2262,11 @@ function drawEnemy(entry: Entry, x: number, y: number, scale: number, t: number)
     finalBoss(x, y, t);
     return;
   }
+  const fallen = (t % CYCLE) - DEFEAT_FROM;
+  if (fallen >= 0) {
+    if (fallen < DEFEAT_FOR) drawDefeat(defeatOf(entry), sheets, sprite, x, y, scale, fallen);
+    return;
+  }
   if (entry.name === STOOP.name && stoop(sheets, x, y, scale, (t % CYCLE) - STOOP.from)) return;
   const unit = Math.max(1, Math.round(3 / scale)) * scale;
   const motion = MOTION[entry.name] ?? 'breathe';
@@ -2217,7 +2360,7 @@ function draw(): void {
       if (ANIMATE && page === FINALE_PAGE) {
         const at = (clock + slot) % FINALE.loop;
         drawCritter(clock);
-        if (at >= FINALE.lost) drawHoney(at - FINALE.lost);
+        if (at >= FINALE.lost && !finaleWon(clock + slot)) drawHoney(at - FINALE.lost);
       }
       return;
     }

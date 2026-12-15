@@ -204,13 +204,14 @@ The mechs are 144 pixels and the mini boss 192, drawn at scale 1. Like OverWatch
 
 ## Animations (proposal)
 
-Every enemy has three simple animations, all made in code by moving its one sprite, so no extra frames are drawn. The sketch page plays them in a loop; add `?anim=0` to the address for a still.
+Every enemy has four simple animations, all made in code by moving its one sprite, so no extra frames are drawn. The sketch page plays them in a loop; add `?anim=0` to the address for a still.
 
 | Animation | What happens |
 |---|---|
 | Idle | By kind. Machines hum (a short buzz), creatures bob, the rat and the frog hop, fliers and the cloud and the falcon hover, worms, the eel, the crawler and Threat Labs sway, mechs and the gate breathe |
 | Attack | A quick lunge toward the player |
 | Hit | A white flash and a shake |
+| Defeat | By kind. Machines power down: they flicker, spark, go dark and smoke. Creatures flash and run off to one side. Mini bosses and the mechs of level 4 flash white and break into falling bands with a burst of sparks. Hsiawen Hull crumbles to dust when the player beats him |
 
 FortiGuard Labs also has a face that moves: its two eyes blink shut every few seconds, and its jaw chomps twice. Threat Labs blinks its two green eyes and shakes its cables in short bursts. OverWatch has the stoop: it rises while its core and eye flare, dives at the player with red afterimages, strikes with a flash and three talon slashes, and pulls back up. SentinelLabs blinks its one eye, and a bright green line sweeps down its scan beam every four seconds. The boxes of its eyes and teeth are in `FACE`. Add `?t=2` (any number of seconds) to the address to freeze the page at that moment.
 
