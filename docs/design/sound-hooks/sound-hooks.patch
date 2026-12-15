@@ -1,0 +1,698 @@
+diff --git a/src/audio/game-music.ts b/src/audio/game-music.ts
+index 5805ba9..d576080 100644
+--- a/src/audio/game-music.ts
++++ b/src/audio/game-music.ts
+@@ -1,6 +1,7 @@
+ // Plays the shop music in the game and adds the Sound part of the Menu. Owner: unassigned (DESIGN.md O-8).
+ import { setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
+ import { createMusicPlayer } from './player';
++import { setSfxMuted, setSfxVolume } from './sfx';
+ import { CRATES, SHOP, SONGS, type Song } from './songs';
+ 
+ const VOLUME = 0.4;
+@@ -96,6 +97,7 @@ function addSoundMenu(): void {
+   slider(sliders, 'sound-effects', 'Sound effects', effectsLevel, (v) => {
+     effectsLevel = v;
+     setCrateSoundsVolume(v);
++    setSfxVolume(v);
+     saveSettings();
+   });
+   const row = document.createElement('div');
+@@ -108,6 +110,7 @@ function addSoundMenu(): void {
+     muted = on;
+     applyVolume();
+     setCrateSoundsMuted(on);
++    setSfxMuted(on);
+     mute.textContent = on ? 'Sound off (M)' : 'Mute all (M)';
+     mute.setAttribute('aria-pressed', String(on));
+     saveSettings();
+@@ -122,6 +125,7 @@ function addSoundMenu(): void {
+     { capture: true },
+   );
+   setCrateSoundsVolume(effectsLevel);
++  setSfxVolume(effectsLevel);
+   setMuted(saved.muted === true);
+   const screens = document.querySelector('#menu-screens');
+   if (screens) screens.after(title, sliders, row);
+diff --git a/src/audio/index.ts b/src/audio/index.ts
+index ffbf7ec..c3909b6 100644
+--- a/src/audio/index.ts
++++ b/src/audio/index.ts
+@@ -11,6 +11,19 @@ export {
+ export { duckMusic, playMiniBossMusic, playShopMusic, stopMusic } from './game-music';
+ export type { MusicPlayer, SoundStyle } from './player';
+ export { createMusicPlayer, SOUND_STYLES } from './player';
++export {
++  type FightSfxEvent,
++  type LaserCue,
++  playCoverWarning,
++  playFightSfx,
++  playLaserCues,
++  playSfx,
++  SFX_IDS,
++  type SfxId,
++  type SfxOptions,
++  setSfxMuted,
++  setSfxVolume,
++} from './sfx';
+ export type { Section, Song, SongKind } from './songs';
+ export {
+   CRATES,
+diff --git a/src/audio/sfx.test.ts b/src/audio/sfx.test.ts
+new file mode 100644
+index 0000000..6cce293
+--- /dev/null
++++ b/src/audio/sfx.test.ts
+@@ -0,0 +1,162 @@
++// Fight sound checks. Owner: unassigned (DESIGN.md O-8).
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { coverWarningFor, laserCuesFor, playCoverWarning, playFightSfx, playSfx, SFX_IDS } from './sfx';
++
++class FakeParam {
++  value = 0;
++  setValueAtTime(): void {}
++  linearRampToValueAtTime(): void {}
++  exponentialRampToValueAtTime(): void {}
++  setTargetAtTime(): void {}
++}
++
++class FakeNode {
++  gain = new FakeParam();
++  frequency = new FakeParam();
++  Q = new FakeParam();
++  type = '';
++  buffer: unknown = null;
++  loop = false;
++  connect<T>(next: T): T {
++    return next;
++  }
++  setPeriodicWave(): void {}
++  start(): void {}
++  stop(): void {}
++}
++
++const made: string[] = [];
++
++class FakeContext {
++  state = 'running';
++  currentTime = 0;
++  sampleRate = 8000;
++  destination = new FakeNode();
++  resume(): Promise<void> {
++    return Promise.resolve();
++  }
++  createGain(): FakeNode {
++    made.push('gain');
++    return new FakeNode();
++  }
++  createOscillator(): FakeNode {
++    made.push('oscillator');
++    return new FakeNode();
++  }
++  createBufferSource(): FakeNode {
++    made.push('noise');
++    return new FakeNode();
++  }
++  createBiquadFilter(): FakeNode {
++    return new FakeNode();
++  }
++  createPeriodicWave(): object {
++    return {};
++  }
++  createBuffer(channels: number, length: number): { getChannelData: () => Float32Array } {
++    return { getChannelData: () => new Float32Array(channels * length) };
++  }
++}
++
++async function freshSfx(): Promise<typeof import('./sfx')> {
++  vi.resetModules();
++  return import('./sfx');
++}
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++  made.length = 0;
++});
++
++describe('sfx ids', () => {
++  it('has no id twice', () => {
++    expect(new Set(SFX_IDS).size).toBe(SFX_IDS.length);
++  });
++});
++
++describe('playSfx without an AudioContext', () => {
++  it('does nothing and does not throw for every id', () => {
++    for (const id of SFX_IDS) expect(() => playSfx(id, { amount: 9 })).not.toThrow();
++    expect(() => playFightSfx({ kind: 'won' }, true)).not.toThrow();
++    expect(() => playCoverWarning(4)).not.toThrow();
++  });
++});
++
++describe('playSfx with a fake AudioContext', () => {
++  it('schedules sound for every id', async () => {
++    vi.stubGlobal('AudioContext', FakeContext);
++    const sfx = await freshSfx();
++    for (const id of SFX_IDS) {
++      made.length = 0;
++      sfx.playSfx(id, { amount: 9 });
++      expect(made, id).toContain('oscillator');
++    }
++  });
++
++  it('makes no audio object before the first sound', async () => {
++    vi.stubGlobal('AudioContext', FakeContext);
++    await freshSfx();
++    expect(made).toEqual([]);
++  });
++
++  it('makes no sound while muted or at volume zero', async () => {
++    vi.stubGlobal('AudioContext', FakeContext);
++    const sfx = await freshSfx();
++    sfx.setSfxMuted(true);
++    sfx.playSfx('hit');
++    sfx.setSfxMuted(false);
++    sfx.setSfxVolume(0);
++    sfx.playSfx('hit');
++    expect(made).toEqual([]);
++    sfx.setSfxVolume(0.5);
++    sfx.playSfx('hit');
++    expect(made).toContain('oscillator');
++  });
++
++  it('makes no sound before the first user gesture', async () => {
++    vi.stubGlobal('AudioContext', FakeContext);
++    vi.stubGlobal('navigator', { userActivation: { hasBeenActive: false } });
++    const sfx = await freshSfx();
++    sfx.playSfx('hit');
++    expect(made).toEqual([]);
++  });
++
++  it('plays a longer alarm for a bigger detect', async () => {
++    vi.stubGlobal('AudioContext', FakeContext);
++    const sfx = await freshSfx();
++    sfx.playSfx('detect', { amount: 7 });
++    const small = made.filter((m) => m === 'oscillator').length;
++    made.length = 0;
++    sfx.playSfx('detect', { amount: 14 });
++    expect(made.filter((m) => m === 'oscillator').length).toBeGreaterThan(small);
++  });
++});
++
++describe('cover warning', () => {
++  it('warns once when the clock passes ten seconds', () => {
++    expect(coverWarningFor(10.02, 9.98)).toBe(9.98);
++    expect(coverWarningFor(9.98, 9.95)).toBeNull();
++    expect(coverWarningFor(30, 29.9)).toBeNull();
++  });
++
++  it('ticks every whole second under five and never at zero', () => {
++    expect(coverWarningFor(5.01, 4.99)).toBe(4.99);
++    expect(coverWarningFor(4.99, 4.9)).toBeNull();
++    expect(coverWarningFor(1.02, 0.98)).toBe(0.98);
++    expect(coverWarningFor(0.1, 0)).toBeNull();
++  });
++
++  it('is quiet when the clock goes up for a new turn', () => {
++    expect(coverWarningFor(2, 30)).toBeNull();
++  });
++});
++
++describe('laser cues', () => {
++  it('charges half a second before the eyes fire, then fires once', () => {
++    const idle = { charging: false, firing: false };
++    expect(laserCuesFor(idle, 0, null)).toEqual(['laser-charge']);
++    expect(laserCuesFor({ charging: true, firing: false }, 0.1, 0)).toEqual(['laser-fire']);
++    expect(laserCuesFor({ charging: true, firing: true }, 0.2, 0.1)).toEqual([]);
++    expect(laserCuesFor({ charging: true, firing: true }, null, 0.9)).toEqual([]);
++  });
++});
+diff --git a/src/audio/sfx.ts b/src/audio/sfx.ts
+new file mode 100644
+index 0000000..2d7f836
+--- /dev/null
++++ b/src/audio/sfx.ts
+@@ -0,0 +1,388 @@
++// Pixel sound effects of the fight and the final boss, made with Web Audio like crate-sfx.ts. Owner: unassigned (DESIGN.md O-8).
++export const SFX_IDS = [
++  'play-card',
++  'hit',
++  'hit-weak',
++  'hit-resist',
++  'shield-up',
++  'detect',
++  'cover-low',
++  'enemy-defeated',
++  'battle-won',
++  'battle-lost',
++  'boss-glitch',
++  'laser-charge',
++  'laser-fire',
++  'honey-drip',
++  'ending-fanfare',
++] as const;
++
++export type SfxId = (typeof SFX_IDS)[number];
++
++// amount: seconds taken by a detect, or seconds left for cover-low. delaySec: wait before the sound starts.
++export type SfxOptions = { readonly amount?: number; readonly delaySec?: number };
++
++export type FightSfxEvent = { readonly kind: string; readonly matchup?: string; readonly amount?: number };
++
++type Wave = number | 'triangle';
++type Voice = (c: AudioContext, out: AudioNode, at: number, amount: number) => void;
++
++const VOLUME = 0.35;
++const NOISE_HOLD = 6;
++const DETECT_MOST_SEC = 14;
++const COVER_LOW_SEC = 10;
++const COVER_LAST_SEC = 5;
++const LASER_CHARGE_SEC = 0.5;
++const LASER_SEC = 1.3;
++const GLITCH_SEC = 1.1;
++const HONEY_TEXT_SEC = 3.5;
++
++let ctx: AudioContext | undefined;
++let master: GainNode | undefined;
++let muted = false;
++let level = 1;
++let crunch: AudioBuffer | undefined;
++let lastCover: number | undefined;
++let laserState = { charging: false, firing: false };
++const pulses = new Map<number, PeriodicWave>();
++
++function audio(): AudioContext | null {
++  if (typeof AudioContext === 'undefined') return null;
++  if (!ctx && typeof navigator !== 'undefined' && navigator.userActivation?.hasBeenActive === false) return null;
++  ctx ??= new AudioContext();
++  if (ctx.state === 'suspended') void ctx.resume();
++  return ctx;
++}
++
++function output(c: AudioContext): GainNode {
++  if (!master) {
++    master = c.createGain();
++    master.gain.value = muted ? 0 : level;
++    master.connect(c.destination);
++  }
++  return master;
++}
++
++function applyLevel(): void {
++  if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : level, ctx.currentTime, 0.01);
++}
++
++export function setSfxMuted(on: boolean): void {
++  muted = on;
++  applyLevel();
++}
++
++export function setSfxVolume(volume: number): void {
++  level = Math.min(1, Math.max(0, volume));
++  applyLevel();
++}
++
++function noise(c: AudioContext): AudioBuffer {
++  if (crunch) return crunch;
++  crunch = c.createBuffer(1, c.sampleRate, c.sampleRate);
++  const data = crunch.getChannelData(0);
++  let value = 0;
++  for (let i = 0; i < data.length; i++) {
++    if (i % NOISE_HOLD === 0) value = Math.random() < 0.5 ? -1 : 1;
++    data[i] = value;
++  }
++  return crunch;
++}
++
++function pulse(c: AudioContext, duty: number): PeriodicWave {
++  const known = pulses.get(duty);
++  if (known) return known;
++  const size = 32;
++  const real = new Float32Array(size);
++  const imag = new Float32Array(size);
++  for (let n = 1; n < size; n++) imag[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * duty);
++  const wave = c.createPeriodicWave(real, imag);
++  pulses.set(duty, wave);
++  return wave;
++}
++
++const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
++const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
++
++function blip(
++  c: AudioContext,
++  out: AudioNode,
++  at: number,
++  wave: Wave,
++  from: number,
++  to: number,
++  length: number,
++  gain: number,
++): void {
++  const osc = c.createOscillator();
++  if (wave === 'triangle') osc.type = 'triangle';
++  else osc.setPeriodicWave(pulse(c, wave));
++  osc.frequency.setValueAtTime(from, at);
++  if (to !== from) osc.frequency.exponentialRampToValueAtTime(to, at + length);
++  const env = c.createGain();
++  env.gain.setValueAtTime(gain, at);
++  env.gain.setValueAtTime(gain, at + length * 0.7);
++  env.gain.linearRampToValueAtTime(0, at + length);
++  osc.connect(env).connect(out);
++  osc.start(at);
++  osc.stop(at + length + 0.01);
++}
++
++function hiss(
++  c: AudioContext,
++  out: AudioNode,
++  at: number,
++  length: number,
++  gain: number,
++  sweep: readonly [number, number] = [6000, 6000],
++): void {
++  const src = c.createBufferSource();
++  src.buffer = noise(c);
++  src.loop = true;
++  const filter = c.createBiquadFilter();
++  filter.type = 'bandpass';
++  filter.Q.value = 0.8;
++  filter.frequency.setValueAtTime(sweep[0], at);
++  if (sweep[1] !== sweep[0]) filter.frequency.exponentialRampToValueAtTime(sweep[1], at + length);
++  const env = c.createGain();
++  env.gain.setValueAtTime(gain, at);
++  env.gain.exponentialRampToValueAtTime(0.0001, at + length);
++  src.connect(filter).connect(env).connect(out);
++  src.start(at, Math.random() * 0.5);
++  src.stop(at + length + 0.01);
++}
++
++function thump(c: AudioContext, out: AudioNode, at: number, gain: number, low = 90): void {
++  blip(c, out, at, 0.5, low * 2.4, low, 0.07, gain);
++  hiss(c, out, at, 0.06, gain * 0.7, [3000, 900]);
++}
++
++function arpeggio(
++  c: AudioContext,
++  out: AudioNode,
++  at: number,
++  notes: readonly number[],
++  step: number,
++  length: number,
++  gain: number,
++  wave: Wave = 0.25,
++): void {
++  notes.forEach((midi, i) => {
++    blip(c, out, at + i * step, wave, hz(midi), hz(midi), length, gain);
++  });
++}
++
++const playCard: Voice = (c, out, at) => {
++  blip(c, out, at, 0.25, hz(76), hz(83), 0.045, 0.09);
++  hiss(c, out, at, 0.015, 0.06, [5000, 5000]);
++};
++
++const hit: Voice = (c, out, at) => thump(c, out, at, 0.18);
++
++const hitWeak: Voice = (c, out, at) => {
++  thump(c, out, at, 0.2, 110);
++  thump(c, out, at + 0.075, 0.2, 130);
++  arpeggio(c, out, at + 0.12, [84, 88, 91], 0.05, 0.07, 0.06, 0.125);
++  hiss(c, out, at + 0.12, 0.25, 0.08, [3000, 9000]);
++};
++
++const hitResist: Voice = (c, out, at) => {
++  blip(c, out, at, 'triangle', 130, 70, 0.11, 0.16);
++  hiss(c, out, at, 0.05, 0.08, [500, 300]);
++  blip(c, out, at + 0.01, 0.125, hz(96), hz(96), 0.015, 0.03);
++};
++
++const shieldUp: Voice = (c, out, at) => {
++  blip(c, out, at, 'triangle', 300, 900, 0.18, 0.14);
++  arpeggio(c, out, at + 0.08, [79, 86], 0.07, 0.1, 0.07, 0.5);
++  hiss(c, out, at + 0.12, 0.14, 0.05, [5000, 9000]);
++};
++
++const detect: Voice = (c, out, at, amount) => {
++  const power = clamp(amount / DETECT_MOST_SEC, 0.3, 1);
++  const beeps = 2 + Math.round(power * 3);
++  for (let i = 0; i < beeps; i++) {
++    blip(c, out, at + i * 0.09, 0.5, hz(i % 2 === 0 ? 81 : 76), hz(i % 2 === 0 ? 81 : 76), 0.07, 0.05 + 0.06 * power);
++  }
++  const end = at + beeps * 0.09;
++  thump(c, out, end, 0.08 + 0.14 * power, 70);
++  hiss(c, out, end, 0.1 + 0.2 * power, 0.06 * power, [6000, 800]);
++};
++
++const coverLow: Voice = (c, out, at, amount) => {
++  const urgent = amount <= COVER_LAST_SEC;
++  const midi = urgent ? 88 + (COVER_LAST_SEC - clamp(amount, 0, COVER_LAST_SEC)) : 84;
++  blip(c, out, at, 0.5, hz(midi), hz(midi), 0.045, urgent ? 0.1 : 0.07);
++  blip(c, out, at + 0.075, 0.5, hz(midi), hz(midi), 0.045, urgent ? 0.1 : 0.07);
++};
++
++const enemyDefeated: Voice = (c, out, at) => {
++  const start = at + 0.12;
++  hiss(c, out, start, 0.5, 0.3, [6000, 300]);
++  blip(c, out, start, 0.5, 300, 40, 0.4, 0.16);
++  for (let i = 0; i < 6; i++) hiss(c, out, start + 0.15 + i * 0.09, 0.05, 0.12 * (1 - i / 7), [1800 - i * 200, 600]);
++};
++
++const battleWon: Voice = (c, out, at) => {
++  const start = at + 0.6;
++  arpeggio(c, out, start, [72, 76, 79, 84], 0.09, 0.08, 0.1);
++  for (const midi of [79, 84, 88]) blip(c, out, start + 0.4, 0.5, hz(midi), hz(midi), 0.7, 0.045);
++  blip(c, out, start + 0.4, 'triangle', hz(48), hz(48), 0.7, 0.12);
++  arpeggio(c, out, start + 0.5, [96, 91, 96, 100], 0.07, 0.06, 0.04, 0.125);
++  hiss(c, out, start + 0.4, 0.5, 0.1, [4000, 9000]);
++};
++
++const battleLost: Voice = (c, out, at) => {
++  const start = at + 0.3;
++  arpeggio(c, out, start, [67, 63, 60, 55], 0.2, 0.18, 0.1, 0.5);
++  arpeggio(c, out, start, [55, 51, 48, 43], 0.2, 0.18, 0.09, 'triangle');
++  blip(c, out, start + 0.8, 'triangle', hz(43), hz(31), 0.7, 0.14);
++};
++
++const bossGlitch: Voice = (c, out, at) => {
++  const steps = Math.floor(GLITCH_SEC / 0.045);
++  for (let i = 0; i < steps; i++) {
++    const t = at + i * 0.045;
++    const duty = [0.125, 0.25, 0.5][i % 3] ?? 0.5;
++    const midi = 48 + Math.floor(Math.random() * 48);
++    blip(c, out, t, duty, hz(midi), hz(midi + (i % 2 === 0 ? 12 : -12)), 0.04, 0.05);
++    if (Math.random() < 0.5) hiss(c, out, t, 0.03, 0.07, [1000 + Math.random() * 7000, 400]);
++  }
++  thump(c, out, at + GLITCH_SEC, 0.16, 60);
++};
++
++const laserCharge: Voice = (c, out, at) => {
++  const steps = 20;
++  const step = LASER_CHARGE_SEC / steps;
++  for (let i = 0; i < steps; i++) {
++    const grow = i / (steps - 1);
++    const f = 120 * (1400 / 120) ** grow;
++    blip(c, out, at + i * step, 0.125, f, f * 1.05, step * 1.1, 0.03 + 0.07 * grow);
++    if (i % 2 === 0) hiss(c, out, at + i * step, 0.02, 0.02 + 0.05 * grow, [2000 + grow * 6000, 2000 + grow * 6000]);
++  }
++};
++
++const laserFire: Voice = (c, out, at) => {
++  hiss(c, out, at, 0.25, 0.3, [9000, 1200]);
++  blip(c, out, at, 0.5, 400, 90, 0.12, 0.16);
++  const step = 0.03;
++  for (let i = 0; i * step < LASER_SEC; i++) {
++    const t = i * step;
++    const f = 130 + 90 * Math.sin((t / LASER_SEC) * Math.PI * 2);
++    const fade = clamp((LASER_SEC - t) / 0.25, 0, 1);
++    blip(c, out, at + t, 0.5, f, f, step * 1.2, 0.08 * fade);
++    blip(c, out, at + t, 0.125, f * 2, f * 2, step * 1.2, 0.035 * fade);
++  }
++  hiss(c, out, at + 0.2, LASER_SEC - 0.2, 0.05, [3000, 5000]);
++};
++
++const honeyDrip: Voice = (c, out, at) => {
++  const start = at + 0.6;
++  for (let i = 0; i < 36; i++) {
++    const t = start + (i / 36) ** 1.4 * (HONEY_TEXT_SEC - 0.6) + Math.random() * 0.06;
++    const from = 260 + Math.random() * 240;
++    blip(c, out, t, 'triangle', from, from * 2.6, 0.07, 0.09);
++    if (i % 5 === 0) hiss(c, out, t, 0.12, 0.04, [500, 200]);
++  }
++  hiss(c, out, start, HONEY_TEXT_SEC - 0.6, 0.05, [300, 200]);
++  const sting = at + HONEY_TEXT_SEC;
++  for (const midi of [43, 46, 50]) blip(c, out, sting, 0.5, hz(midi), hz(midi - 2), 1.2, 0.05);
++  blip(c, out, sting, 'triangle', hz(31), hz(29), 1.2, 0.16);
++};
++
++const endingFanfare: Voice = (c, out, at) => {
++  const phrase: readonly [number, number][] = [
++    [57, 0.5],
++    [60, 0.5],
++    [64, 0.5],
++    [69, 1.4],
++    [67, 0.5],
++    [64, 0.5],
++    [60, 1.8],
++  ];
++  let t = at + 0.1;
++  for (const [midi, length] of phrase) {
++    blip(c, out, t, 0.25, hz(midi), hz(midi), length * 0.9, 0.09);
++    blip(c, out, t, 0.125, hz(midi + 12), hz(midi + 12), length * 0.9, 0.03);
++    t += length * 0.8;
++  }
++  blip(c, out, at, 'triangle', hz(33), hz(33), t - at + 1.5, 0.14);
++  for (const midi of [57, 60, 64]) blip(c, out, t, 0.5, hz(midi), hz(midi), 1.8, 0.04);
++  for (let i = 0; i < 14; i++)
++    hiss(c, out, at + Math.random() * (t - at), 0.04, 0.04, [2500 + Math.random() * 3000, 800]);
++};
++
++const VOICES: Record<SfxId, Voice> = {
++  'play-card': playCard,
++  hit,
++  'hit-weak': hitWeak,
++  'hit-resist': hitResist,
++  'shield-up': shieldUp,
++  detect,
++  'cover-low': coverLow,
++  'enemy-defeated': enemyDefeated,
++  'battle-won': battleWon,
++  'battle-lost': battleLost,
++  'boss-glitch': bossGlitch,
++  'laser-charge': laserCharge,
++  'laser-fire': laserFire,
++  'honey-drip': honeyDrip,
++  'ending-fanfare': endingFanfare,
++};
++
++export function playSfx(id: SfxId, opts: SfxOptions = {}): void {
++  if (muted || level === 0) return;
++  const c = audio();
++  if (!c) return;
++  const bus = c.createGain();
++  bus.gain.value = VOLUME;
++  bus.connect(output(c));
++  VOICES[id](c, bus, c.currentTime + 0.01 + (opts.delaySec ?? 0), opts.amount ?? 0);
++}
++
++export function playFightSfx(event: FightSfxEvent, boss = false): void {
++  if (event.kind === 'played') playSfx('play-card');
++  else if (event.kind === 'hit')
++    playSfx(event.matchup === 'weak' ? 'hit-weak' : event.matchup === 'resist' ? 'hit-resist' : 'hit');
++  else if (event.kind === 'shield') playSfx('shield-up');
++  else if (event.kind === 'cover') playSfx('detect', { amount: event.amount });
++  else if (event.kind === 'won') {
++    playSfx('enemy-defeated');
++    playSfx('battle-won');
++  } else if (event.kind === 'lost') {
++    playSfx('battle-lost');
++    if (boss) playSfx('honey-drip');
++  }
++}
++
++// The seconds left to warn about when the turn clock goes from `before` to `after`: once under 10, then every second under 5.
++export function coverWarningFor(before: number, after: number): number | null {
++  if (after <= 0 || after >= before) return null;
++  if (before > COVER_LOW_SEC && after <= COVER_LOW_SEC) return after;
++  return after <= COVER_LAST_SEC && Math.floor(after) < Math.floor(before) ? after : null;
++}
++
++export function playCoverWarning(secondsLeft: number): void {
++  const warn = lastCover === undefined ? null : coverWarningFor(lastCover, secondsLeft);
++  lastCover = secondsLeft;
++  if (warn !== null) playSfx('cover-low', { amount: warn });
++}
++
++export type LaserCue = 'laser-charge' | 'laser-fire';
++
++// `ahead` is how far into a sweep the laser will be in half a second, `now` how far it is, both null while the eyes do not fire.
++export function laserCuesFor(
++  was: { readonly charging: boolean; readonly firing: boolean },
++  ahead: number | null,
++  now: number | null,
++): LaserCue[] {
++  const cues: LaserCue[] = [];
++  if (ahead !== null && !was.charging) cues.push('laser-charge');
++  if (now !== null && !was.firing) cues.push('laser-fire');
++  return cues;
++}
++
++export function playLaserCues(now: number | null, ahead: number | null): void {
++  for (const cue of laserCuesFor(laserState, ahead, now)) playSfx(cue);
++  laserState = { charging: ahead !== null, firing: now !== null };
++}
+diff --git a/src/boss/ending.ts b/src/boss/ending.ts
+index 9700eb2..8eb47f5 100644
+--- a/src/boss/ending.ts
++++ b/src/boss/ending.ts
+@@ -2,6 +2,7 @@
+ // behind falling green code, and the screen counts what it cost (docs/VENDORS.md, Win screen). Owner: Tony.
+ // Ported from the sketch of Cameron (aqua) in docs/design/enemy-sketch.
+ import tokens from '../../design/tokens.json';
++import { playSfx } from '../audio';
+ import { P } from '../cards/palette';
+ import { drawText, drawTextCentered, textWidth } from '../cards/pixel-font';
+ import type { PointerInput, Screen } from '../ui';
+@@ -277,6 +278,7 @@ export function createWinScreen(options: WinScreenOptions): Screen {
+   return {
+     draw(ctx, timeMs) {
+       now = timeMs;
++      if (start === null) playSfx('ending-fanfare');
+       start ??= timeMs;
+       const t = seconds();
+       drawWin(ctx, t >= ALL_SAID ? ALL_SAID + (t % 1) : t % WIN_LOOP);
+diff --git a/src/boss/final-boss.ts b/src/boss/final-boss.ts
+index 86efbd1..8960e8d 100644
+--- a/src/boss/final-boss.ts
++++ b/src/boss/final-boss.ts
+@@ -1,6 +1,7 @@
+ // The final boss in the game: Hsiawen Hull, who turns into a machine as he loses health (docs/VENDORS.md, Final boss).
+ // Owner: Tony. Ported from the sketch of Cameron (aqua) in docs/design/enemy-sketch.
+ import tokens from '../../design/tokens.json';
++import { playLaserCues, playSfx } from '../audio';
+ import { drawText, drawTextCentered, textWidth } from '../cards/pixel-font';
+ import { drawSprite, Pen, type Sprite } from '../cards/sprites';
+ import { BOSS_ART, BOSS_INK } from './boss-art';
+@@ -138,6 +139,7 @@ export function createFinalBossView(): FinalBossView {
+       const all = ready();
+       const next = stageOf(hpShare);
+       if (next !== stage) {
++        if (next > stage && seconds > 0) playSfx('boss-glitch');
+         earlier = stage;
+         changedAt = next > stage ? seconds : Number.NEGATIVE_INFINITY;
+         stage = next;
+@@ -178,6 +180,7 @@ export function createFinalBossView(): FinalBossView {
+     drawOver(ctx, seconds, fighting) {
+       const since = seconds - changedAt;
+       const at = fighting && since >= GLITCH_S ? laserAt(stage, since) : null;
++      playLaserCues(at, fighting ? laserAt(stage, since + 0.5) : null);
+       if (at !== null) drawLasers(ctx, stage === 1 ? (EYES[1] ?? []).slice(1) : (EYES[2] ?? []), spot.x, spot.y, at);
+       drawCritter(ctx, seconds);
+     },
+diff --git a/src/ui/battle-screen.ts b/src/ui/battle-screen.ts
+index d137772..efa3148 100644
+--- a/src/ui/battle-screen.ts
++++ b/src/ui/battle-screen.ts
+@@ -1,6 +1,7 @@
+ // The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal, intel and the deck (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68, D-69, D-78). Owner: Cameron (lead).
+ 
+ import tokens from '../../design/tokens.json';
++import { playCoverWarning, playFightSfx } from '../audio';
+ import { createFinalBossView, drawGameOver, FINAL_BOSS_ID, FINAL_BOSS_SIZE, gameOverDone } from '../boss';
+ import rules from '../cards/card-rules.json';
+ import { TYPE_COLORS } from '../cards/palette';
+@@ -422,6 +423,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
+       const description = describe(event);
+       const color = eventColor(event);
+       announcer.say(description);
++      playFightSfx(event, finale !== null);
+       if (event.kind === 'turn') {
+         log.push({ kind: 'turn', turn: event.turn });
+         who = 'you';
+@@ -1690,6 +1692,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
+     toasts = toasts.filter((toast) => now - toast.at <= TOAST_MS);
+     if (busy || fight.outcome !== 'playing') return;
+     left = Math.max(0, left - passed / 1000);
++    playCoverWarning(left);
+     if (left === 0) finishTurn(true);
+   }
+ 

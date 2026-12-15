@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauntlet fight sounds</title>
+    <link rel="stylesheet" href="/design/tokens.css" />
+    <style>
+      html, body { margin: 0; background: var(--g-color-ink); color: var(--g-color-text); font: 13px/1.35 "Departure Mono", ui-monospace, "Courier New", monospace; }
+      main { max-width: 1240px; margin: 0 auto; padding: 14px 20px 18px; }
+      header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; border-bottom: 3px solid var(--g-color-surface-raised); padding-bottom: 10px; }
+      h1 { margin: 0; font: 30px/1 "Jersey 15", "Departure Mono", ui-monospace, monospace; color: var(--g-color-text-strong); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--g-color-surface); }
+      h2 { margin: 12px 0 6px; font: 13px/1 "Departure Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: 2px; color: var(--g-color-primary); }
+      .controls { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+      button { font: inherit; display: grid; gap: 3px; align-content: start; text-align: left; min-height: 62px; padding: 6px 8px; color: var(--g-color-text-strong); background: var(--g-color-surface); border: 2px solid var(--g-color-surface-raised); border-bottom-width: 5px; border-radius: 0; cursor: pointer; }
+      button:hover, button:focus-visible { background: var(--g-color-surface-raised); outline: 2px solid var(--g-color-primary); outline-offset: 1px; }
+      button:active { border-bottom-width: 2px; transform: translateY(3px); }
+      button strong { font-weight: normal; font-size: 13px; }
+      button small { color: var(--g-color-text-muted); font-size: 11px; }
+      #mute { min-height: 0; padding: 4px 10px; }
+      #mute[aria-pressed="true"] { background: var(--g-color-primary); color: var(--g-color-ink); }
+      label { display: flex; gap: 8px; align-items: center; }
+      #status { margin: 12px 0 0; color: var(--g-color-text-muted); }
+    </style>
+  </head>
+  <body>
+    <!-- Hand-off preview of the fight sounds. Owner: unassigned (DESIGN.md O-8). Open with npm run dev at /docs/design/sound-hooks/index.html -->
+    <main>
+      <header>
+        <h1>GAUNTLET FIGHT SOUNDS</h1>
+        <div class="controls">
+          <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+          <button id="mute" type="button" aria-pressed="false">Mute</button>
+        </div>
+      </header>
+      <div id="groups"></div>
+      <p id="status">Press a button to hear it.</p>
+    </main>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>
