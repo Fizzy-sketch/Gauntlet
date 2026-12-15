@@ -35,51 +35,51 @@
       "name": "Stocking Stuffer",
       "price": 60,
       "odds": {
-        "commodity": 62,
-        "opportunistic": 24,
-        "targeted": 9,
-        "advanced": 4,
-        "persistent": 0.9,
-        "zero-day": 0.1
+        "commodity": 45,
+        "opportunistic": 37,
+        "targeted": 12,
+        "advanced": 4.8,
+        "persistent": 1,
+        "zero-day": 0.2
       }
     },
     {
       "id": "holiday-haul",
       "name": "Holiday Haul",
-      "price": 150,
+      "price": 140,
       "odds": {
-        "commodity": 30,
-        "opportunistic": 32,
-        "targeted": 22,
-        "advanced": 11,
-        "persistent": 4.5,
-        "zero-day": 0.5
+        "commodity": 8,
+        "opportunistic": 27,
+        "targeted": 35,
+        "advanced": 22,
+        "persistent": 7,
+        "zero-day": 1
       }
     },
     {
       "id": "krampus-crate",
       "name": "Krampus Crate",
-      "price": 320,
+      "price": 240,
       "odds": {
         "commodity": 0,
-        "opportunistic": 25,
-        "targeted": 35,
-        "advanced": 25,
-        "persistent": 12,
-        "zero-day": 3
+        "opportunistic": 5,
+        "targeted": 30,
+        "advanced": 40,
+        "persistent": 19,
+        "zero-day": 6
       }
     },
     {
       "id": "nightmare-eclipse",
       "name": "Nightmare Eclipse",
-      "price": 500,
+      "price": 350,
       "odds": {
         "commodity": 0,
         "opportunistic": 0,
-        "targeted": 20,
-        "advanced": 45,
-        "persistent": 28,
-        "zero-day": 7
+        "targeted": 8,
+        "advanced": 40,
+        "persistent": 38,
+        "zero-day": 14
       }
     }
   ],

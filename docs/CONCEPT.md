@@ -51,7 +51,7 @@ Owner: Cameron (aqua). Numbers are in `src/economy/economy.json` and
   are the gamble.
 - The rarest cards (Persistent and Zero-Day) are never sold. They come only
   from crates.
-- There are four crates, from the cheap Stocking Stuffer to the 500-Cookie
+- There are four crates, from the cheap Stocking Stuffer to the 350-Cookie
   Nightmare Eclipse, which mostly holds Advanced, Persistent and Zero-Day
   cards.
 

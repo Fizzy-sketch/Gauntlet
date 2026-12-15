@@ -168,18 +168,18 @@ A full run pays about 1,700 Cookies to spend before those bonuses. Tony decides 
 
 | Spending habit | Cookies earned | Crates opened | Cards bought | New cards | Different cards | Runs with a crate-only card | Runs with a Zero-Day |
 |---|---|---|---|---|---|---|---|
-| Market only | 1,902 | 0 | 36.2 | 36.2 | 15.7 | 0% | 0% |
-| Mixed (a typical player) | 1,902 | 9.7 | 10.2 | 19.9 | 14.0 | 31% | 3.8% |
-| Stocking Stuffers only | 1,902 | 33.0 | 0 | 33.0 | 15.9 | 42% | 4.7% |
-| Holiday Hauls only | 1,902 | 13.0 | 0 | 13.0 | 10.5 | 51% | 6.3% |
-| Krampus Crates only | 1,903 | 6.0 | 0 | 6.0 | 5.5 | 64% | 18% |
-| Nightmare Eclipses only | 1,903 | 3.7 | 0 | 3.7 | 3.4 | 78% | 23% |
+| Market only | 1,902 | 0 | 36.5 | 36.5 | 20.1 | 0% | 0% |
+| Mixed (a typical player) | 1,903 | 9.8 | 10.1 | 19.9 | 16.0 | 51% | 11% |
+| Stocking Stuffers only | 1,903 | 33.0 | 0 | 33.0 | 21.3 | 43% | 8.2% |
+| Holiday Hauls only | 1,903 | 14.0 | 0 | 14.0 | 12.2 | 70% | 14% |
+| Krampus Crates only | 1,904 | 8.0 | 0 | 8.0 | 7.2 | 90% | 38% |
+| Nightmare Eclipses only | 1,906 | 5.0 | 0 | 5.0 | 4.6 | 98% | 52% |
 
 What it shows:
 
 - **Cheap crates give volume, dear crates give the chase.** Stocking Stuffers give the most cards; saving for Nightmare Eclipses gives the best chance at a crate-only card. Neither is simply better.
-- **A typical player ends a run with about 20 new cards,** roughly 14 of them different, and about one player in three pulls a crate-only card.
-- **In a room of 20 players** about six pull a crate-only card and there is roughly an even chance that someone pulls a Zero-Day. The jackpot (a foil Zero-Day) shows up for about one room in thirty.
+- **A typical player ends a run with about 20 new cards,** roughly 16 of them different, and about one player in two pulls a crate-only card.
+- **In a room of 20 players** about ten pull a crate-only card and two pull a Zero-Day. The jackpot (a foil Zero-Day) shows up for about one room in ten.
 - **With no bonus a run pays 1,622.** Winning every fight on turn 6 adds 280.
 - **Speed is worth up to 1,100 a run.** Winning every fight on turn 5 pays 2,312, and on turn 3 it pays 2,723. Stalling no longer pays: a slow win earns the 1,622.
 
@@ -202,15 +202,17 @@ The shop has two halves.
 
 | Crate | Price | Commodity | Opportunistic | Targeted | Advanced | Persistent | Zero-Day |
 |---|---|---|---|---|---|---|---|
-| Stocking Stuffer | 60 | 62% | 24% | 9% | 4% | 0.9% | 0.1% |
-| Holiday Haul | 150 | 30% | 32% | 22% | 11% | 4.5% | 0.5% |
-| Krampus Crate | 320 | — | 25% | 35% | 25% | 12% | 3% |
-| Nightmare Eclipse | 500 | — | — | 20% | 45% | 28% | 7% |
+| Stocking Stuffer | 60 | 45% | 37% | 12% | 4.8% | 1% | 0.2% |
+| Holiday Haul | 140 | 8% | 27% | 35% | 22% | 7% | 1% |
+| Krampus Crate | 240 | — | 5% | 30% | 40% | 19% | 6% |
+| Nightmare Eclipse | 350 | — | — | 8% | 40% | 38% | 14% |
+
+Cameron (aqua) set these odds and prices on 2026-12-15 for the card numbers of the balance pass (see Balance). The old crates were a trap: a Commodity pull is about as strong as a starter card, and saving for the dear crates left a deck with two or three new cards. With these odds every way of spending ends a run in the same range of strength in the whole-run simulation; the dear crates trade volume for the chase.
 
 - **Show the odds** on each crate.
 - **Pity timer:** five opens without Targeted or better guarantees one.
 - **Festive foil:** 5% chance of a cosmetic Santa-hat variant.
-- **Jackpot:** a festive foil Zero-Day pays 100 bonus Cookies and gets its own over-the-top reveal. From a Nightmare Eclipse that is about 1 pull in 286.
+- **Jackpot:** a festive foil Zero-Day pays 100 bonus Cookies and gets its own over-the-top reveal. From a Nightmare Eclipse that is about 1 pull in 143.
 - **Duplicates** turn into shards: 2 shards for ★2 (+2 damage), 4 shards for ★3 (+4 damage).
 - **Reveal:** a reel of cards scrolls and slows down, then the screen flashes the rarity color. Persistent and Zero-Day pulls get screen shake and a burst, plus a room-wide banner. The screen itself is built from Cameron (lead)'s shared UI pieces.
 

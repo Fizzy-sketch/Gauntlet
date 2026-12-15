@@ -118,7 +118,7 @@ describe('shop logic', () => {
     for (let seed = 1; seed <= 3000; seed++) {
       const rng = mulberry32(seed);
       const state = newState(rng);
-      state.cookies = 500;
+      state.cookies = crateById('nightmare-eclipse').price;
       const pull = openCrate(state, 'nightmare-eclipse', rng);
       if (!pull) throw new Error('crate did not open');
       const expected = pull.foil && pull.card.rarity === 'zero-day';
@@ -127,7 +127,7 @@ describe('shop logic', () => {
       if (pull.jackpot) jackpots += 1;
     }
     expect(jackpots).toBeGreaterThan(0);
-    expect(jackpotOneIn(crateById('nightmare-eclipse'))).toBe(286);
+    expect(jackpotOneIn(crateById('nightmare-eclipse'))).toBe(143);
   });
 
   it('adds every card bought or pulled to the starter deck', () => {
