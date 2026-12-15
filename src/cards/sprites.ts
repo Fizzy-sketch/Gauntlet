@@ -137,6 +137,29 @@ const MOON = ['..www.', '.ww...', 'ww....', 'ww....', 'ww....', '.ww...', '..www
 const CASE = ['..ddd..', '.d...d.', 'ddddddd', 'dddwddd', 'ddddddd', 'ddddddd'];
 const NOTEPAD = ['wwwwww', 'wllllw', 'wwwwww', 'wllllw', 'wwwwww', 'wllw.w', 'wwwwww'];
 const SACK = ['..ll..', '.wwww.', 'wwwwww', 'wwcwww', 'wwwwww', '.wwww.'];
+const CHIP = [
+  '..s.s.s..',
+  '.ddddddd.',
+  'sdnnnnnds',
+  '.dnnnnnd.',
+  'sdnnynnds',
+  '.dnnnnnd.',
+  'sdnnnnnds',
+  '.ddddddd.',
+  '..s.s.s..',
+];
+const DUCK = ['..GGG...', '.GGoGyy.', '..GGG...', '..www...', 'A.AAAAA.', 'AAAAAAAA', '.AAAAAA.', 'cccccccc'];
+const DISH = [
+  'l......p.',
+  'wl....s..',
+  'wwl..s...',
+  'wwwls....',
+  'wwwwl....',
+  '.wwwwll..',
+  '..wwwwwl.',
+  '...ss....',
+  '..ssss...',
+];
 
 // ---------- Shared body parts ----------
 function shoulders(p: Pen, t: Tone): void {
@@ -296,6 +319,15 @@ function bot(p: Pen, shell: Tone, visor: string): void {
 }
 
 const BOT_SHELL = tone(P.ice, P.silver, P.steel);
+const CLOUD = tone(P.mist, P.ice, P.steel);
+
+function hooded(p: Pen, hood: Tone, eye: string): void {
+  shoulders(p, hood);
+  p.ell(15.5, 15, 9.5, 10, hood);
+  p.ell(15.5, 16, 6, 7, tone(P.deep, P.night, P.void));
+  p.box(12, 15, 2, 2, eye);
+  p.box(18, 15, 2, 2, eye);
+}
 
 // ---------- One builder per card ----------
 const PURPLE_FUR = tone(P.lavender, P.amethyst, P.plum);
@@ -1056,6 +1088,254 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     p.line(35, 10, 35, 22, P.red);
     p.line(29, 16, 39, 16, P.red);
     return p.done({ x: 8, y: -2 });
+  },
+  'residential-proxy': (p) => {
+    p.box(20, 5, 3, 6, P.rust);
+    p.tri(2, 15, 29, 15, 15.5, 3, RED);
+    p.box(5, 15, 21, 13, P.mist);
+    p.box(23, 15, 3, 13, P.lilac);
+    p.box(14, 20, 4, 8, P.rust);
+    p.box(7, 18, 4, 4, P.cyan);
+    p.box(20, 18, 4, 4, P.cyan);
+    p.box(35, 20, 1, 4, P.steel);
+    p.box(31, 24, 8, 4, P.denim);
+    p.box(31, 24, 8, 1, P.cornflower);
+    p.outline();
+    p.set(16, 24, P.gold);
+    p.set(33, 26, P.lime);
+    p.set(35, 26, P.lime);
+    p.set(37, 26, P.red);
+    for (const r of [3, 6]) p.ring(35, 19, r, r, P.cyan, 0, Math.PI + 0.6, Math.PI * 2 - 0.6);
+    return p.done({ x: 8, y: 1 });
+  },
+  'edr-killer': (p) => {
+    p.box(5, 5, 22, 12, P.green);
+    p.box(5, 5, 22, 2, P.lime);
+    p.tri(5, 17, 27, 17, 16, 30, LEAF);
+    p.rows(30, 12, CHIP);
+    p.outline();
+    for (const d of [0, 1]) {
+      p.line(8 + d, 8, 22 + d, 24, P.red);
+      p.line(22 + d, 8, 8 + d, 24, P.red);
+    }
+    return p.done({ x: 8, y: 0 });
+  },
+  amplifier: (p) => {
+    p.box(4, 7, 22, 21, P.denim);
+    p.box(4, 7, 22, 4, P.cornflower);
+    p.box(4, 26, 22, 2, P.sapphire);
+    p.ell(15, 19, 6.5, 6.5, tone(P.indigo, P.navy, P.deep));
+    p.ell(15, 19, 2.5, 2.5, tone(P.mist, P.silver, P.grey));
+    for (const x of [7, 11, 19, 23]) p.set(x, 9, P.gold);
+    p.outline();
+    p.line(0, 19, 2, 19, P.cyan);
+    for (const [x, h, c] of [
+      [29, 2, P.cyan],
+      [32, 4, P.pink],
+      [35, 6, P.red],
+    ] as const) {
+      p.line(x, 19 - h, x + h / 2, 19, c);
+      p.line(x, 19 + h, x + h / 2, 19, c);
+    }
+    return p.done({ x: 8, y: 2 });
+  },
+  'credential-stuffing': (p) => {
+    p.box(5, 4, 21, 25, P.mist);
+    p.box(5, 4, 21, 3, P.denim);
+    p.box(23, 7, 3, 22, P.lilac);
+    p.rows(33, 4, KEY);
+    for (const y of [17, 22, 27]) p.box(31, y, 8, 3, P.navy);
+    p.outline();
+    for (const y of [9, 13, 17, 21, 25]) {
+      p.box(7, y, 2, 2, P.gold);
+      for (let x = 11; x < 22; x += 2) p.set(x, y + 1, P.navy);
+    }
+    for (const y of [18, 23, 28]) for (const x of [32, 34, 36]) p.set(x, y, P.mist);
+    return p.done({ x: 8, y: 0 });
+  },
+  'thunderbolt-jackal': (p) => {
+    shoulders(p, SAND);
+    jackal(p, tone(P.cornflower, P.azure, P.cobalt));
+    p.rows(32, 5, BOLT);
+    p.rows(34, 17, BOLT);
+    p.outline();
+    p.rows(14, 8, ['.hh', 'hh.', 'hhh', '.h.']);
+    return p.done();
+  },
+  teamtnt: (p) => {
+    hooded(p, RED, P.lemon);
+    p.ell(33, 11, 3, 3, CLOUD);
+    p.ell(36.5, 12, 2.5, 2.5, CLOUD);
+    p.box(30, 12, 9, 3, P.ice);
+    p.rows(32, 21, COIN);
+    p.outline();
+    p.set(33, 17, P.gold);
+    p.set(36, 18, P.gold);
+    p.set(34, 19, P.lemon);
+    return p.done({ x: 8, y: 3 });
+  },
+  'mallard-spider': (p) => {
+    spider(p, LEAF, tone(P.peach, P.rust, P.plum), P.amber, P.void);
+    p.box(9, 16, 13, 1, P.mist);
+    p.box(13, 14, 6, 2, P.gold);
+    p.rows(32, 8, DUCK);
+    p.outline();
+    return p.done({ x: 8, y: 3 });
+  },
+  'radiant-spider': (p) => {
+    spider(p, SAND, tone(P.gold, P.orange, P.rust), P.lemon, P.void);
+    p.rows(30, 18, PAY_CARD);
+    p.outline();
+    for (const [x, dx] of [
+      [31, -2],
+      [34, 0],
+      [37, 2],
+    ] as const) {
+      p.line(x, 15, x + dx, 11, P.lemon);
+      p.line(x, 25, x + dx, 29, P.lemon);
+    }
+    return p.done({ x: 8, y: 3 });
+  },
+  'punk-spider': (p) => {
+    spider(p, tone(P.slate, P.indigo, P.navy), tone(P.indigo, P.navy, P.deep), P.lavender, P.lime);
+    for (const x of [10, 14, 18]) p.tri(x, 8, x + 4, 8, x + 2, 0, tone(P.pink, P.magenta, P.mauve));
+    p.rows(33, 12, KEY);
+    p.outline();
+    for (const x of [11, 14, 17, 20]) p.set(x, 22, P.silver);
+    return p.done({ x: 8, y: -1 });
+  },
+  'anonymous-sudan': (p) => {
+    hooded(p, tone(P.slate, P.indigo, P.navy), P.void);
+    p.ell(15.5, 16, 4.5, 6, tone(P.mist, P.mist, P.lilac));
+    p.box(13, 14, 2, 1, P.void);
+    p.box(17, 14, 2, 1, P.void);
+    p.rows(13, 18, ['o....o', '.oooo.']);
+    for (const y of [9, 16, 23])
+      for (let i = 0; i < 4; i++) p.box(30 + i * 3, y + Math.round(Math.sin(i * 1.6) * 2), 2, 2, P.cyan);
+    p.outline();
+    return p.done({ x: 8, y: 3 });
+  },
+  'hydro-kitten': (p) => {
+    const water = tone(P.ice, P.cyan, P.azure);
+    shoulders(p, tone(P.denim, P.cobalt, P.sapphire));
+    kitten(p, tone(P.ice, P.cornflower, P.azure), P.lemon);
+    p.tri(34.5, 6, 31, 14, 38, 14, water);
+    p.ell(34.5, 15, 3.5, 3.5, water);
+    p.box(30, 30, 10, 2, P.steel);
+    p.box(34, 27, 2, 3, P.grey);
+    p.outline();
+    whiskers(p);
+    p.ring(34.5, 24, 3.5, 3.5, P.red);
+    p.line(31, 24, 38, 24, P.red);
+    p.line(34.5, 21, 34.5, 27, P.red);
+    p.box(34, 24, 2, 1, P.mist);
+    return p.done();
+  },
+  'silent-chollima': (p) => {
+    chollima(p, tone(P.silver, P.grey, P.graphite), tone(P.iris, P.navy, P.deep));
+    p.rows(32, 8, ['...s', '..ss', 'ssss', 'ssss', 'ssss', '..ss', '...s']);
+    p.box(32, 21, 7, 7, P.denim);
+    p.box(33, 21, 4, 2, P.silver);
+    p.box(33, 25, 5, 3, P.mist);
+    p.outline();
+    feathers(p);
+    p.line(37, 10, 39, 12, P.red);
+    p.line(39, 10, 37, 12, P.red);
+    return p.done({ x: 6, y: -2 });
+  },
+  'refined-kitten': (p) => {
+    shoulders(p, tone(P.grey, P.graphite, P.deep));
+    kitten(p, EMBER, P.cyan);
+    p.box(6, 12, 20, 1, P.rust);
+    p.box(9, 11, 5, 3, P.navy);
+    p.box(18, 11, 5, 3, P.navy);
+    p.box(10, 12, 3, 1, P.cyan);
+    p.box(19, 12, 3, 1, P.cyan);
+    p.box(33, 15, 6, 12, P.red);
+    p.box(33, 15, 2, 12, P.rose);
+    p.box(34, 12, 4, 3, P.silver);
+    p.box(33, 11, 2, 1, P.grey);
+    p.outline();
+    whiskers(p);
+    p.rows(35, 19, ['.n.', 'nnn', 'nnn']);
+    p.set(31, 9, P.mist);
+    p.set(29, 8, P.mist);
+    p.set(30, 6, P.mist);
+    p.set(28, 5, P.mist);
+    return p.done();
+  },
+  'aquatic-panda': (p) => {
+    shoulders(p, tone(P.aqua, P.cyan, P.azure));
+    panda(p);
+    p.rows(30, 17, ['..OOOO..O', '.OOOOOOOO', 'OOoOOOOO.', '.OOOOOOOO', '..OOOO..O']);
+    p.outline();
+    for (let x = 3; x < 29; x++) p.set(x, 29 + (x % 4 < 2 ? 0 : 1), P.ice);
+    p.ring(32, 11, 1.5, 1.5, P.ice);
+    p.set(35, 8, P.ice);
+    p.set(31, 5, P.ice);
+    return p.done();
+  },
+  'venomous-bear': (p) => {
+    shoulders(p, tone(P.grape, P.plum, P.deep));
+    bear(p, LEAF, CREAM);
+    p.box(11, 14, 2, 3, P.lemon);
+    p.box(19, 14, 2, 3, P.lemon);
+    p.box(12, 14, 1, 3, P.void);
+    p.box(19, 14, 1, 3, P.void);
+    p.box(13, 23, 1, 3, P.mist);
+    p.box(18, 23, 1, 3, P.mist);
+    p.rows(30, 13, DISH);
+    p.outline();
+    p.set(13, 26, P.lime);
+    p.set(18, 26, P.lime);
+    p.ring(36, 14, 3, 3, P.cyan, 0, -1.4, -0.2);
+    p.ring(36, 14, 6, 6, P.cyan, 0, -1.2, -0.6);
+    return p.done({ x: 8, y: 1 });
+  },
+  'comment-panda': (p) => {
+    shoulders(p, tone(P.cornflower, P.azure, P.cobalt));
+    panda(p);
+    p.box(29, 5, 11, 9, P.mist);
+    p.tri(31, 14, 34, 14, 30, 18, flat(P.mist));
+    p.box(32, 22, 7, 5, P.lilac);
+    p.outline();
+    p.line(31, 11, 33, 7, P.navy);
+    p.line(34, 11, 36, 7, P.navy);
+    for (const x of [33, 35, 37]) p.set(x, 24, P.navy);
+    return p.done();
+  },
+  'rapid-reset': (p) => {
+    p.ell(15.5, 17, 12, 12, tone(P.indigo, P.navy, P.deep));
+    p.outline();
+    for (const r of [7, 8]) p.ring(15.5, 17, r, r, P.red, 0, 0.9, Math.PI * 2 - 0.4);
+    p.tri(20, 14, 26, 14, 23, 18, flat(P.red));
+    p.box(15, 16, 2, 2, P.lemon);
+    for (const [x, y, w] of [
+      [31, 10, 7],
+      [33, 17, 6],
+      [31, 24, 5],
+    ] as const) {
+      p.box(x, y, w, 1, P.cyan);
+      p.box(x + w, y - 1, 2, 3, P.mist);
+    }
+    return p.done({ x: 8, y: 2 });
+  },
+  heartbleed: (p) => {
+    const drip = ['.r.', '.r.', 'rrr', 'rxr', '.x.'];
+    p.ell(10.5, 11, 6, 5.5, RED);
+    p.ell(20.5, 11, 6, 5.5, RED);
+    p.tri(4.5, 13, 26.5, 13, 15.5, 26, tone(P.red, P.red, P.crimson));
+    p.rows(33, 8, drip);
+    p.rows(35, 17, drip);
+    p.rows(32, 25, drip);
+    p.outline();
+    p.rows(14, 28, drip);
+    p.line(6, 14, 11, 14, P.mist);
+    p.line(11, 14, 13, 9, P.mist);
+    p.line(13, 9, 16, 19, P.mist);
+    p.line(16, 19, 18, 14, P.mist);
+    p.line(18, 14, 25, 14, P.mist);
+    return p.done({ x: 8, y: 0 });
   },
 };
 

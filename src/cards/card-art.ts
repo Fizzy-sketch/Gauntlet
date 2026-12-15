@@ -113,7 +113,12 @@ function foilShine(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.globalAlpha = 1;
 }
 
+const STATUS = new Set<string>(rules.statusAbilities.ids);
+/** A status card acts when it is placed and deals no damage, so it shows none. */
+export const isStatusCard = (card: Card): boolean => STATUS.has(card.ability.id);
+
 function damageText(card: Card): string {
+  if (isStatusCard(card)) return '';
   return card.turns > 1 ? `${card.damage}×${card.turns}` : `${card.damage}`;
 }
 
@@ -149,7 +154,8 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   // Name plate: one or two lines, kept clear of the two corner gems
   rect(ctx, x + 6, y + 6, IN, 19, P.night);
   const nameLeft = x + 20;
-  const nameRight = x + CARD_W - (card.damage > 9 ? 26 : 20);
+  const dmg = damageText(card) && `${card.damage}`;
+  const nameRight = x + CARD_W - (dmg.length > 1 ? 26 : dmg ? 20 : 8);
   const lines = wrap(NAME_BREAKS[card.id] ?? card.name.toUpperCase(), nameRight - nameLeft);
   const nameY = lines.length > 1 ? y + 7 : y + 12;
   lines.slice(0, 2).forEach((line, i) => {
@@ -208,10 +214,9 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   drawTextCentered(ctx, r.name.toUpperCase(), mid, y + 109, r.light);
 
   // Corner gems: cost (cyan, left) and damage (pink, right)
-  const dmg = `${card.damage}`;
   if (card.rarity !== TROPHY_RARITY.id) {
     gem(ctx, x + 10, y + 10, `${card.cost}`, P.aqua, P.cyan);
-    gem(ctx, x + CARD_W - 11 - (dmg.length > 1 ? 3 : 0), y + 10, dmg, P.pink, P.orchid);
+    if (dmg) gem(ctx, x + CARD_W - 11 - (dmg.length > 1 ? 3 : 0), y + 10, dmg, P.pink, P.orchid);
   }
   if (look.foil) foilShine(ctx, x + 4, y + 4, CARD_W - 8, CARD_H - 8, t);
 }

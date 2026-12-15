@@ -118,13 +118,24 @@
       "text": "Economy: Bandwidth, card draw, cost cuts"
     }
   ],
+  "statusAbilities": {
+    "text": "A card with one of these abilities is a status card: it acts when it is placed and deals no damage, so a card shows no damage for it. Combat decides this (src/combat/abilities.ts) and a test keeps the two lists the same.",
+    "ids": [
+      "recon",
+      "broker",
+      "leak-channel",
+      "data-dump",
+      "blend-in",
+      "byovd"
+    ]
+  },
   "families": [
     {
       "id": "BEAR",
       "meaning": "Russia (nation-state)",
       "combo": {
         "name": "Pack hunt",
-        "text": "Each BEAR played after the first in a turn gets +4 damage."
+        "text": "Each BEAR played after the first in a battle gets +4 damage."
       }
     },
     {
@@ -132,7 +143,7 @@
       "meaning": "China (nation-state)",
       "combo": {
         "name": "Patience",
-        "text": "2+ PANDAs in one turn: damage-over-time lasts 1 extra turn."
+        "text": "After the first PANDA of a battle, the damage-over-time of a PANDA lasts 1 extra turn."
       }
     },
     {
@@ -140,7 +151,7 @@
       "meaning": "North Korea (nation-state)",
       "combo": {
         "name": "Revenue",
-        "text": "2+ CHOLLIMAs in one turn: +25 Cookies on a kill."
+        "text": "2+ CHOLLIMAs played in a battle: +25 Cookies for each enemy that falls."
       }
     },
     {

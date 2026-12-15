@@ -79,7 +79,7 @@
       "ability": {
         "id": "crowdsourced-ddos",
         "name": "Crowdsourced DDoS",
-        "text": "Hits all enemies. +1 damage for each other Flood card played this turn."
+        "text": "Also hits the next enemy of the battle for half. +1 damage for each other Flood card played this turn."
       },
       "flavor": "Pro-Russia hacktivists who have claimed thousands of DDoS attacks on Ukraine and Western Europe since 2022.",
       "sources": [
@@ -123,7 +123,7 @@
       "ability": {
         "id": "mass-exploit",
         "name": "Tamper script",
-        "text": "Hits twice against a WAF."
+        "text": "+2 damage for each Injection card already played this fight."
       },
       "flavor": "A free tool that finds and exploits SQL injection on its own.",
       "sources": []
@@ -251,7 +251,7 @@
       "ability": {
         "id": "lure-campaign",
         "name": "Lure campaign",
-        "text": "Hits all enemies."
+        "text": "Also hits the next enemy of the battle for half."
       },
       "flavor": "Has used Arabic-language lures against Middle East government targets since at least 2015.",
       "sources": [
@@ -337,7 +337,7 @@
       "ability": {
         "id": "broker",
         "name": "Broker",
-        "text": "Your next attack card this turn costs 1 less."
+        "text": "Your next attack card this turn costs 2 less."
       },
       "flavor": "Breaks into web servers through known flaws, then likely sells the access to ransomware crews.",
       "sources": [
@@ -506,7 +506,7 @@
       "ability": {
         "id": "mass-exploit",
         "name": "Mass exploit",
-        "text": "Hits twice against a WAF."
+        "text": "+2 damage for each Injection card already played this fight."
       },
       "flavor": "Steals data at scale through zero-days in file-transfer software, like MOVEit in 2023.",
       "sources": [
@@ -628,7 +628,7 @@
       "ability": {
         "id": "one-to-many",
         "name": "One to many",
-        "text": "Hits all enemies."
+        "text": "Also hits the next enemy of the battle for half."
       },
       "flavor": "Its REvil ransomware hit about 1,500 companies at once through Kaseya's software in 2021.",
       "sources": [
@@ -653,7 +653,7 @@
       "ability": {
         "id": "siege",
         "name": "Siege",
-        "text": "Deals 10 damage this turn and 5 again next turn."
+        "text": "Deals 10 damage this turn and 10 again next turn."
       },
       "flavor": "Iran-based. Flooded the websites of major US banks in 2012-13 with the Brobot botnet.",
       "sources": [
@@ -1172,7 +1172,7 @@
       "ability": {
         "id": "christmas-zero-day",
         "name": "Christmas zero-day",
-        "text": "Hits all enemies. Ignores WAF resistance."
+        "text": "Also hits the next enemy of the battle for half. Ignores resistances."
       },
       "flavor": "Disclosed in December 2021, and nobody in security got a quiet holiday.",
       "sources": []
@@ -1218,6 +1218,398 @@
       },
       "flavor": "Found in 2010: it crossed an air gap to sabotage centrifuges. Widely attributed to the US and Israel.",
       "sources": []
+    },
+    {
+      "id": "residential-proxy",
+      "name": "Residential Proxy",
+      "aka": [],
+      "kind": "tool",
+      "family": "TOOL",
+      "rarity": "commodity",
+      "specialty": "infiltrator",
+      "damageType": "stealth",
+      "cost": 1,
+      "damage": 3,
+      "turns": 1,
+      "ability": {
+        "id": "blend-in",
+        "name": "Blend in",
+        "text": "The enemy's next detection takes 4 fewer seconds."
+      },
+      "flavor": "Rented home connections, so an attack looks like a neighbor browsing.",
+      "sources": []
+    },
+    {
+      "id": "edr-killer",
+      "name": "EDR Killer",
+      "aka": [
+        "BYOVD"
+      ],
+      "kind": "tool",
+      "family": "TOOL",
+      "rarity": "commodity",
+      "specialty": "saboteur",
+      "damageType": "stealth",
+      "cost": 1,
+      "damage": 3,
+      "turns": 1,
+      "ability": {
+        "id": "byovd",
+        "name": "Bring your own driver",
+        "text": "Destroys the enemy's shield."
+      },
+      "flavor": "Loads a signed but vulnerable driver to switch off the security software from underneath.",
+      "sources": []
+    },
+    {
+      "id": "amplifier",
+      "name": "Amplifier",
+      "aka": [
+        "DNS reflection"
+      ],
+      "kind": "tool",
+      "family": "TOOL",
+      "rarity": "commodity",
+      "specialty": "swarm",
+      "damageType": "flood",
+      "cost": 0,
+      "damage": 2,
+      "turns": 1,
+      "ability": {
+        "id": "reflection",
+        "name": "Reflection",
+        "text": "+1 damage for each other Flood card played this turn."
+      },
+      "flavor": "A small question sent to open servers comes back as a huge answer, aimed at someone else.",
+      "sources": []
+    },
+    {
+      "id": "credential-stuffing",
+      "name": "Credential Stuffing",
+      "aka": [],
+      "kind": "tool",
+      "family": "TOOL",
+      "rarity": "commodity",
+      "specialty": "swarm",
+      "damageType": "credential",
+      "cost": 0,
+      "damage": 2,
+      "turns": 1,
+      "ability": {
+        "id": "combo-list",
+        "name": "Combo list",
+        "text": "+1 damage for each Credential card already played this fight."
+      },
+      "flavor": "Leaked passwords tried on every other site, because people reuse them.",
+      "sources": []
+    },
+    {
+      "id": "thunderbolt-jackal",
+      "name": "THUNDERBOLT JACKAL",
+      "aka": [
+        "Ayyildiz Tim"
+      ],
+      "kind": "adversary",
+      "family": "JACKAL",
+      "rarity": "opportunistic",
+      "specialty": "swarm",
+      "damageType": "flood",
+      "cost": 1,
+      "damage": 5,
+      "turns": 1,
+      "ability": {
+        "id": "rally",
+        "name": "Rally",
+        "text": "+2 damage for each enemy already beaten in this battle."
+      },
+      "flavor": "Turkish nationalist hacktivists known for defacing websites and knocking them offline.",
+      "sources": []
+    },
+    {
+      "id": "teamtnt",
+      "name": "TeamTNT",
+      "aka": [],
+      "kind": "adversary",
+      "family": "WILDCARD",
+      "rarity": "opportunistic",
+      "specialty": "fixer",
+      "damageType": "stealth",
+      "cost": 2,
+      "damage": 3,
+      "turns": 3,
+      "ability": {
+        "id": "cryptojack",
+        "name": "Cryptojack",
+        "text": "Can't be blocked. Deals 3 damage each turn for 3 turns and earns 5 Cookies each turn."
+      },
+      "flavor": "Breaks into badly secured cloud servers and mines cryptocurrency on someone else's bill. CrowdStrike has no public name for it.",
+      "sources": []
+    },
+    {
+      "id": "mallard-spider",
+      "name": "MALLARD SPIDER",
+      "aka": [
+        "QakBot"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "opportunistic",
+      "specialty": "fixer",
+      "damageType": "phish",
+      "cost": 2,
+      "damage": 7,
+      "turns": 1,
+      "ability": {
+        "id": "comes-back",
+        "name": "Comes back",
+        "text": "Returns your last used attack card to your hand."
+      },
+      "flavor": "Its QakBot malware was taken down by police in 2023 and was seen again within months.",
+      "sources": []
+    },
+    {
+      "id": "radiant-spider",
+      "name": "RADIANT SPIDER",
+      "aka": [
+        "Magecart style"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "opportunistic",
+      "specialty": "fixer",
+      "damageType": "injection",
+      "cost": 2,
+      "damage": 8,
+      "turns": 1,
+      "ability": {
+        "id": "skimmer",
+        "name": "Skimmer",
+        "text": "Gain 10 Cookies."
+      },
+      "flavor": "Hides a few lines of code in a checkout page that copy every card number typed into it.",
+      "sources": []
+    },
+    {
+      "id": "punk-spider",
+      "name": "PUNK SPIDER",
+      "aka": [
+        "Akira"
+      ],
+      "kind": "adversary",
+      "family": "SPIDER",
+      "rarity": "targeted",
+      "specialty": "infiltrator",
+      "damageType": "credential",
+      "cost": 3,
+      "damage": 16,
+      "turns": 1,
+      "ability": {
+        "id": "valid-account",
+        "name": "Valid account",
+        "text": "The enemy's next detection takes 4 fewer seconds."
+      },
+      "flavor": "Runs Akira ransomware. Often walks in through a VPN account that has no second factor.",
+      "sources": []
+    },
+    {
+      "id": "anonymous-sudan",
+      "name": "Anonymous Sudan",
+      "aka": [],
+      "kind": "adversary",
+      "family": "WILDCARD",
+      "rarity": "targeted",
+      "specialty": "swarm",
+      "damageType": "flood",
+      "cost": 3,
+      "damage": 15,
+      "turns": 1,
+      "ability": {
+        "id": "layer-7",
+        "name": "Layer 7",
+        "text": "+3 damage for each other Flood card played this turn."
+      },
+      "flavor": "Sold DDoS attacks that took big cloud services offline in 2023. Two men were charged in 2024. CrowdStrike has no public name for it.",
+      "sources": []
+    },
+    {
+      "id": "hydro-kitten",
+      "name": "HYDRO KITTEN",
+      "aka": [
+        "CyberAv3ngers"
+      ],
+      "kind": "adversary",
+      "family": "KITTEN",
+      "rarity": "targeted",
+      "specialty": "bruiser",
+      "damageType": "credential",
+      "cost": 2,
+      "damage": 12,
+      "turns": 1,
+      "ability": {
+        "id": "default-password",
+        "name": "Default password",
+        "text": "+6 damage against a full-HP enemy."
+      },
+      "flavor": "Took over controllers at US water utilities in 2023 that still had the factory password.",
+      "sources": [
+        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a"
+      ]
+    },
+    {
+      "id": "silent-chollima",
+      "name": "SILENT CHOLLIMA",
+      "aka": [
+        "Andariel"
+      ],
+      "kind": "adversary",
+      "family": "CHOLLIMA",
+      "rarity": "advanced",
+      "specialty": "bruiser",
+      "damageType": "flood",
+      "cost": 4,
+      "damage": 24,
+      "turns": 1,
+      "ability": {
+        "id": "flood-and-wipe",
+        "name": "Flood and wipe",
+        "text": "+6 damage against a shield."
+      },
+      "flavor": "North Korean team tied to floods and disk-wiping attacks on South Korea.",
+      "sources": []
+    },
+    {
+      "id": "refined-kitten",
+      "name": "REFINED KITTEN",
+      "aka": [
+        "APT33"
+      ],
+      "kind": "adversary",
+      "family": "KITTEN",
+      "rarity": "advanced",
+      "specialty": "swarm",
+      "damageType": "credential",
+      "cost": 3,
+      "damage": 19,
+      "turns": 1,
+      "ability": {
+        "id": "password-spray",
+        "name": "Password spray",
+        "text": "+3 damage for each Credential card already played this fight."
+      },
+      "flavor": "Tries one common password on thousands of accounts at energy and aviation firms.",
+      "sources": []
+    },
+    {
+      "id": "aquatic-panda",
+      "name": "AQUATIC PANDA",
+      "aka": [],
+      "kind": "adversary",
+      "family": "PANDA",
+      "rarity": "advanced",
+      "specialty": "infiltrator",
+      "damageType": "injection",
+      "cost": 4,
+      "damage": 24,
+      "turns": 1,
+      "ability": {
+        "id": "unseen",
+        "name": "Unseen",
+        "text": "The enemy's next detection takes 5 fewer seconds."
+      },
+      "flavor": "Used Log4Shell against a university in December 2021, days after the flaw went public.",
+      "sources": []
+    },
+    {
+      "id": "venomous-bear",
+      "name": "VENOMOUS BEAR",
+      "aka": [
+        "Turla"
+      ],
+      "kind": "adversary",
+      "family": "BEAR",
+      "rarity": "persistent",
+      "specialty": "infiltrator",
+      "damageType": "stealth",
+      "cost": 5,
+      "damage": 12,
+      "turns": 3,
+      "ability": {
+        "id": "hijacked-link",
+        "name": "Hijacked link",
+        "text": "Can't be blocked. Deals 12 damage each turn for 3 turns. The enemy's next detection finds nothing."
+      },
+      "flavor": "Has hidden its traffic in the satellite links of other people, and in the servers of other spies.",
+      "sources": []
+    },
+    {
+      "id": "comment-panda",
+      "name": "COMMENT PANDA",
+      "aka": [
+        "APT1"
+      ],
+      "kind": "adversary",
+      "family": "PANDA",
+      "rarity": "persistent",
+      "specialty": "bruiser",
+      "damageType": "credential",
+      "cost": 4,
+      "damage": 26,
+      "turns": 1,
+      "ability": {
+        "id": "long-dwell",
+        "name": "Long dwell",
+        "text": "+2 damage for each turn of the battle so far, up to +10."
+      },
+      "flavor": "The team a 2013 report tied to one building in Shanghai. It stayed inside victims for about a year on average.",
+      "sources": []
+    },
+    {
+      "id": "rapid-reset",
+      "name": "Rapid Reset",
+      "aka": [
+        "CVE-2023-44487"
+      ],
+      "kind": "zero-day",
+      "family": "ZERO-DAY",
+      "rarity": "zero-day",
+      "specialty": "swarm",
+      "damageType": "flood",
+      "cost": 5,
+      "damage": 38,
+      "turns": 1,
+      "ability": {
+        "id": "record-flood",
+        "name": "Record flood",
+        "text": "+4 damage for each Flood card already played this fight."
+      },
+      "flavor": "An HTTP/2 trick that drove the largest floods then seen: hundreds of millions of requests a second.",
+      "sources": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2023-44487"
+      ]
+    },
+    {
+      "id": "heartbleed",
+      "name": "Heartbleed",
+      "aka": [
+        "CVE-2014-0160"
+      ],
+      "kind": "zero-day",
+      "family": "ZERO-DAY",
+      "rarity": "zero-day",
+      "specialty": "fixer",
+      "damageType": "credential",
+      "cost": 5,
+      "damage": 34,
+      "turns": 1,
+      "ability": {
+        "id": "memory-leak",
+        "name": "Memory leak",
+        "text": "Reveals every matchup of the enemy. Draw 2 cards."
+      },
+      "flavor": "A 2014 bug in OpenSSL that let anyone read passwords and keys straight out of a server's memory.",
+      "sources": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2014-0160"
+      ]
     }
   ]
 }

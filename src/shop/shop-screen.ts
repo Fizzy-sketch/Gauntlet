@@ -2,7 +2,17 @@
 // It is a Screen for the UI shell (docs/RUNNING.md): the shell gives it the frame context and the input.
 
 import { type CrateReveal, duckMusic, playCrateReveal, playShopMusic, stopMusic } from '../audio';
-import { ALL_CARDS, CARD_H, CARD_W, type Card, type CardLook, MINI_H, MINI_W, rarityOf } from '../cards/card-art';
+import {
+  ALL_CARDS,
+  CARD_H,
+  CARD_W,
+  type Card,
+  type CardLook,
+  isStatusCard,
+  MINI_H,
+  MINI_W,
+  rarityOf,
+} from '../cards/card-art';
 import { drawCardAt, drawMiniCardAt, drawSpriteAt } from '../cards/card-cache';
 import rules from '../cards/card-rules.json';
 import { HOLO, P } from '../cards/palette';
@@ -416,7 +426,8 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     if (aka) lines(`AKA ${aka}`, P.steel, 1);
     lines(`${r.name} ${card.family}`, r.light, 1);
     const turns = card.turns > 1 ? `x${card.turns}` : '';
-    lines(`${card.damageType} - COST ${card.cost} - DAMAGE ${card.damage}${turns}`, P.aqua, 2);
+    const damage = isStatusCard(card) ? 'STATUS' : `DAMAGE ${card.damage}${turns}`;
+    lines(`${card.damageType} - COST ${card.cost} - ${damage}`, P.aqua, 2);
     y += 8;
     lines(card.ability.name, P.pink, 1);
     lines(card.ability.text, P.ice, 6);
