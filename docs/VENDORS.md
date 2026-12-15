@@ -232,7 +232,7 @@ The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC
 |---|---|---|
 | 1 | Above two thirds | A friendly man in a black fleece, arms crossed, smiling. He breathes and blinks |
 | 2 | Two thirds to one third | Half his face is chrome with one red eye, and a metal arm shows through a torn sleeve. He fires one laser from the red eye |
-| 3 | Below one third | A full machine in the tatters of the fleece, his badge still on. Both eyes glow and fire lasers that sweep at the player |
+| 3 | Below one third | A heavy machine in the manner of OverWatch: layered armor, thick bundles of purple, blue and orange cable, chrome pistons and a ringed red reactor in the chest, with the tatters of the fleece and his badge still on. Both eyes glow and fire lasers that sweep at the player |
 
 - A glitch plays when he changes stage: rows of the old and the new picture mix and slip sideways.
 - The Claude Code mascot shows up every eight seconds: it slides in from an edge of the screen, looks on, and leaves. It is drawn as it appears in the terminal, which is Anthropic's mark, in the nearest orange of the game palette.
