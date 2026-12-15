@@ -1,6 +1,8 @@
 // Entry point: starts the UI shell, shows one screen and fills the stand-in menu of index.html. Shared file.
 // The game has no start screen yet. Until it has one, the menu or the address picks the screen.
 // Options: ?screen=<id> ?at=<stop number> ?biome=<folder> ?crt=<0 to 1>. F2 shows the next screen. To add a screen, read docs/RUNNING.md.
+
+import { stopMusic } from './audio';
 import { bareMap, createArtStage, createRunScreens } from './levels';
 import { createShopScreen } from './shop';
 import { type Announcer, clearProgress, type Screen, startShell } from './ui';
@@ -41,6 +43,7 @@ const buttons = new Map<string, HTMLButtonElement>();
 function show(id: string): void {
   const entry = SCREENS[id];
   if (!entry) throw new Error(`No screen is named "${id}". The screens are: ${ids.join(', ')}`);
+  stopMusic();
   const screen = entry.make(shell.announcer);
   const next = ids[(ids.indexOf(id) + 1) % ids.length] ?? id;
   shell.show({
