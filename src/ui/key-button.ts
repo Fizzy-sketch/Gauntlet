@@ -3,6 +3,7 @@ import tokens from '../../design/tokens.json';
 import { fillPanel, fillRect } from './components';
 import { F } from './fight-theme';
 import type { Rect } from './layout';
+import { drawText, lineHeight } from './text';
 
 export type KeyState = 'idle' | 'hover' | 'pressed' | 'disabled';
 
@@ -23,5 +24,13 @@ export function drawKey(ctx: CanvasRenderingContext2D, r: Rect, state: KeyState)
   fillRect(ctx, { x: face.x + face.w - BEVEL, y: face.y, w: BEVEL, h: face.h }, edge);
   fillRect(ctx, { x: face.x, y: face.y, w: face.w - BEVEL, h: BEVEL }, lit);
   fillRect(ctx, { x: face.x, y: face.y, w: BEVEL, h: face.h - BEVEL }, lit);
+  return face;
+}
+
+export function drawTextKey(ctx: CanvasRenderingContext2D, r: Rect, label: string, state: KeyState): Rect {
+  const face = drawKey(ctx, r, state);
+  const top = face.y + Math.round((face.h - lineHeight('body')) / 2);
+  const color = state === 'disabled' ? F.key.offText : F.key.text;
+  drawText(ctx, label.toUpperCase(), face.x + face.w / 2, top, 'body', color, 'center');
   return face;
 }

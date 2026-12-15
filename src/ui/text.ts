@@ -8,6 +8,7 @@ const FONT_FILES: readonly { family: string; url: string }[] = [
   { family: 'Jersey 15', url: new URL('../../design/fonts/Jersey15-Regular.ttf', import.meta.url).href },
 ];
 const ALPHA_CUT = 128;
+const OUTLINE_DROP = 2;
 const MONO = 'Departure Mono';
 const NATIVE_SIZE = { mono: 11, display: 27 };
 const MONO_ADVANCE = 7;
@@ -113,6 +114,24 @@ export function drawShadowText(
   align: 'left' | 'center' | 'right' = 'left',
 ): void {
   drawText(ctx, text, x, y + 1, style, tokens.colors.ink, align);
+  drawText(ctx, text, x, y, style, color, align);
+}
+
+// Text over a picture: an ink outline all round and a 2 dp shadow below, so it reads on any ground.
+export function drawOutlinedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  style: TextStyle,
+  color: string,
+  align: 'left' | 'center' | 'right' = 'left',
+): void {
+  for (let dy = -1; dy <= OUTLINE_DROP; dy += 1) {
+    for (let dx = -1; dx <= 1; dx += 1) {
+      if (dx !== 0 || dy !== 0) drawText(ctx, text, x + dx, y + dy, style, tokens.colors.ink, align);
+    }
+  }
   drawText(ctx, text, x, y, style, color, align);
 }
 

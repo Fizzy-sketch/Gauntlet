@@ -7,17 +7,23 @@ import {
   BUTTON_H,
   contains,
   drawBanner,
-  drawButton,
   drawFocusRing,
-  drawShadowText,
+  drawGroundShadow,
+  drawHereMarker,
+  drawHereRing,
+  drawOutlinedText,
+  drawStopKey,
   drawText,
+  drawTextKey,
   fillRect,
   GRID_H,
   GRID_W,
+  keyBounds,
   lineHeight,
   type PointerInput,
   type Rect,
   type Screen,
+  STOP_KEY,
   textWidth,
 } from '../ui';
 import { ASSETS, drawFrame, frameAt, loadSprite, mapOf, type Sprite } from './assets';
@@ -39,8 +45,10 @@ const TRACK = buildTrack(
 const DOT_STEP = 8;
 const DOT_CLEAR = 9;
 const HOVER_LIFT = 2;
-const PIN_GAP = 2;
+const PIN_GAP = 7;
+const BOSS_FOOT = 6;
 const HIT_GROW = 3;
+const RING_GAP = 2;
 const STATE_FRAME = { locked: 0, current: 1, cleared: 2 };
 const PULSE_MS = tokens.motion.base.duration * 2;
 const STEP_MS = tokens.motion.settle.duration + tokens.motion.base.duration;
@@ -54,13 +62,9 @@ const BOSS_NAME_AT = { x: 590, y: 134 };
 const SKETCH_NOTE = 'ROUGH SKETCH';
 const BUTTON: Rect = { x: GRID_W - S.md - 152, y: AREA.y + AREA.h + 12, w: 152, h: BUTTON_H };
 const DETAILS: Rect = { x: S.md, y: AREA.y + AREA.h + 8, w: BUTTON.x - 2 * S.md, h: 32 };
-// A stop that the player is not on and does not point at is faint, so the stand-in markers do not hide the map (Tony).
-const QUIET_STOP = 0.35;
-const SPRITE_OF: Readonly<Record<Stop['kind'], string>> = {
-  battle: 'world-stop-battle',
-  'mini-boss': 'world-stop-mini-boss',
-  boss: 'world-stop-boss',
-};
+// A stop that is still locked is partly transparent. A won stop is solid, so the way behind the player shows (D-76).
+const LOCKED_STOP = 0.5;
+const BOSS_SPRITE = 'world-stop-boss';
 
 export interface WorldMapOptions {
   readonly announcer: Announcer;
@@ -81,18 +85,6 @@ type State = keyof typeof STATE_FRAME;
 const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const levelName = (stop: Stop): string =>
   (stop.level === null ? bossFile.boss.place : (LEVELS[stop.level - 1]?.name ?? '')).toUpperCase();
-
-function shadowed(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  color: string,
-  align: 'left' | 'center' | 'right' = 'left',
-): void {
-  drawText(ctx, text, x, y + 1, 'body', C.ink, align);
-  drawText(ctx, text, x, y, 'body', color, align);
-}
 
 export function createWorldMap(options: WorldMapOptions): WorldMap {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -125,8 +117,14 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   const liftOf = (index: number): number => Math.round(pointOf(index).y) - boxOf(index).y;
 
   function boxOf(index: number, lift = 0): Rect {
-    const sprite = sprites.get(SPRITE_OF[STOPS[index]?.kind ?? 'battle']);
+    const kind = STOPS[index]?.kind ?? 'battle';
     const point = pointOf(index);
+    if (kind !== 'boss') {
+      const { w: keyW, h: keyH } = STOP_KEY[kind];
+      const left = Math.round(point.x) - Math.floor(keyW / 2);
+      return { x: left, y: Math.round(point.y) - Math.floor(keyH / 2) - lift, w: keyW, h: keyH };
+    }
+    const sprite = sprites.get(BOSS_SPRITE);
     const w = sprite?.asset.frameW ?? 0;
     const h = sprite?.asset.frameH ?? 0;
     const [anchorX = 0, anchorY = 0] = sprite?.asset.anchor ?? [];
@@ -198,31 +196,25 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
 
   function drawStops(ctx: CanvasRenderingContext2D, timeMs: number): void {
     STOPS.forEach((stop, index) => {
-      const sprite = sprites.get(SPRITE_OF[stop.kind]);
-      if (!sprite) return;
+      const boss = stop.kind === 'boss' ? sprites.get(BOSS_SPRITE) : undefined;
+      if (stop.kind === 'boss' && !boss) return;
       const state = stateOf(index);
       const box = boxOf(index, index === hovered ? HOVER_LIFT : 0);
       const rest = boxOf(index);
-      const quiet = state !== 'current' && index !== hovered && index !== selected;
-      ctx.globalAlpha = quiet ? QUIET_STOP : 1;
-      fillRect(ctx, { x: rest.x + 1, y: rest.y + rest.h, w: rest.w - 2, h: tokens.shadow.rest }, C.ink);
-      drawFrame(ctx, sprite, STATE_FRAME[state], box.x, box.y);
-      if (stop.kind === 'battle' && state !== 'cleared') {
-        drawText(
-          ctx,
-          String(stop.battle),
-          box.x + box.w / 2,
-          box.y,
-          'body',
-          state === 'current' ? C.ink : C['text-muted'],
-          'center',
-        );
+      const quiet = state === 'locked' && index !== hovered && index !== selected;
+      ctx.globalAlpha = quiet ? LOCKED_STOP : 1;
+      if (stop.kind === 'boss') {
+        if (boss) {
+          drawGroundShadow(ctx, { ...rest, y: rest.y + rest.h - BOSS_FOOT, h: BOSS_FOOT });
+          drawFrame(ctx, boss, STATE_FRAME[state], box.x, box.y);
+        }
+      } else {
+        drawGroundShadow(ctx, keyBounds(rest));
+        drawStopKey(ctx, box, stop.kind, state, String(stop.battle));
       }
       if (state === 'current' && !travel) {
-        const grow = HIT_GROW + (still ? 0 : Math.floor(timeMs / PULSE_MS) % 2);
-        ctx.strokeStyle = C['text-strong'];
-        ctx.lineWidth = 1;
-        ctx.strokeRect(box.x - grow + 0.5, box.y - grow + 0.5, box.w + grow * 2 - 1, box.h + grow * 2 - 1);
+        const pulse = still ? 0 : Math.floor(timeMs / PULSE_MS) % 2;
+        drawHereRing(ctx, stop.kind === 'boss' ? box : keyBounds(box), RING_GAP + pulse);
       }
       if (index === selected && (keyboard || selected !== here())) drawFocusRing(ctx, box);
       ctx.globalAlpha = 1;
@@ -231,7 +223,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
 
   function drawBossName(ctx: CanvasRenderingContext2D, timeMs: number): void {
     if (options.position() >= last) {
-      shadowed(ctx, bossFile.boss.name.toUpperCase(), GRID_W - S.md, BOSS_NAME_AT.y, C['text-strong'], 'right');
+      const name = bossFile.boss.name.toUpperCase();
+      drawOutlinedText(ctx, name, GRID_W - S.md, BOSS_NAME_AT.y, 'body', C['text-strong'], 'right');
       return;
     }
     const step = textWidth('0', 'body');
@@ -239,7 +232,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     for (const [i, letter] of [...HIDDEN_NAME].entries()) {
       const roll = Math.imul(Math.floor((timeMs + i * 131) / tokens.motion.settle.duration) + i * 7, 2654435761) >>> 0;
       const shown = still ? '?' : roll % 100 < GLITCH_SHARE ? (GLITCH[roll % GLITCH.length] ?? '?') : letter;
-      shadowed(ctx, shown, x, BOSS_NAME_AT.y, C['text-strong']);
+      drawOutlinedText(ctx, shown, x, BOSS_NAME_AT.y, 'body', C['text-strong']);
       x += step;
     }
   }
@@ -264,7 +257,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     drawText(ctx, text.head, DETAILS.x + S.md, DETAILS.y + 2, 'body', C['text-strong']);
     drawText(ctx, text.line, DETAILS.x + S.md, DETAILS.y + 16, 'body', C.text);
     drawText(ctx, text.state, DETAILS.x + DETAILS.w - S.md, DETAILS.y + 3, 'label', tone, 'right');
-    drawButton(ctx, BUTTON, buttonLabel(), 'primary', pressed ? 'pressed' : 'idle');
+    drawTextKey(ctx, BUTTON, buttonLabel(), pressed ? 'pressed' : overButton ? 'hover' : 'idle');
     drawText(ctx, 'STAND-IN UI', DETAILS.x + DETAILS.w - S.md, DETAILS.y + 20, 'body', C.line, 'right');
     if (keyboard && selected === here()) drawFocusRing(ctx, BUTTON);
   }
@@ -281,11 +274,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   }
 
   function drawPin(ctx: CanvasRenderingContext2D, timeMs: number, at: { x: number; y: number }, top: number): void {
-    const pin = sprites.get('world-pin');
-    if (!pin) return;
     const bob = still || travel ? 0 : Math.sin((timeMs / 1000) * tokens.idle['bob-hz'] * Math.PI * 2) * tokens.idle.bob;
-    const [anchorX = 0, anchorY = 0] = pin.asset.anchor;
-    drawFrame(ctx, pin, 0, at.x - anchorX, top - PIN_GAP - anchorY + bob);
+    drawHereMarker(ctx, at.x, top - PIN_GAP + bob);
   }
 
   return {
@@ -320,19 +310,19 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
         if (!map.ready) continue;
         for (const word of file.words ?? []) {
           const [x = 0, y = 0] = word.at;
-          drawShadowText(ctx, word.text, x, y, 'label', C['text-muted'], 'center');
+          drawOutlinedText(ctx, word.text, x, y, 'label', C['text-muted'], 'center');
         }
       }
       for (const { level, text, at } of mapFile.names) {
         const [x = 0, y = 0] =
           (level === undefined ? undefined : mapOf(LEVELS[level - 1]?.biome ?? '')?.label.at) ?? at;
         if (level === undefined) {
-          drawShadowText(ctx, text ?? '', x, y, 'body', C['text-strong'], 'center');
+          drawOutlinedText(ctx, text ?? '', x, y, 'body', C['text-strong'], 'center');
           continue;
         }
-        drawShadowText(ctx, `LEVEL ${level}`, x, y, 'body', C['text-muted'], 'center');
+        drawOutlinedText(ctx, `LEVEL ${level}`, x, y, 'body', C['text-muted'], 'center');
         const title = (LEVELS[level - 1]?.name ?? '').toUpperCase();
-        drawShadowText(ctx, title, x, y + lineHeight('body') - 2, 'body', C['text-strong'], 'center');
+        drawOutlinedText(ctx, title, x, y + lineHeight('body') - 2, 'body', C['text-strong'], 'center');
       }
 
       const current = here();
