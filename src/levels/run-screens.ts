@@ -3,7 +3,7 @@ import { playMiniBossMusic, stopMusic } from '../audio';
 import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
-import { cardById, type EnemyDef, enemiesAt, enemyById } from '../combat';
+import { cardById, type EnemyDef, enemyById, wavesAt } from '../combat';
 import {
   createShopScreen,
   deckOf,
@@ -49,12 +49,14 @@ const NOT_SAVED = 'This browser cannot save your progress.';
 const NOTICE_AT = { x: GRID_W - 8, y: mapFile.area.y + 8 };
 const CARDS = new Map(cardsFile.cards.map((card) => [card.id, card]));
 
-// A fight draws one enemy from the pool of its stop (docs/VENDORS.md); the world boss fights Hsiawen Hull.
+// The waves of a fight: enemies drawn from the pools of the level (docs/COMBAT.md, Waves); the world boss fights Hsiawen Hull.
 // A stop with no enemy yet borrows the numbers of a stand-in enemy and keeps its own name.
-function enemyOf(stop: Stop, random: () => number): EnemyDef {
-  const pool = stop.kind === 'boss' ? [enemyById(FINAL_BOSS_ID)] : enemiesAt(stop.id);
-  const drawn = pool[Math.floor(random() * pool.length)];
-  return drawn ?? { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true };
+function wavesOf(stop: Stop, random: () => number): readonly [EnemyDef, ...EnemyDef[]] {
+  const [first, ...next] = stop.kind === 'boss' ? [enemyById(FINAL_BOSS_ID)] : wavesAt(stop.id, random);
+  return [
+    first ?? { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true },
+    ...next,
+  ];
 }
 
 export function createRunScreens(options: RunOptions): Screen {
@@ -169,10 +171,12 @@ export function createRunScreens(options: RunOptions): Screen {
       if (stop.kind === 'mini-boss') playMiniBossMusic(stop.level);
       fighting = index;
       const level = stop.level ?? LEVELS.length;
+      const [enemy, ...next] = wavesOf(stop, rng);
       shown = createBattleScreen({
         announcer: options.announcer,
         deck: deckOf(wallet, STARTER_DECK).map(cardById),
-        enemy: enemyOf(stop, rng),
+        enemy,
+        next,
         field: stop.field,
         backdrop: backdropOf(stop),
         level,

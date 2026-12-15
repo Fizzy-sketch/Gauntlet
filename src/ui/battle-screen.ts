@@ -34,6 +34,7 @@ import {
   setupFor,
   strikeNext,
   takeBack,
+  waveOf,
 } from '../combat';
 import economy from '../economy/economy.json';
 import type { Announcer } from './announcer';
@@ -129,6 +130,7 @@ const GAME_OVER_PROMPT_Y = 248;
 const PLATE_PAD = 4;
 const PLATE_HP_W = 26;
 const WATERMARK = { scale: 3, alpha: 0.3 };
+const WAVE_MARK = { w: 7, h: 4 };
 const DASH = 3;
 const RAIL_PAD = 2;
 const EDGE = 2;
@@ -172,6 +174,8 @@ export interface BattleOptions {
   readonly announcer: Announcer;
   readonly deck: readonly Card[];
   readonly enemy: EnemyDef;
+  // The enemies of the waves after the first, each with the HP it fights with (docs/COMBAT.md, Waves).
+  readonly next?: readonly EnemyDef[];
   readonly field?: string;
   readonly level?: number;
   readonly backdrop?: Backdrop;
@@ -326,28 +330,47 @@ const FLOOR_SPANS: readonly Rect[] = (() => {
 
 export function createBattleScreen(options: BattleOptions): Screen {
   const intel = options.intel ?? new Set<string>();
-  const { announcer, enemy } = options;
+  const { announcer } = options;
+  const waves = 1 + (options.next?.length ?? 0);
   const gridColor = FIELDS[`${options.field}-light`] ?? F.grid;
   const levelIndex = Math.min(Math.max(options.level ?? 1, 1), RINGS[0]?.amount.length ?? 1) - 1;
-  const turnBonus = (turns: number): { under: number; amount: number } | null => {
-    const ring = RINGS.find((entry) => turns < entry.under);
-    return ring ? { under: ring.under, amount: ring.amount[levelIndex] ?? 0 } : null;
-  };
+  // Each wave after the first gives every ring of the turn bonus more turns.
+  const rings = RINGS.map((ring) => ({
+    under: ring.under + (waves - 1) * economy.rewards.turnBonus.perWave,
+    amount: ring.amount[levelIndex] ?? 0,
+  }));
+  const turnBonus = (turns: number): { under: number; amount: number } | null =>
+    rings.find((entry) => turns < entry.under) ?? null;
   const regions = combatRegions();
   const lanes = stageLanes(regions.table);
   const play: Rect = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
   const mid = Math.round(play.x + play.w / 2);
-  const art = artFor(enemy.id);
-  const finale = enemy.id === FINAL_BOSS_ID ? createFinalBossView() : null;
-  const title = (art?.name ?? enemy.name).toUpperCase();
-  const picture = art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink, trail: F.damage.base }) : null;
-  const size = finale ? FINAL_BOSS_SIZE : (art?.size ?? tokens.sprite.enemy);
-  const foe = enemySpot(regions.enemies, size);
-  const unit = motionUnit(size);
-  const motion = art?.motion ?? 'breathe';
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const face = art && !calm ? faceOf(art.id) : undefined;
-  const dives = art !== undefined && !calm && stoops(art.id);
+  // Everything the screen shows of one enemy. A battle with waves shows each of its enemies in turn.
+  const looksOf = (shown: EnemyDef) => {
+    const art = artFor(shown.id);
+    const finale = shown.id === FINAL_BOSS_ID ? createFinalBossView() : null;
+    const size = finale ? FINAL_BOSS_SIZE : (art?.size ?? tokens.sprite.enemy);
+    return {
+      enemy: shown,
+      art,
+      finale,
+      title: (art?.name ?? shown.name).toUpperCase(),
+      picture: art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink, trail: F.damage.base }) : null,
+      size,
+      foe: enemySpot(regions.enemies, size),
+      unit: motionUnit(size),
+      motion: art?.motion ?? 'breathe',
+      face: art && !calm ? faceOf(art.id) : undefined,
+      dives: art !== undefined && !calm && stoops(art.id),
+    };
+  };
+  const looks = [options.enemy, ...(options.next ?? [])].map(looksOf);
+  let { enemy, art, finale, title, picture, size, foe, unit, motion, face, dives } = looks[0] ?? looksOf(options.enemy);
+  function showWave(wave: number): void {
+    ({ enemy, art, finale, title, picture, size, foe, unit, motion, face, dives } =
+      looks[wave] ?? looksOf(fight.enemy));
+  }
   const plateFrame = enemyPlate(regions.enemies);
   const railX = RAIL_PAD;
   const railW = regions.rail.w - EDGE - 1 - 2 * RAIL_PAD;
@@ -379,7 +402,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const loadout = [...options.deck].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
   const deckTotal = Math.ceil(loadout.length / DECK_COLUMNS) * DECK_STEP.y - DECK_GAP + 2 * S.sm;
 
-  let fight = createFight({ deck: options.deck, enemy, intel });
+  const newFight = () => createFight({ deck: options.deck, enemy: options.enemy, next: options.next ?? [], intel });
+  let fight = newFight();
   let log: LogRow[] = [];
   let toasts: Toast[] = [];
   let selected = -1;
@@ -432,6 +456,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
       const lines = wrapText(short, 'body', toastArea.w - 2 - 2 * S.sm).slice(0, TOAST_LINES);
       if (short) toasts.push({ lines, color, side: who, at });
       if (event.kind === 'cover') hurtAt = at;
+      if (event.kind === 'wave') {
+        fallen = null;
+        showWave(event.wave - 1);
+      }
       if (event.kind === 'hit') {
         const popColor = event.matchup === 'resist' ? F.muted : (TYPE_COLORS[event.card.damageType]?.fill ?? F.text);
         pop = { text: `-${event.total}${event.matchup === 'weak' ? ' WEAK' : ''}`, color: popColor, at };
@@ -492,9 +520,20 @@ export function createBattleScreen(options: BattleOptions): Screen {
     busy = false;
   }
 
+  // The enemy of a wave is down and the battle goes on: it falls, then the next enemy steps in and a new turn starts.
+  function nextWave(at: number): void {
+    fallen = calm ? null : fallenSheets();
+    endedAt = at;
+    steps.push({ at: at + (fallen ? DEFEAT_MS : 0), run: enemyActs });
+  }
+
   // One waiting card flies to the enemy and lands; then the next one, then the enemy acts.
   function nextStrike(at: number): void {
     const entry = fight.stage.find((waiting) => !waiting.done);
+    if (fight.fallen) {
+      nextWave(at);
+      return;
+    }
     if (!entry || !hasQueued(fight)) {
       actAt = at;
       stoopAt = dives && nextMove(fight)?.kind === 'detect' ? at : Number.NEGATIVE_INFINITY;
@@ -534,7 +573,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
     endLockedUntil = 0;
     receipt = null;
     fallen = null;
-    fight = createFight({ deck: options.deck, enemy, intel });
+    fight = newFight();
+    showWave(0);
     log = [{ kind: 'turn', turn: 1 }];
     toasts = [];
     steps = [];
@@ -549,7 +589,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     spot = 'hand';
     grab = null;
     pop = null;
-    announcer.say(`A fight against ${art?.name ?? enemy.name} starts. Each turn lasts ${fight.cover} seconds.`);
+    const battle = waves > 1 ? `A battle of ${waves} waves starts with` : 'A fight against';
+    announcer.say(
+      `${battle} ${art?.name ?? enemy.name}${waves > 1 ? '' : ' starts'}. Each turn lasts ${fight.cover} seconds.`,
+    );
   }
 
   function select(index: number): void {
@@ -855,10 +898,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function drawEnemy(ctx: CanvasRenderingContext2D): void {
-    if (fight.outcome === 'won' && fallen) {
+    if ((fight.outcome === 'won' || fight.fallen) && fallen) {
       const sheets = fallen;
       const seconds = (now - endedAt) / 1000;
-      if (!falling()) return;
+      if (!fight.fallen && !falling()) return;
       clipTo(ctx, play, () => {
         if (finale) drawCrumble(ctx, sheets, foe, seconds);
         else if (art) drawDefeat(ctx, art.defeat, sheets, foe, seconds, unit, fleeSide(art.id));
@@ -884,6 +927,18 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawFoe(ctx, body, struck, idle && motion === 'sway');
   }
 
+  // One mark for each wave of the battle, above the plate: fallen enemies dim, this one bright, the coming ones dark.
+  function drawWaves(ctx: CanvasRenderingContext2D, right: number, y: number): void {
+    const { wave, of } = waveOf(fight);
+    if (of < 2) return;
+    for (let at = 1; at <= of; at += 1) {
+      const x = right - (of - at + 1) * (WAVE_MARK.w + 2) + 2;
+      const color = at < wave ? F.muted : at === wave ? F.damage.base : F.off;
+      fillRect(ctx, { x: x - 1, y: y - 1, w: WAVE_MARK.w + 2, h: WAVE_MARK.h + 2 }, F.ink);
+      fillRect(ctx, { x, y, ...WAVE_MARK }, color);
+    }
+  }
+
   function drawPlate(ctx: CanvasRenderingContext2D): void {
     const frame = plateFrame;
     const plate = grown(frame, -PLATE_PAD);
@@ -894,6 +949,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     ctx.globalAlpha = 1;
     drawEdge(ctx, frame);
     pixelText(ctx, title, plate.x, plate.y + 2, F.strong);
+    drawWaves(ctx, right, frame.y - WAVE_MARK.h - 2);
     if (fight.shield > 0) {
       const amount = `${fight.shield}`;
       drawText(ctx, amount, right, plate.y - 1, 'body', F.shield.light, 'right');
@@ -1441,7 +1497,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       enemyName: title,
       hp: fight.hp,
       hpMost: enemy.hp,
-      rings: RINGS.map((ring) => ({ under: ring.under, amount: ring.amount[levelIndex] ?? 0 })),
+      rings,
       tiles,
       total: receipt?.total ?? tiles.reduce((sum, tile) => sum + tile.amount, 0),
       share: receipt?.share ?? 1,

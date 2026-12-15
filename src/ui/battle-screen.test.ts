@@ -61,6 +61,36 @@ function playUntil(screen: Screen, title: string, playCards: boolean): FitReport
   throw new Error(`The fight did not reach ${title} in ${MAX_TURNS} turns`);
 }
 
+describe('a battle of waves', () => {
+  const [first, second] = ENEMIES;
+  if (!first || !second) throw new Error('combat.json needs two enemies');
+  const said: string[] = [];
+  const announcer = { say: (text: string) => said.push(text), remove: () => undefined };
+  const make = (onWin: () => void) =>
+    createBattleScreen({
+      announcer,
+      deck: ALL_CARDS,
+      enemy: { ...first, hp: 1 },
+      next: [{ ...second, hp: 1 }],
+      onWin,
+      onBack: () => undefined,
+    });
+
+  it('goes on to the second enemy when the first falls, with no panel between them, and ends on the win panel', () => {
+    let won = 0;
+    const screen = make(() => {
+      won += 1;
+    });
+    const start = draw(screen);
+    expect(problems(start)).toEqual([]);
+    const report = playUntil(screen, 'BREACHED', true);
+    expect(problems(report)).toEqual([]);
+    expect(said.some((line) => line.includes(`Wave 2: ${second.name}`))).toBe(true);
+    expect(said.filter((line) => line.startsWith('Won on turn'))).toHaveLength(1);
+    expect(won).toBe(0);
+  });
+});
+
 describe('text in the battle screen stays inside its panel, button and well', () => {
   for (const enemy of ENEMIES) {
     const make = (deck = ALL_CARDS) =>
