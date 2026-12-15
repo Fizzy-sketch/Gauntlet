@@ -752,6 +752,218 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     p.line(37, 12, 39, 17, P.cyan);
     return p.done({ x: 6, y: -2 });
   },
+  // More tools
+  sqlmap: (p) => {
+    // A database with a needle in it.
+    const drum = tone(P.cornflower, P.azure, P.cobalt);
+    p.box(5, 9, 21, 17, P.azure);
+    p.ell(15.5, 26, 10.5, 4, drum);
+    p.ell(15.5, 9, 10.5, 4, tone(P.ice, P.cornflower, P.azure));
+    p.box(5, 14, 21, 1, P.cobalt);
+    p.box(5, 20, 21, 1, P.cobalt);
+    p.box(31, 6, 3, 12, P.mist);
+    p.box(31, 10, 3, 6, P.green);
+    p.box(30, 5, 5, 1, P.steel);
+    p.box(32, 2, 1, 3, P.steel);
+    p.outline();
+    p.line(32, 18, 26, 24, P.steel);
+    p.set(26, 25, P.lime);
+    return p.done({ x: 8, y: 2 });
+  },
+  mimikatz: (p) => {
+    // A cute cat with a ring of keys: the name means "cute cats".
+    shoulders(p, tone(P.steel, P.denim, P.cobalt));
+    kitten(p, SAND, P.cobalt);
+    p.rows(32, 8, KEY);
+    p.rows(34, 19, KEY);
+    p.outline();
+    whiskers(p);
+    return p.done();
+  },
+  metasploit: (p) => {
+    // A shield with a big M.
+    const plate = tone(P.cornflower, P.cobalt, P.sapphire);
+    p.box(5, 4, 22, 13, P.cobalt);
+    p.box(5, 4, 22, 2, P.cornflower);
+    p.tri(5, 17, 27, 17, 16, 30, plate);
+    p.outline();
+    p.rows(9, 8, [
+      'ww.....ww',
+      'www...www',
+      'wwww.wwww',
+      'ww.www.ww',
+      'ww..w..ww',
+      'ww.....ww',
+      'ww.....ww',
+      'ww.....ww',
+    ]);
+    p.rows(33, 12, BOLT);
+    return p.done({ x: 8, y: 0 });
+  },
+  evilginx: (p) => {
+    // A login page caught on a hook.
+    p.box(4, 12, 23, 16, P.mist);
+    p.box(4, 12, 23, 4, P.denim);
+    p.box(7, 19, 17, 2, P.lilac);
+    p.box(7, 23, 17, 2, P.lilac);
+    p.box(6, 13, 2, 2, P.red);
+    p.outline();
+    p.line(15, 0, 15, 8, P.steel);
+    p.ring(18, 8, 3, 4, P.gold, 0, 0, Math.PI);
+    p.set(21, 7, P.gold);
+    p.rows(31, 14, PADLOCK);
+    return p.done({ x: 8, y: 6 });
+  },
+  'cobalt-strike': (p) => {
+    // A beacon mast calling home.
+    p.ell(15.5, 27, 11, 4, tone(P.denim, P.cobalt, P.sapphire));
+    p.box(14, 9, 3, 18, P.steel);
+    p.tri(9, 27, 14, 14, 14, 27, tone(P.steel, P.denim, P.cobalt));
+    p.tri(22, 27, 17, 14, 17, 27, tone(P.denim, P.cobalt, P.sapphire));
+    p.ell(15.5, 7, 3.5, 3.5, tone(P.ice, P.cyan, P.azure));
+    p.outline();
+    for (const r of [7, 11]) {
+      p.ring(15.5, 7, r, r, P.cyan, 0, -0.7, 0.7);
+      p.ring(15.5, 7, r, r, P.cyan, 0, Math.PI - 0.7, Math.PI + 0.7);
+    }
+    p.rows(33, 14, BOLT);
+    return p.done({ x: 8, y: 0 });
+  },
+  // AI
+  wormgpt: (p) => {
+    // A worm with a robot eye, typing out letters.
+    const skin = LEAF;
+    for (let i = 0; i < 6; i++) p.ell(6 + i * 4, 24 - Math.sin(i * 0.9) * 4, 4, 4, skin);
+    p.ell(26, 13, 6, 6, skin);
+    p.box(23, 11, 7, 4, P.void);
+    p.box(25, 12, 3, 2, P.red);
+    p.box(26, 5, 1, 3, P.steel);
+    p.box(25, 4, 3, 1, P.red);
+    p.outline();
+    p.rows(31, 20, LETTER);
+    return p.done({ x: 18, y: 1 });
+  },
+  'deepfake-voice': (p) => {
+    // A face that is half a person and half a wire mesh, with sound coming out.
+    shoulders(p, tone(P.iris, P.navy, P.deep));
+    p.ell(15.5, 15, 9.5, 11, CREAM);
+    p.outline();
+    for (let y = 5; y < 26; y++)
+      for (let x = 16; x < 26; x++)
+        if (p.px[y * p.w + x] === CREAM[0] || p.px[y * p.w + x] === CREAM[1] || p.px[y * p.w + x] === CREAM[2])
+          p.set(x, y, P.navy);
+    for (let y = 6; y < 26; y += 4) p.line(16, y, 25, y, P.cyan);
+    for (let x = 17; x < 26; x += 4) p.line(x, 5, x, 25, P.cyan);
+    p.box(10, 13, 3, 2, P.void);
+    p.box(19, 13, 3, 2, P.cyan);
+    p.box(12, 21, 8, 1, P.void);
+    for (const r of [3, 6]) p.ring(30, 21, r, r + 1, P.pink, 0, -1, 1);
+    return p.done({ x: 8, y: 0 });
+  },
+  'prompt-injection': (p) => {
+    // A chat bubble with a needle through it.
+    p.box(3, 6, 24, 16, P.mist);
+    p.tri(8, 22, 14, 22, 7, 28, flat(P.mist));
+    p.box(6, 10, 18, 2, P.lilac);
+    p.box(6, 14, 12, 2, P.red);
+    p.box(6, 18, 15, 2, P.lilac);
+    p.box(30, 4, 4, 13, P.mist);
+    p.box(30, 8, 4, 7, P.magenta);
+    p.box(29, 3, 6, 1, P.steel);
+    p.box(31, 0, 2, 3, P.steel);
+    p.outline();
+    p.line(32, 17, 24, 25, P.steel);
+    p.set(23, 26, P.magenta);
+    return p.done({ x: 8, y: 0 });
+  },
+  'data-poisoning': (p) => {
+    // A flask of green poison dripping on a stack of data.
+    p.box(12, 2, 6, 6, P.ice);
+    p.tri(4, 22, 26, 22, 15, 6, tone(P.ice, P.steel, P.denim));
+    p.tri(7, 21, 23, 21, 15, 12, LEAF);
+    p.box(4, 22, 22, 3, P.forest);
+    p.box(11, 1, 8, 2, P.steel);
+    p.outline();
+    p.rows(13, 15, SKULL_MARK);
+    p.set(15, 27, P.lime);
+    p.set(15, 29, P.green);
+    p.rows(31, 18, ['.ddddd.', 'ddddddd', 'dcccccd', 'ddddddd', 'dcccccd', 'ddddddd', '.ddddd.']);
+    return p.done({ x: 8, y: 0 });
+  },
+  'agent-swarm': (p) => {
+    // Three little robots working as one.
+    for (const [x, y, eye] of [
+      [2, 12, P.cyan],
+      [14, 4, P.red],
+      [26, 13, P.cyan],
+    ] as const) {
+      p.box(x + 4, y - 3, 1, 3, P.steel);
+      p.box(x + 3, y - 4, 3, 1, eye);
+      p.box(x, y, 10, 8, P.denim);
+      p.box(x, y, 10, 2, P.cornflower);
+      p.box(x + 1, y + 9, 8, 6, P.cobalt);
+      p.box(x + 2, y + 3, 2, 2, eye);
+      p.box(x + 6, y + 3, 2, 2, eye);
+      p.box(x + 3, y + 6, 4, 1, P.void);
+    }
+    p.outline();
+    p.line(12, 16, 14, 12, P.lime);
+    p.line(24, 12, 26, 17, P.lime);
+    return p.done({ x: 12, y: -3 });
+  },
+  // More adversaries
+  'imperial-kitten': (p) => {
+    // A crown and a ship's wheel: it goes after shipping.
+    shoulders(p, tone(P.orchid, P.mauve, P.grape));
+    kitten(p, CREAM, P.gold);
+    p.box(8, 5, 16, 3, P.gold);
+    p.tri(8, 5, 8, 0, 12, 5, SAND);
+    p.tri(13, 5, 16, -1, 19, 5, SAND);
+    p.tri(20, 5, 24, 0, 24, 5, SAND);
+    p.box(15, 6, 2, 1, P.red);
+    p.outline();
+    whiskers(p);
+    p.ring(34, 18, 4, 4, P.gold);
+    p.line(30, 18, 38, 18, P.amber);
+    p.line(34, 14, 34, 22, P.amber);
+    return p.done({ x: 8, y: -2 });
+  },
+  'mustang-panda': (p) => {
+    // A wild mane and a USB stick.
+    shoulders(p, EMBER);
+    panda(p);
+    p.tri(12, 6, 15, -1, 18, 6, FIRE);
+    p.tri(16, 6, 20, 0, 22, 7, FIRE);
+    p.tri(9, 7, 11, 1, 14, 6, FIRE);
+    p.box(32, 14, 5, 9, P.silver);
+    p.box(33, 10, 3, 4, P.steel);
+    p.box(33, 17, 3, 3, P.cyan);
+    p.outline();
+    p.set(34, 11, P.void);
+    return p.done({ x: 8, y: 0 });
+  },
+  'gossamer-bear': (p) => {
+    // A pale bear behind a thin veil, holding a key.
+    shoulders(p, tone(P.lilac, P.lavender, P.amethyst));
+    bear(p, tone(P.mist, P.lilac, P.lavender), CREAM);
+    dotEyes(p, 15);
+    p.rows(33, 10, KEY);
+    p.outline();
+    p.line(3, 6, 9, 27, P.ice);
+    p.line(28, 6, 22, 27, P.ice);
+    p.ring(15.5, 8, 13, 5, P.ice, 0, Math.PI, Math.PI * 2);
+    return p.done({ x: 8, y: 1 });
+  },
+  'labyrinth-chollima': (p) => {
+    // A winged horse with a maze and a pile of coins.
+    chollima(p, tone(P.peach, P.orange, P.rust), SAND);
+    p.rows(31, 5, ['ccccccc', 'c.....c', 'c.ccc.c', 'c.c.c.c', 'c.c...c', 'c.ccccc', 'c......']);
+    p.rows(32, 17, COIN);
+    p.rows(33, 24, COIN);
+    p.outline();
+    feathers(p);
+    return p.done({ x: 6, y: -2 });
+  },
 };
 
 const cache = new Map<string, Sprite>();

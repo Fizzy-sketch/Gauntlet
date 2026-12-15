@@ -6,7 +6,7 @@ Players attack with threat-actor cards and buy more from loot crates between lev
 
 | File | What it holds |
 |---|---|
-| `src/cards/cards.json` | All 36 cards |
+| `src/cards/cards.json` | All 50 cards |
 | `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, starter deck |
 | `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per level |
 | `src/shop/shop.json` | Market shelf and prices, crates and odds, crate-only rarities, pity timer, foil and duplicate shards |
@@ -25,6 +25,19 @@ Every card has one damage type. How each type fares against an enemy is decided 
 | Phish | Social engineering, help-desk tricks |
 | Credential | Stolen or valid accounts |
 | Stealth | Living off the land; damage over time |
+
+## Kinds of card
+The 50 cards are of five kinds.
+
+| Kind | Cards | What it is |
+|---|---|---|
+| Adversary | 32 | A real threat group, under its CrowdStrike name |
+| Tool | 9 | Malware, botnets and attack tools anyone can get: always Commodity |
+| AI | 5 | AI used for attacks: WormGPT, Deepfake Voice, Prompt Injection, Data Poisoning and Agent Swarm. The family is `AI`, with no combo yet |
+| Zero-day | 3 | Famous vulnerabilities |
+| Wildcard | 1 | The Rogue Insider |
+
+Every new card uses an ability that combat already has, under its own name, so no card waits on new combat code.
 
 ## Adversary names
 Adversary cards use CrowdStrike's naming: the animal tells you where the attacker comes from or what drives it.

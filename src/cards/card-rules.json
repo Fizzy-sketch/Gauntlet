@@ -173,6 +173,11 @@
       "combo": null
     },
     {
+      "id": "AI",
+      "meaning": "AI used for attacks: models, agents and tricks played on them",
+      "combo": null
+    },
+    {
       "id": "WILDCARD",
       "meaning": "Insiders, and groups that CrowdStrike has not publicly named",
       "combo": null
