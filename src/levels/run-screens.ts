@@ -298,7 +298,10 @@ export function createRunScreens(options: RunOptions): Screen {
     key(key) {
       if (paused) return menu.key(key);
       if (deckView) return deckView.key(key);
-      if (quiz && key.toLowerCase() === 'p') return (pause(), true);
+      if (quiz && key.toLowerCase() === 'p') {
+        pause();
+        return true;
+      }
       if (quiz) return quiz.key?.(key) ?? false;
       return shown.key?.(key) ?? false;
     },
