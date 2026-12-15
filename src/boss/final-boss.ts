@@ -1,6 +1,7 @@
 // The final boss in the game: Hsiawen Hull, who turns into a machine as he loses health (docs/VENDORS.md, Final boss).
 // Owner: Tony. Ported from the sketch of Cameron (aqua) in docs/design/enemy-sketch.
 import tokens from '../../design/tokens.json';
+import { playLaserCues, playSfx } from '../audio';
 import { drawText, drawTextCentered, textWidth } from '../cards/pixel-font';
 import { drawSprite, Pen, type Sprite } from '../cards/sprites';
 import { BOSS_ART, BOSS_INK } from './boss-art';
@@ -138,6 +139,7 @@ export function createFinalBossView(): FinalBossView {
       const all = ready();
       const next = stageOf(hpShare);
       if (next !== stage) {
+        if (next > stage && seconds > 0) playSfx('boss-glitch');
         earlier = stage;
         changedAt = next > stage ? seconds : Number.NEGATIVE_INFINITY;
         stage = next;
@@ -178,6 +180,7 @@ export function createFinalBossView(): FinalBossView {
     drawOver(ctx, seconds, fighting) {
       const since = seconds - changedAt;
       const at = fighting && since >= GLITCH_S ? laserAt(stage, since) : null;
+      playLaserCues(at, fighting ? laserAt(stage, since + 0.5) : null);
       if (at !== null) drawLasers(ctx, stage === 1 ? (EYES[1] ?? []).slice(1) : (EYES[2] ?? []), spot.x, spot.y, at);
       drawCritter(ctx, seconds);
     },

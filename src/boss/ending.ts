@@ -2,6 +2,7 @@
 // behind falling green code, and the screen counts what it cost (docs/VENDORS.md, Win screen). Owner: Tony.
 // Ported from the sketch of Cameron (aqua) in docs/design/enemy-sketch.
 import tokens from '../../design/tokens.json';
+import { playSfx } from '../audio';
 import { P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth } from '../cards/pixel-font';
 import type { PointerInput, Screen } from '../ui';
@@ -277,6 +278,7 @@ export function createWinScreen(options: WinScreenOptions): Screen {
   return {
     draw(ctx, timeMs) {
       now = timeMs;
+      if (start === null) playSfx('ending-fanfare');
       start ??= timeMs;
       const t = seconds();
       drawWin(ctx, t >= ALL_SAID ? ALL_SAID + (t % 1) : t % WIN_LOOP);
