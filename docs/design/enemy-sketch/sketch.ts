@@ -1405,7 +1405,7 @@ function drawFace(face: Face, sheet: HTMLCanvasElement, x: number, y: number, sc
   }
 }
 
-const ANIMATE = new URLSearchParams(location.search).get('anim') !== '0';
+const ANIMATE = typeof requestAnimationFrame === 'function' && new URLSearchParams(location.search).get('anim') !== '0';
 const CYCLE = 6;
 const baked = new Map<Sprite, readonly [HTMLCanvasElement, HTMLCanvasElement]>();
 
