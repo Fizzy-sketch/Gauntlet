@@ -26,6 +26,13 @@
     {"asset": "marsh-fish-rings", "at": [345, 180]},
     {"asset": "marsh-fish-rings", "at": [285, 210]},
     {"asset": "marsh-turtle", "at": [353, 201]},
-    {"asset": "marsh-glow-wake", "at": [280, 255]}
+    {"asset": "marsh-glow-wake", "at": [280, 255]},
+    {"asset": "marsh-sulphur-bubbles", "at": [206, 176]},
+    {"asset": "marsh-gulls", "at": [346, 229]},
+    {"asset": "marsh-beacon-lamp", "at": [268, 258]},
+    {"asset": "marsh-heron", "at": [350, 281]},
+    {"asset": "marsh-fish-rings", "at": [345, 258]},
+    {"asset": "marsh-turtle", "at": [339, 266]},
+    {"asset": "marsh-fireflies", "at": [420, 262]}
   ]
 }
