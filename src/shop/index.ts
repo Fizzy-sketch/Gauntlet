@@ -1,5 +1,5 @@
 // Public parts of the shop area. Owner: Cameron (aqua).
-export type { Card, Crate, CrateResult, FightKind, Gain, Owned, Rng, ShopState } from './shop-logic';
+export type { Card, Crate, CrateResult, FightKind, Gain, Owned, Rng, ShopState, WinPay } from './shop-logic';
 export {
   buyFromShelf,
   crateById,
@@ -11,6 +11,7 @@ export {
   mulberry32,
   newState,
   openCrate,
+  payWin,
   repeatPay,
   reroll,
   restock,

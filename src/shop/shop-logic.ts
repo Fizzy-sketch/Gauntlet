@@ -188,6 +188,36 @@ export function repeatPay(amount: number): number {
   return Math.floor(amount * economy.rewards.repeatShare.share);
 }
 
+export interface WinPay {
+  readonly win: number;
+  readonly drop: number;
+  readonly speed: number;
+  readonly cards: number;
+  readonly share: number;
+  readonly total: number;
+  readonly bank: number;
+}
+
+// Pays a won fight into the state and returns the receipt. The parts are the full amounts; a fight that was already
+// paid for pays the repeat share of their sum, and that covers the Cookies its cards earned, so no part can be farmed.
+export function payWin(
+  state: ShopState,
+  kind: FightKind,
+  level: number,
+  fight: { readonly turns: number; readonly cookiesFromCards: number },
+  rng: Rng,
+  repeat = false,
+): WinPay {
+  const win = winReward(kind, level);
+  const drop = rollWaveDrop(level, rng);
+  const speed = turnBonus(level, fight.turns);
+  const cards = fight.cookiesFromCards;
+  const full = win + drop + speed + cards;
+  const total = repeat ? repeatPay(full) : full;
+  state.cookies += total;
+  return { win, drop, speed, cards, share: repeat ? economy.rewards.repeatShare.share : 1, total, bank: state.cookies };
+}
+
 export function isJackpot(card: Card, foil: boolean): boolean {
   return foil && card.rarity === 'zero-day';
 }

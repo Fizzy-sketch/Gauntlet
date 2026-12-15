@@ -10,6 +10,7 @@ import {
   mulberry32,
   newState,
   openCrate,
+  payWin,
   pickRarity,
   REEL_LENGTH,
   REEL_WIN,
@@ -137,6 +138,30 @@ describe('shop logic', () => {
         );
       }
     }
+  });
+
+  it('pays a won fight into the state and lists where the Cookies came from', () => {
+    const rng = mulberry32(3);
+    const state = newState(rng);
+    const before = state.cookies;
+    const pay = payWin(state, 'battle', 2, { turns: 5, cookiesFromCards: 7 }, rng);
+    expect(pay).toMatchObject({ win: 45, speed: 31, cards: 7, share: 1 });
+    expect(pay.drop).toBeGreaterThanOrEqual(economy.rewards.waveDrop.min[1] ?? 0);
+    expect(pay.drop).toBeLessThanOrEqual(economy.rewards.waveDrop.max[1] ?? 0);
+    expect(pay.total).toBe(45 + 31 + 7 + pay.drop);
+    expect(state.cookies).toBe(before + pay.total);
+    expect(pay.bank).toBe(state.cookies);
+  });
+
+  it('pays the repeat share, rounded down, for a fight that was already paid for', () => {
+    const rng = mulberry32(3);
+    const state = newState(rng);
+    const before = state.cookies;
+    const pay = payWin(state, 'mini-boss', 1, { turns: 3, cookiesFromCards: 25 }, rng, true);
+    const full = 110 + 40 + 25 + pay.drop;
+    expect(pay.share).toBe(economy.rewards.repeatShare.share);
+    expect(pay.total).toBe(Math.floor(full * economy.rewards.repeatShare.share));
+    expect(state.cookies).toBe(before + pay.total);
   });
 
   it('rolls every wave drop inside the range of its level and reaches both ends', () => {
