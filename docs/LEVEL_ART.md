@@ -408,7 +408,15 @@ charges go off at uneven times and sizes, each with a flash, a dust ring over th
 rises, lifts off, drifts downwind and thins away, with long quiet rests between. Grass bows, dust and embers drift,
 the rim lamps and crate beacons pulse, the bunker dish turns, the windsock flutters and a scan line climbs the
 Firewall. Its geometry is taken from the map cells, not drawn by hand. The scripts are in
-`battle-3/` of the same folder. Battle 4 and the mini boss of the ridge have no picture yet.
+`battle-3/` of the same folder.
+
+Battle 4 of Firewall Ridge is the harbour, seen from its stop at the south end of the apron, raised to look east-north-east
+over the containers into the basin. The mail hall runs down the left, two moored ships lie either side of the enemy,
+and the Firewall closes the view with its two gate towers and the sea gate. It has 64 frames (8 seconds): the basin's
+water drifts toward the gate and the wall lights ripple in it, the ships rock at their moorings with foam at the bow,
+the hall's door lamps, the tower and mast lamps pulse, a scan line climbs the Firewall and gulls glide across the sky.
+Its geometry is taken from the harbour's own map script. The scripts are in `battle-4/` of the same folder. The mini
+boss of the ridge has no picture yet.
 
 ## Add or change an asset
 
