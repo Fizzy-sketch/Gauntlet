@@ -175,7 +175,7 @@ The numbers are starting values to tune. SentinelOne protects endpoints, not gat
 
 ## Level 4: Subnet Sprawl, five teams (proposal)
 
-Each team fields its own war mechs in its own colors: our own mecha designs, no vendor logos. The mechs carry no weapons: armored fists, and a shield for some. The battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike. Every mech is named after a product of its team's company. The pool of a battle is the two mechs of that team. HP is a step above level 3.
+Each team fields its own war mechs in its own colors: our own mecha designs, no vendor logos. The battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike. Every mech is named after a product of its team's company. The pool of a battle is the two mechs of that team. HP is a step above level 3.
 
 | Battle | Team | Pool | HP | Weak to | Resists |
 |---|---|---|---|---|---|
