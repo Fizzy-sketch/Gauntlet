@@ -6,6 +6,7 @@ import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/
 import { drawSprite, flat, Pen, type Sprite, tone } from '../../../src/cards/sprites';
 import { OVERWATCH_INK, OVERWATCH_ROWS, OVERWATCH_SIZE } from './overwatch-art';
 import { ART, ART_INK } from './pixel-art';
+import { BOSS_ART, BOSS_INK } from './boss-art';
 
 const W = 640;
 const H = 360;
@@ -1275,66 +1276,78 @@ const FINALE = {
   // The two eyes of each stage: x, y, width and height in pixels of the sprite.
   eyes: [
     [
-      [83, 34, 8, 4],
-      [102, 34, 8, 4],
+      [83, 40, 8, 4],
+      [105, 41, 8, 4],
     ],
     [
-      [82, 34, 8, 4],
-      [102, 34, 8, 4],
+      [83, 40, 8, 4],
+      [106, 41, 8, 4],
     ],
     [
-      [81, 36, 8, 5],
-      [102, 36, 8, 5],
+      [83, 40, 8, 5],
+      [106, 40, 8, 5],
     ],
   ],
 } as const;
-const FINALE_ART = ['boss-1', 'boss-2', 'boss-3'].map(art);
+const FINALE_ART = ['boss-1', 'boss-2', 'boss-3'].map((slug): Sprite => {
+  const rows = BOSS_ART[slug] ?? [];
+  const p = new Pen(rows.length, rows.length);
+  p.rows(0, 0, rows, BOSS_INK);
+  return p.done();
+});
 
 const noise = (a: number, b: number) => {
   const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return v - Math.floor(v);
 };
 
-// A small helper of our own that wanders the screen: a terminal on legs.
+// The Claude Code mascot, as it is drawn in the terminal: each character of that art is two pixels wide here.
 const CRITTER = ((): Sprite => {
-  const p = new Pen(14, 12);
-  p.box(1, 0, 12, 9, C.warning.base);
-  p.box(1, 0, 12, 2, C.warning.light);
-  p.box(2, 3, 10, 5, C.ink);
-  p.box(3, 9, 2, 3, C.warning.deep);
-  p.box(9, 9, 2, 3, C.warning.deep);
-  p.outline(C.ink);
-  p.rows(3, 4, ['w...', '.w..', 'w...'], { w: C['text-strong'] });
-  p.box(8, 6, 3, 1, C.health.light);
+  const art = [
+    '...111111111111...',
+    '...11e111111e11...',
+    '.1111111111111111.',
+    '...111111111111...',
+    '....1.1....1.1....',
+  ];
+  const p = new Pen(18, 10);
+  art.forEach((row, y) => {
+    [...row].forEach((cell, x) => {
+      if (cell !== '.') p.box(x, y * 2, 1, 2, cell === 'e' ? C.ink : C.warning.deep);
+    });
+  });
   return p.done();
 })();
 
+// The mascot shows up now and then: it slides in from an edge, looks on for a moment, and leaves.
 function drawCritter(t: number): void {
-  const leg = 5;
-  const step = Math.floor(t / leg);
-  const along = (t % leg) / leg;
-  const spot = (n: number): readonly [number, number] => [20 + noise(n, 1) * (W - 54), 30 + noise(n, 2) * (H - 60)];
-  const [x0, y0] = spot(step);
-  const [x1, y1] = spot(step + 1);
-  const walk = Math.min(1, along / 0.7);
-  const ease = walk * walk * (3 - 2 * walk);
-  const x = Math.round(x0 + (x1 - x0) * ease);
-  const moving = walk < 1;
-  const y = Math.round(y0 + (y1 - y0) * ease - (moving ? Math.abs(Math.sin(t * 12)) * 3 : 0));
+  const every = 8;
+  const stay = 3.4;
+  const visit = Math.floor(t / every);
+  const at = t % every;
+  if (at > stay) return;
+  const scale = 3;
+  const w = CRITTER.w * scale;
+  const h = CRITTER.h * scale;
+  const slide = Math.min(1, at / 0.35, (stay - at) / 0.35);
+  const ease = slide * slide * (3 - 2 * slide);
+  const edge = Math.floor(noise(visit, 4) * 3);
+  const along = noise(visit, 5);
+  const bob = Math.round(Math.sin(t * 9) * 1.5);
   const [sheet] = bake(CRITTER);
-  ctx.save();
-  if (x1 < x0) {
-    ctx.translate(x + CRITTER.w * 2, y);
-    ctx.scale(-1, 1);
-    ctx.drawImage(sheet, 0, 0, CRITTER.w * 2, CRITTER.h * 2);
+  let x = 0;
+  let y = 0;
+  if (edge === 0) {
+    x = Math.round(20 + along * (W - 40 - w));
+    y = Math.round(H - (h + 4) * ease) + bob;
+  } else if (edge === 1) {
+    x = Math.round(-w + (w + 6) * ease);
+    y = Math.round(50 + along * (H - 100 - h)) + bob;
   } else {
-    ctx.drawImage(sheet, x, y, CRITTER.w * 2, CRITTER.h * 2);
+    x = Math.round(W - (w + 6) * ease);
+    y = Math.round(50 + along * (H - 100 - h)) + bob;
   }
-  ctx.restore();
-  if (!moving) {
-    panel(x + 20, y - 14, 30, 13);
-    drawText(ctx, noise(step, 3) > 0.5 ? 'HI' : '...', x + 25, y - 11, C.warning.light);
-  }
+  ctx.drawImage(sheet, x, y, w, h);
 }
 
 function drawLasers(
@@ -1486,7 +1499,7 @@ const FINALE_PAGE: Page = {
   field: C.field['wine-dark'],
   cast: [
     {
-      sprite: FINALE_ART[0] ?? art('boss-1'),
+      sprite: FINALE_ART[0] ?? art('threat-labs'),
       scale: 1,
       name: FINALE.name,
       kind: 'SOC COMMANDER',

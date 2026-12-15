@@ -226,7 +226,7 @@ The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC
 | Weak to | Stealth. He sees everything that makes noise |
 | Resists | Flood and Phish. The SOC is staffed and trained |
 | Moves | All-hands call: shield 16. Pull the logs: detect 10. Lock every account: detect 13. Escalate to P1: detect 16. Containment: detect 20 |
-| Sprite | 192 pixels, three pictures (`boss-1`, `boss-2`, `boss-3` in `pixel-art.ts`) |
+| Sprite | 192 pixels, three pictures in `boss-art.ts`, in a photo-like retro look: reduced to the 64 colors of the game palette with an ordered dither, like the digitized actors of old arcade games |
 
 | Stage | Health | What the player sees |
 |---|---|---|
@@ -235,8 +235,8 @@ The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC
 | 3 | Below one third | A full machine in the tatters of the fleece, his badge still on. Both eyes glow and fire lasers that sweep at the player |
 
 - A glitch plays when he changes stage: rows of the old and the new picture mix and slip sideways.
-- A small terminal on legs, a helper of our own drawing, wanders the whole screen at random and says hi.
+- The Claude Code mascot shows up every eight seconds: it slides in from an edge of the screen, looks on, and leaves. It is drawn as it appears in the terminal, which is Anthropic's mark, in the nearest orange of the game palette.
 - When the player loses, honey runs slowly down the screen from the top and covers the game, with GAME OVER, like the death screen of an old arcade game.
 
-Open points. DESIGN.md says an enemy never looks like a person, and the boss is Tony's, so this needs his answer. The face was drawn from a written description of Hsiawen (hair, stubble, smile, fleece), not from his photo, and he should see it before the party. The numbers are first guesses.
+Open points. DESIGN.md says an enemy never looks like a person, and the boss is Tony's, so this needs his answer. The pictures were made with Codex's image generator from a published press photo of Hsiawen, with Cameron (aqua)'s say-so; he should see them and agree before the party. The mascot is Anthropic's, as the Fortinet mark is Fortinet's (D-44). The numbers are first guesses.
 
