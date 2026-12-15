@@ -1,0 +1,207 @@
+{
+  "timing": {
+    "idle": {
+      "frameMs": 160,
+      "holdMs": 0
+    },
+    "attack": {
+      "frameMs": 70,
+      "holdMs": 500
+    },
+    "hit": {
+      "frameMs": 60,
+      "holdMs": 500
+    },
+    "defeat": {
+      "frameMs": 90,
+      "holdMs": 800
+    }
+  },
+  "enemies": [
+    {
+      "id": "mx-router",
+      "name": "MX ROUTER",
+      "size": 144
+    },
+    {
+      "id": "ex-switch",
+      "name": "EX SWITCH",
+      "size": 144
+    },
+    {
+      "id": "junos-rat",
+      "name": "JUNOS RAT",
+      "size": 144
+    },
+    {
+      "id": "mist-ap",
+      "name": "MIST AP",
+      "size": 144
+    },
+    {
+      "id": "mist-moth",
+      "name": "MIST MOTH",
+      "size": 144
+    },
+    {
+      "id": "ptx-dish",
+      "name": "PTX DISH",
+      "size": 144
+    },
+    {
+      "id": "qfx-crawler",
+      "name": "QFX CRAWLER",
+      "size": 144
+    },
+    {
+      "id": "session-smart",
+      "name": "SESSION SMART",
+      "size": 144
+    },
+    {
+      "id": "threat-labs",
+      "name": "THREAT LABS",
+      "size": 192
+    },
+    {
+      "id": "fortigate",
+      "name": "FORTIGATE",
+      "size": 144
+    },
+    {
+      "id": "fortibat",
+      "name": "FORTIBAT",
+      "size": 144
+    },
+    {
+      "id": "fortiweb",
+      "name": "FORTIWEB",
+      "size": 144
+    },
+    {
+      "id": "fortibeetle",
+      "name": "FORTIBEETLE",
+      "size": 144
+    },
+    {
+      "id": "fortisandbox",
+      "name": "FORTISANDBOX",
+      "size": 144
+    },
+    {
+      "id": "forticrab",
+      "name": "FORTICRAB",
+      "size": 144
+    },
+    {
+      "id": "fortianalyzer",
+      "name": "FORTIANALYZER",
+      "size": 144
+    },
+    {
+      "id": "fortiworm",
+      "name": "FORTIWORM",
+      "size": 144
+    },
+    {
+      "id": "fortiguard-labs",
+      "name": "FORTIGUARD LABS",
+      "size": 192
+    },
+    {
+      "id": "sentinel-agent",
+      "name": "SENTINEL AGENT",
+      "size": 144
+    },
+    {
+      "id": "sentinel-frog",
+      "name": "SENTINEL FROG",
+      "size": 144
+    },
+    {
+      "id": "ranger",
+      "name": "RANGER",
+      "size": 144
+    },
+    {
+      "id": "ranger-heron",
+      "name": "RANGER HERON",
+      "size": 144
+    },
+    {
+      "id": "storyline",
+      "name": "STORYLINE",
+      "size": 144
+    },
+    {
+      "id": "storyline-eel",
+      "name": "STORYLINE EEL",
+      "size": 144
+    },
+    {
+      "id": "purple-ai",
+      "name": "PURPLE AI",
+      "size": 144
+    },
+    {
+      "id": "purple-gator",
+      "name": "PURPLE GATOR",
+      "size": 144
+    },
+    {
+      "id": "sentinellabs",
+      "name": "SENTINELLABS",
+      "size": 192
+    },
+    {
+      "id": "cortex-xdr",
+      "name": "CORTEX XDR",
+      "size": 144
+    },
+    {
+      "id": "prisma-cloud",
+      "name": "PRISMA CLOUD",
+      "size": 144
+    },
+    {
+      "id": "qradar",
+      "name": "QRADAR",
+      "size": 144
+    },
+    {
+      "id": "guardium",
+      "name": "GUARDIUM",
+      "size": 144
+    },
+    {
+      "id": "secops",
+      "name": "SECOPS",
+      "size": 144
+    },
+    {
+      "id": "virustotal",
+      "name": "VIRUSTOTAL",
+      "size": 144
+    },
+    {
+      "id": "managed-defense",
+      "name": "MANAGED DEFENSE",
+      "size": 144
+    },
+    {
+      "id": "advantage",
+      "name": "ADVANTAGE",
+      "size": 144
+    },
+    {
+      "id": "overwatch",
+      "name": "OVERWATCH",
+      "size": 192
+    },
+    {
+      "id": "hsiawen-hull-3",
+      "name": "HSIAWEN HULL",
+      "size": 192
+    }
+  ]
+}
