@@ -1,6 +1,7 @@
 // The fight screen: a narrow rail, the enemy, a stage with two lanes, the hand, toasts, and popouts for the terminal, intel and the deck (DESIGN.md, D-13, D-29, D-30, D-43, D-66, D-67, D-68, D-69, D-78). Owner: Cameron (lead).
 
 import tokens from '../../design/tokens.json';
+import { lowerMusic, playCoverWarning, playFightSounds } from '../audio';
 import { createFinalBossView, drawGameOver, FINAL_BOSS_ID, FINAL_BOSS_SIZE, gameOverDone } from '../boss';
 import rules from '../cards/card-rules.json';
 import { TYPE_COLORS } from '../cards/palette';
@@ -446,6 +447,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       const description = describe(event);
       const color = eventColor(event);
       announcer.say(description);
+      playFightSounds(event, finale !== null);
       if (event.kind === 'turn') {
         log.push({ kind: 'turn', turn: event.turn });
         who = 'you';
@@ -570,6 +572,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function restart(): void {
+    lowerMusic(false);
     endLockedUntil = 0;
     receipt = null;
     fallen = null;
@@ -1746,6 +1749,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     toasts = toasts.filter((toast) => now - toast.at <= TOAST_MS);
     if (busy || fight.outcome !== 'playing') return;
     left = Math.max(0, left - passed / 1000);
+    playCoverWarning(left);
     if (left === 0) finishTurn(true);
   }
 
