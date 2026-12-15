@@ -724,6 +724,68 @@
       "sources": []
     },
     {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "aka": [],
+      "kind": "ai",
+      "family": "AI",
+      "rarity": "targeted",
+      "specialty": "fixer",
+      "damageType": "exploit",
+      "cost": 2,
+      "damage": 7,
+      "turns": 1,
+      "ability": {
+        "id": "rebrand",
+        "name": "Agent loop",
+        "text": "Returns to your hand the first time it is played each fight."
+      },
+      "flavor": "Anthropic's coding agent for the terminal. Built to write software; Anthropic has caught and blocked attackers misusing it.",
+      "sources": []
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "aka": [],
+      "kind": "ai",
+      "family": "AI",
+      "rarity": "targeted",
+      "specialty": "bruiser",
+      "damageType": "injection",
+      "cost": 3,
+      "damage": 8,
+      "turns": 1,
+      "ability": {
+        "id": "double-extortion",
+        "name": "Finish the task",
+        "text": "+5 damage if the enemy is below half HP."
+      },
+      "flavor": "OpenAI's coding agent. It writes, tests and fixes code by itself, and does not ask whose code it is.",
+      "sources": []
+    },
+    {
+      "id": "conti",
+      "name": "Conti",
+      "aka": [
+        "Conti ransomware"
+      ],
+      "kind": "adversary",
+      "family": "WILDCARD",
+      "rarity": "targeted",
+      "specialty": "saboteur",
+      "damageType": "exploit",
+      "cost": 3,
+      "damage": 8,
+      "turns": 1,
+      "ability": {
+        "id": "encrypt",
+        "name": "Lock it all",
+        "text": "The enemy skips its next action."
+      },
+      "flavor": "Ransomware run like a company, with managers and salaries, until its own chats leaked in 2022. Operated by WIZARD SPIDER.",
+      "sources": []
+    },
+    {
       "id": "charming-kitten",
       "name": "CHARMING KITTEN",
       "aka": [
@@ -1071,6 +1133,26 @@
         "text": "Gain Cookies equal to half the damage dealt."
       },
       "flavor": "North Korea-linked, best known as Lazarus: the Sony hack, WannaCry and billions in stolen crypto.",
+      "sources": []
+    },
+    {
+      "id": "artex",
+      "name": "ARTEX",
+      "aka": [],
+      "kind": "ai",
+      "family": "AI",
+      "rarity": "persistent",
+      "specialty": "infiltrator",
+      "damageType": "exploit",
+      "cost": 4,
+      "damage": 12,
+      "turns": 1,
+      "ability": {
+        "id": "supply-chain",
+        "name": "Point and shoot",
+        "text": "All your cards ignore shields this turn."
+      },
+      "flavor": "An open-source AI pentest framework of six agents, released in 2026 and turned into a weapon within weeks. The FBI warned that it breaks into networks in under three hours.",
       "sources": []
     },
     {

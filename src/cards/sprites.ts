@@ -964,6 +964,80 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     feathers(p);
     return p.done({ x: 6, y: -2 });
   },
+  // AI agents and Conti
+  'claude-code': (p) => {
+    // A terminal window with a warm prompt, working through its list.
+    p.box(2, 4, 28, 24, P.deep);
+    p.box(2, 4, 28, 4, P.orange);
+    p.box(4, 5, 2, 2, P.peach);
+    p.box(7, 5, 2, 2, P.peach);
+    p.outline();
+    p.rows(5, 11, ['O...', '.O..', '..O.', '.O..', 'O...'], { O: P.orange });
+    p.box(11, 15, 5, 1, P.peach);
+    p.box(5, 19, 14, 1, P.steel);
+    p.box(5, 22, 9, 1, P.steel);
+    p.box(21, 19, 2, 1, P.green);
+    p.box(16, 22, 2, 1, P.green);
+    p.box(5, 25, 11, 1, P.steel);
+    p.rows(32, 8, ['.....G', '....GG', 'G..GG.', 'GGGG..', '.GG...'], { G: P.green });
+    p.rows(33, 20, BOLT);
+    return p.done({ x: 8, y: -2 });
+  },
+  codex: (p) => {
+    // An open book whose pages are code.
+    const cover = tone(P.green, P.forest, P.navy);
+    p.tri(1, 9, 16, 12, 16, 29, cover);
+    p.tri(1, 9, 1, 26, 16, 29, cover);
+    p.tri(31, 9, 16, 12, 16, 29, cover);
+    p.tri(31, 9, 31, 26, 16, 29, cover);
+    p.tri(3, 8, 15, 11, 15, 26, flat(P.mist));
+    p.tri(3, 8, 3, 23, 15, 26, flat(P.mist));
+    p.tri(29, 8, 17, 11, 17, 26, flat(P.ice));
+    p.tri(29, 8, 29, 23, 17, 26, flat(P.ice));
+    p.outline();
+    for (const [x, y, w] of [
+      [5, 12, 7],
+      [5, 15, 5],
+      [6, 18, 7],
+      [7, 21, 5],
+    ] as const) {
+      p.box(x, y, w, 1, P.forest);
+    }
+    p.rows(19, 13, ['.G...G.', 'G.....G', '.G...G.'], { G: P.forest });
+    p.box(21, 19, 5, 1, P.green);
+    p.box(15, 11, 2, 17, P.forest);
+    p.rows(33, 4, ['.w.', 'www', '.w.']);
+    p.rows(35, 12, ['.w.', 'www', '.w.']);
+    return p.done({ x: 8, y: 0 });
+  },
+  conti: (p) => {
+    // A skull in a suit and tie, with a padlock: ransomware as a business.
+    shoulders(p, tone(P.iris, P.navy, P.deep));
+    skull(p, tone(P.mist, P.lilac, P.lavender), P.red);
+    p.tri(13, 27, 18, 27, 15.5, 33, RED);
+    p.box(14, 25, 3, 2, P.crimson);
+    p.outline();
+    p.rows(31, 12, PADLOCK);
+    p.rows(32, 23, COIN);
+    return p.done({ x: 8, y: 0 });
+  },
+  artex: (p) => {
+    // A red core with six agents wired to it, and a crosshair on the target.
+    const nodes = [0, 1, 2, 3, 4, 5].map(
+      (i) => [15.5 + Math.cos((i * Math.PI) / 3) * 11, 16 + Math.sin((i * Math.PI) / 3) * 11] as const,
+    );
+    for (const [x, y] of nodes) p.line(15.5, 16, x, y, P.steel);
+    p.ell(15.5, 16, 6, 6, tone(P.rose, P.red, P.crimson));
+    for (const [x, y] of nodes) p.ell(x, y, 3, 3, tone(P.ice, P.cyan, P.azure));
+    p.outline();
+    p.ell(15.5, 16, 2.5, 2.5, flat(P.void));
+    p.set(15, 15, P.mist);
+    for (const [x, y] of nodes) p.set(Math.round(x), Math.round(y), P.void);
+    p.ring(35, 16, 4, 4, P.red);
+    p.line(35, 10, 35, 22, P.red);
+    p.line(29, 16, 39, 16, P.red);
+    return p.done({ x: 8, y: -2 });
+  },
 };
 
 const cache = new Map<string, Sprite>();

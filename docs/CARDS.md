@@ -6,7 +6,7 @@ Players attack with threat-actor cards and buy more from loot crates between lev
 
 | File | What it holds |
 |---|---|
-| `src/cards/cards.json` | All 50 cards |
+| `src/cards/cards.json` | All 54 cards |
 | `src/cards/card-rules.json` | Damage types, rarities, specialties, family combos, starter deck |
 | `src/economy/economy.json` | Currency, starting amount, run structure and reward amounts per level |
 | `src/shop/shop.json` | Market shelf and prices, crates and odds, crate-only rarities, pity timer, foil and duplicate shards |
@@ -27,13 +27,13 @@ Every card has one damage type. How each type fares against an enemy is decided 
 | Stealth | Living off the land; damage over time |
 
 ## Kinds of card
-The 50 cards are of five kinds.
+The 54 cards are of five kinds.
 
 | Kind | Cards | What it is |
 |---|---|---|
-| Adversary | 32 | A real threat group, under its CrowdStrike name |
+| Adversary | 33 | A real threat group, under its CrowdStrike name |
 | Tool | 9 | Malware, botnets and attack tools anyone can get: always Commodity |
-| AI | 5 | AI used for attacks: WormGPT, Deepfake Voice, Prompt Injection, Data Poisoning and Agent Swarm. The family is `AI`, with no combo yet |
+| AI | 8 | AI used for attacks: WormGPT, Deepfake Voice, Prompt Injection, Data Poisoning, Agent Swarm, and the agents Claude Code, Codex and ARTEX. The family is `AI`, with no combo yet |
 | Zero-day | 3 | Famous vulnerabilities |
 | Wildcard | 1 | The Rogue Insider |
 
