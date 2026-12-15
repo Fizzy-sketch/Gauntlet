@@ -2361,25 +2361,134 @@ function details(entry: Entry, x: number, top: number, width: number): void {
   lines(entry.note, x + PAD, y + 4, width - PAD * 2, P.steel);
 }
 
+// Simple animations, all made by moving the one sprite of an enemy: an idle motion for its kind, a lunge
+// for its attack, and a white flash with a shake when it is hit. Add ?anim=0 to the address for a still.
+type Motion = 'bob' | 'hover' | 'sway' | 'hum' | 'hop' | 'breathe';
+const MOTION: Readonly<Record<string, Motion>> = {
+  'MX ROUTER': 'hum',
+  'EX SWITCH': 'hum',
+  'JUNOS RAT': 'hop',
+  'MIST AP': 'hum',
+  'MIST MOTH': 'hover',
+  'PTX DISH': 'hum',
+  'QFX CRAWLER': 'sway',
+  'SESSION SMART': 'hum',
+  'THREAT LABS': 'sway',
+  FORTIGATE: 'hum',
+  FORTIBAT: 'hover',
+  FORTIWEB: 'hum',
+  FORTIBEETLE: 'bob',
+  FORTISANDBOX: 'hum',
+  FORTICRAB: 'bob',
+  FORTIANALYZER: 'hum',
+  FORTIWORM: 'sway',
+  'FORTIGUARD LABS': 'breathe',
+  'SENTINEL AGENT': 'hum',
+  'SENTINEL FROG': 'hop',
+  RANGER: 'hum',
+  'RANGER HERON': 'bob',
+  STORYLINE: 'hum',
+  'STORYLINE EEL': 'sway',
+  'PURPLE AI': 'hover',
+  'PURPLE GATOR': 'bob',
+  SENTINELLABS: 'hover',
+  OVERWATCH: 'hover',
+};
+const ANIMATE = new URLSearchParams(location.search).get('anim') !== '0';
+const CYCLE = 6;
+const baked = new Map<Sprite, readonly [HTMLCanvasElement, HTMLCanvasElement]>();
+
+function bake(sprite: Sprite): readonly [HTMLCanvasElement, HTMLCanvasElement] {
+  const done = baked.get(sprite);
+  if (done) return done;
+  const make = (white: boolean): HTMLCanvasElement => {
+    const sheet = document.createElement('canvas');
+    sheet.width = sprite.w;
+    sheet.height = sprite.h;
+    const pen = sheet.getContext('2d');
+    if (!pen) throw new Error('2D canvas unavailable');
+    if (white) {
+      const all = sprite.px.map((c) => (c ? C['text-strong'] : null));
+      drawSprite(pen, { ...sprite, px: all }, 0, 0, 1);
+    } else {
+      drawSprite(pen, sprite, 0, 0, 1);
+    }
+    return sheet;
+  };
+  const pair = [make(false), make(true)] as const;
+  baked.set(sprite, pair);
+  return pair;
+}
+
+function drawEnemy(entry: Entry, x: number, y: number, scale: number, t: number): void {
+  const { sprite } = entry;
+  if (!ANIMATE) {
+    drawSprite(ctx, sprite, x, y, scale);
+    return;
+  }
+  const [normal, white] = bake(sprite);
+  const unit = Math.max(1, Math.round(3 / scale)) * scale;
+  const motion = MOTION[entry.name] ?? 'breathe';
+  const phase = t % CYCLE;
+  let dx = 0;
+  let dy = 0;
+  let wave = 0;
+  let flash = false;
+  if (phase > 4 && phase < 4.4) {
+    dy = Math.round(Math.sin(((phase - 4) / 0.4) * Math.PI) * 4) * unit;
+  } else if (phase > 5 && phase < 5.4) {
+    flash = Math.floor((phase - 5) / 0.07) % 2 === 0;
+    dx = (Math.floor((phase - 5) / 0.05) % 2 ? 1 : -1) * unit;
+  } else if (motion === 'bob') {
+    dy = Math.round(Math.sin(t * 5)) * unit * 0.5;
+  } else if (motion === 'breathe') {
+    dy = Math.round(Math.sin(t * 2.4) * 0.6) * unit;
+  } else if (motion === 'hover') {
+    dy = Math.round(Math.sin(t * 3) * 2) * unit;
+  } else if (motion === 'hop') {
+    const hop = (t % 1.6) / 0.5;
+    dy = hop < 1 ? -Math.round(Math.sin(hop * Math.PI) * 4) * unit : 0;
+  } else if (motion === 'hum') {
+    dx = t % 1.8 < 0.25 && Math.floor(t / 0.06) % 2 ? unit : 0;
+  } else {
+    wave = unit;
+  }
+  const sheet = flash ? white : normal;
+  if (!wave) {
+    ctx.drawImage(sheet, Math.round(x + dx), Math.round(y + dy), sprite.w * scale, sprite.h * scale);
+    return;
+  }
+  for (let row = 0; row < sprite.h; row++) {
+    const lean = 1 - row / sprite.h;
+    const shift = Math.round(Math.sin(t * 3 + row / (sprite.h / 6)) * 1.5 * lean) * wave;
+    ctx.drawImage(sheet, 0, row, sprite.w, 1, Math.round(x + shift), y + row * scale, sprite.w * scale, scale);
+  }
+}
+
+let clock = 0;
+let slot = 0;
+
 function card(entry: Entry, x: number, width: number): void {
+  slot += 0.7;
   panel(x, CARD_TOP, width, CARD_H);
   const scale = entry.scale ?? 3;
   const art = entry.sprite.w * scale;
   if (width >= 400) {
     ctx.fillStyle = page?.field ?? WASTES.mossDark;
     ctx.fillRect(x + 4, CARD_TOP + 4, art + 8, CARD_H - 8);
-    drawSprite(ctx, entry.sprite, x + 8, CARD_TOP + (CARD_H - art) / 2, scale);
+    drawEnemy(entry, x + 8, CARD_TOP + (CARD_H - art) / 2, scale, clock + slot);
     details(entry, x + art + 12, CARD_TOP + 8, width - art - 14);
     return;
   }
   ctx.fillStyle = page?.field ?? WASTES.mossDark;
   ctx.fillRect(x + 4, CARD_TOP + 4, width - 8, ART_H);
-  drawSprite(ctx, entry.sprite, x + (width - art) / 2, CARD_TOP + 6, scale);
+  drawEnemy(entry, x + (width - art) / 2, CARD_TOP + 6, scale, clock + slot);
   details(entry, x, CARD_TOP + ART_H + 10, width);
 }
 
 function draw(): void {
   if (!page) return;
+  slot = 0;
   const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
   canvas.width = W * scale;
   canvas.height = H * scale;
@@ -2408,5 +2517,12 @@ function draw(): void {
   }
 }
 
-draw();
+function tick(now: number): void {
+  clock = now / 1000;
+  draw();
+  requestAnimationFrame(tick);
+}
+
+if (ANIMATE) requestAnimationFrame(tick);
+else draw();
 window.addEventListener('resize', draw);
