@@ -1,5 +1,5 @@
 // Sketch sheets for the enemies of level 1. A proposal by Cameron (aqua); enemies belong to Tony.
-// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9, level 4 pages 10 to 12, the final boss page 13.
+// Open with npm run dev at /docs/design/enemy-sketch/index.html?page=N. Level 1 is pages 1 to 3, level 2 pages 4 to 6, level 3 pages 7 to 9, level 4 pages 10 to 12, the final boss page 13, the win screen page 14.
 import tokens from '../../../design/tokens.json';
 import { P } from '../../../src/cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../../../src/cards/pixel-font';
@@ -1517,7 +1517,205 @@ const FINALE_PAGE: Page = {
     },
   ],
 };
-const ALL_PAGES: readonly Page[] = [...PAGES, FINALE_PAGE];
+// The win screen, a proposal: the attacker wins, and it does not feel like winning. The city burns behind
+// falling green code, and the screen counts what it cost. It plays in a 26 second loop.
+const WIN_PAGE: Page = {
+  title: 'WIN SCREEN',
+  subtitle: 'YOU WIN, BUT AT WHAT COST - SKETCH',
+  field: C.ink,
+  cast: [],
+};
+const WIN_LOOP = 26;
+const COST = [
+  'POWER GRID ........ OFFLINE',
+  'HOSPITAL RECORDS .. LEAKED',
+  'PAYROLL ........... ENCRYPTED',
+  'HOLIDAY PARTY ..... CANCELLED',
+] as const;
+const RAIN = '01ABCDEF0123456789XZ';
+
+function drawSkyline(t: number, ground: number, seed: number, tall: number, color: string, lit: number): void {
+  let x = -6;
+  for (let i = 0; x < W; i++) {
+    const wide = 14 + Math.floor(noise(i, seed) * 22);
+    const high = 30 + Math.floor(noise(i, seed + 1) * tall);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, ground - high, wide, high);
+    if (noise(i, seed + 2) > 0.6) ctx.fillRect(x + 3, ground - high - 6, wide - 8, 6);
+    for (let wy = ground - high + 4; wy < ground - 4; wy += 6) {
+      for (let wx = x + 3; wx < x + wide - 3; wx += 5) {
+        const key = wx * 7 + wy * 13;
+        const dies = noise(key, seed + 3) * WIN_LOOP;
+        if (noise(key, seed + 4) < lit && t < dies) {
+          ctx.fillStyle = noise(key, Math.floor(t * 6)) > 0.06 ? C.currency.base : C.warning.base;
+          ctx.fillRect(wx, wy, 2, 2);
+        }
+      }
+    }
+    x += wide + 1;
+  }
+}
+
+function drawFire(t: number, x: number, base: number, size: number): void {
+  const sparks = 34;
+  for (let i = 0; i < sparks; i++) {
+    const life = (t * (0.7 + noise(i, x) * 0.6) + i / sparks) % 1;
+    const sway = Math.sin(t * 5 + i) * size * 0.25 * life;
+    const px = Math.round(x + (noise(i, x + 1) - 0.5) * size * (1 - life * 0.6) + sway);
+    const py = Math.round(base - life * size * 2.2);
+    const big = Math.max(1, Math.round(size * 0.34 * (1 - life)));
+    ctx.fillStyle =
+      life < 0.12 ? C['text-strong'] : life < 0.32 ? C.currency.base : life < 0.62 ? C.warning.base : C.damage.base;
+    ctx.fillRect(px - big, py - big, big * 2, big * 2);
+  }
+  for (let i = 0; i < 6; i++) {
+    const life = (t * 0.25 + i / 6) % 1;
+    ctx.globalAlpha = 0.28 * (1 - life);
+    ctx.fillStyle = C.line;
+    const puff = Math.round(size * (0.5 + life));
+    ctx.fillRect(Math.round(x + life * 26 - puff), Math.round(base - size * 2 - life * 70 - puff), puff * 2, puff * 2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawCodeRain(t: number): void {
+  const step = 9;
+  for (let col = 0; col * 8 < W; col++) {
+    const speed = 7 + noise(col, 11) * 11;
+    const head = Math.floor(t * speed + noise(col, 12) * 60) % 56;
+    for (let k = 0; k < 14; k++) {
+      const row = head - k;
+      if (row < 0 || row * step > H) continue;
+      const glyph = RAIN[Math.floor(noise(col * 31 + row, Math.floor(t * 5 + col)) * RAIN.length)] ?? '0';
+      ctx.globalAlpha = k === 0 ? 1 : 0.9 * (1 - k / 14);
+      drawText(ctx, glyph, col * 8, row * step, k === 0 ? C['text-strong'] : k < 4 ? P.lime : P.green);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawWin(now: number): void {
+  const t = now % WIN_LOOP;
+  ctx.fillStyle = P.void;
+  ctx.fillRect(0, 0, W, H);
+  for (let band = 0; band < 16; band++) {
+    ctx.globalAlpha = Math.min(0.9, 0.08 + band * 0.055 + 0.03 * Math.sin(t * 3 + band));
+    ctx.fillStyle = band < 8 ? C.damage.deep : band < 13 ? C.warning.base : C.currency.base;
+    ctx.fillRect(0, 96 + band * 14, W, 14);
+  }
+  ctx.globalAlpha = 1;
+  const glow = (x: number, y: number, size: number) => {
+    for (const [reach, alpha] of [
+      [3.2, 0.1],
+      [2.2, 0.16],
+      [1.3, 0.24],
+    ] as const) {
+      ctx.globalAlpha = alpha + 0.05 * Math.sin(t * 7 + x);
+      ctx.fillStyle = C.warning.base;
+      const r = Math.round(size * reach);
+      for (let row = -r; row <= r; row += 2) {
+        const half = Math.round(Math.sqrt(r * r - row * row));
+        ctx.fillRect(x - half, y - size + row, half * 2, 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+  const far = [
+    [60, 210, 22],
+    [150, 250, 16],
+    [215, 172, 28],
+    [330, 226, 20],
+    [455, 186, 30],
+    [540, 248, 16],
+    [590, 216, 24],
+  ] as const;
+  for (const [x, base, size] of far) glow(x, base, size);
+  drawSkyline(t, 300, 40, 150, P.dusk, 0.45);
+  for (const [x, base, size] of far) drawFire(t, x, base, size);
+  const near = [
+    [110, 20],
+    [290, 26],
+    [410, 18],
+    [530, 24],
+  ] as const;
+  for (const [x, size] of near) glow(x, H - 40, size);
+  drawSkyline(t, H, 70, 95, P.void, 0.18);
+  for (const [x, size] of near) drawFire(t + 3, x, H - 34, size);
+  for (let i = 0; i < 70; i++) {
+    const life = (t * (0.05 + noise(i, 21) * 0.09) + noise(i, 22)) % 1;
+    ctx.fillStyle = i % 3 ? C.warning.base : C.currency.base;
+    ctx.fillRect(Math.round(noise(i, 23) * W + Math.sin(t + i) * 10), Math.round(H - life * H), 2, 2);
+  }
+  ctx.globalAlpha = 0.1;
+  ctx.fillStyle = P.green;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 1;
+  drawCodeRain(t);
+
+  const wide = 400;
+  const plate = (y: number, tall: number) => {
+    ctx.globalAlpha = 0.86;
+    ctx.fillStyle = P.void;
+    ctx.fillRect((W - wide) / 2, y, wide, tall);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = P.green;
+    ctx.fillRect((W - wide) / 2, y, 2, tall);
+    ctx.fillRect((W + wide) / 2 - 2, y, 2, tall);
+  };
+  const typed = (text: string, from: number, rate = 22) => text.slice(0, Math.max(0, Math.floor((t - from) * rate)));
+  if (t > 1.5 && t < 5) {
+    plate(140, 30);
+    drawTextCentered(ctx, typed('SECURITY CENTER DOWN', 1.5), W / 2, 144, P.lime, 2);
+    drawTextCentered(ctx, typed('ACCESS GRANTED', 2.8), W / 2, 158, P.green);
+  }
+  if (t >= 5) {
+    const sour = t > 9;
+    const tick = Math.floor(t * 12);
+    const slip = sour && noise(tick, 31) > 0.8 ? Math.round((noise(tick, 32) - 0.5) * 12) : 0;
+    plate(28, 60);
+    drawTextCentered(
+      ctx,
+      'YOU WIN',
+      W / 2 + slip,
+      38,
+      sour ? C.damage.base : P.lime,
+      6,
+      sour ? C.damage.deep : P.forest,
+    );
+  }
+  if (t >= 9) {
+    plate(90, 30);
+    drawTextCentered(ctx, typed('BUT AT WHAT COST?', 9, 14), W / 2, 96, C.warning.light, 3);
+  }
+  if (t >= 12) {
+    plate(122, 14 + COST.length * 18);
+    const left = (W - textWidth(COST[3], 2)) / 2;
+    COST.forEach((line, i) => {
+      const shown = typed(line, 12 + i * 1.3, 30);
+      const split = line.lastIndexOf(' ') + 1;
+      drawText(ctx, shown.slice(0, split), left, 130 + i * 18, P.mist, 2);
+      if (shown.length > split) {
+        drawText(
+          ctx,
+          shown.slice(split),
+          left + textWidth(line.slice(0, split), 2) + 2,
+          130 + i * 18,
+          C.damage.base,
+          2,
+        );
+      }
+    });
+  }
+  if (t >= 18.5) {
+    plate(210, 50);
+    drawTextCentered(ctx, typed('THREAT ACTORS NEVER REALLY WIN.', 18.5), W / 2, 218, C['text-strong'], 2);
+    if (t > 20.5 && Math.floor(t * 2) % 2 === 0) {
+      drawTextCentered(ctx, 'WAKE UP AND GO PATCH SOMETHING', W / 2, 240, P.lime, 2);
+    }
+  }
+}
+
+const ALL_PAGES: readonly Page[] = [...PAGES, FINALE_PAGE, WIN_PAGE];
 
 const found = document.querySelector<HTMLCanvasElement>('#sheet');
 if (!found) throw new Error('#sheet canvas missing');
@@ -1924,6 +2122,10 @@ function draw(): void {
   canvas.height = H * scale;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  if (page === WIN_PAGE) {
+    drawWin(ANIMATE ? clock : 22);
+    return;
+  }
   ctx.fillStyle = P.night;
   ctx.fillRect(0, 0, W, H);
   drawText(ctx, page.title, 10, 8, P.pink, 2, P.plum);

@@ -240,3 +240,15 @@ The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC
 
 Open points. DESIGN.md says an enemy never looks like a person, and the boss is Tony's, so this needs his answer. The pictures were made with Codex's image generator from a published press photo of Hsiawen, with Cameron (aqua)'s say-so; he should see them and agree before the party. The mascot is Anthropic's, as the Fortinet mark is Fortinet's (D-44). The numbers are first guesses.
 
+## Win screen (proposal)
+
+Threat actors should never win, so winning the run does not feel like a win. Page 14 of the sketch (`?page=14`) plays it in a 26 second loop.
+
+- The city burns in the background: two rows of skyline, fires with smoke on the roofs and in the streets, embers rising, and windows that go dark one by one.
+- Green code falls over all of it.
+- The words come in order: "SECURITY CENTER DOWN", "ACCESS GRANTED", then "YOU WIN" in green. It turns red and glitches as "BUT AT WHAT COST?" is typed under it.
+- A tally is typed line by line: power grid offline, hospital records leaked, payroll encrypted, holiday party cancelled.
+- It ends on "THREAT ACTORS NEVER REALLY WIN." and a blinking "WAKE UP AND GO PATCH SOMETHING".
+
+The screen at the end of the run belongs to Tony and Cameron (lead); this is a sketch for them, all drawn in code.
+
