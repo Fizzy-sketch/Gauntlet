@@ -272,6 +272,27 @@ function skull(p: Pen, bone: Tone, glow: string): void {
   p.set(15, 19, P.void);
 }
 
+/** The robot of the AI family: a rounded head on a plated body, with a visor for eyes. */
+function bot(p: Pen, shell: Tone, visor: string): void {
+  shoulders(p, tone(P.steel, P.denim, P.cobalt));
+  p.box(10, 27, 12, 6, P.sapphire);
+  p.box(14, 28, 4, 3, visor);
+  p.line(15.5, 1, 15.5, 6, P.steel);
+  p.box(14, 0, 3, 2, visor);
+  p.ell(5, 16, 2.5, 4, tone(P.silver, P.steel, P.denim));
+  p.ell(26, 16, 2.5, 4, tone(P.silver, P.steel, P.denim));
+  p.ell(15.5, 16, 10, 9.5, shell);
+  p.box(8, 12, 16, 7, P.void);
+  p.box(9, 13, 14, 5, P.navy);
+  p.box(10, 14, 4, 3, visor);
+  p.box(18, 14, 4, 3, visor);
+  p.set(10, 14, P.mist);
+  p.set(18, 14, P.mist);
+  for (const x of [12, 14, 16, 18]) p.box(x, 21, 1, 2, P.navy);
+}
+
+const BOT_SHELL = tone(P.ice, P.silver, P.steel);
+
 // ---------- One builder per card ----------
 const PURPLE_FUR = tone(P.lavender, P.amethyst, P.plum);
 const CREAM = tone(P.mist, P.lilac, P.lavender);
@@ -861,35 +882,35 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     return p.done({ x: 8, y: 0 });
   },
   'prompt-injection': (p) => {
-    // A chat bubble with a needle through it.
-    p.box(3, 6, 24, 16, P.mist);
-    p.tri(8, 22, 14, 22, 7, 28, flat(P.mist));
-    p.box(6, 10, 18, 2, P.lilac);
-    p.box(6, 14, 12, 2, P.red);
-    p.box(6, 18, 15, 2, P.lilac);
-    p.box(30, 4, 4, 13, P.mist);
-    p.box(30, 8, 4, 7, P.magenta);
-    p.box(29, 3, 6, 1, P.steel);
-    p.box(31, 0, 2, 3, P.steel);
+    // A robot whose eyes went red: a needle put new orders in its chat.
+    bot(p, BOT_SHELL, P.red);
+    p.box(29, 4, 11, 9, P.mist);
+    p.tri(31, 13, 34, 13, 30, 17, flat(P.mist));
+    p.box(31, 6, 7, 1, P.lilac);
+    p.box(31, 8, 4, 1, P.red);
+    p.box(31, 10, 6, 1, P.lilac);
     p.outline();
-    p.line(32, 17, 24, 25, P.steel);
-    p.set(23, 26, P.magenta);
-    return p.done({ x: 8, y: 0 });
+    p.line(39, 15, 34, 21, P.steel);
+    p.box(37, 14, 3, 3, P.magenta);
+    return p.done({ x: 8, y: -2 });
   },
+
   'data-poisoning': (p) => {
-    // A flask of green poison dripping on a stack of data.
-    p.box(12, 2, 6, 6, P.ice);
-    p.tri(4, 22, 26, 22, 15, 6, tone(P.ice, P.steel, P.denim));
-    p.tri(7, 21, 23, 21, 15, 12, LEAF);
-    p.box(4, 22, 22, 3, P.forest);
-    p.box(11, 1, 8, 2, P.steel);
+    // A robot fed bad data: green drips run down its visor, and it holds the poison.
+    bot(p, tone(P.lime, P.green, P.forest), P.lime);
+    p.box(32, 10, 4, 3, P.ice);
+    p.tri(29, 25, 39, 25, 34, 12, tone(P.ice, P.steel, P.denim));
+    p.tri(31, 24, 37, 24, 34, 17, LEAF);
+    p.box(31, 9, 6, 1, P.steel);
     p.outline();
-    p.rows(13, 15, SKULL_MARK);
-    p.set(15, 27, P.lime);
-    p.set(15, 29, P.green);
-    p.rows(31, 18, ['.ddddd.', 'ddddddd', 'dcccccd', 'ddddddd', 'dcccccd', 'ddddddd', '.ddddd.']);
-    return p.done({ x: 8, y: 0 });
+    p.rows(32, 19, ['w.w', '.w.', 'w.w']);
+    p.set(11, 17, P.lime);
+    p.set(11, 19, P.green);
+    p.set(20, 17, P.lime);
+    p.set(20, 20, P.green);
+    return p.done({ x: 8, y: -2 });
   },
+
   'agent-swarm': (p) => {
     // Three little robots working as one.
     for (const [x, y, eye] of [
@@ -966,50 +987,41 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
   },
   // AI agents and Conti
   'claude-code': (p) => {
-    // A terminal window with a warm prompt, working through its list.
-    p.box(2, 4, 28, 24, P.deep);
-    p.box(2, 4, 28, 4, P.orange);
-    p.box(4, 5, 2, 2, P.peach);
-    p.box(7, 5, 2, 2, P.peach);
+    // A warm orange robot with a terminal open, working through its list.
+    bot(p, tone(P.peach, P.orange, P.rust), P.gold);
+    p.box(29, 6, 11, 10, P.deep);
+    p.box(29, 6, 11, 2, P.orange);
     p.outline();
-    p.rows(5, 11, ['O...', '.O..', '..O.', '.O..', 'O...'], { O: P.orange });
-    p.box(11, 15, 5, 1, P.peach);
-    p.box(5, 19, 14, 1, P.steel);
-    p.box(5, 22, 9, 1, P.steel);
-    p.box(21, 19, 2, 1, P.green);
-    p.box(16, 22, 2, 1, P.green);
-    p.box(5, 25, 11, 1, P.steel);
-    p.rows(32, 8, ['.....G', '....GG', 'G..GG.', 'GGGG..', '.GG...'], { G: P.green });
-    p.rows(33, 20, BOLT);
+    p.rows(30, 9, ['O..', '.O.', 'O..'], { O: P.orange });
+    p.box(34, 11, 3, 1, P.peach);
+    p.box(30, 13, 6, 1, P.steel);
+    p.box(37, 13, 2, 1, P.green);
+    p.rows(33, 19, ['....G', '...GG', 'G.GG.', 'GGG..', '.G...'], { G: P.green });
     return p.done({ x: 8, y: -2 });
   },
+
   codex: (p) => {
-    // An open book whose pages are code.
+    // A robot reading a book whose pages are code, a spark of an idea above it.
+    bot(p, BOT_SHELL, P.green);
     const cover = tone(P.green, P.forest, P.navy);
-    p.tri(1, 9, 16, 12, 16, 29, cover);
-    p.tri(1, 9, 1, 26, 16, 29, cover);
-    p.tri(31, 9, 16, 12, 16, 29, cover);
-    p.tri(31, 9, 31, 26, 16, 29, cover);
-    p.tri(3, 8, 15, 11, 15, 26, flat(P.mist));
-    p.tri(3, 8, 3, 23, 15, 26, flat(P.mist));
-    p.tri(29, 8, 17, 11, 17, 26, flat(P.ice));
-    p.tri(29, 8, 29, 23, 17, 26, flat(P.ice));
+    p.tri(28, 14, 34, 16, 34, 27, cover);
+    p.tri(28, 14, 28, 25, 34, 27, cover);
+    p.tri(40, 14, 34, 16, 34, 27, cover);
+    p.tri(40, 14, 40, 25, 34, 27, cover);
+    p.tri(29, 14, 33, 16, 33, 25, flat(P.mist));
+    p.tri(29, 14, 29, 23, 33, 25, flat(P.mist));
+    p.tri(39, 14, 35, 16, 35, 25, flat(P.ice));
+    p.tri(39, 14, 39, 23, 35, 25, flat(P.ice));
     p.outline();
-    for (const [x, y, w] of [
-      [5, 12, 7],
-      [5, 15, 5],
-      [6, 18, 7],
-      [7, 21, 5],
-    ] as const) {
-      p.box(x, y, w, 1, P.forest);
+    for (const y of [17, 19, 21]) {
+      p.box(30, y, 2, 1, P.forest);
+      p.box(36, y, 2, 1, P.green);
     }
-    p.rows(19, 13, ['.G...G.', 'G.....G', '.G...G.'], { G: P.forest });
-    p.box(21, 19, 5, 1, P.green);
-    p.box(15, 11, 2, 17, P.forest);
-    p.rows(33, 4, ['.w.', 'www', '.w.']);
-    p.rows(35, 12, ['.w.', 'www', '.w.']);
-    return p.done({ x: 8, y: 0 });
+    p.rows(33, 6, ['.w.', 'www', '.w.']);
+    p.rows(37, 9, ['.w.', 'www', '.w.']);
+    return p.done({ x: 8, y: -2 });
   },
+
   conti: (p) => {
     // A skull in a suit and tie, with a padlock: ransomware as a business.
     shoulders(p, tone(P.iris, P.navy, P.deep));
@@ -1022,17 +1034,20 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
     return p.done({ x: 8, y: 0 });
   },
   artex: (p) => {
-    // A red core with six agents wired to it, and a crosshair on the target.
-    const nodes = [0, 1, 2, 3, 4, 5].map(
-      (i) => [15.5 + Math.cos((i * Math.PI) / 3) * 11, 16 + Math.sin((i * Math.PI) / 3) * 11] as const,
-    );
-    for (const [x, y] of nodes) p.line(15.5, 16, x, y, P.steel);
-    p.ell(15.5, 16, 6, 6, tone(P.rose, P.red, P.crimson));
-    for (const [x, y] of nodes) p.ell(x, y, 3, 3, tone(P.ice, P.cyan, P.azure));
+    // A red-eyed robot running six agents from the core in its chest, aiming at a target.
+    bot(p, tone(P.silver, P.steel, P.denim), P.red);
+    p.ell(15.5, 29.5, 3, 3, tone(P.rose, P.red, P.crimson));
     p.outline();
-    p.ell(15.5, 16, 2.5, 2.5, flat(P.void));
-    p.set(15, 15, P.mist);
-    for (const [x, y] of nodes) p.set(Math.round(x), Math.round(y), P.void);
+    for (const [x, y] of [
+      [2, 4],
+      [8, 1],
+      [23, 1],
+      [29, 4],
+      [1, 25],
+      [30, 25],
+    ] as const) {
+      p.box(x, y, 2, 2, P.cyan);
+    }
     p.ring(35, 16, 4, 4, P.red);
     p.line(35, 10, 35, 22, P.red);
     p.line(29, 16, 39, 16, P.red);
