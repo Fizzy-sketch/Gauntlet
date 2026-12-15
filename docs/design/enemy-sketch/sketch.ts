@@ -1132,6 +1132,12 @@ function mech(spec: MechSpec): Sprite {
       ],
       t,
     );
+  const loc = (x: Mx, cx: number, cy: number, ux: number, uy: number, pts: readonly Pt[], t: Tone) =>
+    part(
+      x,
+      pts.map(([a, b]) => [cx + ux * a - uy * b, cy + uy * a + ux * b] as const),
+      t,
+    );
   const aim = (tx: number, ty: number) => {
     const gx = 39 - h;
     const len = Math.hypot(tx - gx, ty - 108);
@@ -1356,68 +1362,140 @@ function mech(spec: MechSpec): Sprite {
     );
     part(x, rect(32 - h, 104, 14, 8), GREASE);
     if (hand === 'sword') {
-      const [gx, ux, uy, len] = aim(3, 58);
+      const [gx, ux, uy, len] = aim(13, 28);
       slab(x, gx - ux, 108 - uy, ux, uy, 8, 1.5, GREASE);
-      slab(x, gx - ux * 10, 108 - uy * 10, ux, uy, 2, 3, CHROME);
-      const bx = gx + ux * 8;
-      const by = 108 + uy * 8;
-      const mx = gx + ux * (len - 9);
-      const my = 108 + uy * (len - 9);
-      part(
+      loc(
         x,
+        gx,
+        108,
+        ux,
+        uy,
         [
-          [bx + uy * 5, by - ux * 5],
-          [mx + uy * 5, my - ux * 5],
-          [3, 58],
-          [mx - uy * 2, my + ux * 2],
-          [bx - uy * 5, by + ux * 5],
+          [-9, 0],
+          [-11.5, -2.5],
+          [-14, 0],
+          [-11.5, 2.5],
+        ],
+        CHROME,
+      );
+      loc(
+        x,
+        gx,
+        108,
+        ux,
+        uy,
+        [
+          [9, -4.5],
+          [len * 0.3, -5.5],
+          [len * 0.8, -3.5],
+          [len, 0],
+          [len * 0.8, 3.5],
+          [len * 0.3, 5.5],
+          [9, 4.5],
         ],
         edge,
       );
-      slab(x, bx, by, -uy, ux, 11, 2, armor);
+      loc(
+        x,
+        gx,
+        108,
+        ux,
+        uy,
+        [
+          [6, -11],
+          [10, -9],
+          [10, 9],
+          [6, 11],
+          [7.5, 0],
+        ],
+        armor,
+      );
     } else if (hand === 'axe') {
-      const [gx, ux, uy, len] = aim(16, 127);
-      const vx = -uy;
-      const vy = ux;
+      const [gx, ux, uy, len] = aim(18, 126);
       slab(x, gx + ux * (len / 2 - 5), 108 + uy * (len / 2 - 5), ux, uy, len / 2 + 8, 1.5, CHROME);
-      part(
+      loc(
         x,
+        18,
+        126,
+        ux,
+        uy,
         [
-          [16 - ux * 4 + vx * 2, 127 - uy * 4 + vy * 2],
-          [16 - ux * 11 + vx * 13, 127 - uy * 11 + vy * 13],
-          [16 + vx * 17, 127 + vy * 17],
-          [16 + ux * 10 + vx * 13, 127 + uy * 10 + vy * 13],
-          [16 + ux * 4 + vx * 2, 127 + uy * 4 + vy * 2],
+          [-3, 2],
+          [-6, 7],
+          [-12, 11],
+          [-8, 16],
+          [0, 19],
+          [8, 16],
+          [12, 11],
+          [6, 7],
+          [3, 2],
         ],
         edge,
       );
-      part(
+      loc(
         x,
+        18,
+        126,
+        ux,
+        uy,
         [
-          [16 - ux * 3 - vx * 2, 127 - uy * 3 - vy * 2],
-          [16 + ux * 3 - vx * 2, 127 + uy * 3 - vy * 2],
-          [16 - vx * 11, 127 - vy * 11],
+          [-3, -2],
+          [3, -2],
+          [0, -10],
         ],
         CHROME,
       );
-      slab(x, 16, 127, ux, uy, 5, 3.5, armor);
+      loc(
+        x,
+        18,
+        126,
+        ux,
+        uy,
+        [
+          [5, -2],
+          [5, 2],
+          [12, 0],
+        ],
+        CHROME,
+      );
+      slab(x, 18, 126, ux, uy, 5, 3.5, armor);
     } else if (hand === 'hammer') {
-      const [gx, ux, uy, len] = aim(17, 74);
-      const vx = -uy;
-      const vy = ux;
+      const [gx, ux, uy, len] = aim(19, 127);
       slab(x, gx + ux * (len / 2 - 5), 108 + uy * (len / 2 - 5), ux, uy, len / 2 + 7, 1.5, CHROME);
-      part(
+      for (const side2 of [-1, 1]) {
+        loc(
+          x,
+          19,
+          127,
+          ux,
+          uy,
+          [
+            [-6, 12 * side2],
+            [6, 12 * side2],
+            [5, 15 * side2],
+            [-5, 15 * side2],
+          ],
+          CHROME,
+        );
+      }
+      loc(
         x,
+        19,
+        127,
+        ux,
+        uy,
         [
-          [17 + ux * 6 - vx * 2.5, 74 + uy * 6 - vy * 2.5],
-          [17 + ux * 6 + vx * 2.5, 74 + uy * 6 + vy * 2.5],
-          [17 + ux * 14, 74 + uy * 14],
+          [-7, -10],
+          [-4, -13],
+          [4, -13],
+          [7, -10],
+          [7, 10],
+          [4, 13],
+          [-4, 13],
+          [-7, 10],
         ],
-        CHROME,
+        armor,
       );
-      slab(x, 17, 74, vx, vy, 11, 6.5, armor);
-      slab(x, 17 + vx * 12, 74 + vy * 12, vx, vy, 2, 8, CHROME);
-      slab(x, 17 - vx * 12, 74 - vy * 12, vx, vy, 2, 8, CHROME);
     } else if (hand === 'blade') {
       part(x, rect(33 - h, 108, 12, 4), GREASE);
       part(
@@ -1685,23 +1763,22 @@ function mech(spec: MechSpec): Sprite {
     ln(x, 32 - h, 86, 30 - h, 100, glow);
     for (const fx of [34, 38, 42]) ln(x, fx - h, 106, fx - h, 111, CITY.joint);
     if (hand === 'sword') {
-      const [gx, ux, uy, len] = aim(3, 58);
-      ln(x, gx + ux * 13, 108 + uy * 13, gx + ux * (len - 12), 108 + uy * (len - 12), glow);
-      ln(x, gx + ux * 8 - uy * 10, 108 + uy * 8 + ux * 10, gx + ux * 8 + uy * 10, 108 + uy * 8 - ux * 10, trim);
+      const [gx, ux, uy, len] = aim(13, 28);
+      ln(x, gx + ux * 13, 108 + uy * 13, gx + ux * len * 0.78, 108 + uy * len * 0.78, glow);
+      ln(x, gx + ux * 8 - uy * 9, 108 + uy * 8 + ux * 9, gx + ux * 8 + uy * 9, 108 + uy * 8 - ux * 9, trim);
     } else if (hand === 'axe') {
-      const [, ux, uy] = aim(16, 127);
-      const vx = -uy;
-      const vy = ux;
-      ln(x, 16 - ux * 10 + vx * 12, 127 - uy * 10 + vy * 12, 16 + vx * 16, 127 + vy * 16, glow);
-      ln(x, 16 + vx * 16, 127 + vy * 16, 16 + ux * 9 + vx * 12, 127 + uy * 9 + vy * 12, glow);
-      ln(x, 16 - vx * 3, 127 - vy * 3, 16 + vx * 3, 127 + vy * 3, trim);
+      const [, ux, uy] = aim(18, 126);
+      const at = (a: number, b: number): Pt => [18 + ux * a - uy * b, 126 + uy * a + ux * b];
+      const arc = [at(-8, 15), at(0, 18), at(8, 15)] as const;
+      ln(x, arc[0][0], arc[0][1], arc[1][0], arc[1][1], glow);
+      ln(x, arc[1][0], arc[1][1], arc[2][0], arc[2][1], glow);
+      ln(x, at(0, -3)[0], at(0, -3)[1], at(0, 3)[0], at(0, 3)[1], trim);
     } else if (hand === 'hammer') {
-      const [, ux, uy] = aim(17, 74);
-      const vx = -uy;
-      const vy = ux;
-      ln(x, 17 - vx * 9 - ux * 3, 74 - vy * 9 - uy * 3, 17 + vx * 9 - ux * 3, 74 + vy * 9 - uy * 3, trim);
-      p.ell(x(17), 74 * k, 3 * k, 3 * k, flat(CITY.ink));
-      p.ell(x(17), 74 * k, 2 * k, 2 * k, flat(glow));
+      const [, ux, uy] = aim(19, 127);
+      const at = (a: number, b: number): Pt => [19 + ux * a - uy * b, 127 + uy * a + ux * b];
+      for (const b of [-8, 8]) ln(x, at(-6, b)[0], at(-6, b)[1], at(6, b)[0], at(6, b)[1], trim);
+      p.ell(x(19), 127 * k, 3 * k, 3 * k, flat(CITY.ink));
+      p.ell(x(19), 127 * k, 2 * k, 2 * k, flat(glow));
     } else if (hand === 'blade') {
       ln(x, 36 - h, 113, 38.5 - h, 139, glow);
     } else if (hand === 'shield') {
@@ -1853,25 +1930,19 @@ function falconMech(): Sprite {
   ] as const) {
     feather(37, 50, tx, ty, 7, wing);
   }
+  for (let f = 0; f < 6; f++) feather(78 - f * 7, 82 - f * 5.4, 72 - f * 8, 100 - f * 5, 5, deep);
   both(
     [
-      [82, 86],
-      [78, 98],
-      [40, 72],
-      [38, 54],
-    ],
-    deep,
-  );
-  both(
-    [
-      [78, 72],
-      [86, 84],
-      [42, 56],
-      [30, 46],
-      [34, 36],
+      [80, 72],
+      [84, 80],
+      [42, 53],
+      [33, 46],
+      [36, 39],
     ],
     body,
   );
+  p.ell(37, 45, 5, 5, body);
+  p.ell(size - 37, 45, 5, 5, body);
   both(
     [
       [76, 122],
@@ -1958,10 +2029,12 @@ function falconMech(): Sprite {
     plate(
       p,
       [
-        [86 + r * 1.5, 108 + r * 7],
-        [106 - r * 1.5, 108 + r * 7],
-        [105 - r * 1.5, 113 + r * 7],
-        [87 + r * 1.5, 113 + r * 7],
+        [85 + r * 1.5, 105 + r * 7],
+        [96, 110 + r * 7],
+        [107 - r * 1.5, 105 + r * 7],
+        [106 - r * 1.5, 110 + r * 7],
+        [96, 115 + r * 7],
+        [86 + r * 1.5, 110 + r * 7],
       ],
       body,
     );
@@ -1985,6 +2058,22 @@ function falconMech(): Sprite {
     body,
   );
   plate(p, rect(87, 60, 18, 12), GREASE);
+  both(
+    [
+      [77, 62],
+      [86, 64],
+      [79, 76],
+    ],
+    deep,
+  );
+  both(
+    [
+      [84, 66],
+      [93, 65],
+      [88, 80],
+    ],
+    deep,
+  );
   both(
     [
       [86, 37],
@@ -2054,7 +2143,6 @@ function falconMech(): Sprite {
   lines(60, 72, 79, 64, red);
   lines(36, 38, 78, 73, red);
   lines(36, 39, 78, 74, C.damage.deep);
-  lines(40, 70, 78, 96, CITY.ink);
   lines(72, 138, 90, 143, red);
   lines(73, 164, 91, 164, red);
   for (const [x, y] of [
@@ -2067,7 +2155,6 @@ function falconMech(): Sprite {
   ] as const) {
     lines(x, y, x, y, P.silver);
   }
-  for (let r = 0; r < 3; r++) lines(90, 116 + r * 7, 95, 116 + r * 7, P.dusk);
   return p.done();
 }
 
