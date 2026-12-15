@@ -1322,7 +1322,7 @@ const MOTION: Readonly<Record<string, Motion>> = {
   'PTX DISH': 'hum',
   'QFX CRAWLER': 'sway',
   'SESSION SMART': 'hum',
-  'THREAT LABS': 'sway',
+  'THREAT LABS': 'breathe',
   FORTIGATE: 'hum',
   FORTIBAT: 'hover',
   FORTIWEB: 'hum',
@@ -1356,8 +1356,22 @@ interface Face {
   };
   // A scan beam: its tip, then the row and the half width of its foot.
   scan?: { tip: readonly [number, number]; foot: number; half: number };
+  // Parts that shake in short bursts, such as cables.
+  loose?: readonly (readonly [number, number, number, number])[];
 }
 const FACE: Readonly<Record<string, Face>> = {
+  'THREAT LABS': {
+    eyes: [
+      [58, 29, 24, 11],
+      [110, 29, 24, 11],
+    ],
+    lid: P.night,
+    slit: C.health.deep,
+    loose: [
+      [0, 62, 46, 98],
+      [146, 62, 46, 98],
+    ],
+  },
   'FORTIGUARD LABS': {
     eyes: [
       [27, 74, 22, 12],
@@ -1411,6 +1425,23 @@ function drawFace(face: Face, sheet: HTMLCanvasElement, x: number, y: number, sc
     const [lx, ly, lw, lh] = face.jaw.lower;
     const up = Math.round(shut * lh * 0.6);
     ctx.drawImage(sheet, lx, ly, lw, lh, x + lx * scale, y + (ly - up) * scale, lw * scale, lh * scale);
+  }
+  const rattle = t % 3;
+  if (face.loose && rattle < 0.55) {
+    const step = Math.floor(rattle / 0.06);
+    const middle = sheet.width / 2;
+    ctx.fillStyle = page?.field ?? WASTES.mossDark;
+    for (const [bx, by, bw, bh] of face.loose) {
+      ctx.fillRect(x + bx * scale, y + (by - 4) * scale, bw * scale, (bh + 8) * scale);
+    }
+    for (const [bx, by, bw, bh] of face.loose) {
+      const root = bx < middle ? bx + bw : bx;
+      for (let col = bx; col < bx + bw; col++) {
+        const reach = Math.abs(col - root) / bw;
+        const lift = Math.round(Math.sin(step * 2.1 + reach * 4) * 4 * reach);
+        ctx.drawImage(sheet, col, by, 1, bh, x + col * scale, y + (by + lift) * scale, scale, bh * scale);
+      }
+    }
   }
   if (face.scan) {
     const sweep = (t % 4) / 1.4;
