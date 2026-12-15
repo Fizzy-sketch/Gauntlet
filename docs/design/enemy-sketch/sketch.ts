@@ -2394,6 +2394,68 @@ const MOTION: Readonly<Record<string, Motion>> = {
   SENTINELLABS: 'hover',
   OVERWATCH: 'hover',
 };
+// A face that moves: the eyes to shut for a blink, and the two rows of teeth that meet for a bite.
+// Each box is x, y, width and height in pixels of the sprite.
+interface Face {
+  eyes: readonly (readonly [number, number, number, number])[];
+  upper: readonly [number, number, number, number];
+  lower: readonly [number, number, number, number];
+  throat: readonly [number, number, number, number];
+}
+const FACE: Readonly<Record<string, Face>> = {
+  'FORTIGUARD LABS': {
+    eyes: [
+      [5, 33, 20, 12],
+      [71, 33, 20, 12],
+    ],
+    upper: [33, 63, 31, 13],
+    lower: [33, 80, 31, 11],
+    throat: [33, 76, 31, 15],
+  },
+};
+
+function drawFace(face: Face, sheet: HTMLCanvasElement, x: number, y: number, scale: number, t: number): void {
+  const oval = (bx: number, by: number, bw: number, bh: number, color: string) => {
+    ctx.fillStyle = color;
+    for (let row = 0; row < bh; row++) {
+      const half = (bw / 2) * Math.sqrt(Math.max(0, 1 - ((row + 0.5 - bh / 2) / (bh / 2)) ** 2));
+      const from = Math.round(bx + bw / 2 - half);
+      ctx.fillRect(x + from * scale, y + (by + row) * scale, Math.round(half * 2) * scale, scale);
+    }
+  };
+  const bite = t % 2.6;
+  const shut = bite < 0.6 ? Math.abs(Math.sin((bite / 0.6) * Math.PI * 2)) : 0;
+  if (shut > 0) {
+    const [ux, uy, uw, uh] = face.upper;
+    const [tx, ty, tw, th] = face.throat;
+    oval(ux + 1, uy + 1, uw - 2, uh * 2, C.ink);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(x + tx * scale, y + ty * scale, tw * scale, th * scale);
+    const down = Math.round(shut * 4);
+    ctx.drawImage(
+      sheet,
+      ux + 2,
+      uy,
+      uw - 4,
+      uh,
+      x + (ux + 2) * scale,
+      y + (uy + down) * scale,
+      (uw - 4) * scale,
+      uh * scale,
+    );
+    const [lx, ly, lw, lh] = face.lower;
+    const up = Math.round(shut * 6);
+    ctx.drawImage(sheet, lx, ly, lw, lh, x + lx * scale, y + (ly - up) * scale, lw * scale, lh * scale);
+  }
+  if (t % 3.2 < 0.16) {
+    for (const [ex, ey, ew, eh] of face.eyes) {
+      oval(ex, ey, ew, eh, C.ink);
+      ctx.fillStyle = C.damage.deep;
+      ctx.fillRect(x + (ex + 4) * scale, y + (ey + eh / 2) * scale, (ew - 8) * scale, scale);
+    }
+  }
+}
+
 const ANIMATE = new URLSearchParams(location.search).get('anim') !== '0';
 const CYCLE = 6;
 const baked = new Map<Sprite, readonly [HTMLCanvasElement, HTMLCanvasElement]>();
@@ -2456,6 +2518,8 @@ function drawEnemy(entry: Entry, x: number, y: number, scale: number, t: number)
   const sheet = flash ? white : normal;
   if (!wave) {
     ctx.drawImage(sheet, Math.round(x + dx), Math.round(y + dy), sprite.w * scale, sprite.h * scale);
+    const face = FACE[entry.name];
+    if (face) drawFace(face, sheet, Math.round(x + dx), Math.round(y + dy), scale, t);
     return;
   }
   for (let row = 0; row < sprite.h; row++) {
@@ -2523,6 +2587,10 @@ function tick(now: number): void {
   requestAnimationFrame(tick);
 }
 
-if (ANIMATE) requestAnimationFrame(tick);
+const frozen = new URLSearchParams(location.search).get('t');
+if (frozen !== null) {
+  clock = Number(frozen);
+  draw();
+} else if (ANIMATE) requestAnimationFrame(tick);
 else draw();
 window.addEventListener('resize', draw);

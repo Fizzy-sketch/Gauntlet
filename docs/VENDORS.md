@@ -212,5 +212,7 @@ Every enemy has three simple animations, all made in code by moving its one spri
 | Attack | A quick lunge toward the player |
 | Hit | A white flash and a shake |
 
+FortiGuard Labs also has a face that moves: its two eyes blink shut every few seconds, and its jaw chomps twice. The boxes of its eyes and teeth are in `FACE`. Add `?t=2` (any number of seconds) to the address to freeze the page at that moment.
+
 The timings and distances are in `drawEnemy` in `docs/design/enemy-sketch/sketch.ts`, for Tony and Cameron (lead) to lift into the fight screen.
 
