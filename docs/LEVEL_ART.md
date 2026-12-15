@@ -393,8 +393,13 @@ Battle 1 of Firewall Ridge is the lava dam, seen at an angle from below its near
 frames. Turbines in the three chutes turn, the falls run down into a basin at the foot of the dam, the basin spills
 into a wide river of lava that flows away to the left, the hanging cable sways, the lights blink, and the grass bows
 toward the river. The scripts are in `~/Gauntlet-sketches/ridge/battles/battle-1/`: `build_still.py` draws one frame
-for a given `PHASE`, and `animate.py` builds the 32 frames from it. Battles 2, 3, 4 and the mini boss of the ridge
-have no picture yet.
+for a given `PHASE`, and `animate.py` builds the 32 frames from it.
+
+Battle 2 of Firewall Ridge is the toll yard, seen from the stop on the lane inside its walls. The gatehouse towers on
+the right, its passage glows with lava light, a scanner gantry and a raised barrier stand at the mouth, and smoke
+from the volcano drifts over the east wall. It has 32 frames: the smoke drifts west, the scan bar sweeps, the gantry
+lamps blink, the light in the passage breathes and grit drifts along the lane. The scripts are in `battle-2/` of the
+same folder. Battles 3, 4 and the mini boss of the ridge have no picture yet.
 
 ## Add or change an asset
 
