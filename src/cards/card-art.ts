@@ -6,6 +6,7 @@ import cardsFile from './cards.json';
 import { HOLO, P, TYPE_COLORS } from './palette';
 import { drawText, drawTextCentered, textWidth, wrap } from './pixel-font';
 import { drawSprite, drawSpriteHalf, SANTA_HAT, spriteFor } from './sprites';
+import { TROPHY_RARITY } from './trophy';
 
 export type Card = (typeof cardsFile.cards)[number];
 export type Rarity = (typeof rules.rarities)[number];
@@ -28,7 +29,7 @@ const rarityById = new Map(rules.rarities.map((r) => [r.id, r]));
 const specialtyById = new Map(rules.specialties.map((s) => [s.id, s]));
 
 export function rarityOf(card: Card): Rarity {
-  const r = rarityById.get(card.rarity);
+  const r = card.rarity === TROPHY_RARITY.id ? TROPHY_RARITY : rarityById.get(card.rarity);
   if (!r) throw new Error(`Unknown rarity ${card.rarity}`);
   return r;
 }
@@ -208,8 +209,10 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
 
   // Corner gems: cost (cyan, left) and damage (pink, right)
   const dmg = `${card.damage}`;
-  gem(ctx, x + 10, y + 10, `${card.cost}`, P.aqua, P.cyan);
-  gem(ctx, x + CARD_W - 11 - (dmg.length > 1 ? 3 : 0), y + 10, dmg, P.pink, P.orchid);
+  if (card.rarity !== TROPHY_RARITY.id) {
+    gem(ctx, x + 10, y + 10, `${card.cost}`, P.aqua, P.cyan);
+    gem(ctx, x + CARD_W - 11 - (dmg.length > 1 ? 3 : 0), y + 10, dmg, P.pink, P.orchid);
+  }
   if (look.foil) foilShine(ctx, x + 4, y + 4, CARD_W - 8, CARD_H - 8, t);
 }
 

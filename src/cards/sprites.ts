@@ -1,7 +1,9 @@
 // Character sprites: one per card, drawn from shaded shapes. Owner: Cameron (aqua).
 // Each character is an original design based on what that adversary is known for.
 // Sprites are 40x33 art pixels: the character sits on the left, a prop on the right.
+import { CARD_ART, CARD_INK } from './card-pixels';
 import { P } from './palette';
+import { TROPHY_ART, TROPHY_INK } from './trophy-art';
 
 export const SPRITE_W = 40;
 export const SPRITE_H = 33;
@@ -10,6 +12,8 @@ export interface Sprite {
   w: number;
   h: number;
   px: readonly (string | null)[];
+  /** Sprite pixels in one card pixel: 2 for the detailed art, which draws at half-pixel size. */
+  res?: number;
   /** Where the foil Santa hat goes (top-left). */
   hat: { x: number; y: number };
 }
@@ -1057,13 +1061,25 @@ const BUILDERS: Readonly<Record<string, (p: Pen) => Sprite>> = {
 
 const cache = new Map<string, Sprite>();
 
+function fromArt(rows: readonly string[], ink: Readonly<Record<string, string>>): Sprite {
+  const w = rows[0]?.length ?? 0;
+  const px = rows.flatMap((row) => [...row].map((ch) => ink[ch] ?? null));
+  const top = rows.findIndex((row) => /[^.o]/.test(row));
+  const head = rows.slice(top, top + 6).join('');
+  const left = Math.min(...[...head].map((ch, i) => (/[^.o]/.test(ch) ? i % w : w)));
+  return { w, h: rows.length, px, res: 2, hat: { x: Math.round(left / 2), y: Math.round(top / 2) - 3 } };
+}
+
 /** The character sprite for a card id. Unknown ids get a plain chip. */
 export function spriteFor(cardId: string): Sprite {
   let s = cache.get(cardId);
   if (!s) {
     const p = new Pen();
     const build = BUILDERS[cardId];
-    if (build) s = build(p);
+    const art = CARD_ART[cardId];
+    if (art) s = fromArt(art, CARD_INK);
+    else if (cardId === 'hsiawen-hull') s = fromArt(TROPHY_ART, TROPHY_INK);
+    else if (build) s = build(p);
     else {
       p.box(8, 9, 16, 16, P.denim);
       p.box(11, 12, 10, 10, P.cyan);
@@ -1107,16 +1123,21 @@ export const COOKIE: Sprite = small(
 
 /** Draws a sprite with its top-left at (x, y), each sprite pixel `scale` units wide. */
 export function drawSprite(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: number, scale = 1): void {
+  const size = scale / (s.res ?? 1);
   for (let i = 0; i < s.px.length; i++) {
     const c = s.px[i];
     if (!c) continue;
     ctx.fillStyle = c;
-    ctx.fillRect(x + (i % s.w) * scale, y + Math.floor(i / s.w) * scale, scale, scale);
+    ctx.fillRect(x + (i % s.w) * size, y + Math.floor(i / s.w) * size, size, size);
   }
 }
 
 /** Draws a sprite at half size, keeping the most visible pixel of each 2x2 block. */
 export function drawSpriteHalf(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: number): void {
+  if ((s.res ?? 1) > 1) {
+    drawSprite(ctx, s, x, y, 0.5);
+    return;
+  }
   for (let sy = 0; sy < s.h; sy += 2) {
     for (let sx = 0; sx < s.w; sx += 2) {
       let pick: string | null = null;

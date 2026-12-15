@@ -14,8 +14,9 @@ describe('card sprites', () => {
   it('draws every character at 40x33 using only palette colors', () => {
     for (const id of SPRITE_IDS) {
       const s = spriteFor(id);
-      expect(s.px.length, id).toBe(SPRITE_W * SPRITE_H);
-      expect(s.px.filter(Boolean).length, `${id} is nearly empty`).toBeGreaterThan(150);
+      const res = s.res ?? 1;
+      expect([s.w / res, s.h / res, s.px.length], id).toEqual([SPRITE_W, SPRITE_H, s.w * s.h]);
+      expect(s.px.filter(Boolean).length / (res * res), `${id} is nearly empty`).toBeGreaterThan(150);
       for (const c of s.px) if (c) expect(allowed.has(c), `${id}: ${c}`).toBe(true);
     }
   });

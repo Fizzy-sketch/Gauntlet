@@ -103,6 +103,7 @@ export function drawSpriteAt(
   size: number,
   pixel: number,
 ): void {
+  const res = sprite.res ?? 1;
   let sizes = spriteBitmaps.get(sprite);
   if (!sizes) {
     sizes = new Map();
@@ -110,8 +111,8 @@ export function drawSpriteAt(
   }
   let bitmap = sizes.get(pixel);
   if (!bitmap) {
-    bitmap = render(sprite.w, sprite.h, pixel, (c) => drawSprite(c, sprite, 0, 0));
+    bitmap = render(sprite.w / res, sprite.h / res, pixel, (c) => drawSprite(c, sprite, 0, 0));
     sizes.set(pixel, bitmap);
   }
-  ctx.drawImage(bitmap, x, y, sprite.w * size, sprite.h * size);
+  ctx.drawImage(bitmap, x, y, (sprite.w / res) * size, (sprite.h / res) * size);
 }
