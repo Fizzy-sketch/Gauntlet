@@ -1,4 +1,4 @@
-// Pixel sound effects of the crate opening: unlock, a tick for every card the reel passes, and a reveal that grows with rarity. Owner: unassigned (DESIGN.md O-8).
+// Pixel sound effects of the crate opening and the game over: unlock, a tick for every card the reel passes, and a reveal that grows with rarity. Owner: unassigned (DESIGN.md O-8).
 // How the reel of the shop moves. The shop owns these numbers and its travel curve; the sounds only follow them.
 export type CrateReelPlan = {
   shakeMs: number;
@@ -320,4 +320,19 @@ export function playCrateReveal(plan: CrateReelPlan, pull: CratePull): CrateReve
       cut(result);
     },
   };
+}
+
+// Losing a fight: a crash, a power-down, then a falling tune that ends on a low minor chord.
+export function playGameOver(): void {
+  const c = audio();
+  const out = bus(c);
+  const t = c.currentTime + 0.05;
+  hiss(c, out, t, 0.6, 0.5, [3000, 200]);
+  blip(c, out, t, 0.5, hz(72), hz(36), 0.7, 0.35);
+  [67, 66, 65, 64].forEach((note, i) => {
+    blip(c, out, t + 0.8 + i * 0.25, 0.25, hz(note), hz(note), 0.22, 0.3);
+  });
+  blip(c, out, t + 1.8, 0.25, hz(63), hz(62), 0.55, 0.3);
+  for (const note of [55, 60, 63]) blip(c, out, t + 2.4, 0.125, hz(note), hz(note), 1.6, 0.18);
+  blip(c, out, t + 2.4, 0.5, hz(36), hz(24), 1.8, 0.3);
 }

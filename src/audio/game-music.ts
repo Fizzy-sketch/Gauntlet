@@ -1,23 +1,33 @@
-// Plays the music of the maps, fights and shop in the game and adds the Sound part of the Menu. Owner: unassigned (DESIGN.md O-8).
-import { setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
+// Plays the music and fight sounds of the game and adds the Sound part of the Menu. Owner: unassigned (DESIGN.md O-8).
+import { playGameOver, setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
 import { createMusicPlayer } from './player';
+import { type FightSfxEvent, playFightSfx, playSfx, setSfxMuted, setSfxVolume } from './sfx';
 import { CRATES, SHOP, SONGS, type Song, type SongKind } from './songs';
 
 const VOLUME = 0.4;
+const LOWERED = 0.25;
 const SETTINGS_KEY = 'gauntlet-sound';
 const CAN_PLAY = typeof window !== 'undefined' && 'AudioContext' in window;
 const player = createMusicPlayer();
 let muted = false;
 let ducked = false;
+let lowered = false;
 let musicLevel = 0.8;
 let effectsLevel = 1;
 
 function applyVolume(): void {
-  if (CAN_PLAY) player.setVolume(muted || ducked ? 0 : VOLUME * musicLevel);
+  if (CAN_PLAY) player.setVolume(muted || ducked ? 0 : VOLUME * musicLevel * (lowered ? LOWERED : 1));
+}
+
+// The music steps back while a win plays, until the next song or the next round.
+export function lowerMusic(on: boolean): void {
+  lowered = on;
+  applyVolume();
 }
 
 function play(song: Song, battle?: string): void {
   if (!CAN_PLAY || (player.playing === song && player.battle === battle)) return;
+  if (lowered) lowerMusic(false);
   player.play(song, battle);
 }
 
@@ -47,6 +57,24 @@ export function duckMusic(on: boolean): void {
 
 export function stopMusic(): void {
   if (CAN_PLAY) player.stop();
+}
+
+export function playGameOverSound(): void {
+  if (!CAN_PLAY) return;
+  player.stop();
+  playGameOver();
+}
+
+// Every fight event's sound. The final boss gets no game over or win sound: his own screens carry those moments.
+export function playFightSounds(event: FightSfxEvent, boss: boolean): void {
+  if (event.kind === 'lost') {
+    if (boss) stopMusic();
+    else playGameOverSound();
+  } else if (event.kind === 'won') {
+    lowerMusic(true);
+    if (boss) playSfx('enemy-defeated');
+    else playFightSfx(event);
+  } else playFightSfx(event, boss);
 }
 
 type Settings = { music?: number; effects?: number; muted?: boolean };
@@ -105,6 +133,7 @@ function addSoundMenu(): void {
   slider(sliders, 'sound-effects', 'Sound effects', effectsLevel, (v) => {
     effectsLevel = v;
     setCrateSoundsVolume(v);
+    setSfxVolume(v);
     saveSettings();
   });
   const row = document.createElement('div');
@@ -117,6 +146,7 @@ function addSoundMenu(): void {
     muted = on;
     applyVolume();
     setCrateSoundsMuted(on);
+    setSfxMuted(on);
     mute.textContent = on ? 'Sound off (M)' : 'Mute all (M)';
     mute.setAttribute('aria-pressed', String(on));
     saveSettings();
@@ -131,6 +161,7 @@ function addSoundMenu(): void {
     { capture: true },
   );
   setCrateSoundsVolume(effectsLevel);
+  setSfxVolume(effectsLevel);
   setMuted(saved.muted === true);
   const screens = document.querySelector('#menu-screens');
   if (screens) screens.after(title, sliders, row);

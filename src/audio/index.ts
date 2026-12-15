@@ -4,13 +4,36 @@ export {
   type CrateReelPlan,
   type CrateReveal,
   playCrateReveal,
+  playGameOver,
   reelTickTimesMs,
   setCrateSoundsMuted,
   setCrateSoundsVolume,
 } from './crate-sfx';
-export { duckMusic, playFightMusic, playMapMusic, playShopMusic, stopMusic } from './game-music';
+export {
+  duckMusic,
+  lowerMusic,
+  playFightMusic,
+  playFightSounds,
+  playGameOverSound,
+  playMapMusic,
+  playShopMusic,
+  stopMusic,
+} from './game-music';
 export type { MusicPlayer, SoundStyle } from './player';
 export { createMusicPlayer, SOUND_STYLES } from './player';
+export {
+  type FightSfxEvent,
+  type LaserCue,
+  playCoverWarning,
+  playFightSfx,
+  playLaserCues,
+  playSfx,
+  SFX_IDS,
+  type SfxId,
+  type SfxOptions,
+  setSfxMuted,
+  setSfxVolume,
+} from './sfx';
 export type { Section, Song, SongKind } from './songs';
 export {
   CRATES,
