@@ -1,7 +1,7 @@
 // Plays the shop music in the game and adds the Sound part of the Menu. Owner: unassigned (DESIGN.md O-8).
 import { setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
 import { createMusicPlayer } from './player';
-import { CRATES, SHOP, type Song } from './songs';
+import { CRATES, SHOP, SONGS, type Song } from './songs';
 
 const VOLUME = 0.4;
 const SETTINGS_KEY = 'gauntlet-sound';
@@ -23,6 +23,12 @@ function play(song: Song): void {
 
 export function playShopMusic(tab?: string): void {
   play(tab === 'crates' ? CRATES : SHOP);
+}
+
+export function playMiniBossMusic(level: number | null): void {
+  const song = SONGS.find((s) => s.kind === 'mini-boss' && s.level === `level-${level}`);
+  if (song) play(song);
+  else stopMusic();
 }
 
 export function duckMusic(on: boolean): void {

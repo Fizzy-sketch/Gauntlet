@@ -8,8 +8,16 @@ export {
   setCrateSoundsMuted,
   setCrateSoundsVolume,
 } from './crate-sfx';
-export { duckMusic, playShopMusic, stopMusic } from './game-music';
+export { duckMusic, playMiniBossMusic, playShopMusic, stopMusic } from './game-music';
 export type { MusicPlayer, SoundStyle } from './player';
 export { createMusicPlayer, SOUND_STYLES } from './player';
 export type { Section, Song, SongKind } from './songs';
-export { CRATES, SHOP, SONGS } from './songs';
+export {
+  CRATES,
+  FIREWALL_RIDGE_MINI_BOSS,
+  NULL_ROUTE_MINI_BOSS,
+  PROXY_MARSH_MINI_BOSS,
+  SHOP,
+  SONGS,
+  SUBNET_SPRAWL_MINI_BOSS,
+} from './songs';

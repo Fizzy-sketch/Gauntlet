@@ -1,5 +1,6 @@
 // Song data checks. Owner: unassigned (DESIGN.md O-8).
 import { describe, expect, it } from 'vitest';
+import levelsFile from '../levels/levels.json';
 import { parseDrums, parseNotes, STEPS_PER_BAR, tokens } from './notation';
 import { type Section, SONGS } from './songs';
 
@@ -46,6 +47,21 @@ describe('songs', () => {
         }
       }
     }
+  });
+
+  it('gives every level of the run its own mini boss song', () => {
+    for (const level of levelsFile.levels) {
+      expect(SONGS.filter((s) => s.level === level.id && s.kind === 'mini-boss').length, level.id).toBe(1);
+    }
+  });
+
+  it('plays every mini boss faster than the shop and the crates', () => {
+    const calm = Math.max(...SONGS.filter((s) => s.kind !== 'mini-boss').map((s) => s.bpm));
+    for (const song of SONGS.filter((s) => s.kind === 'mini-boss')) expect(song.bpm, song.id).toBeGreaterThan(calm);
+  });
+
+  it('keeps every echo below a runaway feedback', () => {
+    for (const song of SONGS) if (song.echo !== undefined) expect(song.echo, song.id).toBeLessThan(0.9);
   });
 
   it('has one shop song and one crate song, the crate song the livelier', () => {
