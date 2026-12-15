@@ -8,8 +8,11 @@ import { MERCHANT_FIGURE } from './merchant-sprites';
 
 const C = tokens.colors;
 
-// Where the ship sits, in dp of the 640 by 360 screen: the open water in the bottom right of the map.
-export const MERCHANT_SHIP = { x: 486, y: 268, w: 60, h: 36 } as const;
+// The middle of the ship's loop, in dp of the 640 by 360 screen: the open water in the bottom right of the map.
+export const MERCHANT_SHIP = { x: 455, y: 263, w: 60, h: 36 } as const;
+// The ship sails a flat circle around that point, once every LAP_MS, between the label of level 4 and the islands.
+export const SHIP_LOOP = { rx: 26, ry: 9 } as const;
+const LAP_MS = 36000;
 const LABEL = 'SHOP';
 const DECK = { x: 24, y: 24 } as const;
 const HOP_MS = 260;
@@ -58,20 +61,49 @@ const SHIP: Sprite = (() => {
   return p.done();
 })();
 
-export function overMerchantShip(x: number, y: number): boolean {
-  const { x: left, y: top, w, h } = MERCHANT_SHIP;
-  return x >= left && x < left + w && y >= top && y < top + h;
+let at: { x: number; y: number } = { x: MERCHANT_SHIP.x, y: MERCHANT_SHIP.y };
+
+/** Where the ship is at a moment, and whether it is sailing left. */
+export function shipAt(timeMs: number): { x: number; y: number; left: boolean } {
+  const turn = (timeMs / LAP_MS) * Math.PI * 2;
+  return {
+    x: Math.round(MERCHANT_SHIP.x + Math.cos(turn) * SHIP_LOOP.rx),
+    y: Math.round(MERCHANT_SHIP.y + Math.sin(turn) * SHIP_LOOP.ry),
+    left: Math.sin(turn) > 0,
+  };
 }
 
-/** Draws the ship on the map. It rocks on the water, its lights blink, and it shows its name under the pointer. */
+/** True when (x, y) is on the ship where it was last drawn. */
+export function overMerchantShip(x: number, y: number): boolean {
+  const { w, h } = MERCHANT_SHIP;
+  return x >= at.x && x < at.x + w && y >= at.y && y < at.y + h;
+}
+
+/** Draws the ship on the map. It sails its loop, rocks on the water, its lights blink, and it shows its name under the pointer. */
 export function drawMerchantShip(ctx: CanvasRenderingContext2D, timeMs: number, hovered: boolean): void {
-  const { x, y, w, h } = MERCHANT_SHIP;
+  const { w, h } = MERCHANT_SHIP;
+  const ship = shipAt(timeMs);
+  at = { x: ship.x, y: ship.y };
+  const { x, y } = ship;
   const rock = Math.round(Math.sin(timeMs / 700));
   const top = y + rock;
+  const stern = ship.left ? x + w : x;
+  const back = ship.left ? 1 : -1;
+  for (let i = 0; i < 4; i++) {
+    const spread = i * 2 + Math.round(Math.sin(timeMs / 300 + i));
+    ctx.fillStyle = i % 2 ? C.shield.deep : C.field['indigo-light'];
+    ctx.fillRect(stern + back * (2 + i * 5) - (back < 0 ? 4 : 0), y + h - 4 - spread, 4, 1);
+    ctx.fillRect(stern + back * (2 + i * 5) - (back < 0 ? 4 : 0), y + h - 2 + Math.floor(spread / 2), 4, 1);
+  }
   for (let i = 0; i < 5; i++) {
     const drift = Math.round(Math.sin(timeMs / 900 + i * 1.7) * 2);
     ctx.fillStyle = i % 2 ? C.shield.deep : C.field['indigo-light'];
     ctx.fillRect(x - 4 + i * 13 + drift, y + h - 3 + (i % 2), 9, 1);
+  }
+  ctx.save();
+  if (ship.left) {
+    ctx.translate(2 * x + w, 0);
+    ctx.scale(-1, 1);
   }
   drawSprite(ctx, SHIP, x, top, 1);
   const hop = hovered && Math.floor(timeMs / HOP_MS) % 2 ? 1 : 0;
@@ -83,15 +115,17 @@ export function drawMerchantShip(ctx: CanvasRenderingContext2D, timeMs: number, 
   });
   ctx.fillStyle = Math.floor(timeMs / 600) % 2 ? C.energy.base : C.energy.deep;
   ctx.fillRect(x + MAST.x - 1, top + MAST.top, 3, 2);
-  drawSprite(ctx, COOKIE, x + SIGN.x + 1, top + SIGN.y + 1, 1);
   ctx.fillStyle = hovered || Math.floor(timeMs / 500) % 2 ? C.status.light : C.status.base;
   ctx.fillRect(x + SIGN.x, top + SIGN.y, 11, 1);
   ctx.fillRect(x + SIGN.x, top + SIGN.y + 10, 11, 1);
   ctx.fillRect(x + SIGN.x, top + SIGN.y, 1, 11);
   ctx.fillRect(x + SIGN.x + 10, top + SIGN.y, 1, 11);
+  ctx.restore();
+  const signX = ship.left ? x + w - SIGN.x - 11 : x + SIGN.x;
+  drawSprite(ctx, COOKIE, signX + 1, top + SIGN.y + 1, 1);
   if (!hovered) return;
   const wide = textWidth(LABEL) + 8;
-  const left = x + w + 3;
+  const left = ship.left ? x - wide - 3 : x + w + 3;
   const labelTop = y + 10;
   ctx.fillStyle = C.ink;
   ctx.fillRect(left, labelTop, wide, 12);
