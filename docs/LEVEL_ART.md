@@ -389,6 +389,13 @@ seconds is too short for that. So its sky is apart from the frames:
 the tones through them. `pictureBackdrop` draws the frame over that. The scripts are in `battle-1/` of the same
 folder as those of Battle 3.
 
+Battle 1 of Firewall Ridge is the lava dam, seen at an angle from below its near end, as the map puts it. It has 32
+frames. Turbines in the three chutes turn, the falls run down into a basin at the foot of the dam, the basin spills
+into a wide river of lava that flows away to the left, the hanging cable sways, the lights blink, and the grass bows
+toward the river. The scripts are in `~/Gauntlet-sketches/ridge/battles/battle-1/`: `build_still.py` draws one frame
+for a given `PHASE`, and `animate.py` builds the 32 frames from it. Battles 2, 3, 4 and the mini boss of the ridge
+have no picture yet.
+
 ## Add or change an asset
 
 1. Draw the sheet. Use only the colors in `design/palette/gauntlet-64.hex`.
