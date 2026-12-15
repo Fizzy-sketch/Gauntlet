@@ -17,6 +17,7 @@ import {
   reroll,
   rollWaveDrop,
   starsFor,
+  turnBonus,
   winReward,
 } from './shop-logic';
 
@@ -108,13 +109,34 @@ describe('shop logic', () => {
     expect([1, 2, 3, 4, 5, 9].map(starsFor)).toEqual([1, 1, 2, 2, 3, 3]);
   });
 
-  it('pays a battle, a mini boss and the boss by level, plus the bonuses', () => {
+  it('pays a battle, a mini boss and the boss by level, plus the turn bonus', () => {
     expect(winReward('battle', 1)).toBe(36);
     expect(winReward('battle', 4)).toBe(63);
     expect(winReward('mini-boss', 1)).toBe(110);
     expect(winReward('mini-boss', 4)).toBe(195);
     expect(winReward('boss', 4)).toBe(400);
-    expect(winReward('battle', 2, 2, 1)).toBe(45 + 10 + 5);
+    expect(winReward('battle', 2, 5)).toBe(45 + 31);
+  });
+
+  it('pays the turn bonus of the first ring the winning turn fits', () => {
+    expect(turnBonus(1, 1)).toBe(40);
+    expect(turnBonus(1, 3)).toBe(40);
+    expect(turnBonus(1, 4)).toBe(25);
+    expect(turnBonus(1, 5)).toBe(25);
+    expect(turnBonus(1, 6)).toBe(10);
+    expect(turnBonus(1, 7)).toBe(10);
+    expect(turnBonus(1, 8)).toBe(0);
+    expect(turnBonus(4, 3)).toBe(70);
+  });
+
+  it('never pays a slower win more than a faster one', () => {
+    for (const level of [1, 2, 3, 4]) {
+      for (let turns = 1; turns < 12; turns++) {
+        expect(turnBonus(level, turns + 1), `level ${level}, turn ${turns}`).toBeLessThanOrEqual(
+          turnBonus(level, turns),
+        );
+      }
+    }
   });
 
   it('rolls every wave drop inside the range of its level and reaches both ends', () => {

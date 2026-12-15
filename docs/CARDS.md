@@ -138,29 +138,35 @@ The currency is **Cookies**. It exists only in the game, with no real money. Eve
 - **The boss pays 400.** The run ends there, so it counts for the final score, not for shopping.
 - **Wave drops are rolled** (D-59): each wave won pays a random amount in its level's range, and the battle pays again when it is won.
 - **Paid once.** A wave or a win the player was already paid for pays a quarter, rounded down. That covers winning a battle again and fighting waves again after a loss (D-54), so Cookies cannot be farmed.
-- On top of that, every win pays **5 Cookies per card left in your hand** and **5 per unspent Bandwidth**. This bonus can be farmed by stalling and is under review with the team.
+- On top of that, every win pays a **turn bonus**, ranked by the turn the fight is won on. The first ring the turn fits pays; a win on turn 8 or later pays no bonus. Cameron (lead) asked for it on 2026-12-15 in place of the pay for cards left in hand and unspent Bandwidth, which could be farmed by stalling. The amounts are starting values.
+
+| Won on a turn | Level 1 | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|---|
+| Under 4 | 40 | 50 | 60 | 70 |
+| Under 6 | 25 | 31 | 38 | 44 |
+| Under 8 | 10 | 13 | 15 | 18 |
 
 A full run pays about 1,700 Cookies to spend before those bonuses. Tony decides where in a battle the Cookies drop; these are the amounts.
 
 ### What a run buys (simulated)
-`src/economy/simulate.ts` plays the money side of a whole run: every wave drop, every win and a shop visit after each battle. These are averages over 4,000 runs for each spending habit, with a modest bonus of 2 cards left in hand and 1 unspent Bandwidth per win.
+`src/economy/simulate.ts` plays the money side of a whole run: every wave drop, every win and a shop visit after each battle. These are averages over 4,000 runs for each spending habit, with every fight won on turn 6, which pays the third ring of the turn bonus.
 
 | Spending habit | Cookies earned | Crates opened | Cards bought | New cards | Different cards | Runs with a crate-only card | Runs with a Zero-Day |
 |---|---|---|---|---|---|---|---|
-| Market only | 1,922 | 0 | 36.5 | 36.5 | 15.8 | 0% | 0% |
-| Mixed (a typical player) | 1,922 | 10.0 | 10.0 | 20.0 | 14.0 | 32% | 3.7% |
-| Stocking Stuffers only | 1,922 | 33.0 | 0 | 33.0 | 15.9 | 43% | 5.5% |
-| Holiday Hauls only | 1,922 | 13.0 | 0 | 13.0 | 10.5 | 50% | 6.7% |
-| Krampus Crates only | 1,923 | 6.0 | 0 | 6.0 | 5.5 | 63% | 17% |
-| Nightmare Eclipses only | 1,924 | 4.0 | 0 | 4.0 | 3.7 | 81% | 26% |
+| Market only | 1,902 | 0 | 36.2 | 36.2 | 15.7 | 0% | 0% |
+| Mixed (a typical player) | 1,902 | 9.7 | 10.2 | 19.9 | 14.0 | 31% | 3.8% |
+| Stocking Stuffers only | 1,902 | 33.0 | 0 | 33.0 | 15.9 | 42% | 4.7% |
+| Holiday Hauls only | 1,902 | 13.0 | 0 | 13.0 | 10.5 | 51% | 6.3% |
+| Krampus Crates only | 1,903 | 6.0 | 0 | 6.0 | 5.5 | 64% | 18% |
+| Nightmare Eclipses only | 1,903 | 3.7 | 0 | 3.7 | 3.4 | 78% | 23% |
 
 What it shows:
 
 - **Cheap crates give volume, dear crates give the chase.** Stocking Stuffers give the most cards; saving for Nightmare Eclipses gives the best chance at a crate-only card. Neither is simply better.
 - **A typical player ends a run with about 20 new cards,** roughly 14 of them different, and about one player in three pulls a crate-only card.
 - **In a room of 20 players** about six pull a crate-only card and there is roughly an even chance that someone pulls a Zero-Day. The jackpot (a foil Zero-Day) shows up for about one room in thirty.
-- **With no bonus a run pays 1,622.** The modest bonus above adds 300.
-- **Stalling doubles a run's income.** A player who waits for a full hand and full Bandwidth before every win earns 3,222. This is why the stockpile bonus is under review.
+- **With no bonus a run pays 1,622.** Winning every fight on turn 6 adds 280.
+- **Speed is worth up to 1,100 a run.** Winning every fight on turn 5 pays 2,312, and on turn 3 it pays 2,723. Stalling no longer pays: a slow win earns the 1,622.
 
 A test (`src/economy/simulate.test.ts`) holds the main results inside a range, so a change to prices or rewards that breaks the balance fails the check.
 

@@ -29,8 +29,7 @@ export const HABITS: readonly Habit[] = [
 
 export interface Plan {
   readonly habit: Habit;
-  readonly cardsLeftInHand: number;
-  readonly unspentBandwidth: number;
+  readonly turnsToWin: number;
 }
 
 export interface RunTally {
@@ -112,14 +111,14 @@ export function simulateRun(seed: number, plan: Plan): RunTally {
   for (let level = 1; level <= levels; level++) {
     for (let battle = 1; battle <= battlesPerLevel; battle++) {
       const miniBoss = battle === miniBossBattle;
-      let pay = winReward(miniBoss ? 'mini-boss' : 'battle', level, plan.cardsLeftInHand, plan.unspentBandwidth);
+      let pay = winReward(miniBoss ? 'mini-boss' : 'battle', level, plan.turnsToWin);
       for (let wave = 0; wave < (miniBoss ? 1 : wavesPerBattle); wave++) pay += rollWaveDrop(level, rng);
       state.cookies += pay;
       tally.earned += pay;
       visitShop(state, rng, plan.habit, tally);
     }
   }
-  tally.bossScore = winReward('boss', levels, plan.cardsLeftInHand, plan.unspentBandwidth);
+  tally.bossScore = winReward('boss', levels, plan.turnsToWin);
   tally.left = state.cookies;
   tally.uniqueCards = Object.keys(state.owned).length;
   return tally;

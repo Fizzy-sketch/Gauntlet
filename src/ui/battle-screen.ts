@@ -82,7 +82,8 @@ import { GRID_H, GRID_W } from './viewport';
 const S = tokens.spacing;
 const LIP = tokens.shadow.lip;
 const FIELDS: Record<string, string | undefined> = tokens.colors.field;
-const REWARD = economy.rewards;
+const RINGS = economy.rewards.turnBonus.rings;
+const SLOWEST_RING = Math.max(...RINGS.map((ring) => ring.under));
 const TYPE_NAME = new Map(rules.damageTypes.map((type) => [type.id, type.name.toUpperCase()]));
 const BODY = lineHeight('body');
 const LABEL = lineHeight('label');
@@ -158,6 +159,7 @@ export interface BattleOptions {
   readonly deck: readonly Card[];
   readonly enemy: EnemyDef;
   readonly field?: string;
+  readonly level?: number;
   readonly backdrop?: Backdrop;
   readonly intel?: Set<string>;
   readonly onWin?: (result: FightResult) => void;
@@ -290,6 +292,11 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const intel = options.intel ?? new Set<string>();
   const { announcer, enemy } = options;
   const gridColor = FIELDS[`${options.field}-light`] ?? F.grid;
+  const levelIndex = Math.min(Math.max(options.level ?? 1, 1), RINGS[0]?.amount.length ?? 1) - 1;
+  const turnBonus = (turns: number): { under: number; amount: number } | null => {
+    const ring = RINGS.find((entry) => turns < entry.under);
+    return ring ? { under: ring.under, amount: ring.amount[levelIndex] ?? 0 } : null;
+  };
   const regions = combatRegions();
   const lanes = stageLanes(regions.table);
   const play: Rect = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
@@ -675,8 +682,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawPips(ctx, railX, y);
     y += 2 * PIP + S.sm + S.lg;
 
-    const bonus =
-      fight.hand.length * REWARD.perCardLeftInHand.amount + fight.bandwidth * REWARD.perUnspentBandwidth.amount;
+    const bonus = turnBonus(fight.turn)?.amount ?? 0;
     drawIcon(ctx, 'cookie', railX + 3, y, F.cookies.base);
     pixelText(ctx, `+${bonus}`, numberX, y + 3, F.cookies.base);
     y += ICON_SIZE + S.lg;
@@ -1146,13 +1152,13 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function drawOutcome(ctx: CanvasRenderingContext2D): void {
     const won = fight.outcome === 'won';
     const result = fightResult(fight);
-    const cards = result.cardsLeftInHand * REWARD.perCardLeftInHand.amount;
-    const saved = result.unspentBandwidth * REWARD.perUnspentBandwidth.amount;
+    const speed = turnBonus(result.turns);
     const lines = won
       ? [
           `Breached on turn ${result.turns} with ${result.coverLeft} seconds a turn left.`,
-          `${result.cardsLeftInHand} cards left in hand: +${cards} Cookies`,
-          `${result.unspentBandwidth} Bandwidth unspent: +${saved} Cookies`,
+          speed
+            ? `Under ${speed.under} turns: +${speed.amount} Cookies`
+            : `No speed bonus from turn ${SLOWEST_RING} on.`,
           `Earned by your cards: +${result.cookiesFromCards} Cookies`,
           'Your whole deck comes with you to the next fight.',
         ]

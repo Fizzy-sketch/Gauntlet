@@ -166,10 +166,15 @@ function perLevel(table: readonly number[], level: number): number {
   return table[Math.min(Math.max(level, 1), table.length) - 1] ?? 0;
 }
 
-export function winReward(kind: FightKind, level: number, cardsLeftInHand = 0, unspentBandwidth = 0): number {
-  const { battleWin, miniBossWin, bossWin, perCardLeftInHand, perUnspentBandwidth } = economy.rewards;
+export function turnBonus(level: number, turns: number): number {
+  const ring = economy.rewards.turnBonus.rings.find((entry) => turns < entry.under);
+  return ring ? perLevel(ring.amount, level) : 0;
+}
+
+export function winReward(kind: FightKind, level: number, turns = Number.POSITIVE_INFINITY): number {
+  const { battleWin, miniBossWin, bossWin } = economy.rewards;
   const win = kind === 'boss' ? bossWin : perLevel(kind === 'mini-boss' ? miniBossWin : battleWin, level);
-  return win + cardsLeftInHand * perCardLeftInHand.amount + unspentBandwidth * perUnspentBandwidth.amount;
+  return win + turnBonus(level, turns);
 }
 
 export function rollWaveDrop(level: number, rng: Rng): number {

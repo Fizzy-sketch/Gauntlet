@@ -16,6 +16,7 @@ export {
   restock,
   rollWaveDrop,
   starsFor,
+  turnBonus,
   winReward,
 } from './shop-logic';
 export type { ShopOptions } from './shop-screen';

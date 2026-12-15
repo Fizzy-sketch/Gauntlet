@@ -44,8 +44,8 @@ Owner: Cameron (aqua). Numbers are in `src/economy/economy.json` and
 - Each wave won drops a rolled amount of Cookies, and the battle pays again
   when it is won. A mini boss pays about twice a whole battle, and the boss
   pays the most. Rewards grow each level.
-- Winning efficiently pays extra: Cookies for each card left in hand and for
-  each unspent Bandwidth.
+- Winning fast pays extra: a bonus of Cookies ranked by the turn the fight is
+  won on. Under 4 turns pays the most, then under 6, then under 8.
 - The shop opens from the world map. In the market the player buys regular
   cards from a shelf of three that restocks after each battle won. Crates
   are the gamble.

@@ -5,8 +5,8 @@ import economy from './economy.json';
 import { type Habit, simulateRun, summarize } from './simulate';
 
 const RUNS = 600;
-const NO_BONUS = { cardsLeftInHand: 0, unspentBandwidth: 0 };
-const TYPICAL = { cardsLeftInHand: 2, unspentBandwidth: 1 };
+const NO_BONUS = { turnsToWin: 99 };
+const TYPICAL = { turnsToWin: 6 };
 const CRATES_CHEAP_TO_DEAR: readonly Habit[] = [
   'stocking-stuffer',
   'holiday-haul',

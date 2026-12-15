@@ -36,7 +36,7 @@ A discount for "your next card" is given and used when cards are placed. A bonus
 - **Win:** the enemy's HP reaches 0.
 - **Lose:** Cover reaches 0. Cover is the time the player has for each turn, in seconds. It starts at 45. Enemy attacks are detection: each one takes seconds off every later turn, for the rest of the fight. With 0 seconds for a turn, the player is caught.
 - **The deck carries over.** A fight does not change the deck. The same deck goes to the next fight.
-- **Stockpile bonus.** A win pays Cookies for each card left in the hand and each point of unspent Bandwidth. The amounts are in `src/economy/economy.json` and belong to Cameron (aqua). `fightResult` gives the counts.
+- **Turn bonus.** A win pays more Cookies the fewer turns it took, in rings: a win on a turn under 4 pays the most, then under 6, then under 8, and a slower win pays no bonus. The rail shows what a win on the current turn would pay. The rings and amounts are in `src/economy/economy.json` (`rewards.turnBonus`) and belong to Cameron (aqua). `fightResult` gives the turn. The fight screen takes the level as `BattleOptions.level` and uses the amounts of level 1 without it. This replaced the pay for cards left in hand and unspent Bandwidth on 2026-12-15, because that pay rewarded stalling.
 
 ## Matchups
 

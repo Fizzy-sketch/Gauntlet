@@ -223,7 +223,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     } else {
       button(458, 31, 172, 'DEV: WIN BATTLE', true, () => {
         for (let wave = 0; wave < economy.run.wavesPerBattle; wave++) state.cookies += rollWaveDrop(1, rng);
-        state.cookies += winReward('battle', 1, 1, 1);
+        state.cookies += winReward('battle', 1, 7);
         battle += 1;
         restock(state, rng);
       });

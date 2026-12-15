@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "owner": "Cameron (aqua)",
   "notes": "What things are worth. All numbers are starting values for playtesting. Arrays have one value per level, level 1 first. The words are those of DESIGN.md (D-57): level, battle, wave, mini boss, boss.",
   "currency": {
@@ -47,13 +47,13 @@
       "share": 0.25,
       "text": "A wave or a win the player was already paid for pays this share, rounded down. It covers a battle won again and waves fought again after a loss (D-54), so Cookies cannot be farmed."
     },
-    "perCardLeftInHand": {
-      "amount": 5,
-      "text": "Paid for each card still in your hand when the battle is won."
-    },
-    "perUnspentBandwidth": {
-      "amount": 5,
-      "text": "Paid for each point of Bandwidth you did not spend on the winning turn."
+    "turnBonus": {
+      "rings": [
+        { "under": 4, "amount": [40, 50, 60, 70] },
+        { "under": 6, "amount": [25, 31, 38, 44] },
+        { "under": 8, "amount": [10, 13, 15, 18] }
+      ],
+      "text": "Paid on a win, by the turn the enemy was beaten on. The first ring the turn fits pays its amount: a win on a turn under 4 pays the first ring, under 6 the second, under 8 the third. A slower win pays no bonus. Asked for by Cameron (lead) on 2026-12-15; it replaces the pay for cards left in hand and unspent Bandwidth, which could be farmed by stalling. The amounts are starting values for Cameron (aqua) to tune."
     }
   }
 }
