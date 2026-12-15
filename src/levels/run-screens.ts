@@ -1,9 +1,10 @@
 // The run as one screen: the world map, and the fight screen of src/ui for each stop. It keeps where the player is on the path. Owner: Tony.
 import rules from '../cards/card-rules.json';
 import { cardById, type EnemyDef, enemyById } from '../combat';
+import { mulberry32, newState, payWin } from '../shop';
 import { type Announcer, createBattleScreen, type Screen } from '../ui';
 import { backdropOf } from './backdrops';
-import { runPath, type Stop } from './run';
+import { LEVELS, runPath, type Stop } from './run';
 import { createWorldMap } from './world-map';
 
 export interface RunOptions {
@@ -24,6 +25,10 @@ function standInEnemy(stop: Stop): EnemyDef {
 export function createRunScreens(options: RunOptions): Screen {
   const stops = runPath();
   let position = Math.max(0, Math.min(stops.length, Math.floor(options.startAt ?? 0)));
+  // The Cookies of the run. The shop is not opened from the run yet; when it is, it takes this state.
+  const rng = mulberry32(Date.now());
+  let wallet = newState(rng);
+  const paid = new Set<string>();
 
   const map = createWorldMap({
     announcer: options.announcer,
@@ -37,6 +42,12 @@ export function createRunScreens(options: RunOptions): Screen {
         enemy: standInEnemy(stop),
         field: stop.field,
         backdrop: backdropOf(stop),
+        level: stop.level ?? LEVELS.length,
+        pay(result) {
+          const receipt = payWin(wallet, stop.kind, stop.level ?? LEVELS.length, result, rng, paid.has(stop.id));
+          paid.add(stop.id);
+          return receipt;
+        },
         onWin() {
           if (index === position) position = index + 1;
           shown = map;
@@ -50,6 +61,8 @@ export function createRunScreens(options: RunOptions): Screen {
     },
     onNewRun() {
       position = 0;
+      wallet = newState(rng);
+      paid.clear();
       map.arrive(0);
     },
   });
