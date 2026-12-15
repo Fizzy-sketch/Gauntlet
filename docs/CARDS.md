@@ -137,7 +137,7 @@ The currency is **Cookies**. It exists only in the game, with no real money. Eve
 
 - **The boss pays 400.** The run ends there, so it counts for the final score, not for shopping.
 - **Wave drops are rolled** (D-59): each wave won pays a random amount in its level's range, and the battle pays again when it is won.
-- **Paid once.** A wave or a win the player was already paid for pays a quarter, rounded down. That covers winning a battle again and fighting waves again after a loss (D-54), so Cookies cannot be farmed.
+- **Paid once.** A wave or a win the player was already paid for pays a quarter, rounded down. That covers winning a battle again and fighting waves again after a loss (D-54), so Cookies cannot be farmed. `payWin` in `src/shop/shop-logic.ts` pays a won fight and returns the receipt that the fight screen shows. For a fight that was already paid, it takes the quarter of the whole sum, and that includes the Cookies the cards earned in the fight. Cameron (lead) chose that on 2026-12-15 so that a card that earns Cookies cannot be farmed; Cameron (aqua) can change it.
 - On top of that, every win pays a **turn bonus**, ranked by the turn the fight is won on. The first ring the turn fits pays; a win on turn 8 or later pays no bonus. Cameron (lead) asked for it on 2026-12-15 in place of the pay for cards left in hand and unspent Bandwidth, which could be farmed by stalling. The amounts are starting values.
 
 | Won on a turn | Level 1 | Level 2 | Level 3 | Level 4 |
