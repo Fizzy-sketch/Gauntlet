@@ -111,7 +111,7 @@ The HP of the machines rises by battle: 24, 26, 28, 30, then 70 for the mini bos
 | Weak to | Injection. It forwards whatever arrives on its ports |
 | Resists | Flood and Exploit. It carries huge traffic, and it is the one device out here that was patched |
 | Moves | Wail on every port: detect 8. Coil the cables: shield 8. Trace the route: detect 5. Scream through the Wastes: detect 10 |
-| Sprite | 64 dp, the elite size (D-36) |
+| Sprite | 192 pixels, drawn at scale 1: a detailed concept image redrawn as beveled plates (`pixel-art.ts`) |
 
 The numbers are starting values, to tune against the 80% clear rate that COMBAT.md sets for the mini boss of level 1.
 
@@ -132,7 +132,7 @@ The perimeter. Every enemy is named the way Fortinet names its products: the mac
 
 Every enemy has three moves, a shield and two detects, with hits from 4 to 8.
 
-**FortiGuard Labs**, the mini boss, named after FortiGuard Labs, the threat research team of Fortinet. It is the gate of the Firewall (D-40): and it is alive: two heavy towers with red eyes, a wall with fire on top, a door that is a mouth with white teeth, red banners, lava at its base, and the Fortinet mark on a white plate over the door.
+**FortiGuard Labs**, the mini boss, named after FortiGuard Labs, the threat research team of Fortinet. It is the gate of the Firewall, and it is alive: two round armored towers with glaring red eyes and red banners, fire on the towers and the wall, an arched mouth with white fangs over lava, and the Fortinet mark on a white plate over the door. Its art is a detailed concept image (`fortiguard-labs-concept.png`) redrawn as beveled plates, like OverWatch.
 
 | | |
 |---|---|
@@ -140,7 +140,7 @@ Every enemy has three moves, a shield and two detects, with hits from 4 to 8.
 | Weak to | Phish. A firewall stops attacks, not people |
 | Resists | Flood and Exploit |
 | Moves | Seal the gate: shield 10. Deep inspection: detect 7. Geo-block: detect 9. Firestorm: detect 12 |
-| Sprite | 64 dp, the elite size (D-36) |
+| Sprite | 192 pixels, drawn at scale 1: a detailed concept image redrawn as beveled plates (`pixel-art.ts`) |
 
 The numbers are starting values, to tune against the clear rates that COMBAT.md sets for level 2 (90% falling to 72% for the mini boss).
 
@@ -169,7 +169,7 @@ Every enemy has three moves, a shield and two detects, with hits from 5 to 11.
 | Weak to | Stealth. It studies what it can see |
 | Resists | Exploit and Injection |
 | Moves | Rollback: shield 12. Reverse engineer: detect 8. Hunt query: detect 11. Publish the report: detect 14 |
-| Sprite | 96 pixels, drawn at scale 2 |
+| Sprite | 192 pixels, drawn at scale 1: a detailed concept image redrawn as beveled plates (`pixel-art.ts`) |
 
 The numbers are starting values to tune. SentinelOne protects endpoints, not gateways, so D-46 ("level 3 is the gateways") still needs Tony's answer.
 
