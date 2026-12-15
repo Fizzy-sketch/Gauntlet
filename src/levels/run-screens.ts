@@ -1,4 +1,5 @@
 // The run as one screen: the world map, the fight screen of src/ui for each stop, and over them the deck and the pause menu (DESIGN.md, D-80). It keeps where the player is on the path. Owner: Tony.
+import { playMiniBossMusic, stopMusic } from '../audio';
 import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
@@ -113,6 +114,7 @@ export function createRunScreens(options: RunOptions): Screen {
   let deckView: DeckView | null = null;
 
   function toMap(from: number): void {
+    stopMusic();
     fighting = null;
     paused = false;
     shown = map;
@@ -164,6 +166,7 @@ export function createRunScreens(options: RunOptions): Screen {
     onMenu: pause,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
+      if (stop.kind === 'mini-boss') playMiniBossMusic(stop.level);
       fighting = index;
       const level = stop.level ?? LEVELS.length;
       shown = createBattleScreen({
