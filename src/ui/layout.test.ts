@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../../design/tokens.json';
 import { PLAYER } from '../combat';
+import { SHADOW_REACH } from './enemy-art';
 import {
   attackSlot,
   combatRegions,
   contains,
   drawOrder,
+  ENEMY_SLOT,
+  enemyPlate,
+  enemySpot,
   FIGHT_CARD,
   HAND_GAP,
   HAND_PAD,
@@ -29,6 +33,18 @@ describe('combatRegions', () => {
     expect(r.enemies.h + r.table.h + r.hand.h).toBe(GRID_H);
     expect(r.enemies.x + r.enemies.w).toBe(GRID_W);
     expect(r.hand.x).toBe(RAIL_W);
+  });
+
+  it('keeps the plate of the enemy in the top left corner, clear of the largest enemy and of the stage', () => {
+    const r = combatRegions();
+    const plate = enemyPlate(r.enemies);
+    const slot = enemySpot(r.enemies, ENEMY_SLOT);
+    expect(ENEMY_SLOT).toBe(tokens.sprite.boss);
+    expect(plate.x).toBe(r.enemies.x + tokens.grid.margin);
+    expect(plate.x + plate.w).toBeLessThan(slot.x - SHADOW_REACH);
+    expect(plate.y + plate.h).toBeLessThan(stageLanes(r.table).panel.y);
+    expect(slot.y - SHADOW_REACH).toBeGreaterThanOrEqual(0);
+    expect(slot.y + slot.h + SHADOW_REACH).toBeLessThan(stageLanes(r.table).panel.y);
   });
 
   it('gives the hand room for a card lifted by a selection', () => {

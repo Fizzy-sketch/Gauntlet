@@ -34,9 +34,11 @@ const MARGIN = tokens.grid.margin;
 const POPUP_GAP = 7;
 export const HAND_FOOT = 4;
 const HAND_H = FIGHT_CARD.h + tokens.card['select-lift'] + HAND_FOOT;
-// The largest enemy picture, a mini boss, is 96 dp. A smaller one is in the middle of the same slot.
-export const ENEMY_SLOT = 96;
-const ENEMY_TOP = 1;
+// The largest enemy picture, a boss, is 128 dp. A smaller one is in the middle of the same slot. The top leaves room for the shadow of the picture.
+export const ENEMY_SLOT = tokens.sprite.boss;
+const ENEMY_TOP = 5;
+// The plate with the name, shield and health of the enemy, with its frame: in the top left corner of the play area, so that the enemy has the height of the area (DESIGN.md, D-72).
+const PLATE = { w: 204, h: 36 } as const;
 const ENEMIES_H = 135;
 // The stage ends 9 dp above the hand, inside the room that a selected card lifts into.
 const STAGE_H = FIGHT_CARD.h + 12;
@@ -66,6 +68,10 @@ export function combatRegions(): CombatRegions {
 export function enemySpot(enemies: Rect, size: number): Rect {
   const x = Math.round(enemies.x + enemies.w / 2 - size / 2);
   return { x, y: enemies.y + ENEMY_TOP + Math.round((ENEMY_SLOT - size) / 2), w: size, h: size };
+}
+
+export function enemyPlate(enemies: Rect): Rect {
+  return { x: enemies.x + MARGIN, y: enemies.y + ENEMY_TOP, ...PLATE };
 }
 
 // The stage fills the table: a narrow lane for status cards and a wide lane for the attack cards that wait.

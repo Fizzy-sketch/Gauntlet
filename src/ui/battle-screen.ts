@@ -65,7 +65,7 @@ import {
   combatRegions,
   contains,
   drawOrder,
-  ENEMY_SLOT,
+  enemyPlate,
   enemySpot,
   FIGHT_CARD,
   POPUP_W,
@@ -117,7 +117,7 @@ const STAGE_ALPHA = 0.5;
 const TOAST_ALPHA = 0.65;
 const SPENT_DIM = 0.45;
 const DOWN_ALPHA = 0.35;
-const PLATE_GAP = 5;
+const PLATE_PAD = 4;
 const WATERMARK = { scale: 3, alpha: 0.3 };
 const DASH = 3;
 const RAIL_PAD = 2;
@@ -317,7 +317,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const picture = art ? loadEnemyPicture(art, { flash: F.strong, shadow: F.ink }) : null;
   const size = art?.size ?? tokens.sprite.enemy;
   const foe = enemySpot(regions.enemies, size);
-  const slot = enemySpot(regions.enemies, ENEMY_SLOT);
+  const plateFrame = enemyPlate(regions.enemies);
   const railX = RAIL_PAD;
   const railW = regions.rail.w - EDGE - 1 - 2 * RAIL_PAD;
   const endButton: Rect = { x: railX + 1, y: GRID_H - S.md - END_H - LIP, w: railW - 2, h: END_H };
@@ -719,7 +719,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const detect = move.kind === 'detect';
     const text = moveText(move);
     const w = 3 + ICON_SIZE + 3 + textWidth(text, 'body') + 4;
-    const chip = { x: right - w, y, w, h: BODY };
+    const beside = { x: right - w, y, w, h: BODY };
+    const clear = grown(plateFrame, 1 + S.sm);
+    const hit = beside.x < clear.x + clear.w && beside.y < clear.y + clear.h;
+    const chip = hit ? { ...beside, y: clear.y + clear.h } : beside;
     fillRect(ctx, grown(chip, 1), F.ink);
     fillPanel(ctx, chip, detect ? F.warning.base : F.shield.base);
     drawIcon(ctx, detect ? 'detect' : 'shield', chip.x + 3, chip.y + 1, F.ink);
@@ -754,14 +757,15 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawFoe(ctx, { ...foe, y: foe.y + drop }, struck);
 
     const name = enemy.name.toUpperCase();
-    const plate = { x: mid - 98, y: slot.y + slot.h + PLATE_GAP, w: 196, h: LABEL + S.sm + 6 + S.sm };
-    const frame = grown(plate, 4);
+    const frame = plateFrame;
+    const plate = grown(frame, -PLATE_PAD);
+    const center = plate.x + plate.w / 2;
     drawIntent(ctx, foe.x - SHADOW_REACH - S.sm, foe.y + S.md);
     fillRect(ctx, grown(frame, 1), F.ink);
     drawEdge(ctx, frame);
     fillPanel(ctx, plate, F.ink);
-    drawText(ctx, name, mid, plate.y, 'label', F.strong, 'center');
-    const bar = { x: mid - 60, y: plate.y + LABEL + S.xs, w: 120, h: 6 };
+    drawText(ctx, name, center, plate.y, 'label', F.strong, 'center');
+    const bar = { x: center - 60, y: plate.y + LABEL + S.xs, w: 120, h: 6 };
     const shieldW = Math.min(bar.w, Math.round((bar.w * fight.shield) / enemy.hp));
     fillRect(ctx, bar, F.off);
     fillRect(ctx, { ...bar, w: Math.round((bar.w * fight.hp) / enemy.hp) }, F.damage.base);

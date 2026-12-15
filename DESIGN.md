@@ -707,7 +707,11 @@ Recycle button and the arrow keys move between the two. While a popout is
 open, the ring is on its close key.
 
 The enemy stands in the middle of the play area, above the middle of the
-stage. The stage, the plate with the enemy's name, shield and health, the
+stage. Its slot is 128 dp, the size of a boss, and a smaller picture is in
+the middle of the slot. The plate with the enemy's name, shield and health is
+in the top left corner of the play area, so the enemy has the whole height
+above the stage (D-72). The intent chip is left of the enemy, and it moves
+under the plate where the two would meet. The stage, the plate, the
 popouts and the rail each have a 2 dp grey bevel: light on the top and
 left, dark on the bottom and right, and dimmer than the edge of the details
 popup. The bevel keeps them apart from the picture behind them (D-65).
@@ -1427,6 +1431,7 @@ wait for them.
 | D-69 | The sand of the hourglass follows the time left in the turn out of the full 45 seconds, in thirds, and is all at the bottom for the last 5 seconds. Changes the hourglass of D-68, which measured against the time of that turn | Cameron (lead) | Set |
 | D-70 | What a card gives to "your next card" waits for the next attack card. A status card does not use it or clear it, so discounts and bonuses from several cards add up on that attack card. Changes the order rule of D-66, where a status card used the discount itself. The giving card keeps a blinking gold edge while its effect waits, and a card it applies to shows the changed cost or damage in gold with an arrow | Cameron (lead) | Set; Cameron (aqua) agreed to the new text on MUMMY SPIDER, PROPHET SPIDER and PIONEER KITTEN |
 | D-71 | The panel at the end of a fight shows the result in pictures, with no sentences. A win: the turns as cells on a track, grouped by the rings of the turn bonus with the amount of each ring and a marker on the turn of the win; one tile with an icon, an amount and a one-word label for each source of Cookies; the total, which counts up; the Cookies in the bank. A loss: the HP bar of the enemy with what was left. The run pays the Cookies of a won fight when it is won, and a stop that was already paid pays the repeat share | Cameron (lead) | Set; the amounts are for Cameron (aqua) |
+| D-72 | The plate of the enemy is in the top left corner of the play area, and no longer under the enemy. The slot of the enemy grows from 96 dp to 128 dp, the size of a boss, and fills the height above the stage. A sketch that is bigger than the slot is baked at two thirds of its size, so a 192 pixel mini boss is 128 dp and a 144 pixel mech is 96 dp. Changes the place of the plate in D-65 | Cameron (lead) | Set |
 
 ## Open Decisions
 
