@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
   "owner": "Cameron (lead)",
-  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The two stand-in enemies come first and have no stop. Every other enemy is a proposal of docs/VENDORS.md, with the id of its picture (src/ui/enemy-art/manifest.json) and the stop of the run where it fights; the enemies of one stop are the pool that a fight draws from. An entry with placeholder true has moves that VENDORS.md does not give yet: they are stand-ins inside its ranges, for Tony to replace.",
+  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The two stand-in enemies come first and have no stop. Every other enemy is a proposal of docs/VENDORS.md, with the id of its picture (src/ui/enemy-art/manifest.json) and the stop of the run where it fights; the enemies of one stop are the pool that a fight draws from. An entry with placeholder true has moves that VENDORS.md does not give yet: they are stand-ins inside its ranges, for Tony to replace. Since 2026-12-15 the detect moves are tuned for the waves and the balanced cards, with the last enemy of a battle at its HP of VENDORS.md: the regular enemies of level 3 detect 1.4 times what VENDORS.md has and those of level 4 1.1 times, and the mini bosses 1.2, 0.82, 0.62 and 0.47 times by level.",
   "player": {
     "cover": 45,
     "bandwidthStart": 3,
@@ -16,6 +16,32 @@
   "matchup": {
     "weak": 2,
     "resist": 0.5
+  },
+  "waves": {
+    "text": "A battle has one wave more than the battle before it: battle 1 of a level is one enemy, battle 4 is four, and a mini boss fights alone (docs/COMBAT.md, Waves). The last wave is an enemy of the stop at its own HP. Each wave before it is an enemy of an earlier battle of the level, with this share of its HP: one row for each level, one number for battles 2, 3 and 4. A fallen enemy gives coverBack seconds of Cover back, up to a full turn.",
+    "coverBack": 10,
+    "share": [
+      [
+        1,
+        0.9,
+        0.65
+      ],
+      [
+        1,
+        1,
+        0.85
+      ],
+      [
+        1,
+        1,
+        0.75
+      ],
+      [
+        1,
+        0.7,
+        0.45
+      ]
+    ]
   },
   "moveKinds": [
     "detect",
@@ -352,7 +378,7 @@
       "moves": [
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 10,
           "name": "Wail on every port"
         },
         {
@@ -362,12 +388,12 @@
         },
         {
           "kind": "detect",
-          "amount": 5,
+          "amount": 6,
           "name": "Trace the route"
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 12,
           "name": "Scream through the Wastes"
         }
       ]
@@ -648,17 +674,17 @@
         },
         {
           "kind": "detect",
-          "amount": 7,
+          "amount": 6,
           "name": "Deep inspection"
         },
         {
           "kind": "detect",
-          "amount": 9,
+          "amount": 7,
           "name": "Geo-block"
         },
         {
           "kind": "detect",
-          "amount": 12,
+          "amount": 10,
           "name": "Firestorm"
         }
       ]
@@ -684,12 +710,12 @@
         },
         {
           "kind": "detect",
-          "amount": 5,
+          "amount": 7,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 11,
           "name": "Alert"
         }
       ]
@@ -715,12 +741,12 @@
         },
         {
           "kind": "detect",
-          "amount": 5,
+          "amount": 7,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 11,
           "name": "Alert"
         }
       ]
@@ -746,12 +772,12 @@
         },
         {
           "kind": "detect",
-          "amount": 6,
+          "amount": 8,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 9,
+          "amount": 13,
           "name": "Alert"
         }
       ]
@@ -777,12 +803,12 @@
         },
         {
           "kind": "detect",
-          "amount": 6,
+          "amount": 8,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 9,
+          "amount": 13,
           "name": "Alert"
         }
       ]
@@ -808,12 +834,12 @@
         },
         {
           "kind": "detect",
-          "amount": 7,
+          "amount": 10,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 14,
           "name": "Alert"
         }
       ]
@@ -839,12 +865,12 @@
         },
         {
           "kind": "detect",
-          "amount": 7,
+          "amount": 10,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 14,
           "name": "Alert"
         }
       ]
@@ -870,12 +896,12 @@
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 11,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 11,
+          "amount": 15,
           "name": "Alert"
         }
       ]
@@ -901,12 +927,12 @@
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 11,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 11,
+          "amount": 15,
           "name": "Alert"
         }
       ]
@@ -933,17 +959,17 @@
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 5,
           "name": "Reverse engineer"
         },
         {
           "kind": "detect",
-          "amount": 11,
+          "amount": 7,
           "name": "Hunt query"
         },
         {
           "kind": "detect",
-          "amount": 14,
+          "amount": 9,
           "name": "Publish the report"
         }
       ]
@@ -969,12 +995,12 @@
         },
         {
           "kind": "detect",
-          "amount": 7,
+          "amount": 8,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 11,
           "name": "Alert"
         }
       ]
@@ -1000,12 +1026,12 @@
         },
         {
           "kind": "detect",
-          "amount": 7,
+          "amount": 8,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 11,
           "name": "Alert"
         }
       ]
@@ -1031,12 +1057,12 @@
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 9,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 11,
+          "amount": 12,
           "name": "Alert"
         }
       ]
@@ -1062,12 +1088,12 @@
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 9,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 11,
+          "amount": 12,
           "name": "Alert"
         }
       ]
@@ -1093,12 +1119,12 @@
         },
         {
           "kind": "detect",
-          "amount": 9,
+          "amount": 10,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 12,
+          "amount": 13,
           "name": "Alert"
         }
       ]
@@ -1124,12 +1150,12 @@
         },
         {
           "kind": "detect",
-          "amount": 9,
+          "amount": 10,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 12,
+          "amount": 13,
           "name": "Alert"
         }
       ]
@@ -1155,12 +1181,12 @@
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 11,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 13,
+          "amount": 14,
           "name": "Alert"
         }
       ]
@@ -1186,12 +1212,12 @@
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 11,
           "name": "Scan"
         },
         {
           "kind": "detect",
-          "amount": 13,
+          "amount": 14,
           "name": "Alert"
         }
       ]
@@ -1218,17 +1244,17 @@
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 5,
           "name": "Hunt from above"
         },
         {
           "kind": "detect",
-          "amount": 13,
+          "amount": 6,
           "name": "Talon strike"
         },
         {
           "kind": "detect",
-          "amount": 16,
+          "amount": 8,
           "name": "Stoop"
         }
       ]
@@ -1239,14 +1265,39 @@
       "name": "Hsiawen Hull",
       "hp": 200,
       "tags": [],
-      "weak": ["stealth"],
-      "resist": ["flood", "phish"],
+      "weak": [
+        "stealth"
+      ],
+      "resist": [
+        "flood",
+        "phish"
+      ],
       "moves": [
-        { "kind": "shield", "amount": 16, "name": "All-hands call" },
-        { "kind": "detect", "amount": 10, "name": "Pull the logs" },
-        { "kind": "detect", "amount": 13, "name": "Lock every account" },
-        { "kind": "detect", "amount": 16, "name": "Escalate to P1" },
-        { "kind": "detect", "amount": 20, "name": "Containment" }
+        {
+          "kind": "shield",
+          "amount": 16,
+          "name": "All-hands call"
+        },
+        {
+          "kind": "detect",
+          "amount": 10,
+          "name": "Pull the logs"
+        },
+        {
+          "kind": "detect",
+          "amount": 13,
+          "name": "Lock every account"
+        },
+        {
+          "kind": "detect",
+          "amount": 16,
+          "name": "Escalate to P1"
+        },
+        {
+          "kind": "detect",
+          "amount": 20,
+          "name": "Containment"
+        }
       ]
     }
   ]

@@ -29,10 +29,15 @@ import {
   setupFor,
   strikeNext,
   takeBack,
+  WAVES,
+  waveOf,
+  wavesAt,
 } from './fight';
 import { describe } from './log';
 
 const FILTER = enemyById('stand-in-packet-filter');
+// PROPHET SPIDER takes this much off the next attack card.
+const BROKER = 2;
 const WAF = enemyById('stand-in-waf');
 const TYPES = rules.damageTypes.map((type) => type.id);
 
@@ -73,6 +78,11 @@ suite('combat data', () => {
       for (const type of [...enemy.weak, ...enemy.resist]) expect(TYPES).toContain(type);
       for (const move of enemy.moves) expect(combat.moveKinds).toContain(move.kind);
     }
+  });
+
+  it('names the same status cards as the card rules, which hide the damage of a status card', () => {
+    const status = Object.keys(ABILITIES).filter((id) => ABILITIES[id]?.status);
+    expect([...rules.statusAbilities.ids].sort()).toEqual(status.sort());
   });
 
   it('lets the most expensive card be played with full Bandwidth', () => {
@@ -334,12 +344,13 @@ suite('the order of cards', () => {
     playCard(fight, 0);
     playCard(fight, 0);
     expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 2 * broker.cost);
-    expect(costOf(fight, wizard)).toBe(wizard.cost - 2);
+    const cheaper = Math.max(0, wizard.cost - 2 * BROKER);
+    expect(costOf(fight, wizard)).toBe(cheaper);
     playCard(fight, fight.hand.indexOf(wizard));
-    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 2 * broker.cost - (wizard.cost - 2));
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthMax - 2 * broker.cost - cheaper);
     expect(costOf(fight, wizard)).toBe(wizard.cost);
     takeBack(fight);
-    expect(costOf(fight, wizard)).toBe(wizard.cost - 2);
+    expect(costOf(fight, wizard)).toBe(cheaper);
   });
 
   it('saves the bonus of PIONEER KITTEN for the next SPIDER attack card, past a SPIDER status card', () => {
@@ -347,7 +358,7 @@ suite('the order of cards', () => {
     fight.hp = 200;
     playCard(fight, 0);
     playCard(fight, 0);
-    expect(costOf(fight, cardById('wizard-spider'))).toBe(cardById('wizard-spider').cost - 2);
+    expect(costOf(fight, cardById('wizard-spider'))).toBe(Math.max(0, cardById('wizard-spider').cost - 1 - BROKER));
     playCard(fight, 0);
     const hits = endTurn(fight).filter((event) => event.kind === 'hit');
     expect(hits[1]).toMatchObject({ bonuses: expect.arrayContaining([{ label: 'Setup', amount: 2, combo: false }]) });
@@ -358,8 +369,8 @@ suite('the order of cards', () => {
     const [kitten, broker, scanner, wizard, insider] = fight.hand as [Card, Card, Card, Card, Card];
     playCard(fight, 0);
     playCard(fight, 0);
-    expect(setupFor(fight, wizard)).toEqual({ discount: 2, bonus: 2 });
-    expect(setupFor(fight, insider)).toEqual({ discount: 1, bonus: 0 });
+    expect(setupFor(fight, wizard)).toEqual({ discount: Math.min(wizard.cost, 1 + BROKER), bonus: 2 });
+    expect(setupFor(fight, insider)).toEqual({ discount: Math.min(insider.cost, BROKER), bonus: 0 });
     expect(setupFor(fight, scanner)).toEqual({ discount: 0, bonus: 0 });
     expect(fight.stage.map((entry) => isCharged(fight, entry))).toEqual([true, true]);
     playCard(fight, fight.hand.indexOf(insider));
@@ -504,10 +515,63 @@ suite('card abilities', () => {
     expect(fight.hp).toBe(FILTER.hp - 9);
   });
 
-  it('hit a WAF twice with GRACEFUL SPIDER', () => {
-    const fight = fightWith(['graceful-spider'], WAF);
-    const hits = land(fight).filter((event) => event.kind === 'hit');
-    expect(hits).toHaveLength(2);
+  it('add 2 damage to GRACEFUL SPIDER for each Injection card already played this fight', () => {
+    const fight = fightWith(['sqlmap', 'sqlmap', 'graceful-spider']);
+    fight.hp = 200;
+    for (let i = 0; i < 3; i += 1) playCard(fight, 0);
+    const hits = endTurn(fight).filter((event) => event.kind === 'hit');
+    expect(hits[1]).toMatchObject({
+      bonuses: expect.arrayContaining([{ label: 'Tamper script', amount: 2, combo: false }]),
+    });
+    expect(hits[2]).toMatchObject({
+      bonuses: expect.arrayContaining([{ label: 'Mass exploit', amount: 4, combo: false }]),
+    });
+  });
+
+  it('take seconds off the next detection with a card that blends in, and only off that one', () => {
+    const fight = fightWith(['residential-proxy']);
+    const [small, , big] = FILTER.moves;
+    playCard(fight, 0);
+    endTurn(fight);
+    expect(fight.cover).toBe(PLAYER.cover - Math.max(0, (small?.amount ?? 0) - 4));
+    fight.moveIndex = 2;
+    endTurn(fight);
+    expect(fight.cover).toBe(PLAYER.cover - Math.max(0, (small?.amount ?? 0) - 4) - (big?.amount ?? 0));
+  });
+
+  it('destroy the shield with EDR Killer the moment it is placed', () => {
+    const fight = fightWith(['edr-killer']);
+    fight.shield = 9;
+    playCard(fight, 0);
+    expect(fight.shield).toBe(0);
+  });
+
+  it('bring the last used attack card back with MALLARD SPIDER, and never a status card', () => {
+    const fight = fightWith(['wizard-spider', 'port-scanner', 'mallard-spider']);
+    fight.hp = 200;
+    for (let i = 0; i < 3; i += 1) playCard(fight, 0);
+    fight.hand = [];
+    endTurn(fight);
+    expect(fight.hand.map((card) => card.id)).toContain('wizard-spider');
+    expect(fight.discard.map((card) => card.id)).toContain('port-scanner');
+  });
+
+  it('reveal every matchup with Heartbleed', () => {
+    const fight = fightWith(['heartbleed']);
+    fight.hp = 200;
+    land(fight);
+    for (const type of TYPES) expect(knownMatchup(fight, type), type).not.toBeNull();
+  });
+
+  it('count the cards of a family over the whole battle for the BEAR combo', () => {
+    const fight = fightWith(['fancy-bear', 'gossamer-bear']);
+    fight.hp = 500;
+    land(fight);
+    endTurn(fight);
+    fight.bandwidth = PLAYER.bandwidthMax;
+    fight.hand = cards('gossamer-bear');
+    const hit = land(fight).find((event) => event.kind === 'hit');
+    expect(hit).toMatchObject({ bonuses: expect.arrayContaining([{ label: 'Pack hunt', amount: 4, combo: true }]) });
   });
 
   it('play every Exploit card in hand for free with EternalBlue', () => {
@@ -532,6 +596,129 @@ suite('card abilities', () => {
     const fight = fightWith(['pressure-chollima']);
     land(fight);
     expect(fight.cookies).toBe(54);
+  });
+});
+
+suite('waves', () => {
+  const SECOND = { ...WAF, hp: 30 };
+  const twoWaves = (hand: string[]): Fight => {
+    const fight = createFight({ deck: STARTER, enemy: { ...FILTER, hp: 5 }, next: [SECOND], rng: seeded(1) });
+    fight.hand = cards(...hand);
+    fight.bandwidth = PLAYER.bandwidthMax;
+    return fight;
+  };
+
+  it('goes on with the next enemy when one falls, and wins only when the last one falls', () => {
+    const fight = twoWaves(['wizard-spider']);
+    playCard(fight, 0);
+    const events = endTurn(fight);
+    expect(events.some((event) => event.kind === 'won')).toBe(false);
+    expect(events.find((event) => event.kind === 'wave')).toMatchObject({ fallen: FILTER.name, wave: 2 });
+    expect(fight.outcome).toBe('playing');
+    expect(fight.enemy.id).toBe(WAF.id);
+    expect(fight.hp).toBe(SECOND.hp);
+    expect(waveOf(fight)).toEqual({ wave: 2, of: 2 });
+    fight.hand = cards('wizard-spider', 'wizard-spider');
+    fight.bandwidth = PLAYER.bandwidthMax;
+    playCard(fight, 0);
+    playCard(fight, 0);
+    endTurn(fight);
+    expect(fight.outcome).toBe('won');
+    expect(fightResult(fight).waves).toBe(2);
+  });
+
+  it('gives back a card that did not land because the enemy fell first, and does not let the fallen enemy move', () => {
+    const fight = twoWaves(['wizard-spider', 'booter-service']);
+    playCard(fight, 0);
+    playCard(fight, 0);
+    const turn = fight.turn;
+    endTurn(fight);
+    expect(fight.hand.map((card) => card.id)).toContain('booter-service');
+    expect(fight.cover).toBe(PLAYER.cover);
+    expect(fight.shield).toBe(0);
+    expect(fight.turn).toBe(turn + 1);
+  });
+
+  it('keeps the used pile, the lost Cover and the Bandwidth, and gives seconds back for the fallen enemy', () => {
+    const fight = twoWaves(['wizard-spider']);
+    fight.cover = PLAYER.cover - 15;
+    const used = fight.discard.length;
+    playCard(fight, 0);
+    const bandwidth = fight.bandwidth;
+    endTurn(fight);
+    expect(fight.cover).toBe(PLAYER.cover - 15 + WAVES.coverBack);
+    expect(fight.discard.length).toBe(used + 1);
+    expect(fight.bandwidth).toBe(Math.min(PLAYER.bandwidthMax, bandwidth + PLAYER.bandwidthPerTurn));
+  });
+
+  it('never gives back more Cover than a full turn', () => {
+    const fight = twoWaves(['wizard-spider']);
+    playCard(fight, 0);
+    endTurn(fight);
+    expect(fight.cover).toBe(PLAYER.cover);
+  });
+
+  it('hides every matchup again for the next enemy', () => {
+    const fight = twoWaves(['wizard-spider']);
+    playCard(fight, 0);
+    endTurn(fight);
+    for (const type of TYPES) expect(knownMatchup(fight, type), type).toBeNull();
+  });
+
+  it('shows the weak spots of the next enemy at once when a scan has seen it coming', () => {
+    const fight = twoWaves(['port-scanner', 'wizard-spider']);
+    const events = playCard(fight, 0);
+    expect(events.map(describe).join(' ')).toContain(SECOND.name);
+    playCard(fight, 0);
+    endTurn(fight);
+    for (const type of SECOND.weak) expect(knownMatchup(fight, type), type).toBe('weak');
+  });
+
+  it('lands half of a hit that "also hits the next enemy" on that enemy when it steps in', () => {
+    const fight = twoWaves(['renegade-jackal']);
+    const jackal = cardById('renegade-jackal');
+    playCard(fight, 0);
+    endTurn(fight);
+    expect(fight.hp).toBe(SECOND.hp - Math.ceil(jackal.damage / 2));
+  });
+
+  it('lets no card be placed or recycled between the fall of an enemy and the next wave', () => {
+    const fight = twoWaves(['wizard-spider', 'booter-service']);
+    playCard(fight, 0);
+    strikeNext(fight);
+    expect(fight.fallen).toBe(true);
+    expect(canPlay(fight, 0)).toBe(false);
+    expect(canRecycle(fight)).toBe(false);
+    expect(nextMove(fight)).toBeNull();
+  });
+
+  it('builds the waves of a stop: one more each battle, earlier enemies first, the enemy of the stop last at its own HP', () => {
+    for (let level = 1; level <= 4; level += 1) {
+      for (let battle = 1; battle <= 4; battle += 1) {
+        const stop = `level-${level}-battle-${battle}`;
+        const waves = wavesAt(stop, seeded(level * 10 + battle));
+        expect(waves, stop).toHaveLength(battle);
+        const last = waves.at(-1);
+        expect(
+          enemiesAt(stop).map((enemy) => enemy.id),
+          stop,
+        ).toContain(last?.id);
+        expect(last?.hp, stop).toBe(enemyById(last?.id ?? '').hp);
+        waves.slice(0, -1).forEach((enemy, at) => {
+          expect(enemy.stop, stop).toBe(`level-${level}-battle-${at + 1}`);
+          expect(enemy.hp, stop).toBeLessThanOrEqual(enemyById(enemy.id).hp);
+        });
+      }
+      expect(wavesAt(`level-${level}-mini-boss`, seeded(level))).toHaveLength(1);
+    }
+  });
+
+  it('has a share of HP for the returning enemies of every battle with more than one wave', () => {
+    expect(WAVES.share).toHaveLength(4);
+    for (const row of WAVES.share) {
+      expect(row).toHaveLength(3);
+      for (const share of row) expect(share > 0 && share <= 1).toBe(true);
+    }
   });
 });
 

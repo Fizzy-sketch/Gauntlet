@@ -41,6 +41,8 @@ export function describe(event: FightEvent): string {
       return event.text;
     case 'turn':
       return `Turn ${event.turn}. +${event.gained} Bandwidth, drew ${event.drew}.`;
+    case 'wave':
+      return `${event.fallen} is down. Wave ${event.wave}: ${event.enemy.name}. ${event.cover} seconds back.`;
     case 'won':
       return 'The defense is breached. You win.';
     case 'lost':
@@ -71,6 +73,8 @@ export function brief(event: FightEvent): string {
       return `${event.source} +${event.amount} Cookies`;
     case 'note':
       return event.text;
+    case 'wave':
+      return `Wave ${event.wave}: ${event.enemy.name}`;
     default:
       return '';
   }

@@ -51,6 +51,13 @@ export type FightEvent =
   | { readonly kind: 'cookies'; readonly amount: number; readonly source: string }
   | { readonly kind: 'note'; readonly text: string }
   | { readonly kind: 'turn'; readonly turn: number; readonly gained: number; readonly drew: number }
+  | {
+      readonly kind: 'wave';
+      readonly fallen: string;
+      readonly enemy: EnemyDef;
+      readonly wave: number;
+      readonly cover: number;
+    }
   | { readonly kind: 'won' }
   | { readonly kind: 'lost'; readonly outOfCards: boolean };
 
@@ -72,7 +79,15 @@ export interface Staged {
 }
 
 export interface Fight {
-  readonly enemy: EnemyDef;
+  enemy: EnemyDef;
+  // The enemies of the later waves, in order, and how many have fallen (docs/COMBAT.md, Waves).
+  ahead: EnemyDef[];
+  beaten: number;
+  // True from the hit that fells an enemy until the next wave starts: no other card lands on it.
+  fallen: boolean;
+  spill: number;
+  scouted: boolean;
+  dodge: number;
   readonly known: Set<string>;
   readonly rng: Rng;
   hp: number;
@@ -105,6 +120,8 @@ export interface Fight {
 export interface FightOptions {
   readonly deck: readonly Card[];
   readonly enemy: EnemyDef;
+  // The enemies of the waves after the first. Each has the HP it fights with.
+  readonly next?: readonly EnemyDef[];
   readonly rng?: Rng;
   readonly intel?: Set<string>;
 }
@@ -113,6 +130,7 @@ export interface FightResult {
   readonly won: boolean;
   readonly outOfCards: boolean;
   readonly turns: number;
+  readonly waves: number;
   readonly coverLeft: number;
   readonly cardsLeftInHand: number;
   readonly unspentBandwidth: number;
@@ -120,6 +138,7 @@ export interface FightResult {
 }
 
 export const PLAYER = combat.player;
+export const WAVES = combat.waves;
 export const ENEMIES: readonly EnemyDef[] = combat.enemies;
 export const DAMAGE_TYPES: readonly string[] = rules.damageTypes.map((type) => type.id);
 
@@ -139,6 +158,24 @@ export function enemyById(id: string): EnemyDef {
 // The pool of a stop of the run: a fight there draws one of these (docs/VENDORS.md). A stop with no enemy yet has none.
 export function enemiesAt(stop: string): readonly EnemyDef[] {
   return ENEMIES.filter((entry) => entry.stop === stop);
+}
+
+// The waves of a fight at a stop, in order. The last is an enemy of the stop at its own HP. In a regular battle each wave
+// before it is an enemy of an earlier battle of the level, with the share of its HP that combat.json gives.
+export function wavesAt(stop: string, random: Rng): EnemyDef[] {
+  const pick = (id: string): EnemyDef | undefined => {
+    const pool = enemiesAt(id);
+    return pool[Math.floor(random() * pool.length)];
+  };
+  const [, level, battle] = /^level-(\d+)-battle-(\d+)$/.exec(stop) ?? [];
+  const waves: EnemyDef[] = [];
+  for (let earlier = 1; earlier < Number(battle ?? 1); earlier += 1) {
+    const enemy = pick(`level-${level}-battle-${earlier}`);
+    const share = WAVES.share[Number(level) - 1]?.[Number(battle) - 2] ?? 1;
+    if (enemy) waves.push({ ...enemy, hp: Math.max(1, Math.round(enemy.hp * share)) });
+  }
+  const last = pick(stop);
+  return last ? [...waves, last] : [];
 }
 
 export function cardById(id: string): Card {
@@ -192,6 +229,12 @@ export function createFight(options: FightOptions): Fight {
   const rng = options.rng ?? Math.random;
   const fight: Fight = {
     enemy: options.enemy,
+    ahead: [...(options.next ?? [])],
+    beaten: 0,
+    fallen: false,
+    spill: 0,
+    scouted: false,
+    dodge: 0,
     known: options.intel ?? new Set(),
     rng,
     hp: options.enemy.hp,
@@ -260,14 +303,14 @@ export function costOf(fight: Fight, card: Card): number {
 
 export function canPlay(fight: Fight, index: number): boolean {
   const card = fight.hand[index];
-  if (fight.outcome !== 'playing' || fight.striking || card === undefined) return false;
+  if (fight.outcome !== 'playing' || fight.striking || fight.fallen || card === undefined) return false;
   const status = isStatus(card);
   const room = status ? PLAYER.stageStatus : PLAYER.stageAttacks;
   return costOf(fight, card) <= fight.bandwidth && staged(fight, status) < room;
 }
 
 export function nextMove(fight: Fight): EnemyMove | null {
-  if (fight.skips > 0) return null;
+  if (fight.skips > 0 || fight.fallen) return null;
   return fight.enemy.moves[fight.moveIndex % fight.enemy.moves.length] ?? null;
 }
 
@@ -276,6 +319,7 @@ export function fightResult(fight: Fight): FightResult {
     won: fight.outcome === 'won',
     outOfCards: fight.outOfCards,
     turns: fight.turn,
+    waves: fight.beaten + fight.ahead.length + 1,
     coverLeft: fight.cover,
     cardsLeftInHand: fight.hand.length,
     unspentBandwidth: fight.bandwidth,
@@ -347,10 +391,47 @@ function strike(fight: Fight, card: Card, hit: Strike, events: FightEvent[]): nu
   return total;
 }
 
-function win(fight: Fight, events: FightEvent[]): void {
-  if (familyCount(fight, 'CHOLLIMA') >= 2) earn(fight, CHOLLIMA_KILL_COOKIES, 'Revenue', events);
+function playedOf(fight: Fight, family: string): number {
+  return fight.playedThisFight.filter((card) => card.family === family).length;
+}
+
+// The enemy is down. With a wave still to come the fight goes on: the next enemy steps in when the turn ends.
+function fell(fight: Fight, events: FightEvent[]): void {
+  if (playedOf(fight, 'CHOLLIMA') >= 2) earn(fight, CHOLLIMA_KILL_COOKIES, 'Revenue', events);
+  if (fight.ahead.length > 0) {
+    fight.fallen = true;
+    return;
+  }
   fight.outcome = 'won';
   events.push({ kind: 'won' });
+}
+
+// The next wave: a new enemy with every matchup hidden. Lost Cover stays lost, less what a fallen enemy gives back.
+function nextWave(fight: Fight, events: FightEvent[]): void {
+  const enemy = fight.ahead.shift();
+  if (!enemy) return;
+  const fallen = fight.enemy.name;
+  const before = fight.cover;
+  fight.enemy = enemy;
+  fight.beaten += 1;
+  fight.fallen = false;
+  fight.hp = Math.max(1, enemy.hp - fight.spill);
+  fight.spill = 0;
+  fight.shield = 0;
+  fight.moveIndex = 0;
+  fight.skips = 0;
+  fight.resists = [...enemy.resist];
+  fight.dots = [];
+  fight.known.clear();
+  fight.cover = Math.min(PLAYER.cover, fight.cover + WAVES.coverBack);
+  events.push({ kind: 'wave', fallen, enemy, wave: fight.beaten + 1, cover: fight.cover - before });
+  if (fight.scouted) for (const damageType of enemy.weak) reveal(fight, damageType, events);
+  fight.scouted = false;
+}
+
+// Which wave the fight is in, from 1, and how many the battle has.
+export function waveOf(fight: Fight): { readonly wave: number; readonly of: number } {
+  return { wave: fight.beaten + 1, of: fight.beaten + fight.ahead.length + 1 };
 }
 
 function bonusesFor(fight: Fight, card: Card, ability: Ability, setup: readonly Pending[]): Bonus[] {
@@ -364,7 +445,7 @@ function bonusesFor(fight: Fight, card: Card, ability: Ability, setup: readonly 
   add(comboNames.get('SPIDER') ?? 'Web', Math.min(WEB_MOST, familyCount(fight, 'SPIDER')), true);
   if (card.family === 'JACKAL' && familyCount(fight, 'JACKAL') >= 1)
     add(comboNames.get('JACKAL') ?? 'Mob', JACKAL_BONUS, true);
-  if (card.family === 'BEAR' && familyCount(fight, 'BEAR') >= 1)
+  if (card.family === 'BEAR' && playedOf(fight, 'BEAR') >= 1)
     add(comboNames.get('BEAR') ?? 'Pack hunt', BEAR_BONUS, true);
   return bonuses;
 }
@@ -388,23 +469,19 @@ function resolve(fight: Fight, card: Card, setup: readonly Pending[], events: Fi
     bypass: ability.bypass === true,
     ignoreResist: ability.ignoreResist === 'always' || fight.enemy.tags.includes(ability.ignoreResist ?? ''),
   };
-  const hits = ability.twiceVs && fight.enemy.tags.includes(ability.twiceVs) ? 2 : 1;
-  let dealt = 0;
-  for (let i = 0; i < hits && fight.hp > 0; i += 1) dealt += strike(fight, card, hit, events);
+  const dealt = strike(fight, card, hit, events);
+  if (ability.spill) fight.spill += Math.ceil(hit.amount * ability.spill);
   earn(fight, (ability.cookies ?? 0) + (ability.cookiesPerTick ?? 0), card.ability.name, events);
   earn(fight, Math.floor(dealt * (ability.cookieShare ?? 0)), card.ability.name, events);
 
-  const secondPanda = card.family === 'PANDA' && familyCount(fight, 'PANDA') === 1;
+  const laterPanda = card.family === 'PANDA' && card.turns > 1 && playedOf(fight, 'PANDA') >= 1;
   fight.playedThisTurn.push(card);
   fight.playedThisFight.push(card);
   if (card.turns > 1) {
-    const dot = { card, bypass: hit.bypass, cookies: ability.cookiesPerTick ?? 0, turnsLeft: card.turns - 1 };
-    fight.dots.push(dot);
+    const turnsLeft = card.turns - 1 + (laterPanda ? 1 : 0);
+    fight.dots.push({ card, bypass: hit.bypass, cookies: ability.cookiesPerTick ?? 0, turnsLeft });
   }
-  if (secondPanda) {
-    for (const dot of fight.dots) if (dot.card.family === 'PANDA') dot.turnsLeft += 1;
-    events.push({ kind: 'combo', name: comboNames.get('PANDA') ?? 'Patience' });
-  }
+  if (laterPanda) events.push({ kind: 'combo', name: comboNames.get('PANDA') ?? 'Patience' });
   if (ability.returnOnce && !fight.rebranded) {
     fight.rebranded = true;
     fight.hand.push(card);
@@ -412,7 +489,7 @@ function resolve(fight: Fight, card: Card, setup: readonly Pending[], events: Fi
     fight.discard.push(card);
   }
   if (fight.hp === 0) {
-    win(fight, events);
+    fell(fight, events);
     return;
   }
   after(fight, card, ability, events);
@@ -427,7 +504,12 @@ function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[])
   }
   const dropped = ability.removeResist ? fight.resists.shift() : undefined;
   if (dropped) events.push({ kind: 'note', text: `${fight.enemy.name} no longer resists ${dropped}.` });
-  if (ability.reveal) for (const damageType of fight.enemy.weak) reveal(fight, damageType, events);
+  if (ability.reveal || ability.revealAll) scout(fight, events);
+  for (const damageType of ability.revealAll ? DAMAGE_TYPES : ability.reveal ? fight.enemy.weak : []) {
+    reveal(fight, damageType, events);
+  }
+  if (ability.dodge) fight.dodge += ability.dodge;
+  if (ability.recover) recover(fight, card, events);
   if (ability.loseCover) loseCover(fight, ability.loseCover, card.name, events);
   if (fight.outcome !== 'playing') return;
   const drew = ability.draw ? draw(fight, ability.draw) : 0;
@@ -438,7 +520,7 @@ function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[])
   }
   if (!ability.freeType) return;
   for (const free of fight.hand.filter((held) => held.damageType === ability.freeType)) {
-    if (fight.outcome !== 'playing') return;
+    if (fight.outcome !== 'playing' || fight.fallen) return;
     fight.hand.splice(fight.hand.indexOf(free), 1);
     fight.freePlayed.push(free);
     const status = isStatus(free);
@@ -452,10 +534,32 @@ function after(fight: Fight, card: Card, ability: Ability, events: FightEvent[])
   }
 }
 
+// A card that reveals weak spots also shows the next wave: its enemy, and its weak spots when it steps in.
+function scout(fight: Fight, events: FightEvent[]): void {
+  const next = fight.ahead[0];
+  if (!next || fight.scouted) return;
+  fight.scouted = true;
+  events.push({ kind: 'note', text: `Next wave: ${next.name}, weak to ${next.weak.join(' and ')}.` });
+}
+
+// The last attack card in the used pile comes back to the hand. A card that does this never brings back its like.
+function recover(fight: Fight, card: Card, events: FightEvent[]): void {
+  const usable = (used: Card) => used !== card && !isStatus(used) && !abilityOf(used).recover;
+  const at = fight.discard.lastIndexOf(fight.discard.filter(usable).at(-1) ?? card);
+  const [back] = at < 0 || fight.discard[at] === card ? [] : fight.discard.splice(at, 1);
+  if (!back) return;
+  fight.hand.push(back);
+  events.push({ kind: 'note', text: `${card.name}: ${back.name} is back in your hand.` });
+}
+
 // A status card deals no damage: what it does happens the moment it lands.
 function actNow(fight: Fight, card: Card, events: FightEvent[]): void {
   const ability = abilityOf(card);
   earn(fight, ability.cookies ?? 0, card.ability.name, events);
+  if (ability.destroyShield && fight.shield > 0) {
+    fight.shield = 0;
+    events.push({ kind: 'note', text: `${card.name} destroys the shield.` });
+  }
   fight.playedThisTurn.push(card);
   fight.playedThisFight.push(card);
   after(fight, card, ability, events);
@@ -489,7 +593,9 @@ export function playCard(fight: Fight, index: number): FightEvent[] {
 // Only the last card placed can come back, so nothing placed after it has used what it gave.
 export function canTakeBack(fight: Fight): boolean {
   const last = fight.stage.at(-1);
-  return fight.outcome === 'playing' && !fight.striking && last !== undefined && !last.status && !last.done;
+  return (
+    fight.outcome === 'playing' && !fight.striking && !fight.fallen && last !== undefined && !last.status && !last.done
+  );
 }
 
 export function takeBack(fight: Fight): FightEvent[] {
@@ -511,14 +617,14 @@ function clearStage(fight: Fight): void {
 }
 
 export function hasQueued(fight: Fight): boolean {
-  return fight.outcome === 'playing' && fight.stage.some((entry) => !entry.done);
+  return fight.outcome === 'playing' && !fight.fallen && fight.stage.some((entry) => !entry.done);
 }
 
 // The next waiting attack card lands. The fight screen calls this once for each card, so it can show each hit.
 export function strikeNext(fight: Fight): FightEvent[] {
   const at = fight.stage.findIndex((entry) => !entry.done);
   const entry = fight.stage[at];
-  if (!entry || fight.outcome !== 'playing') return [];
+  if (!entry || fight.outcome !== 'playing' || fight.fallen) return [];
   const events: FightEvent[] = [];
   fight.striking = true;
   fight.playedThisTurn = before(fight, at);
@@ -530,7 +636,7 @@ export function strikeNext(fight: Fight): FightEvent[] {
 
 // Recycling has no limit in a turn. Its price is the card: the old one is gone for the rest of the fight.
 export function canRecycle(fight: Fight): boolean {
-  return fight.outcome === 'playing' && !fight.striking && fight.drawPile.length > 0;
+  return fight.outcome === 'playing' && !fight.striking && !fight.fallen && fight.drawPile.length > 0;
 }
 
 export function recycleCard(fight: Fight, index: number): FightEvent[] {
@@ -551,7 +657,10 @@ function enemyActs(fight: Fight, events: FightEvent[]): void {
   }
   fight.moveIndex += 1;
   if (move.kind === 'detect') {
-    loseCover(fight, move.amount, move.name, events);
+    const missed = Math.min(fight.dodge, move.amount);
+    fight.dodge = 0;
+    if (missed > 0) events.push({ kind: 'note', text: `${move.name} finds ${missed} seconds less.` });
+    if (move.amount > missed) loseCover(fight, move.amount - missed, move.name, events);
   } else if (move.kind === 'shield') {
     fight.shield += move.amount;
     events.push({ kind: 'shield', amount: move.amount, source: move.name });
@@ -576,11 +685,19 @@ export function endTurn(fight: Fight): FightEvent[] {
   const events: FightEvent[] = [];
   while (hasQueued(fight)) events.push(...strikeNext(fight));
   if (fight.outcome !== 'playing') return events;
-  clearStage(fight);
-  loseIfSpent(fight, events);
-  if (fight.outcome !== 'playing') return events;
-  enemyActs(fight, events);
-  if (fight.outcome !== 'playing') return events;
+  if (fight.fallen) {
+    // A card that did not land, because the enemy fell first, comes back to the hand. The fallen enemy does not move.
+    for (const entry of fight.stage) if (!entry.status && !entry.done) fight.hand.push(entry.card);
+    fight.stage = fight.stage.filter((entry) => entry.status);
+    clearStage(fight);
+    nextWave(fight, events);
+  } else {
+    clearStage(fight);
+    loseIfSpent(fight, events);
+    if (fight.outcome !== 'playing') return events;
+    enemyActs(fight, events);
+    if (fight.outcome !== 'playing') return events;
+  }
 
   fight.turn += 1;
   fight.pending = [];
@@ -591,7 +708,8 @@ export function endTurn(fight: Fight): FightEvent[] {
   const drew = draw(fight, PLAYER.drawPerTurn);
   events.push({ kind: 'turn', turn: fight.turn, gained: fight.bandwidth - before, drew });
   tickDots(fight, events);
-  if (fight.hp === 0) win(fight, events);
+  if (fight.hp === 0) fell(fight, events);
+  if (fight.fallen) nextWave(fight, events);
   loseIfSpent(fight, events);
   return events;
 }

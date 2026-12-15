@@ -27,13 +27,19 @@ export interface Ability {
   readonly removeResist?: boolean;
   readonly shieldsOff?: boolean;
   readonly destroyShield?: boolean;
-  readonly twiceVs?: string;
   readonly freeType?: string;
+  // The share of the hit that also lands on the next enemy of the battle, when that enemy steps in.
+  readonly spill?: number;
+  readonly revealAll?: boolean;
+  // The enemy's next detection takes this many fewer seconds.
+  readonly dodge?: number;
+  readonly recover?: boolean;
 }
 
 const NEXT_CARD_CHEAPER: Pending = { family: null, discount: 1, bonus: 0 };
-// "Hits all enemies" does nothing yet: a fight has one enemy until Tony designs fights with more.
-const HITS_ALL: Ability = {};
+const NEXT_ENEMY: Ability = { spill: 0.5 };
+const played = (fight: Fight, damageType: string) =>
+  fight.playedThisFight.filter((card) => card.damageType === damageType).length;
 
 const floodThisTurn = (fight: Fight) => fight.playedThisTurn.filter((card) => card.damageType === 'flood').length;
 const atFullHp = (fight: Fight) => fight.hp === fight.enemy.hp;
@@ -42,11 +48,11 @@ export const ABILITIES: Readonly<Record<string, Ability>> = {
   'copy-paste': { bonus: (fight) => fight.playedThisFight.filter((card) => card.id === 'exploit-kit').length },
   recon: { status: true, reveal: true, draw: 1 },
   infect: { bonus: (fight) => 2 * floodThisTurn(fight) },
-  'crowdsourced-ddos': { bonus: floodThisTurn },
+  'crowdsourced-ddos': { ...NEXT_ENEMY, bonus: floodThisTurn },
   'ddos-for-hire': { loseCover: 1 },
   loader: { next: NEXT_CARD_CHEAPER },
-  broker: { status: true, next: NEXT_CARD_CHEAPER },
-  'lure-campaign': HITS_ALL,
+  broker: { status: true, next: { family: null, discount: 2, bonus: 0 } },
+  'lure-campaign': NEXT_ENEMY,
   'leak-channel': { status: true, draw: 2 },
   'badge-access': { ignoreResist: 'always' },
   'data-dump': { status: true, cookies: 15, draw: 1 },
@@ -55,12 +61,12 @@ export const ABILITIES: Readonly<Record<string, Ability>> = {
   'cash-out': { bandwidthNext: 1 },
   'double-extortion': { bonus: (fight) => (fight.hp < fight.enemy.hp / 2 ? 5 : 0) },
   'sell-access': { next: { family: 'SPIDER', discount: 1, bonus: 2 } },
-  'mass-exploit': { twiceVs: 'waf' },
+  'mass-exploit': { bonus: (fight) => 2 * played(fight, 'injection') },
   encrypt: { skipEnemy: true },
   'help-desk-call': { bypass: true, bandwidthNext: 1 },
   rebrand: { returnOnce: true },
   'triple-extortion': { bonus: (fight) => 2 * fight.playedThisTurn.length },
-  'one-to-many': HITS_ALL,
+  'one-to-many': NEXT_ENEMY,
   siege: {},
   lure: { doubleNext: 'credential' },
   'remote-hire': { bypass: true, cookiesPerTick: 10 },
@@ -72,7 +78,25 @@ export const ABILITIES: Readonly<Record<string, Ability>> = {
   'supply-chain': { shieldsOff: true },
   wiper: { destroyShield: true, loseCover: 3 },
   heist: { cookieShare: 1 },
-  'christmas-zero-day': { ignoreResist: 'waf' },
+  'christmas-zero-day': { ...NEXT_ENEMY, ignoreResist: 'always' },
   wormable: { freeType: 'exploit' },
   'air-gap-jumper': { bypass: true },
+  'blend-in': { status: true, dodge: 4 },
+  byovd: { status: true, destroyShield: true },
+  reflection: { bonus: floodThisTurn },
+  'combo-list': { bonus: (fight) => played(fight, 'credential') },
+  rally: { bonus: (fight) => 2 * fight.beaten },
+  cryptojack: { bypass: true, cookiesPerTick: 5 },
+  'comes-back': { recover: true },
+  skimmer: { cookies: 10 },
+  'valid-account': { dodge: 4 },
+  'layer-7': { bonus: (fight) => 3 * floodThisTurn(fight) },
+  'default-password': { bonus: (fight) => (atFullHp(fight) ? 6 : 0) },
+  'flood-and-wipe': { bonus: (fight) => (fight.shield > 0 ? 6 : 0) },
+  'password-spray': { bonus: (fight) => 3 * played(fight, 'credential') },
+  unseen: { dodge: 5 },
+  'hijacked-link': { bypass: true, dodge: 99 },
+  'long-dwell': { bonus: (fight) => Math.min(10, 2 * (fight.turn - 1)) },
+  'record-flood': { bonus: (fight) => 4 * played(fight, 'flood') },
+  'memory-leak': { revealAll: true, draw: 2 },
 };

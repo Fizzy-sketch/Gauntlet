@@ -35,6 +35,9 @@ export {
   setupFor,
   strikeNext,
   takeBack,
+  WAVES,
+  waveOf,
+  wavesAt,
 } from './fight';
 export { brief, describe } from './log';
 export type { ClearRate } from './simulate';

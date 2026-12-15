@@ -51,10 +51,17 @@ function playOut(fight: Fight): void {
   }
 }
 
-export function clearRate(deck: readonly Card[], enemy: EnemyDef, fights: number, rng: Rng): ClearRate {
+// `next` is the enemies of the waves after the first, as in createFight.
+export function clearRate(
+  deck: readonly Card[],
+  enemy: EnemyDef,
+  fights: number,
+  rng: Rng,
+  next: readonly EnemyDef[] = [],
+): ClearRate {
   const sum = { wins: 0, turns: 0, cover: 0, hand: 0 };
   for (let i = 0; i < fights; i += 1) {
-    const fight = createFight({ deck, enemy, rng });
+    const fight = createFight({ deck, enemy, next, rng });
     playOut(fight);
     sum.turns += fight.turn;
     if (fight.outcome !== 'won') continue;
