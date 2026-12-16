@@ -426,6 +426,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let lastFrame: number | null = null;
   let lastDrawn: number | null = null;
   let pausedMs = 0;
+  let wasPaused = false;
   let left = fight.cover;
   let busy = false;
   let steps: Step[] = [];
@@ -1813,8 +1814,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
   return {
     draw(ctx, timeMs) {
       const paused = options.paused?.() ?? false;
-      if (paused && lastDrawn !== null) pausedMs += timeMs - lastDrawn;
+      // The time since a paused frame is paused time too: the shell does not draw each frame of a pause (D-88).
+      if ((paused || wasPaused) && lastDrawn !== null) pausedMs += timeMs - lastDrawn;
       lastDrawn = timeMs;
+      wasPaused = paused;
       if (paused) {
         drawBackdrop(ctx);
         drawEnemy(ctx);
@@ -1851,6 +1854,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
           drawText(ctx, 'CLICK TO GO BACK TO THE MAP', mid, GAME_OVER_PROMPT_Y, 'body', F.ink, 'center');
       } else if (fight.outcome !== 'playing' && !falling()) drawOutcome(ctx);
     },
+    // A paused fight is a still picture: its clock and its art do not move.
+    needsFrame: () => !(options.paused?.() ?? false),
     pointer(input) {
       if (gameOver()) {
         if (input.kind === 'up') leaveGameOver();

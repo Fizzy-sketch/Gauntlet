@@ -49,7 +49,9 @@ When you add a screen, add a row to this table.
 ## Put your screen into the game
 
 A screen is an object with a `draw` function, and optional `pointer` and
-`key` functions. The type is `Screen`, from the UI shell of Cameron (lead) in
+`key` functions. A screen that shows a still picture for a time can also give
+`needsFrame`: while it returns false the shell keeps the last frame up, and
+draws only after an input and once a second (DESIGN.md, D-88). The type is `Screen`, from the UI shell of Cameron (lead) in
 `src/ui`. The shell gives the screen the frame canvas, the input and the CRT.
 
 1. In your area, write a function that makes your screen. Example:

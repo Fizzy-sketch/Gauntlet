@@ -308,6 +308,11 @@ export function createRunScreens(options: RunOptions): Screen {
       deckView?.draw(ctx, timeMs);
       if (paused) menu.draw(ctx);
     },
+    // Only a paused fight is still. The map and the shop always move, and a notice has to go away at its time.
+    needsFrame(timeMs) {
+      if (quiz || deckView || notice.current(timeMs) !== null) return true;
+      return shown.needsFrame?.(timeMs) ?? true;
+    },
     pointer(input) {
       if (paused) return menu.pointer(input);
       if (deckView) return deckView.pointer(input);

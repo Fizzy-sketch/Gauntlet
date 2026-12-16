@@ -58,6 +58,7 @@ function show(id: string): void {
   const next = ids[(ids.indexOf(id) + 1) % ids.length] ?? id;
   shell.show({
     draw: (ctx, timeMs) => screen.draw(ctx, timeMs),
+    needsFrame: (timeMs) => screen.needsFrame?.(timeMs) ?? true,
     pointer: (input) => screen.pointer?.(input),
     scroll: (input) => screen.scroll?.(input) ?? false,
     key(key) {

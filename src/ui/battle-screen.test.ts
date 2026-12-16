@@ -408,6 +408,21 @@ describe('a paused fight', () => {
     expect(shows(draw(screen), 'TURN 1')).toBe(false);
   });
 
+  it('asks for no frame while it is paused, and loses no time when the shell skips the frames of the pause', () => {
+    let paused = false;
+    const screen = fightWith(() => paused);
+    expect(screen.needsFrame?.(0)).toBe(true);
+    draw(screen);
+    paused = true;
+    expect(screen.needsFrame?.(0)).toBe(false);
+    draw(screen);
+    // A long pause with no frame drawn, then the first frame after it.
+    clock += 60 * FRAME_MS * PLAYER.cover;
+    paused = false;
+    expect(screen.needsFrame?.(0)).toBe(true);
+    expect(shows(draw(screen), 'TURN 1')).toBe(true);
+  });
+
   it('opens the menu with Escape, with P and with the menu key, and Escape leaves the fight when there is no menu', () => {
     let menus = 0;
     let backs = 0;
