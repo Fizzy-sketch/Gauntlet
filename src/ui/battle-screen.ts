@@ -519,6 +519,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let listTotal = 0;
   let picked = 0;
   let drag: { grab: number } | null = null;
+  // A press on the list of a popout. A drag up or down from it scrolls the list, as a finger does.
+  let pan: { y: number; scroll: number; moved: boolean } | null = null;
 
   const strip = createHandStrip(() => ({ count: fight.hand.length, hand: regions.hand }));
 
@@ -1657,17 +1659,28 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const rect = open === 'intel' ? intelRect() : TERMINAL;
     const overClose = contains(closeKey(rect), input.x, input.y);
     const outside = !contains(rect, input.x, input.y);
-    const looks = open === 'deck' && !drag && (input.kind === 'move' || input.kind === 'down');
+    if (pan && input.kind === 'move') {
+      if (Math.abs(input.y - pan.y) > DRAG_SLOP) pan.moved = true;
+      if (pan.moved) scroll = clampScroll(pan.scroll + input.y - pan.y, listTotal, termView.h);
+    }
+    const looks = open === 'deck' && !drag && !pan?.moved && (input.kind === 'move' || input.kind === 'down');
     if (looks) pick(deckAt(input.x, input.y), false);
     if (input.kind === 'leave') {
       pressed = null;
       drag = null;
+      pan = null;
     } else if (input.kind === 'move') {
       dragThumb(input.y);
     } else if (input.kind === 'down') {
       const bar = open !== 'intel' ? scrollBar(listTotal, termView.h, scroll, track.h) : null;
       pressed = overClose ? 'close' : outside ? 'scrim' : null;
-      if (!bar || !contains(grown(track, 2), input.x, input.y)) return;
+      pan = null;
+      if (!bar) return;
+      if (!contains(grown(track, 2), input.x, input.y)) {
+        const list = open === 'deck' ? deckView : termView;
+        if (contains(list, input.x, input.y)) pan = { y: input.y, scroll, moved: false };
+        return;
+      }
       const onThumb = input.y >= track.y + bar.top && input.y < track.y + bar.top + bar.h;
       drag = { grab: onThumb ? input.y - track.y - bar.top : bar.h / 2 };
       dragThumb(input.y);
@@ -1675,6 +1688,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       if ((pressed === 'close' && overClose) || (pressed === 'scrim' && outside)) open = null;
       pressed = null;
       drag = null;
+      pan = null;
     }
   }
 

@@ -431,6 +431,29 @@ describe('the deck popout', () => {
     expect(said.at(-1)).toContain(last?.name);
     expect(shows(draw(screen), 'TURN 1')).toBe(true);
   });
+
+  it('scrolls with a drag on the list, as a finger does, and not with a press that stays', () => {
+    const said: string[] = [];
+    const announcer = { say: (text: string) => said.push(text), remove: () => undefined };
+    const screen = createBattleScreen({ announcer, deck: ALL_CARDS, enemy });
+    draw(screen);
+    screen.key?.('d');
+    const at = { x: 420, y: 200 };
+    const drag = (dy: number) => {
+      screen.pointer?.({ kind: 'down', ...at });
+      screen.pointer?.({ kind: 'move', x: at.x, y: at.y + dy });
+      screen.pointer?.({ kind: 'up', x: at.x, y: at.y + dy });
+      screen.pointer?.({ kind: 'move', ...at });
+      return said.at(-1);
+    };
+    const first = drag(0);
+    expect(drag(-2)).toBe(first);
+    const lower = drag(-60);
+    expect(lower).not.toBe(first);
+    expect(drag(60)).toBe(first);
+    expect(said.at(-2)).toBe(lower);
+    expect(shows(draw(screen), 'TURN 1')).toBe(true);
+  });
 });
 
 describe('a paused fight', () => {

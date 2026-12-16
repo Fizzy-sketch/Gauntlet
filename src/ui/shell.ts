@@ -96,7 +96,8 @@ export function startShell(display: HTMLCanvasElement, first: Screen, options: S
   };
 
   const send = (kind: PointerInput['kind']) => (event: PointerEvent) => {
-    if (rotate) return;
+    // A second finger is not a second mouse: only the first pointer of a touch reaches the screen.
+    if (rotate || !event.isPrimary) return;
     touched = true;
     const box = display.getBoundingClientRect();
     const at = toGrid(viewport, event.clientX - box.left, event.clientY - box.top);

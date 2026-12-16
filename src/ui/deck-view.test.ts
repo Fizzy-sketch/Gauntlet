@@ -10,6 +10,8 @@ const BY_COST = (a: Card, b: Card) => a.cost - b.cost || a.name.localeCompare(b.
 // A point on the first card of the deck and one on the first card of the inventory.
 const FIRST_OF_DECK = { x: 280, y: 65 };
 const FIRST_OF_INVENTORY = { x: 280, y: 235 };
+// The height of a row of small cards with its gap.
+const ROW = 52;
 const SORTED = ALL_CARDS.slice(0, 20).sort(BY_COST);
 
 function viewOf(count: number, spare = 0) {
@@ -103,5 +105,44 @@ describe('the deck view', () => {
     view.pointer({ kind: 'down', x: 2, y: 2 });
     view.pointer({ kind: 'up', x: 2, y: 2 });
     expect(closed()).toBe(3);
+  });
+});
+
+describe('a drag in the inventory of the deck view', () => {
+  const spare = ALL_CARDS.slice(20, 41).sort(BY_COST);
+  const drag = (view: ReturnType<typeof viewOf>['view'], dy: number) => {
+    view.pointer({ kind: 'down', ...FIRST_OF_INVENTORY });
+    for (let y = 0; Math.abs(y) < Math.abs(dy); y += Math.sign(dy) * 6)
+      view.pointer({ kind: 'move', x: FIRST_OF_INVENTORY.x, y: FIRST_OF_INVENTORY.y + y });
+    view.pointer({ kind: 'move', x: FIRST_OF_INVENTORY.x, y: FIRST_OF_INVENTORY.y + dy });
+    view.pointer({ kind: 'up', x: FIRST_OF_INVENTORY.x, y: FIRST_OF_INVENTORY.y + dy });
+  };
+  const tap = (view: ReturnType<typeof viewOf>['view']) => {
+    view.pointer({ kind: 'down', ...FIRST_OF_INVENTORY });
+    view.pointer({ kind: 'up', ...FIRST_OF_INVENTORY });
+  };
+
+  it('scrolls a row for each row of the drag, and holds no card', () => {
+    const { view, said } = viewOf(20, 21);
+    drag(view, -ROW);
+    expect(said.some((text) => text.includes('held'))).toBe(false);
+    tap(view);
+    expect(said.at(-1)).toContain(`${spare[7]?.name} held`);
+  });
+
+  it('stops at the last row and comes back down', () => {
+    const { view, said } = viewOf(20, 21);
+    drag(view, -5 * ROW);
+    drag(view, ROW);
+    tap(view);
+    expect(said.at(-1)).toContain(`${spare[0]?.name} held`);
+  });
+
+  it('scrolls nothing when the inventory fits, and a press that does not move holds its card', () => {
+    const { view, said } = viewOf(20, 14);
+    drag(view, -ROW);
+    expect(said.some((text) => text.includes('held'))).toBe(false);
+    tap(view);
+    expect(said.at(-1)).toContain('held');
   });
 });

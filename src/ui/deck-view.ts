@@ -43,6 +43,7 @@ const TEXT_LINE = 9;
 const TEXT_LINES = 8;
 const LIFT = 3;
 const BLINK_MS = 450;
+const DRAG_SLOP = 4;
 const POP_W = PAD + PANE_W + 2 * PAD + COLUMNS * STEP.x + BAR_W + PAD;
 const POP_H = POPOUT_HEAD + PAD + (DECK_ROWS + ROWS) * STEP.y + LABEL_H + PAD;
 const POP: Rect = { x: Math.round((GRID_W - POP_W) / 2), y: Math.round((GRID_H - POP_H) / 2), w: POP_W, h: POP_H };
@@ -82,6 +83,8 @@ export function createDeckView(options: DeckViewOptions): DeckView {
   let top = 0;
   let mouse = { x: -1, y: -1 };
   let closing = false;
+  // A press that began on a card or in the inventory. A drag up or down from the inventory scrolls it, so the card acts at the release.
+  let touch: { card: number; y: number; top: number; pans: boolean; moved: boolean } | null = null;
 
   function cell(index: number): Rect {
     const at = inDeck(index) ? index : index - deck.length;
@@ -226,17 +229,29 @@ export function createDeckView(options: DeckViewOptions): DeckView {
       if (input.kind === 'leave') {
         mouse = { x: -1, y: -1 };
         closing = false;
+        touch = null;
         return;
       }
       mouse = { x: input.x, y: input.y };
       const onClose = contains(popoutClose(POP), input.x, input.y) || !contains(POP, input.x, input.y);
-      const over = cardAt(input.x, input.y);
+      if (touch?.pans && input.kind === 'move') {
+        const dy = input.y - touch.y;
+        if (Math.abs(dy) > DRAG_SLOP) touch.moved = true;
+        if (touch.moved) top = Math.max(0, Math.min(lastRow(), touch.top - Math.round(dy / STEP.y)));
+      }
+      const over = touch?.moved ? -1 : cardAt(input.x, input.y);
       if (over >= 0 && over !== picked) pick(over, input.kind === 'down');
-      if (input.kind === 'down') closing = onClose;
-      if (input.kind === 'down' && over >= 0) press(over);
+      if (input.kind === 'down') {
+        closing = onClose;
+        const pans = lastRow() > 0 && contains(GRID, input.x, input.y);
+        touch = over >= 0 || pans ? { card: over, y: input.y, top, pans, moved: false } : null;
+      }
       if (input.kind === 'up') {
         const fired = closing && onClose;
+        const card = touch && !touch.moved && touch.card === over ? over : -1;
         closing = false;
+        touch = null;
+        if (card >= 0) press(card);
         if (fired) options.onClose();
       }
     },
