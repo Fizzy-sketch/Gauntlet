@@ -59,7 +59,7 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 
 ## Not built yet
 
-- Enemies have two kinds of move: detect (each later turn is shorter) and shield. The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. VENDORS.md gives no moves for the regular enemies of levels 2 to 4, nor for the EX Switch and the Junos Rat: those entries have `placeholder: true` and stand-in moves inside its ranges ("Harden", "Scan", "Alert"), for Tony to replace. The world boss is Hsiawen Hull, the entry `hsiawen-hull`, in the game since 2026-12-15 with the numbers of VENDORS.md.
+- Enemies have two kinds of move: detect (each later turn is shorter) and shield. The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. VENDORS.md gives no moves for the regular enemies of levels 2 to 4, nor for the EX Switch and the Junos Rat: those entries have `placeholder: true` and stand-in moves inside its ranges ("Harden", "Scan", "Alert"), for Tony to replace (Tony agreed on 2026-12-15 to replace them). The world boss is Hsiawen Hull, the entry `hsiawen-hull`, in the game since 2026-12-15 with the numbers of VENDORS.md.
 - BEAR combo: each BEAR after the first in a battle gets +4. PANDA: after the first PANDA of a battle, the damage over time of a PANDA lasts 1 more turn. CHOLLIMA: with two or more played in a battle, each enemy that falls pays 25 Cookies. These three count the cards played in the whole battle since 2026-12-15, because a turn rarely has the Bandwidth for two of them.
 - JACKAL combo: each JACKAL after the first in a turn gets +2, in the same way.
 - SPIDER combo: +1 for each SPIDER that has already landed this turn, and no more than +3.
@@ -70,7 +70,7 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 
 ## Difficulty targets
 
-This part is a proposal from Cameron (lead). Levels belong to Tony, so Tony decides it.
+This part is a proposal from Cameron (lead). Levels belong to Tony, so Tony decides it. Tony agreed on 2026-12-15.
 
 A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), D-34). Each fight gets a target clear rate: how often a player who plays sensibly wins it. The rate falls inside a level, and each level starts lower than the level before.
 
@@ -105,7 +105,7 @@ Measured on 2026-12-15 with card conservation, the twenty-card starter deck and 
 | Level 4 | 35%, 39%, 1%, 2% | 49%, 66%, 0%, 0% | 0%: caught on turn 6 |
 
 - No mini boss can be beaten as VENDORS.md has it. Its detect moves empty the 45 seconds of Cover on a set turn, and no deck deals its HP in that time. This was so before card conservation.
-- The world boss, Hsiawen Hull, cannot be beaten either: 0% with the starter deck and with the deck of a whole run of shop visits (100 runs each of market buys and of crates, 20 fights each). His detect moves (10, 13, 16, 20) catch the player on turn 5, and those decks deal about 5 damage a turn to his 200 HP. With the auto-player and the cards of today, the target of 20% to 30% is met near 100 HP and detect moves of 2, 3, 3 and 4 (20% to 24%, a fight of about 19 turns); 120 HP with 2, 2, 3, 3 gives 16%. His numbers are not changed: they wait for the review of the cards and the mini bosses, and for Tony.
+- The world boss, Hsiawen Hull, cannot be beaten either: 0% with the starter deck and with the deck of a whole run of shop visits (100 runs each of market buys and of crates, 20 fights each). His detect moves (10, 13, 16, 20) catch the player on turn 5, and those decks deal about 5 damage a turn to his 200 HP. With the auto-player and the cards of today, the target of 20% to 30% is met near 100 HP and detect moves of 2, 3, 3 and 4 (20% to 24%, a fight of about 19 turns); 120 HP with 2, 2, 3, 3 gives 16%. His numbers are not changed: they wait for the review of the cards and the mini bosses; Tony agreed on 2026-12-15 that they wait for that review.
 - Levels 1 and 2 have no curve: every regular battle is won.
 - In levels 3 and 4 the losses are by time, not by cards. Bandwidth is 2 a turn, and the cards a deck gains from the shop cost more Bandwidth for their damage (Commodity 4.7 damage for a Bandwidth, Targeted 2.9, Advanced 2.7), so a grown deck is slower.
 
@@ -206,7 +206,7 @@ A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read 
 | # | Question | For | Answer of Cameron (lead), 2026-12-15 |
 |---|---|---|---|
 | W-1 | Is the shape right: one more wave each battle, older enemies first, the new enemy last, the mini boss alone? | Tony | Yes. Each battle brings a new enemy and the enemies of the battles before it. |
-| W-2 | The HP above replaces the HP of VENDORS.md, and returning enemies have half. Are these the numbers to playtest, or does Tony set his own against the same targets? | Tony | Open. |
+| W-2 | The HP above replaces the HP of VENDORS.md, and returning enemies have half. Are these the numbers to playtest, or does Tony set his own against the same targets? | Tony | Open. Tony agreed on 2026-12-15: use these numbers to playtest. |
 | W-3 | Cover goes on through the waves of a battle and does not start again. Does Tony agree? | Tony | Yes, and each enemy that falls gives 10 seconds back, to test whether the HP can rise. |
 | W-4 | Bandwidth 3 a turn from level 3, or do the costs of the rarer cards come down? | Cameron (aqua) | Bandwidth stays at 2. The review of the cards comes first; measure again after it. |
 | W-5 | The turn bonus pays by the turn a fight is won on (under 4, 6, 8). Do the rings grow with the waves, or is the bonus paid for each wave? | Cameron (aqua) | The rings grow with the waves. The size of the step (2 turns a wave above) is open. |
@@ -218,10 +218,11 @@ A proposal of Cameron (lead), 2026-12-15, **for Tony and Cameron (aqua) to read 
 
 None. Tony answered the last two in [DESIGN.md](../DESIGN.md): the difficulty
 targets are the starting values for the first playtest (D-55), and a regular
-battle is three waves of one to four enemies (D-53).
+battle is played as waves (D-53).
 
-Open: W-2 of the waves proposal above, and the win rates of levels 3 and 4
-in the table of [Waves](#waves).
+Answered by Tony on 2026-12-15: W-2 — use the numbers of the waves proposal to
+playtest; the win rates of levels 3 and 4 in the table of [Waves](#waves) stand
+as starting values.
 
 Not built yet: a loss still ends the fight screen with "Caught" and does not
 start the battle again by itself (D-54).

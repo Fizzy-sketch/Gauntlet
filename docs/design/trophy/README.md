@@ -1,6 +1,6 @@
 # The trophy card
 
-A proposal by Cameron (aqua), 2026-12-15. The win screen belongs to Tony, so Tony decides.
+A proposal by Cameron (aqua), 2026-12-15. The win screen belongs to Tony, so Tony decides. Tony agreed on 2026-12-15, and the card is on the win screen since 2026-12-15 (`6298c89`).
 
 The player who beats Hsiawen Hull gets a trophy: a card of him, drawn from his half-machine stage. It is not one of the 54 cards of the set. It is never sold, pulled from a crate or played, so it is not in `cards.json`. It has its own gold rarity, Trophy, and no cost or damage.
 

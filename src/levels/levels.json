@@ -9,7 +9,7 @@
       "id": "level-1",
       "name": "Null Route Wastes",
       "biome": "wastes",
-      "theme": "The wasteland outside the city, around the Null Route, a huge sinkhole: dead racks, broken dishes, craters. No vendor defends it. The mini boss is a honeypot.",
+      "theme": "The wasteland outside the city, around the Null Route, a huge sinkhole: dead racks, broken dishes, craters. Juniper defends it. The mini boss is Threat Labs, a Juniper device.",
       "field": "moss",
       "battles": [
         { "id": "level-1-battle-1", "kind": "battle", "placeholder": true, "name": "Placeholder Battle 1-1" },
@@ -37,7 +37,7 @@
       "id": "level-3",
       "name": "Proxy Marsh",
       "biome": "marsh",
-      "theme": "The delta at the head of the bay, crossed on boardwalks.",
+      "theme": "The delta at the head of the bay, crossed on boardwalks. SentinelOne holds it.",
       "field": "teal",
       "battles": [
         { "id": "level-3-battle-1", "kind": "battle", "placeholder": true, "name": "Placeholder Battle 3-1" },
@@ -51,7 +51,7 @@
       "id": "level-4",
       "name": "Subnet Sprawl",
       "biome": "city",
-      "theme": "The megacorp city on the headland, behind a canal. Two or more vendors defend it, each with a tower.",
+      "theme": "The megacorp city on the headland, behind a canal. CrowdStrike, Mandiant, Google threat hunting, X-Force and Unit 42 defend it, each with a tower.",
       "field": "plum",
       "battles": [
         { "id": "level-4-battle-1", "kind": "battle", "placeholder": true, "name": "Placeholder Battle 4-1" },

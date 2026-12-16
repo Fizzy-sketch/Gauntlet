@@ -322,7 +322,7 @@ Before the pass, with the shop, the mini bosses and the world boss were all at 0
 
 - **Regular battles are too easy** in levels 1 to 3: every one is won. More HP would give the levels their curve.
 - **Mini bosses and the world boss fail on the clock, not on HP.** Their detect moves empty the 45 Cover on turn 6 to 8 whatever the deck holds. Cutting their HP to the numbers above would make a mini boss weaker than the battles before it, so the better lever is slower detect moves (or more Cover against them).
-- These numbers move with the cards; `wholeRun` measures them again after any change.
+- These numbers move with the cards; `wholeRun` measures them again after any change. Tony agreed on 2026-12-15 to use this proposal.
 
 ## Open questions (cards and market)
 1. **Type spread:** Exploit and Phish have 9 cards each, Credential and Flood 5, Injection and Stealth 4. The starter deck has one Injection and one Stealth card. Consider more of those two.
@@ -347,7 +347,7 @@ These are only suggestions. The owners decide.
 | 4 | Firewall + WAF together | As levels 1 and 2 | As levels 1 and 2 |
 | Boss | "Krampus, the Zero Trust Gatekeeper" | Changes by phase (MFA, then EDR, then trained staff) | Changes by phase |
 
-Perimeter tools being weak to Phish and Credential teaches a real lesson: firewalls don't stop people. A Zero Trust boss that closes those gaps forces players to mix card types.
+Perimeter tools being weak to Phish and Credential teaches a real lesson: firewalls don't stop people. A Zero Trust boss that closes those gaps forces players to mix card types. Tony agreed on 2026-12-15 to use these as the starting damage types.
 
 ## Accuracy notes
 - **OPERATOR PANDA:** CrowdStrike says its activity *aligns* with Salt Typhoon, so the card says "linked".

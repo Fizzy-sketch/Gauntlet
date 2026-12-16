@@ -30,6 +30,8 @@ These are in Tony's area. Tony makes them, or says who does.
 | DESIGN.md, D-53 | A regular battle is three waves of one to four enemies | A battle is one enemy, drawn at random from the pool of that battle (see below). A mini boss and the boss are one fixed enemy |
 | `src/levels/levels.json`, the `theme` of each level | Level 1: "No vendor defends it. The mini boss is a honeypot." | Level 1: Juniper defends it, and the mini boss is Threat Labs. The vendor of each other level |
 
+Tony agreed to all of this on 2026-12-15; DESIGN.md and `src/levels/levels.json` are updated.
+
 ## Open questions
 
 | # | Question | Decides |
@@ -39,6 +41,8 @@ These are in Tony's area. Tony makes them, or says who does.
 | 4 | Enemy data is in `src/combat/combat.json`. Who adds the real enemies to it? | Tony, Cameron (lead) |
 
 Answered on 2026-12-14: level 1 is Juniper, so its mini boss is a Juniper device, not a honeypot.
+
+Answered on 2026-12-15 by Tony: question 2 — the battles go Unit 42, X-Force, Google, Mandiant, and the mini boss is CrowdStrike; question 3 — five towers, one for each team; question 4 — Tony and Cameron (lead) add the real enemies to `src/combat/combat.json`.
 
 ## How a battle picks its enemy
 
@@ -117,7 +121,7 @@ The numbers are starting values, to tune against the 80% clear rate that COMBAT.
 
 ## Level 2: Firewall Ridge, Fortinet (proposal)
 
-The perimeter. Every enemy is named the way Fortinet names its products: the machines by the real product names, and the creatures in the same style. The pool of each battle has one Fortinet machine and one creature of the volcano ridge, in the colors of the ridge: rust ground, basalt and lava, with lights in the red and white of the Fortinet mark. The FortiBeetle and FortiGuard Labs wear the Fortinet mark itself, redrawn in pixels: a grid of three by three red blocks with no center, on white. **This breaks D-44 as written ("no vendor logo"), so Tony has to agree and change D-44 before these go in the game.** The red is the nearest red of the game palette (`#e83b3b`); Fortinet's own is `#DA291C`. HP is a step above level 1.
+The perimeter. Every enemy is named the way Fortinet names its products: the machines by the real product names, and the creatures in the same style. The pool of each battle has one Fortinet machine and one creature of the volcano ridge, in the colors of the ridge: rust ground, basalt and lava, with lights in the red and white of the Fortinet mark. The FortiBeetle and FortiGuard Labs wear the Fortinet mark itself, redrawn in pixels: a grid of three by three red blocks with no center, on white. **This was a break of D-44 as written ("no vendor logo"). Tony agreed on 2026-12-15 and D-44 now allows the mark.** The red is the nearest red of the game palette (`#e83b3b`); Fortinet's own is `#DA291C`. HP is a step above level 1.
 
 | Battle | Pool | HP | Weak to | Resists |
 |---|---|---|---|---|
@@ -171,7 +175,7 @@ Every enemy has three moves, a shield and two detects, with hits from 5 to 11.
 | Moves | Rollback: shield 12. Reverse engineer: detect 8. Hunt query: detect 11. Publish the report: detect 14 |
 | Sprite | 192 pixels, drawn at scale 1: a detailed concept image redrawn as beveled plates (`pixel-art.ts`) |
 
-The numbers are starting values to tune. SentinelOne protects endpoints, not gateways, so D-46 ("level 3 is the gateways") still needs Tony's answer.
+The numbers are starting values to tune. SentinelOne protects endpoints, not gateways, so D-46 ("level 3 is the gateways") was changed to the endpoint layer of level 3 when Tony agreed on 2026-12-15.
 
 ## Level 4: Subnet Sprawl, five teams (proposal)
 
@@ -219,7 +223,7 @@ The timings and distances are in `drawEnemy` in `docs/design/enemy-sketch/sketch
 
 All four are in the fight screen. The defeat is there since 2026-12-15 (`src/ui/enemy-defeat.ts`): the enemy leaves when the player wins, and the result panel shows when it is gone, or at once on a click or a key. The kind of defeat of each enemy is baked to `src/ui/enemy-art/manifest.json`. A player who asks for reduced motion sees the panel at once, with the enemy dimmed.
 
-## Final boss: Hsiawen Hull (proposal for Tony)
+## Final boss: Hsiawen Hull (agreed 2026-12-15)
 
 The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC commander. He starts as a man and turns into a machine as he loses health. He is in the game since 2026-12-15: Cameron (lead) applied the handover patch of Cameron (aqua). His three stages, the glitch between them, the blink, the lasers, the Claude Code mascot and the honey GAME OVER are in `src/boss/final-boss.ts`, the win screen in `src/boss/ending.ts`, and his pictures in `src/boss/boss-art.ts`. His numbers are the entry `hsiawen-hull` of `src/combat/combat.json`, `src/ui/battle-screen.ts` draws him, and the last stop of `src/levels/run-screens.ts` fights him and shows the win screen. The target is that 20% to 30% of the players who reach him win; with the numbers below nobody does yet ([COMBAT.md](COMBAT.md), How to measure). The sketch is page 13 (`?page=13`), and it plays the whole fight in a loop.
 
@@ -241,7 +245,7 @@ The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC
 - The Claude Code mascot shows up every eight seconds: it slides in from an edge of the screen, looks on, and leaves. It is drawn as it appears in the terminal, which is Anthropic's mark, in the nearest orange of the game palette.
 - When the player loses, honey runs slowly down the screen from the top and covers the game, with GAME OVER, like the death screen of an old arcade game.
 
-Open points. DESIGN.md says an enemy never looks like a person, and the boss is Tony's, so this needs his answer. The pictures were made with Codex's image generator from a published press photo of Hsiawen, with Cameron (aqua)'s say-so; he should see them and agree before the party. The mascot is Anthropic's, as the Fortinet mark is Fortinet's (D-44). The numbers are first guesses.
+Open points, answered by Tony on 2026-12-15. The boss may be a person who turns into a machine, and his pictures made from the published press photo of Hsiawen with Cameron (aqua)'s say-so are agreed. The Claude Code mascot is allowed as an Anthropic mark (D-44). The numbers are still first guesses, to tune.
 
 ## Win screen (proposal)
 

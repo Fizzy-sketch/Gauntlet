@@ -77,7 +77,6 @@ Each sound is one small function in `sfx.ts`. Emma can rewrite any of them, or c
 
 ## Things to decide
 
+- Tony agreed on 2026-12-15: the boss win plays `battle-won` and then `ending-fanfare`; the `cover` event also sounds the detect alarm when a card makes the player lose cover. The sounds are in the game since 2026-12-15 (Emma); the boss win in `src/audio/game-music.ts` plays `enemy-defeated` instead of `battle-won`, so `battle-won` still needs adding.
 - Emma, Cameron (lead) and Tony decide together. Nobody has to apply this.
-- Tony: should the boss win play `battle-won` and then `ending-fanfare`? Right now it does both.
-- Tony: should the `cover` event also sound the detect alarm when a card makes the player lose cover? Right now it does, because the event is the same.
 - Cameron (lead): the sounds ignore the calm setting. They do not flash, but say if calm should also quiet them.

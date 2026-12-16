@@ -35,4 +35,6 @@ Done: with Tony's OK, the idle, attack and hit sheets play in the machine stage 
 `hsiawen-hull-3` is the third stage of the final boss, the full machine:
 eye lasers for the attack, and it shatters on defeat. Only the third stage
 is animated. The first two stages show a photo of a real person's face, and
-we do not make AI video of a real face without that person's OK.
+we do not make AI video of a real face without that person's OK. Tony agreed
+on 2026-12-15 to this animation for the final boss; stages 1 and 2 still
+wait for that person's own OK.

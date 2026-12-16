@@ -200,8 +200,8 @@ What the ground picture shows:
   is wide and full of warm light, and nothing shows through it. There is no
   road: the trail of the player curves in from the east and goes into the
   doorway. The stairs up to Firewall Ridge are behind the gatehouse.
-  Open question O-17 in DESIGN.md decides what the player sees before the
-  win.
+  O-17 in DESIGN.md (Tony agreed on 2026-12-15) decides what the player sees
+  before the win.
 - **The trail.** One flat pale tone (`ab947a`) that no ground uses, three
   pixels wide everywhere. Its brown shade is outside it, on the south and
   the east. Where it climbs the scarp it is a stair cut into the rock: a

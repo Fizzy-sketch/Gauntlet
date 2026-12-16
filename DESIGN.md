@@ -858,7 +858,10 @@ exception is the break in the Firewall on the world map (D-64).
 - **Real groups, real care.** Cards name real threat actors and countries.
   Facts on a card must match its listed source. Art and text never use
   national flags, ethnic caricature or real people's faces. They never use
-  vendor artwork or logos, including CrowdStrike's adversary art.
+  vendor artwork or logos, including CrowdStrike's adversary art. Exception
+  (Tony, 2026-12-15): the final boss Hsiawen Hull uses his picture, and the
+  Fortinet mark on FortiBeetle and FortiGuard Labs and the Claude Code mascot
+  on the boss are allowed, redrawn in pixels.
 - **Nothing from Balatro.** No ripped sprites, fonts, shaders, sounds or
   traced layouts. We reference how it feels. We do not copy what it shipped.
 
@@ -1163,9 +1166,10 @@ A **wave** is one group of enemies in a battle (D-57).
 
 The sea is `indigo`.
 
-**Waves** (D-53). A regular battle is three waves. A **wave** is one group of
-one to four enemies, and each level can have groups of each size. A mini boss
-and the boss are one long wave, and they fight alone.
+**Waves** (D-53). A regular battle is played as waves: battles 1 to 4 have
+one, two, three and four waves. The last wave is the enemy of that battle,
+drawn at random from the pool of the battle, and earlier waves are enemies of
+earlier battles of the level. A mini boss and the boss fight alone.
 
 **A loss** (D-54) does not end the run. A player who loses in a battle starts
 that battle again at wave 1. A player who loses to a mini boss or to the boss
@@ -1223,22 +1227,27 @@ the stops. The art will be redrawn (D-42).
 - **Vendors** (D-44). The defenses of a level are the products of a security
   vendor, and the vendor of a level shows in its landmark. The names are the
   real names for now and can change. The art is our own: no vendor logo and
-  no vendor artwork, as in [Voice](#voice--content-strategy).
+  no vendor artwork, as in [Voice](#voice--content-strategy), with one
+  exception agreed by Tony on 2026-12-15: the Fortinet mark, redrawn in
+  pixels, on FortiBeetle and FortiGuard Labs, and the Claude Code mascot on
+  the final boss, which is Anthropic's mark.
 
   | Level | Vendor | Landmark |
   | --- | --- | --- |
-  | 1 | None. Nobody defends the wastes | The Null Route (D-45) |
+  | 1 | Juniper | The Null Route (D-45) |
   | 2 | Fortinet | A massive volcano (D-49), and the Firewall, made more prominent, with its gate |
-  | 3 | None for now. This can change | The delta and its boardwalks |
-  | 4 | Two or more. Proposed: Microsoft, CrowdStrike and Cisco | Two or three towers, one for each vendor, above a cyberpunk city |
+  | 3 | SentinelOne | The delta and its boardwalks |
+  | 4 | CrowdStrike, Mandiant, Google threat hunting, X-Force, Unit 42 | Five towers, one for each team, above a cyberpunk city |
 
-- **The run goes from the outside in** (D-46, proposed): the open internet
-  in the wastes, the perimeter at the ridge, the gateways in the marsh, the
+- **The run goes from the outside in** (D-46): the open internet
+  in the wastes, the perimeter at the ridge, the endpoints in the marsh, the
   inside network in the city (endpoints, servers, identity, Active
   Directory), then the security center. In a level with a vendor, battles 1
   to 4 are four products of that layer and the mini boss is the main product
   of the vendor. A mini boss is still a defense: a building or a machine,
-  never a mascot or a person.
+  never a mascot or a person. The world boss, Hsiawen Hull, is the exception
+  (Tony, 2026-12-15): he is a person who turns into a machine as he loses
+  health.
 - **The Null Route** (D-45) is the landmark of level 1: a huge sinkhole in
   the middle of the wastes, about 88 by 60 dp. Old roads and cables run to
   its edge and stop. Debris drifts down into it, and a faint light shows far
@@ -1247,8 +1256,8 @@ the stops. The art will be redrawn (D-42).
   The path is straight runs with sharp turns, not one curve: it leaves the
   dead highway at the rim, takes a low road by the sea around the sinkhole,
   then climbs the scarp in switchbacks to the high shelf. Fields of dead racks and broken dishes are the
-  scenery around it. The mini boss of level 1 is a honeypot: the one
-  building in the wastes that still has its lights on.
+  scenery around it. The mini boss of level 1 is Threat Labs, a Juniper
+  device: the one building in the wastes that still has its lights on.
 - **The text of the map is one layer** (D-48). The names of the levels and
   of the places are written by the game above every picture. No picture of
   the map has text in it, so a picture never cuts a word.
@@ -1429,16 +1438,16 @@ wait for them.
 | D-41 | The world boss is at the CCC Security Center. The map shows and names the building. The boss stays hidden, with a name that glitches, until the player reaches it | Tony | Set |
 | D-42 | World map art keeps hard pixels and gets richer: ramps that change hue, warm light on cool shadow, rim light, and animated fire, water and trees | Tony | Set for the direction; the rules in [Levels](#levels) are proposed |
 | D-43 | Cards in the hand never overlap. A hand that is wider than its area scrolls sideways and is cut at the edges, with a count of the cut cards. While the details popup is open, the other cards are dimmed | Cameron (lead) | Set |
-| D-44 | The defenses of a level are the products of a security vendor, with real names for now and our own art. Level 1 has no vendor, level 2 is Fortinet, level 3 has none for now, level 4 has two or more | Tony | Set; the vendors of level 4 are proposed |
-| D-45 | The landmark of level 1 is the Null Route, a huge sinkhole. Dead racks and broken dishes are the scenery, and the mini boss is a honeypot | Tony | Set |
-| D-46 | The run goes from the outside in: open internet, perimeter, gateways, inside network, security center. Battles 1 to 4 of a vendor level are products of that layer, and the mini boss is the main product of the vendor | Tony | Proposed |
+| D-44 | The defenses of a level are the products of a security vendor, with real names for now and our own art. Level 1 is Juniper, level 2 is Fortinet, level 3 is SentinelOne, level 4 is CrowdStrike, Mandiant, Google threat hunting, X-Force and Unit 42. The Fortinet mark on FortiBeetle and FortiGuard Labs, and the Claude Code mascot on the final boss, are allowed, redrawn in pixels | Tony | Set |
+| D-45 | The landmark of level 1 is the Null Route, a huge sinkhole. Dead racks and broken dishes are the scenery, and the mini boss is Threat Labs, a Juniper device | Tony | Set |
+| D-46 | The run goes from the outside in: open internet, perimeter, endpoints, inside network, security center. Battles 1 to 4 of a vendor level are products of that layer, and the mini boss is the main product of the vendor | Tony | Set |
 | D-47 | The wastes do not touch Proxy Marsh: a moat and the south arm of the Firewall close that neck. The only way in is the gate on the ridge, then through the marsh | Tony | Set |
 | D-48 | All the text of the world map is one layer above every picture. The pictures have no text in them | Tony | Set |
 | D-49 | A massive volcano is a landmark of level 2, with the Firewall. It blocks the direct way: the path bends around it to the gate of the Firewall, and then goes into Proxy Marsh | Tony | Set |
 | D-50 | In a fight a card is drawn compact, 76×96: the frame, picture and colors of the D-16 card, with the Bandwidth cost and the damage as a colored icon and number on the top corners, the damage type, the name, the family and the weak or resist mark. The rest is in the details popup (D-29). The shop keeps the D-16 card | Cameron (lead) | Set; Cameron (aqua) to confirm |
 | D-51 | The fight screen takes its colors from the card palette (D-22). Damage keeps the red of D-12. The Cover icon is an hourglass, because Cover is a timer: the sand is on top at full Cover and moves down one step for each third that is lost | Cameron (lead) | Set |
 | D-52 | Small windows: the frame is drawn at the next whole-number scale up and then shrunk smoothly to fit the window. There is no minimum scale. Answers O-13 and replaces the minimum of D-04. Cameron (lead) changes `gauntlet.grid.min-scale`, Layout and Accessibility together with the shell | Tony | Set |
-| D-53 | A regular battle is three waves. A wave is one group of one to four enemies, and each level can have groups of each size. A mini boss and the boss are one long wave, and they fight alone. Answers question 2 of `docs/COMBAT.md` | Tony | Set |
+| D-53 | A regular battle is played as waves: battles 1 to 4 have one, two, three and four waves. The last wave is the enemy of that battle, drawn at random from the pool of the battle, and earlier waves are enemies of earlier battles of the level. A mini boss and the boss fight alone. Answers question 2 of `docs/COMBAT.md` and the waves proposal of 2026-12-15 | Tony | Set |
 | D-54 | A loss does not end the run. A player who loses in a battle starts that battle again at wave 1. A player who loses to a mini boss or to the boss fights it again. The player keeps the cards and the Cookies of the try that failed | Tony | Set |
 | D-55 | The difficulty targets in `docs/COMBAT.md` are the starting values for the first playtest. A target is for one battle with its three waves, and it is tuned against D-54. Answers question 1 of `docs/COMBAT.md` | Tony | Set for the first playtest |
 | D-56 | There is no room display. What a room would show is part of the view of each player. Answers O-9 | Tony | Set |
@@ -1461,10 +1470,10 @@ wait for them.
 | D-73 | An enemy moves in a fight, as in the sketches of Cameron (aqua) (docs/VENDORS.md, Animations). Idle, by kind: hum, bob, hop, hover, sway or breathe. When it acts it lunges down toward the player, and when it is hit it flashes white and shakes for 400 ms. A step is 1 dp, and 2 dp for a picture above 64 dp. An enemy at 0 HP stands still. With reduced motion in the browser there is no idle motion, no shake, no moving part and no stoop. The mini bosses have parts that move on their own while they are alive: Threat Labs blinks and shakes its cables, FortiGuard Labs blinks and chomps, SentinelLabs blinks and sweeps its scan beam. OverWatch does its stoop in place of the lunge when its move is a detection: it charges, dives with red afterimages, and its move lands at the strike, 1.15 s in | Cameron (lead) | Set for the fight screen; the motions are those of Cameron (aqua) |
 | D-74 | Each enemy is shown at the size of its sketch, one pixel of the sketch to one dp, so that the sizes of the enemies compare: a regular enemy is 48 dp, a mech of level 4 is 144 dp and a mini boss is 192 dp. A picture that is taller than the 128 dp slot starts at the top of the play area and its foot is under the stage: the enemy is drawn before the stage, which is partly transparent. The plate of the enemy is smaller, 132 by 29 dp, and partly transparent like the toasts: the name in the pixel font, the shield beside it, and the health bar with its number below. The plate shows the name of the picture of the enemy, as the sketch names it. Changes the sizes of the pictures in D-72 | Cameron (lead) | Proposed; a trial to look at |
 | D-75 | Not used. The number was skipped | | |
-| D-76 | What the player clicks on the world map is raised above the picture. A battle and a mini boss are raised keys like those of the fight screen (D-67), with a dark shadow on the ground below: a locked stop is a grey key with its number, or a skull for a mini boss, and is partly transparent, less than the stand-in markers were; the next fight is the bright key with a gold ring that pulses; a won stop is a solid indigo key with a green check, so the way behind the player shows. The marker of the player is a gold pin, 13 dp, above the next fight. The button under the map is a raised key. All the text on the map has an ink outline and a 2 dp shadow. Changes the faint stops of the stand-in markers; the stop and pin sprites of `assets/world` are no longer drawn, the building of the boss still is | Cameron (lead) | Proposed; Tony has not seen it |
+| D-76 | What the player clicks on the world map is raised above the picture. A battle and a mini boss are raised keys like those of the fight screen (D-67), with a dark shadow on the ground below: a locked stop is a grey key with its number, or a skull for a mini boss, and is partly transparent, less than the stand-in markers were; the next fight is the bright key with a gold ring that pulses; a won stop is a solid indigo key with a green check, so the way behind the player shows. The marker of the player is a gold pin, 13 dp, above the next fight. The button under the map is a raised key. All the text on the map has an ink outline and a 2 dp shadow. Changes the faint stops of the stand-in markers; the stop and pin sprites of `assets/world` are no longer drawn, the building of the boss still is | Cameron (lead) | Set; Tony agreed on 2026-12-15 |
 | D-77 | The run saves itself in the storage of the browser after each won fight: the fights won, the Cookies, the cards, the pity count, the shelf and the stops that were paid. The entry is sealed (AES-GCM, key in the page), so it cannot be read or edited by hand, and an entry that does not open or does not fit the game is dropped and the run starts fresh; a notice in the top right corner of the map tells the player, in the look of a fight toast, for 8 seconds. The same notice says when the browser cannot save. A fight is not saved part way: a page that is loaded again in a fight opens on the map. This is not proof against a player who reads the code, and a copy of an entry still loads; a page with no server cannot stop either. "Start over" in the stand-in Menu erases the entry after a question, and will move to the pause menu. A browser with no storage, or a page not on HTTPS, plays without saving | Cameron (lead) | Set |
 | D-78 | The player can look at the deck during a fight. A click on the pile of the rail, or the D key, opens a popout with every card of the deck at half size, sorted by cost and name so that the draw order stays hidden. A card still in the draw pile is bright and any other card is dark; the title bar counts the cards left to draw. The card under the pointer or the focus is described on the left, with the text of the details popup. Nothing is played from the popout and the turn clock does not stop for it. The deck is one more stop of the keyboard focus, between End turn and the hand | Cameron (lead) | Set; the look was checked in a software render only, not in a browser |
-| D-79 | Cards are conserved in a fight, to playtest. A used card does not come back: the used pile is not shuffled into the draw pile, and the next fight starts with the whole deck again. Recycling has no limit in a turn, and each swap costs the card. A fight is lost when no card is left to play, with the title "OUT OF CARDS"; there is no way to buy the used pile back, and the player starts the fight again (D-54). The starter deck is twenty cards, each card of the old deck twice. The enemies of `docs/VENDORS.md` fight in the run with their proposed numbers. Changes the reshuffle and the one recycle a turn of `docs/COMBAT.md`. Waves come back as a proposal in `docs/COMBAT.md` (Waves), which changes D-53 if the team agrees | Cameron (lead) | Set for the playtest; the waves, the Bandwidth and the HP that go with it are proposed, and Tony and Cameron (aqua) have not answered |
+| D-79 | Cards are conserved in a fight, to playtest. A used card does not come back: the used pile is not shuffled into the draw pile, and the next fight starts with the whole deck again. Recycling has no limit in a turn, and each swap costs the card. A fight is lost when no card is left to play, with the title "OUT OF CARDS"; there is no way to buy the used pile back, and the player starts the fight again (D-54). The starter deck is twenty cards, each card of the old deck twice. The enemies of `docs/VENDORS.md` fight in the run with their proposed numbers. Changes the reshuffle and the one recycle a turn of `docs/COMBAT.md`. Waves come back as a proposal in `docs/COMBAT.md` (Waves), which changes D-53 if the team agrees | Cameron (lead) | Set for the playtest; Tony agreed on 2026-12-15 |
 | D-80 | The things of the player on the world map are in the top bar, and the map says less in words. Top left: the name of the level the player is in. Top right: the Cookies in a dark well, then the deck (card icon and count) and the menu, as two flat keys in the colors of a raised key; a key in the bar is 16 dp tall and its touch target is the 22 dp of the bar. Under the map: a plate with the name of the selected battle above a track of 21 pips in the colors of the levels (won is filled, the next fight is gold, locked is hollow, a mini boss and the boss are larger, the selected stop is underlined), and the Enter key. The track replaces the count of fights won and the words NEXT FIGHT, WON and LOCKED; the STAND-IN UI and ROUGH SKETCH labels go, and the dev server says DEV BUILD in the pause menu. The deck key and D open the deck. The menu key, Escape and P open the pause menu, on the map and in a fight: Resume, the strength of the screen glow, Back to map in a fight, and Start over, which asks a second time. A paused fight stops its clock and does not draw its cards, toasts and popouts; the backdrop, the enemy, the stage and the rail stay (`paused` in `BattleOptions`). The pieces are in `src/ui` (`map-hud.ts`, `deck-view.ts`, `pause-menu.ts`); the map of `src/levels` draws the HUD and the run hosts the deck and the menu. In a fight the menu key is left of the intel key, and Escape opens the menu where it left the fight before; a fight that is over still goes back to the map with Escape. A battle with no name in `levels.json` shows BATTLE and its number, or MINI BOSS; the boss shows WORLD BOSS until the player reaches it. The strength of the glow is not saved. The shop is a place on the map and belongs to Cameron (aqua) | Cameron (lead) | Built. Tony agreed to the layout on 2026-12-15. The names of the battles are still to write |
 | D-81 | The card face is a game cartridge: a bevelled navy casing in a rarity trim, an engraved name plate, a CRT screen with a scene of its own behind every character (made with Higgsfield, cut to the card palette), a label strip, an ability display and a hatched rarity stripe. The card stays 100×124 and keeps the labels of D-16; the family tag is left off when the name or the rarity already says it | Cameron (aqua) | Set. Cameron (aqua) chose it from four concepts on 2026-12-15 |
 | D-82 | The compact card of the fight shows the scene of the cartridge (D-81) in its art window, cut to the window with no scaling and with the character outlined on it; a card whose scene has not loaded shows the neon grid. The orb quiz of the map is drawn in the frame of the pause menu (title bar, close key, dark scrim), and the P key opens the pause menu over it | Cameron (lead) | Set. The look was checked in tests and the build only, not in a browser |
@@ -1477,13 +1486,11 @@ These are not decided. Nobody should build on a guess.
 | --- | --- | --- |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
 | O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
-| O-16 | The vendors of level 4 (proposed: Microsoft, CrowdStrike, Cisco) and the outside-in order of D-46 are open for the team's thoughts. Which vendors, and which products for the battles? | Tony, with input from all |
-| O-17 | The illusion of the honeypot. Tony proposes: the mini boss of level 1 is a fake way through, an open gateway across the path. Until the player beats it, the map shows only Null Route Wastes, at 2× and in the center of the screen, as an island in the sea. The win breaks the illusion: the gateway goes, the real way up to the ridge shows, and the map zooms out to the whole world. The magma at the north edge is real. It shows through the illusion because the honeypot is misconfigured. Questions: (1) The player does not see the world at the start. Is that good? (2) A map at 2× is against "one pixel density" in Layout. Is the map of level 1 an exception, or is there a different way to show only the wastes? (3) What is in the 130 dp on each side of the wastes: sea, or a panel? (4) Can the player see a sign that the map lies, before the fight? | Tony, with input from all |
 | O-18 | A leaderboard, and a way to watch the run of a different player. Tony wants the two. The leaderboard is first: a run sends one result at its end. The game is a static site, so each of them needs a server. Combat reports each change as an event (`src/combat/fight.ts`), so a view for a watcher can replay the events. Who owns this, and when is it built? No work waits for it. | Not assigned |
 | O-19 | A hardcore mode that the player can choose: a lost boss fight ends the run. The normal game has no such rule (D-54). This is an idea of Tony, not a decision. Does it apply to the mini bosses, to the boss, or to all of them? | Tony |
 | O-20 | Does the holiday skin of D-10 also show in the UI? Tony's first idea: on the start screen and on the summary screen after a battle (D-58), and not on the fight screen or the world map, where the player must read numbers and each level has its own colors. The skin can be switched off, so the game also works outside the season. Which screens, and who or what switches it off: the player, or the date? | Cameron (lead), Tony |
 
-Answered: O-3 by D-39, O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33.
+Answered: O-3 by D-39, O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33, O-16 and O-17 by Tony on 2026-12-15 (O-16: the vendors of level 4 and the order of D-46 are in D-44 and D-46; O-17: the honeypot illusion as proposed, with the 2× map of level 1 as an exception to one pixel density).
 
 Answered: O-11 by D-34. A run is four levels, then one boss fight. Each
 level is five battles, and battle 5 is a mini boss.
