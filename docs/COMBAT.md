@@ -153,7 +153,7 @@ The rules as built:
 - A player who saves for big crates holds few cards and runs out in battles 3 and 4 of levels 1 and 2. This is open for the team.
 - The world boss is not won in any run. Its numbers are not tuned ([VENDORS.md](VENDORS.md), Final boss).
 
-Not built: a Persistent or Zero-Day card that comes back when an enemy falls, and new kinds of enemy move.
+Not built: new kinds of enemy move.
 
 ### The proposal of 2026-12-15
 
