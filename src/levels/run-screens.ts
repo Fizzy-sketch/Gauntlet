@@ -73,6 +73,8 @@ export function createRunScreens(options: RunOptions): Screen {
   const paid = new Set<string>();
   const asked = new Set<string>();
   const claimed = new Set<Tier>();
+  // The orb gives one try at each tier between battles: a battle that ends, won or lost, empties this.
+  const tried = new Set<Tier>();
   // A run that starts at a chosen stop is a developer's jump: it does not read or replace the saved progress.
   const store = options.startAt
     ? null
@@ -94,7 +96,7 @@ export function createRunScreens(options: RunOptions): Screen {
       owned: structuredClone(wallet.owned),
       shelf: wallet.shelf.map((card) => card?.id ?? null),
       paid: [...paid],
-      orb: { claimed: [...claimed], asked: [...asked] },
+      orb: { claimed: [...claimed], asked: [...asked], tried: [...tried] },
       deck: deckNow(),
     };
   }
@@ -114,6 +116,8 @@ export function createRunScreens(options: RunOptions): Screen {
     claimed.clear();
     for (const id of saved.orb?.asked ?? []) asked.add(id);
     for (const id of saved.orb?.claimed ?? []) if (isTier(id)) claimed.add(id);
+    tried.clear();
+    for (const id of saved.orb?.tried ?? []) if (isTier(id)) tried.add(id);
   }
 
   function save(): void {
@@ -166,6 +170,7 @@ export function createRunScreens(options: RunOptions): Screen {
       paid.clear();
       asked.clear();
       claimed.clear();
+      tried.clear();
       save();
       toMap(0);
       tell('The run starts over.');
@@ -216,11 +221,17 @@ export function createRunScreens(options: RunOptions): Screen {
         onMenu: pause,
         onWin() {
           if (index === position) position = index + 1;
+          tried.clear();
           save();
           if (stop.kind === 'boss') shown = createWinScreen({ onDone: () => toMap(index) });
           else toMap(index);
         },
-        onBack: () => toMap(index),
+        // Only a lost fight comes back this way. Leaving by the pause menu is not a battle played.
+        onBack() {
+          tried.clear();
+          save();
+          toMap(index);
+        },
       });
     },
     onNewRun() {
@@ -230,6 +241,7 @@ export function createRunScreens(options: RunOptions): Screen {
       paid.clear();
       asked.clear();
       claimed.clear();
+      tried.clear();
       save();
       map.arrive(0);
       mapMusic();
@@ -248,6 +260,7 @@ export function createRunScreens(options: RunOptions): Screen {
       rng,
       used: asked,
       claimed,
+      tried,
       changed: save,
       say: (words) => options.announcer.say(words),
       onClose() {

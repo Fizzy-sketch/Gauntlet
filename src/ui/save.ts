@@ -7,10 +7,12 @@ export interface OwnedCard {
   readonly foil: boolean;
 }
 
-// The orb quiz: the levels already paid and the questions already asked. An older save has none of it.
+// The orb quiz: the tiers already paid, the questions already asked and the tiers tried since the last battle.
+// An older save has none of it, or has no tried list.
 export interface OrbProgress {
   readonly claimed: readonly string[];
   readonly asked: readonly string[];
+  readonly tried?: readonly string[];
 }
 
 export interface Progress {
@@ -84,7 +86,9 @@ const isDeck = (value: unknown, limits: ProgressLimits): value is string[] =>
 function readOrb(value: unknown): OrbProgress | undefined | null {
   if (value === undefined) return undefined;
   if (!isRecord(value) || !isIdList(value.claimed) || !isIdList(value.asked)) return null;
-  return { claimed: value.claimed, asked: value.asked };
+  const { tried } = value;
+  if (tried !== undefined && !isIdList(tried)) return null;
+  return { claimed: value.claimed, asked: value.asked, ...(tried ? { tried } : {}) };
 }
 
 export function readProgress(value: unknown, limits: ProgressLimits): Progress | null {

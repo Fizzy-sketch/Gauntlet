@@ -16,14 +16,17 @@ import {
 } from '../ui';
 import { dimRect } from '../ui/components';
 import { F } from '../ui/fight-theme';
+import { drawIcon, ICON_SIZE } from '../ui/icons';
 import { drawPopoutFrame, POPOUT_HEAD, popoutClose } from '../ui/popout';
-import { drawQuestion, pay, type Question, shuffled, TIERS, type Tier } from './quiz-logic';
+import { canAsk, drawQuestion, pay, type Question, shuffled, TIERS, type Tier } from './quiz-logic';
 
 export interface QuizOptions {
   readonly state: ShopState;
   readonly rng: Rng;
   readonly used: Set<string>;
   readonly claimed: Set<Tier>;
+  // The tiers tried since the last battle. The run empties it when a battle ends.
+  readonly tried: Set<Tier>;
   changed(): void;
   readonly say: (words: string) => void;
   onClose(): void;
@@ -60,14 +63,19 @@ export function createQuizPopup(options: QuizOptions): Screen {
     h: BUTTON_H,
   });
 
+  const open = (tier: Tier) => canAsk(tier, options.claimed, options.tried);
+
   function choose(tier: Tier): void {
+    if (!open(tier)) return;
     const question = drawQuestion(tier, options.used, options.rng);
     if (!question) {
       phase = { kind: 'done', good: false, lines: ['The orb is quiet.', `It has no more ${tier} questions for you.`] };
       options.say('The orb has no more questions of that level.');
       return;
     }
+    // The try is spent when the question is shown, so closing the orb or the page does not give it back.
     options.used.add(question.id);
+    options.tried.add(tier);
     options.changed();
     phase = { kind: 'ask', tier, question, choices: shuffled(question, options.rng) };
     options.say(question.ask);
@@ -75,8 +83,8 @@ export function createQuizPopup(options: QuizOptions): Screen {
 
   function answer(right: boolean, tier: Tier): void {
     if (!right) {
-      phase = { kind: 'done', good: false, lines: ['Wrong.', 'The orb dims and says nothing more.'] };
-      options.say('Wrong answer.');
+      phase = { kind: 'done', good: false, lines: ['Wrong.', 'The orb dims until your next battle.'] };
+      options.say('Wrong answer. You can try this difficulty again after your next battle.');
       return;
     }
     options.claimed.add(tier);
@@ -95,8 +103,8 @@ export function createQuizPopup(options: QuizOptions): Screen {
         ...TIERS.map(
           (tier, i): ButtonSpec => ({
             rect: row(i, count),
-            label: options.claimed.has(tier) ? `${cap(tier)}: claimed` : cap(tier),
-            disabled: options.claimed.has(tier),
+            label: cap(tier),
+            disabled: !open(tier),
             kind: tier === 'hard' ? 'danger' : tier === 'medium' ? 'primary' : 'confirm',
             act: () => choose(tier),
           }),
@@ -118,7 +126,7 @@ export function createQuizPopup(options: QuizOptions): Screen {
     return [{ rect: row(0, 1), label: 'Close', kind: 'neutral', act: options.onClose }];
   });
 
-  const firstOpen = TIERS.findIndex((tier) => !options.claimed.has(tier));
+  const firstOpen = TIERS.findIndex(open);
   buttons.focus(firstOpen < 0 ? TIERS.length : firstOpen);
 
   return {
@@ -134,11 +142,15 @@ export function createQuizPopup(options: QuizOptions): Screen {
       if (phase.kind === 'pick') {
         const spent = options.claimed.size === TIERS.length;
         const middle = PANEL.x + PANEL.w / 2;
-        drawText(ctx, spent ? 'The orb is spent.' : 'The orb hums.', middle, top, 'heading', F.strong, 'center');
+        const resting = !spent && !TIERS.some(open);
+        const title = spent ? 'The orb is spent.' : resting ? 'The orb rests.' : 'The orb hums.';
+        drawText(ctx, title, middle, top, 'heading', F.strong, 'center');
         wrapText(
           spent
             ? 'It has nothing more to give you.'
-            : 'It will ask you one question. A right answer is paid once per level. A wrong answer pays nothing.',
+            : resting
+              ? 'It will ask again after your next battle.'
+              : 'One try at each difficulty between battles. A right answer is paid once. A wrong answer pays nothing.',
           'body',
           BODY_W,
         ).forEach((words, i) => {
@@ -160,6 +172,16 @@ export function createQuizPopup(options: QuizOptions): Screen {
         });
       }
       buttons.draw(ctx);
+      // A check on a tier that was paid, a lock on one that waits for the next battle.
+      if (phase.kind === 'pick') {
+        TIERS.forEach((tier, i) => {
+          const face = row(i, TIERS.length + 1);
+          const x = face.x + face.w - PAD - ICON_SIZE;
+          const y = face.y + Math.round((face.h - ICON_SIZE) / 2);
+          if (options.claimed.has(tier)) drawIcon(ctx, 'check', x, y, F.cover.light);
+          else if (options.tried.has(tier)) drawIcon(ctx, 'lock', x, y, F.muted);
+        });
+      }
     },
     pointer(input) {
       if (input.kind === 'leave') {

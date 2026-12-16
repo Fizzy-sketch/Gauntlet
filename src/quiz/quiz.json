@@ -1,24 +1,10 @@
 {
-  "version": "0.1.0",
-  "notes": "The questions of the orb in the Null Route pit, in three tiers, and what a right answer pays. correct is the index of the right answer in answers. cardOdds is read by pickRarity in shop-logic.",
+  "version": "0.2.0",
+  "notes": "The questions of the orb in the Null Route pit, in three tiers, and what a right answer pays. correct is the index of the right answer in answers. cardOdds is read by pickRarity in shop-logic. A wrong answer is a neighbour of the right one (another attack, another control, another protocol) and about as long, so the right answer cannot be picked by its length or by a word of the question.",
   "rewards": {
-    "easy": {
-      "cookies": 100
-    },
-    "medium": {
-      "cookies": 250,
-      "cardOdds": {
-        "advanced": 100
-      },
-      "cardLabel": "Advanced card"
-    },
-    "hard": {
-      "cookies": 500,
-      "cardOdds": {
-        "zero-day": 100
-      },
-      "cardLabel": "Zero-Day card"
-    }
+    "easy": { "cookies": 100 },
+    "medium": { "cookies": 250, "cardOdds": { "advanced": 100 }, "cardLabel": "Advanced card" },
+    "hard": { "cookies": 500, "cardOdds": { "zero-day": 100 }, "cardLabel": "Zero-Day card" }
   },
   "questions": [
     {
@@ -26,10 +12,10 @@
       "tier": "easy",
       "ask": "What does phishing usually try to do?",
       "answers": [
-        "Trick you into giving up info",
-        "Speed up your network",
-        "Back up your files",
-        "Update your software"
+        "Trick you into giving up information",
+        "Slow a website down with fake traffic",
+        "Guess your password by trying every one",
+        "Lock your files until you pay"
       ],
       "correct": 0
     },
@@ -38,10 +24,10 @@
       "tier": "easy",
       "ask": "Which password is the strongest?",
       "answers": [
-        "Your pet's name",
-        "A long, unique passphrase",
-        "Your birthday",
-        "The same one everywhere"
+        "Your pet's name with a number at the end",
+        "A long passphrase used on one site only",
+        "A short word with symbols, like P@ss!",
+        "One strong password reused on every site"
       ],
       "correct": 1
     },
@@ -50,10 +36,10 @@
       "tier": "easy",
       "ask": "What does a firewall do?",
       "answers": [
-        "Cools the server",
-        "Filters network traffic",
-        "Writes code",
-        "Stores passwords"
+        "Scans files for known viruses",
+        "Filters network traffic by rules",
+        "Encrypts the data on a hard drive",
+        "Stores passwords in a locked vault"
       ],
       "correct": 1
     },
@@ -62,10 +48,10 @@
       "tier": "easy",
       "ask": "What does multi-factor login add?",
       "answers": [
-        "A second proof of identity",
-        "A longer password",
-        "A faster login",
-        "A free VPN"
+        "A second proof that it is you",
+        "A longer, more complex password",
+        "Encryption for your whole connection",
+        "A lock after three wrong passwords"
       ],
       "correct": 0
     },
@@ -73,12 +59,7 @@
       "id": "easy-ransom",
       "tier": "easy",
       "ask": "Malware that locks your files and demands payment is called...",
-      "answers": [
-        "Adware",
-        "Spyware",
-        "Ransomware",
-        "A cookie"
-      ],
+      "answers": ["Adware", "Spyware", "Ransomware", "A keylogger"],
       "correct": 2
     },
     {
@@ -86,156 +67,12 @@
       "tier": "easy",
       "ask": "An unexpected email has a link. What do you do?",
       "answers": [
-        "Click it right away",
-        "Click if it looks official",
-        "Check with the sender first",
-        "Forward it to everyone"
+        "Click it if the logo looks official",
+        "Reply and ask if the link is safe",
+        "Ask the sender another way first",
+        "Open it on your phone instead"
       ],
       "correct": 2
-    },
-    {
-      "id": "medium-sqli",
-      "tier": "medium",
-      "ask": "SQL injection abuses what?",
-      "answers": [
-        "Unchecked input in a database query",
-        "Weak Wi-Fi",
-        "Open USB ports",
-        "Old CPUs"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "medium-cia",
-      "tier": "medium",
-      "ask": "What does the C in the CIA triad stand for?",
-      "answers": [
-        "Control",
-        "Confidentiality",
-        "Cryptography",
-        "Compliance"
-      ],
-      "correct": 1
-    },
-    {
-      "id": "medium-https",
-      "tier": "medium",
-      "ask": "Which port does HTTPS use by default?",
-      "answers": [
-        "80",
-        "21",
-        "443",
-        "22"
-      ],
-      "correct": 2
-    },
-    {
-      "id": "medium-ddos",
-      "tier": "medium",
-      "ask": "A DDoS attack tries to do what?",
-      "answers": [
-        "Steal passwords",
-        "Overwhelm a service",
-        "Encrypt files",
-        "Spread by email"
-      ],
-      "correct": 1
-    },
-    {
-      "id": "medium-csrf",
-      "tier": "medium",
-      "ask": "Which attack makes a logged-in user's browser send an unwanted request?",
-      "answers": [
-        "CSRF",
-        "ARP spoofing",
-        "SYN flood",
-        "DNS tunnelling"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "medium-least",
-      "tier": "medium",
-      "ask": "What does least privilege mean?",
-      "answers": [
-        "Give users only the access they need",
-        "Give admins everything",
-        "Remove all passwords",
-        "Share one account"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "hard-lateral",
-      "tier": "hard",
-      "ask": "In MITRE ATT&CK, what is Lateral Movement?",
-      "answers": [
-        "Moving from system to system inside a network",
-        "Deleting the logs",
-        "Sending phishing mail",
-        "Encrypting data for ransom"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "hard-eternalblue",
-      "tier": "hard",
-      "ask": "EternalBlue exploited a flaw in which protocol?",
-      "answers": [
-        "RDP",
-        "SMBv1",
-        "Kerberos",
-        "LDAP"
-      ],
-      "correct": 1
-    },
-    {
-      "id": "hard-kerberoast",
-      "tier": "hard",
-      "ask": "Kerberoasting goes after what?",
-      "answers": [
-        "Service account ticket hashes",
-        "Wi-Fi handshakes",
-        "Browser cookies",
-        "BIOS passwords"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "hard-rainbow",
-      "tier": "hard",
-      "ask": "A rainbow table attack uses what?",
-      "answers": [
-        "Precomputed hashes to reverse passwords",
-        "A flood of SYN packets",
-        "A forged certificate",
-        "A stolen session cookie"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "hard-httponly",
-      "tier": "hard",
-      "ask": "What does the HttpOnly cookie flag do?",
-      "answers": [
-        "Hides the cookie from JavaScript",
-        "Encrypts the cookie",
-        "Expires the cookie",
-        "Sends it over HTTPS only"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "hard-llmnr",
-      "tier": "hard",
-      "ask": "Responder poisons which kind of name lookup to catch NTLM hashes?",
-      "answers": [
-        "LLMNR and NBT-NS",
-        "HTTPS",
-        "SMTP",
-        "NTP"
-      ],
-      "correct": 0
     },
     {
       "id": "easy-vpn",
@@ -243,9 +80,9 @@
       "ask": "What is a VPN mainly used for?",
       "answers": [
         "Encrypting your connection",
-        "Cleaning the keyboard",
-        "Blocking all email",
-        "Speeding up games"
+        "Scanning downloads for malware",
+        "Remembering all your passwords",
+        "Blocking phishing emails"
       ],
       "correct": 0
     },
@@ -255,9 +92,9 @@
       "ask": "What does patching mean?",
       "answers": [
         "Installing updates that fix flaws",
-        "Deleting old files",
-        "Buying new hardware",
-        "Resetting a password"
+        "Backing up files before a change",
+        "Scanning a system for weak spots",
+        "Turning off features nobody uses"
       ],
       "correct": 0
     },
@@ -266,10 +103,10 @@
       "tier": "easy",
       "ask": "Which is a common sign of a phishing email?",
       "answers": [
-        "Urgent threats and odd links",
-        "A sender you know well",
-        "A very short subject",
-        "Plain black text"
+        "An urgent threat and an odd link",
+        "A sender address you have seen before",
+        "A greeting that uses your full name",
+        "No links or attachments at all"
       ],
       "correct": 0
     },
@@ -279,9 +116,9 @@
       "ask": "What is malware?",
       "answers": [
         "Software made to cause harm",
-        "A type of spreadsheet",
-        "A fast network cable",
-        "A kind of firewall"
+        "Software with an expired license",
+        "A program that crashes from a bug",
+        "Hardware that has stopped working"
       ],
       "correct": 0
     },
@@ -291,9 +128,9 @@
       "ask": "Where is the safest place to keep many passwords?",
       "answers": [
         "A password manager",
-        "A sticky note on the monitor",
-        "An email to yourself",
-        "A public chat"
+        "A notes app on your phone",
+        "A document on your desktop",
+        "A draft email to yourself"
       ],
       "correct": 0
     },
@@ -303,10 +140,91 @@
       "ask": "What should you avoid on public Wi-Fi?",
       "answers": [
         "Sensitive logins without a VPN",
-        "Reading the news",
-        "Checking the weather",
-        "Playing music"
+        "Websites that use HTTPS",
+        "Streaming music or video",
+        "Reading public news sites"
       ],
+      "correct": 0
+    },
+    {
+      "id": "easy-ddos",
+      "tier": "easy",
+      "ask": "A DDoS attack tries to do what?",
+      "answers": [
+        "Steal passwords from a database",
+        "Overwhelm a service with traffic",
+        "Encrypt files and demand payment",
+        "Read traffic between two parties"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "easy-least",
+      "tier": "easy",
+      "ask": "What does least privilege mean?",
+      "answers": [
+        "Give users only the access they need",
+        "Give new users no access for a month",
+        "Let only admins use the network",
+        "Use the fewest passwords possible"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "easy-mitm",
+      "tier": "easy",
+      "ask": "What is a man-in-the-middle attack?",
+      "answers": [
+        "Intercepting traffic between two parties",
+        "Following an employee through a locked door",
+        "Guessing a password one try at a time",
+        "Flooding a server from many machines at once"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "easy-dns",
+      "tier": "easy",
+      "ask": "What does DNS do?",
+      "answers": [
+        "Translates names into IP addresses",
+        "Assigns IP addresses to devices",
+        "Blocks traffic from unsafe sites",
+        "Encrypts traffic between two sites"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "medium-sqli",
+      "tier": "medium",
+      "ask": "SQL injection abuses what?",
+      "answers": [
+        "Unchecked input in a database query",
+        "Unchecked input shown on a web page",
+        "A database left open with no password",
+        "Too many queries sent at one time"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "medium-cia",
+      "tier": "medium",
+      "ask": "What does the C in the CIA triad stand for?",
+      "answers": ["Control", "Confidentiality", "Cryptography", "Compliance"],
+      "correct": 1
+    },
+    {
+      "id": "medium-https",
+      "tier": "medium",
+      "ask": "Which port does HTTPS use by default?",
+      "answers": ["80", "8080", "443", "22"],
+      "correct": 2
+    },
+    {
+      "id": "medium-csrf",
+      "tier": "medium",
+      "ask": "Which attack makes a logged-in user's browser send an unwanted request?",
+      "answers": ["CSRF", "SQL injection", "Session fixation", "Directory traversal"],
       "correct": 0
     },
     {
@@ -315,21 +233,9 @@
       "ask": "Cross-site scripting (XSS) lets an attacker do what?",
       "answers": [
         "Run a script in another user's browser",
-        "Crash a router",
-        "Crack a Wi-Fi key",
-        "Reset a BIOS password"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "medium-mitm",
-      "tier": "medium",
-      "ask": "What is a man-in-the-middle attack?",
-      "answers": [
-        "Secretly intercepting traffic between two parties",
-        "Guessing a password",
-        "Flooding a server",
-        "Cloning a website"
+        "Run commands in the web server's shell",
+        "Read tables straight from the database",
+        "Make the server fetch internal addresses"
       ],
       "correct": 0
     },
@@ -340,8 +246,8 @@
       "answers": [
         "Turns it into a fixed-size digest",
         "Encrypts it so it can be decrypted later",
-        "Sends it in plain text",
-        "Shortens it to four characters"
+        "Adds random characters to make it longer",
+        "Stores it in base64 so it cannot be read"
       ],
       "correct": 0
     },
@@ -349,12 +255,7 @@
       "id": "medium-ssh",
       "tier": "medium",
       "ask": "Which port does SSH use by default?",
-      "answers": [
-        "22",
-        "23",
-        "25",
-        "53"
-      ],
+      "answers": ["22", "23", "25", "53"],
       "correct": 0
     },
     {
@@ -363,34 +264,91 @@
       "ask": "What is a SIEM used for?",
       "answers": [
         "Collecting and correlating security logs",
-        "Printing documents",
-        "Hosting websites",
-        "Scanning paper mail"
+        "Blocking malware on each laptop",
+        "Scanning servers for missing patches",
+        "Managing user accounts and logins"
       ],
       "correct": 0
     },
     {
-      "id": "medium-dns",
+      "id": "medium-lateral",
       "tier": "medium",
-      "ask": "What does DNS do?",
+      "ask": "In MITRE ATT&CK, what is Lateral Movement?",
       "answers": [
-        "Translates names into IP addresses",
-        "Encrypts email",
-        "Blocks ads",
-        "Assigns MAC addresses"
+        "Moving from system to system in a network",
+        "Gaining higher rights on the same system",
+        "Sending stolen data out of the network",
+        "Keeping access to a system after a reboot"
       ],
       "correct": 0
     },
     {
-      "id": "hard-recon",
-      "tier": "hard",
+      "id": "medium-recon",
+      "tier": "medium",
       "ask": "Which MITRE ATT&CK tactic usually comes first?",
+      "answers": ["Reconnaissance", "Initial Access", "Execution", "Discovery"],
+      "correct": 0
+    },
+    {
+      "id": "medium-rainbow",
+      "tier": "medium",
+      "ask": "A rainbow table attack uses what?",
       "answers": [
-        "Reconnaissance",
-        "Exfiltration",
-        "Impact",
-        "Persistence"
+        "A table of precomputed password hashes",
+        "A list of common passwords tried in turn",
+        "Every possible password tried in turn",
+        "One common password tried on many accounts"
       ],
+      "correct": 0
+    },
+    {
+      "id": "medium-lotl",
+      "tier": "medium",
+      "ask": "What does living off the land mean?",
+      "answers": [
+        "Using tools already on the victim's system",
+        "Using only free, open-source attack tools",
+        "Hiding malware in the firmware of a device",
+        "Staying in a network for months unseen"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "hard-eternalblue",
+      "tier": "hard",
+      "ask": "EternalBlue exploited a flaw in which protocol?",
+      "answers": ["RDP", "SMBv1", "Kerberos", "LDAP"],
+      "correct": 1
+    },
+    {
+      "id": "hard-kerberoast",
+      "tier": "hard",
+      "ask": "Kerberoasting goes after what?",
+      "answers": [
+        "Service tickets, to crack them offline",
+        "Accounts with pre-authentication off",
+        "The KRBTGT hash on a domain controller",
+        "Logon passwords held in LSASS memory"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "hard-httponly",
+      "tier": "hard",
+      "ask": "What does the HttpOnly cookie flag do?",
+      "answers": [
+        "Hides the cookie from JavaScript",
+        "Sends the cookie over HTTPS only",
+        "Keeps the cookie off cross-site requests",
+        "Encrypts the value of the cookie"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "hard-llmnr",
+      "tier": "hard",
+      "ask": "Responder poisons which kind of name lookup to catch NTLM hashes?",
+      "answers": ["LLMNR and NBT-NS", "DNSSEC and DoH", "ARP and RARP", "WHOIS and RDAP"],
       "correct": 0
     },
     {
@@ -398,10 +356,10 @@
       "tier": "hard",
       "ask": "What does Pass-the-Hash let an attacker do?",
       "answers": [
-        "Log in with a stolen hash and no password",
-        "Decrypt TLS traffic",
-        "Crack a ZIP file",
-        "Bypass NAT"
+        "Authenticate with a stolen NTLM hash",
+        "Crack a stolen hash without a wordlist",
+        "Reuse a stolen Kerberos ticket",
+        "Forge a hash for any account in a domain"
       ],
       "correct": 0
     },
@@ -410,10 +368,10 @@
       "tier": "hard",
       "ask": "What is a golden ticket attack in Active Directory?",
       "answers": [
-        "Forging Kerberos tickets with the KRBTGT hash",
-        "Phishing for MFA codes",
-        "Stealing browser cookies",
-        "Cloning an RFID badge"
+        "Forging a TGT with the KRBTGT hash",
+        "Forging a service ticket with a service hash",
+        "Replaying a TGT stolen from memory",
+        "Pulling password hashes by fake replication"
       ],
       "correct": 0
     },
@@ -422,10 +380,10 @@
       "tier": "hard",
       "ask": "DLL sideloading abuses what?",
       "answers": [
-        "A trusted app loading a malicious DLL",
-        "A weak Wi-Fi key",
-        "An open FTP server",
-        "A default router login"
+        "A trusted app loading a DLL placed beside it",
+        "A DLL written into a running process",
+        "A signed driver with a known flaw",
+        "A DLL registered to load at every logon"
       ],
       "correct": 0
     },
@@ -435,21 +393,9 @@
       "ask": "What does perfect forward secrecy protect?",
       "answers": [
         "Past sessions if the long-term key leaks",
-        "Against all phishing",
-        "Against DDoS floods",
-        "Weak passwords"
-      ],
-      "correct": 0
-    },
-    {
-      "id": "hard-lotl",
-      "tier": "hard",
-      "ask": "What does living off the land mean?",
-      "answers": [
-        "Attacking with tools already on the victim's system",
-        "Hiding servers in the cloud",
-        "Using only open-source malware",
-        "Attacking farm networks"
+        "Stored data if the server's disk is stolen",
+        "The handshake from a downgrade attack",
+        "The certificate if the CA is breached"
       ],
       "correct": 0
     }

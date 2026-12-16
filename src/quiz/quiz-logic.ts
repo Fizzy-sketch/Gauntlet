@@ -23,6 +23,11 @@ interface Reward {
 export const QUESTIONS = quiz.questions as readonly Question[];
 const REWARDS = quiz.rewards as Readonly<Record<Tier, Reward>>;
 
+// A tier can be asked when it was not paid yet in this run and was not tried since the last battle.
+export function canAsk(tier: Tier, claimed: ReadonlySet<Tier>, tried: ReadonlySet<Tier>): boolean {
+  return !claimed.has(tier) && !tried.has(tier);
+}
+
 export interface Payout {
   readonly cookies: number;
   readonly gain: Gain | null;

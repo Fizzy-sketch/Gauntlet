@@ -107,6 +107,8 @@ describe('readProgress', () => {
       { orb: { claimed: ['easy', 'easy'], asked: [] } },
       { orb: { claimed: [], asked: [7] } },
       { orb: { claimed: [] } },
+      { orb: { claimed: [], asked: [], tried: 'hard' } },
+      { orb: { claimed: [], asked: [], tried: ['hard', 'hard'] } },
       { deck: ['card-x'] },
       { deck: 'card-a' },
       { deck: Array(65).fill('card-a') },
@@ -120,6 +122,8 @@ describe('readProgress', () => {
     const orb = { claimed: ['easy'], asked: ['easy-phish', 'medium-ssh'] };
     expect(read({ orb })).toEqual({ ...PROGRESS, orb });
     expect(read({ orb: { claimed: [], asked: [] } })?.orb).toEqual({ claimed: [], asked: [] });
+    const tried = { claimed: [], asked: ['hard-pfs'], tried: ['hard'] };
+    expect(read({ orb: tried })?.orb).toEqual(tried);
     expect(read({})?.orb).toBeUndefined();
   });
 });

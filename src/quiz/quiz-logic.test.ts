@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32, newState } from '../shop';
 import { ORB, overOrb } from './orb';
-import { drawQuestion, pay, QUESTIONS, shuffled, TIERS } from './quiz-logic';
+import { canAsk, drawQuestion, pay, QUESTIONS, shuffled, TIERS } from './quiz-logic';
 
 describe('quiz questions', () => {
   it('have unique ids, four answers and a valid right answer', () => {
@@ -35,6 +35,25 @@ describe('quiz questions', () => {
     const choices = shuffled(q, mulberry32(7));
     expect(choices.filter((c) => c.right)).toHaveLength(1);
     expect(choices.find((c) => c.right)?.text).toBe(q.answers[q.correct]);
+  });
+});
+
+describe('quiz tries', () => {
+  it('a tier is closed once it was paid, or tried since the last battle', () => {
+    expect(canAsk('hard', new Set(), new Set())).toBe(true);
+    expect(canAsk('hard', new Set(), new Set(['hard']))).toBe(false);
+    expect(canAsk('hard', new Set(['hard']), new Set())).toBe(false);
+    expect(canAsk('easy', new Set(['medium']), new Set(['hard']))).toBe(true);
+  });
+
+  it('no question gives its answer away by being the longest in most of a tier', () => {
+    for (const tier of TIERS) {
+      const worded = QUESTIONS.filter((q) => q.tier === tier && new Set(q.answers.map((a) => a.length)).size > 1);
+      const longest = worded.filter(
+        (q) => (q.answers[q.correct]?.length ?? 0) >= Math.max(...q.answers.map((a) => a.length)),
+      );
+      expect(longest.length, tier).toBeLessThanOrEqual(worded.length / 2);
+    }
   });
 });
 
