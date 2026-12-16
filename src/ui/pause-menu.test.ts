@@ -1,9 +1,12 @@
 // Pause menu checks. Owner: Cameron (lead).
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { checkFit } from './fit-check';
+import { reducedMotion, setReducedMotion } from './motion';
 import { createPauseMenu } from './pause-menu';
 
 const silent = { say: () => undefined, remove: () => undefined };
+
+afterEach(() => setReducedMotion(null));
 
 function menuWith(inFight: boolean, glow = true, strength = 0.5) {
   const fired: string[] = [];
@@ -31,7 +34,15 @@ describe('the pause menu', () => {
   it('has Back to map only in a fight', () => {
     expect(texts(menuWith(false).menu)).not.toContain('BACK TO MAP');
     expect(texts(menuWith(true).menu)).toEqual(
-      expect.arrayContaining(['PAUSED', 'RESUME', 'SCREEN GLOW', 'BACK TO MAP', 'RESET DATA', 'DEV BUILD']),
+      expect.arrayContaining([
+        'PAUSED',
+        'RESUME',
+        'SCREEN GLOW',
+        'REDUCED MOTION',
+        'BACK TO MAP',
+        'RESET DATA',
+        'DEV BUILD',
+      ]),
     );
   });
 
@@ -59,8 +70,25 @@ describe('the pause menu', () => {
     expect(fired).toEqual(['glow 1', 'glow 0', 'glow 0', 'glow 1']);
   });
 
-  it('goes back to the map from the third row of a fight', () => {
+  it('switches reduced motion from the row under the glow, and shows what is set', () => {
     const { menu, fired } = menuWith(true);
+    menu.key('ArrowDown');
+    menu.key('ArrowDown');
+    expect(reducedMotion()).toBe(false);
+    menu.key('Enter');
+    expect(reducedMotion()).toBe(true);
+    expect(texts(menu).filter((text) => text === 'ON')).toHaveLength(2);
+    menu.key('ArrowLeft');
+    expect(reducedMotion()).toBe(false);
+    menu.key('ArrowRight');
+    expect(reducedMotion()).toBe(true);
+    expect(fired).toEqual([]);
+    expect(texts(menuWith(true, false).menu)).toContain('REDUCED MOTION');
+  });
+
+  it('goes back to the map from the fourth row of a fight', () => {
+    const { menu, fired } = menuWith(true);
+    menu.key('ArrowDown');
     menu.key('ArrowDown');
     menu.key('ArrowDown');
     menu.key('Enter');

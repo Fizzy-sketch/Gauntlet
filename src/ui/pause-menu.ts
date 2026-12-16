@@ -1,9 +1,10 @@
-// The pause menu, on the map and over a fight: Resume, the screen glow switch, Back to map in a fight, and Reset Data, which asks in a popup over the menu (DESIGN.md, D-80). Owner: Cameron (lead).
+// The pause menu, on the map and over a fight: Resume, the screen glow switch, the reduced motion switch, Back to map in a fight, and Reset Data, which asks in a popup over the menu (DESIGN.md, D-80). Owner: Cameron (lead).
 import type { Announcer } from './announcer';
 import { dimRect, drawFocusRing, fillPanel, fillRect } from './components';
 import { F } from './fight-theme';
 import { drawKey, drawTextKey, type KeyState } from './key-button';
 import { contains, type Rect } from './layout';
+import { reducedMotion, setReducedMotion } from './motion';
 import { drawPopoutFrame, POPOUT_EDGE, POPOUT_HEAD, popoutClose } from './popout';
 import type { PointerInput } from './shell';
 import { drawText, lineHeight, wrapText } from './text';
@@ -30,7 +31,7 @@ export interface PauseMenu {
   key(key: string): boolean;
 }
 
-type RowId = 'resume' | 'glow' | 'map' | 'over';
+type RowId = 'resume' | 'glow' | 'motion' | 'map' | 'over';
 type Target = RowId | 'close' | 'yes' | 'no';
 
 const W = 208;
@@ -55,6 +56,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   function rows(): RowId[] {
     const list: RowId[] = ['resume'];
     if (options.setGlow) list.push('glow');
+    list.push('motion');
     if (options.inFight()) list.push('map');
     return [...list, 'over'];
   }
@@ -94,9 +96,15 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     options.announcer.say(`Screen glow ${next ? 'on' : 'off'}.`);
   }
 
+  function setCalm(next: boolean): void {
+    setReducedMotion(next);
+    options.announcer.say(`Reduced motion ${next ? 'on' : 'off'}.`);
+  }
+
   function use(id: RowId): void {
     if (id === 'resume') options.onResume();
     else if (id === 'glow') setGlow(!glow);
+    else if (id === 'motion') setCalm(!reducedMotion());
     else if (id === 'map') options.onMap();
     else {
       asking = true;
@@ -134,6 +142,8 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   function say(): void {
     const id = rows()[row];
     if (id === 'glow') options.announcer.say(`Screen glow ${glow ? 'on' : 'off'}. Enter switches it.`);
+    else if (id === 'motion')
+      options.announcer.say(`Reduced motion ${reducedMotion() ? 'on' : 'off'}. Enter switches it.`);
     else if (id) options.announcer.say(ROW_LABEL[id]);
   }
 
@@ -151,19 +161,12 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       drawPopoutFrame(ctx, pop, 'PAUSED', 'menu', stateOf('close'));
       rows().forEach((id, index) => {
         const r = rowRect(index);
-        if (id === 'glow') {
+        if (id === 'glow' || id === 'motion') {
+          const on = id === 'glow' ? glow : reducedMotion();
+          const top = r.y + Math.round((r.h - BODY) / 2);
           fillRect(ctx, r, F.ink);
-          drawText(ctx, 'SCREEN GLOW', r.x + 6, r.y + Math.round((r.h - BODY) / 2), 'body', F.text);
-          const label = glow ? 'ON' : 'OFF';
-          drawText(
-            ctx,
-            label,
-            r.x + r.w - 6,
-            r.y + Math.round((r.h - BODY) / 2),
-            'body',
-            glow ? F.bandwidth.base : F.muted,
-            'right',
-          );
+          drawText(ctx, id === 'glow' ? 'SCREEN GLOW' : 'REDUCED MOTION', r.x + 6, top, 'body', F.text);
+          drawText(ctx, on ? 'ON' : 'OFF', r.x + r.w - 6, top, 'body', on ? F.bandwidth.base : F.muted, 'right');
         } else {
           const face = drawKey(ctx, r, stateOf(id));
           const top = face.y + Math.round((face.h - BODY) / 2);
@@ -232,6 +235,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       else if (key === 'ArrowDown') row = (row + 1) % list.length;
       else if (key === 'ArrowUp') row = (row + list.length - 1) % list.length;
       else if (id === 'glow' && (key === 'ArrowLeft' || key === 'ArrowRight')) setGlow(key === 'ArrowRight');
+      else if (id === 'motion' && (key === 'ArrowLeft' || key === 'ArrowRight')) setCalm(key === 'ArrowRight');
       else if ((key === 'Enter' || key === ' ') && id) use(id);
       else return false;
       if (row !== before) say();
