@@ -4,7 +4,8 @@ import tokens from '../../design/tokens.json';
 export const GRID_W = tokens.grid.width;
 export const GRID_H = tokens.grid.height;
 
-const MAX_FRAME_SCALE = 6;
+// The frame is copied whole into WebGL every frame, so it stays small; the CRT pass keeps it sharp when stretched (D-86).
+const MAX_FRAME_SCALE = 2;
 
 export interface Viewport {
   readonly frameScale: number;

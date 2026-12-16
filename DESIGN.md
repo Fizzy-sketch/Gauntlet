@@ -1366,9 +1366,10 @@ separate sprites look like one picture.
 
 - There is one implementation, in one place. No screen adds its own filter.
 - **How the frame is drawn** (D-37). Every screen draws with the 2D canvas
-  API onto one frame canvas, at a whole-number scale of the design grid. One
-  WebGL pass then draws that frame to the screen: it fits the frame to the
-  window and adds the CRT. The game uses no rendering library. If WebGL is
+  API onto one frame canvas, at a whole-number scale of the design grid, 2
+  at most (D-86). One WebGL pass then draws that frame to the screen: it fits
+  the frame to the window, keeps the pixels sharp when it stretches the
+  frame, and adds the CRT. The game uses no rendering library. If WebGL is
   not available, the frame is shown without the CRT.
 - The player can turn its strength from 0 to 100%. At 0 the game must still
   look finished.
@@ -1503,6 +1504,7 @@ wait for them.
 | D-82 | The compact card of the fight shows the scene of the cartridge (D-81) in its art window, cut to the window with no scaling and with the character outlined on it; a card whose scene has not loaded shows the neon grid. The orb quiz of the map is drawn in the frame of the pause menu (title bar, close key, dark scrim), and the P key opens the pause menu over it | Cameron (lead) | Set. The look was checked in tests and the build only, not in a browser |
 | D-84 | The chip of the enemy's move (icon and number, orange for a detection, blue for a shield) is beside the enemy only while the enemy makes that move: from the wind-up until 1.6 s after, with a short fade. Before, the chip of the next move stayed there for the whole fight, and it was hard to tell what it was for during the player's turn. The next move stays in the intel popout and in the blinking end of the time bar | Cameron (lead) | Built on 2026-12-16. Checked in tests only, not in a browser |
 | D-85 | The deck is twenty cards and does not grow. A card from the shop, a crate or the orb goes to the inventory. The deck popout of the world map (D-80) shows the deck in three rows above the inventory, which scrolls, with the count of each. A press on a card holds it: it lifts and gets a gold edge, and the cards of the other group blink at their edge. A press on one of those swaps the two; a press on the held card puts it back. Enter and Space do the same for the card in focus, and the up and down keys cross between the two groups. The deck cannot be changed in a fight. The deck key of the top bar shows the card icon with no count. A card from the orb's questions goes to the inventory as well. The rule is in `src/combat/loadout.ts` (docs/COMBAT.md, The deck and the inventory) | Cameron (lead) | Built on 2026-12-16, to playtest. Checked in tests only, not in a browser |
+| D-86 | The frame canvas is 2× the design grid at most, 1280×720, because the whole canvas is copied into WebGL every frame and a 6× canvas made that copy slow on large screens. On a larger screen the WebGL pass stretches the frame with a sharp bilinear filter: each art pixel stays a hard block and only the last screen pixel of an edge is blended. Without WebGL the stretched frame is drawn with no smoothing. What is drawn between art pixels, such as a card in flight or smooth motion, moves in steps of half a dp on every screen. Changes the frame scales of D-37 and D-52, not the size of the game in the window | Cameron (lead) | Set; the look on a 1440p or 4K display is not checked yet |
 
 ## Open Decisions
 

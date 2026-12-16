@@ -13,13 +13,13 @@ describe('fitViewport', () => {
 
   it('keeps an exact whole-number fit exact', () => {
     expect(fitViewport(1280, 720, 1)).toMatchObject({ frameScale: 2, cssWidth: 1280, cssHeight: 720, left: 0, top: 0 });
-    expect(fitViewport(1920, 1080, 1).frameScale).toBe(3);
+    expect(fitViewport(1920, 1080, 1).frameScale).toBe(2);
   });
 
   it('uses the device pixels of a phone held sideways', () => {
     const v = fitViewport(844, 390, 3);
     expect(v.cssHeight).toBe(390);
-    expect(v.frameScale).toBe(4);
+    expect(v.frameScale).toBe(2);
     expect(v.deviceHeight).toBe(1170);
   });
 
@@ -30,8 +30,9 @@ describe('fitViewport', () => {
     expect(v.cssHeight).toBe(180);
   });
 
-  it('never asks for a frame larger than scale 6', () => {
-    expect(fitViewport(7680, 4320, 2).frameScale).toBe(6);
+  it('never asks for a frame larger than scale 2', () => {
+    expect(fitViewport(3840, 2160, 1).frameScale).toBe(2);
+    expect(fitViewport(7680, 4320, 2).frameScale).toBe(2);
   });
 });
 

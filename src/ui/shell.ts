@@ -117,7 +117,11 @@ export function startShell(display: HTMLCanvasElement, first: Screen, options: S
       screen.draw(ctx, timeMs);
     }
     if (post) post.draw(frame, crt);
-    else plain?.drawImage(frame, 0, 0, display.width, display.height);
+    else if (plain) {
+      // Without WebGL: smooth only when the frame is shrunk (D-52), so a stretched frame keeps hard pixels (D-86).
+      plain.imageSmoothingEnabled = display.width < frame.width;
+      plain.drawImage(frame, 0, 0, display.width, display.height);
+    }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

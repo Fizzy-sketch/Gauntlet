@@ -14,11 +14,20 @@ void main() {
   gl_Position = vec4(aCorner, 0.0, 1.0);
 }`;
 
+// The frame is at most 2x the grid and is stretched to the screen. sharp() snaps the sample point to the
+// centre of its texel and blends only across the last screen pixel before each texel edge, so the linear
+// filter gives crisp pixels with smooth edges at any stretch (D-86). Texel coordinates need highp.
 const FRAGMENT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 vUv;
 uniform sampler2D uFrame;
 uniform vec2 uGrid;
+uniform vec2 uFrameSize;
+uniform vec2 uStretch;
 uniform float uStrength;
 uniform float uScanline;
 uniform float uCurvature;
@@ -30,6 +39,14 @@ float grain(vec2 p) {
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+vec2 sharp(vec2 uv) {
+  vec2 texel = uv * uFrameSize;
+  vec2 fromCentre = fract(texel) - 0.5;
+  vec2 hold = 0.5 - 0.5 / uStretch;
+  vec2 blend = (fromCentre - clamp(fromCentre, -hold, hold)) * uStretch;
+  return (floor(texel) + 0.5 + blend) / uFrameSize;
+}
+
 void main() {
   vec2 centred = vUv * 2.0 - 1.0;
   vec2 bent = centred + centred * (centred.yx * centred.yx) * uCurvature * uStrength;
@@ -39,7 +56,11 @@ void main() {
     return;
   }
   vec2 split = vec2(uAberration * uStrength / uGrid.x, 0.0);
-  vec3 color = vec3(texture2D(uFrame, uv + split).r, texture2D(uFrame, uv).g, texture2D(uFrame, uv - split).b);
+  vec3 color = vec3(
+    texture2D(uFrame, sharp(uv + split)).r,
+    texture2D(uFrame, sharp(uv)).g,
+    texture2D(uFrame, sharp(uv - split)).b
+  );
   color *= 1.0 - uScanline * uStrength * (0.5 + 0.5 * cos(uv.y * uGrid.y * 6.2831853));
   color *= 1.0 - uVignette * uStrength * dot(centred, centred) * 0.5;
   color += (grain(floor(uv * uGrid)) - 0.5) * uNoise * uStrength;
@@ -105,6 +126,9 @@ export function createPost(display: HTMLCanvasElement): Post | null {
     draw(frame, strength) {
       gl.viewport(0, 0, display.width, display.height);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame);
+      set('uFrameSize', frame.width, frame.height);
+      // Below 1 the frame is being shrunk (D-52): 1 turns sharp() into the plain linear filter.
+      set('uStretch', Math.max(1, display.width / frame.width), Math.max(1, display.height / frame.height));
       set('uStrength', Math.min(1, Math.max(0, strength)));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
