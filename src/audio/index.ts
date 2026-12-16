@@ -17,6 +17,7 @@ export {
   playGameOverSound,
   playMapMusic,
   playShopMusic,
+  playWinMusic,
   stopMusic,
 } from './game-music';
 export type { MusicPlayer, SoundStyle } from './player';
@@ -50,4 +51,5 @@ export {
   SHOP,
   SONGS,
   SUBNET_SPRAWL_MINI_BOSS,
+  WIN,
 } from './songs';

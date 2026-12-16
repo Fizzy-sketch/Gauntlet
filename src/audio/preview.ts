@@ -4,6 +4,7 @@ import {
   type CrateReelPlan,
   createMusicPlayer,
   playCrateReveal,
+  playSfx,
   SONGS,
   SOUND_STYLES,
   type Song,
@@ -76,6 +77,14 @@ for (const [label, pull] of PULLS) {
   button.addEventListener('click', () => playCrateReveal(CRATE_PLAN, pull));
   crateRow.append(button);
 }
+
+const typeButton = document.createElement('button');
+typeButton.type = 'button';
+typeButton.textContent = 'Win screen typing';
+typeButton.addEventListener('click', () => {
+  for (let i = 0; i < 12; i++) playSfx('type-key', { delaySec: i * 0.07 });
+});
+crateRow.append(typeButton);
 
 element<HTMLButtonElement>('#stop').addEventListener('click', () => {
   player.stop();

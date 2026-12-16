@@ -16,6 +16,7 @@ export const SFX_IDS = [
   'honey-drip',
   'ending-fanfare',
   'boss-hurt',
+  'type-key',
 ] as const;
 
 export type SfxId = (typeof SFX_IDS)[number];
@@ -380,6 +381,14 @@ const bossHurt: Voice = (c, out, at) => {
   hiss(c, out, at + 0.05, 0.7, 0.05, [1100, 500]);
 };
 
+// One old terminal key: a soft click with a small low beep, a little different each time.
+const typeKey: Voice = (c, out, at) => {
+  const midi = 64 + Math.floor(Math.random() * 5);
+  hiss(c, out, at, 0.018, 0.09, [3800 + Math.random() * 1200, 2200]);
+  blip(c, out, at, 0.5, hz(midi), hz(midi - 2), 0.035, 0.04);
+  thump(c, out, at, 0.035, 140);
+};
+
 const VOICES: Record<SfxId, Voice> = {
   'play-card': playCard,
   hit,
@@ -397,6 +406,7 @@ const VOICES: Record<SfxId, Voice> = {
   'honey-drip': honeyDrip,
   'ending-fanfare': endingFanfare,
   'boss-hurt': bossHurt,
+  'type-key': typeKey,
 };
 
 export function playSfx(id: SfxId, opts: SfxOptions = {}): void {

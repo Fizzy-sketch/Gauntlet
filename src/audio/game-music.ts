@@ -2,7 +2,7 @@
 import { playGameOver, setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
 import { createMusicPlayer } from './player';
 import { type FightSfxEvent, playFightSfx, playSfx, setSfxMuted, setSfxVolume } from './sfx';
-import { CRATES, FINAL_APPROACH, SHOP, SONGS, type Song, type SongKind } from './songs';
+import { CRATES, FINAL_APPROACH, SHOP, SONGS, type Song, type SongKind, WIN } from './songs';
 
 const VOLUME = 0.4;
 const LOWERED = 0.25;
@@ -51,6 +51,10 @@ export function playShopMusic(tab?: string): void {
   play(tab === 'crates' ? CRATES : SHOP);
 }
 
+export function playWinMusic(): void {
+  play(WIN);
+}
+
 export function duckMusic(on: boolean): void {
   ducked = on;
   applyVolume();
@@ -75,10 +79,8 @@ export function playFightSounds(event: FightSfxEvent, boss: boolean): void {
     } else playGameOverSound();
   } else if (event.kind === 'won') {
     lowerMusic(true);
-    if (boss) {
-      stopMusic();
-      playSfx('enemy-defeated');
-    } else playFightSfx(event);
+    if (boss) stopMusic();
+    playFightSfx(event);
   } else {
     playFightSfx(event, boss);
     if (boss && event.kind === 'hit') grunt();

@@ -106,4 +106,12 @@ describe('songs', () => {
     expect(crates.length).toBe(1);
     expect(crates[0]?.bpm ?? 0).toBeGreaterThan(shops[0]?.bpm ?? Infinity);
   });
+
+  it('has exactly one win song, slower than every battle, that opens with an intro', () => {
+    const wins = SONGS.filter((s) => s.kind === 'win');
+    expect(wins.length).toBe(1);
+    const slowestBattle = Math.min(...SONGS.filter((s) => s.kind === 'battle').map((s) => s.bpm));
+    expect(wins[0]?.bpm ?? Infinity).toBeLessThan(slowestBattle);
+    expect(wins[0]?.intro).toBeDefined();
+  });
 });

@@ -1,6 +1,6 @@
 // The music of the maps, fights and shop, written as original chiptune. Owner: unassigned (DESIGN.md O-8).
 export type Section = { lead: string[]; harmony: string[]; bass: string[]; drums: string[] };
-export type SongKind = 'map' | 'battle' | 'mini-boss' | 'boss' | 'shop' | 'crate';
+export type SongKind = 'map' | 'battle' | 'mini-boss' | 'boss' | 'shop' | 'crate' | 'win';
 export type Song = {
   id: string;
   kind: SongKind;
@@ -673,6 +673,64 @@ export const FINAL_APPROACH: Song = {
   },
 };
 
+const CMIN = 'C4+Eb4+G4';
+const FMIN = 'C4+F4+Ab4';
+const DBMAJ = 'Db4+F4+Ab4';
+const GMAJ = 'B3+D4+G4';
+const held = (note: string) => `${note} - - - - - - - - - - - - - - -`;
+const sigh = (first: string, second: string) => `${first} - - - - - - - ${second} - - - - - - -`;
+const WIN_PULSE = 'k . k . . . . . . . . . . . . .';
+
+export const WIN: Song = {
+  id: 'at-what-cost',
+  kind: 'win',
+  title: 'At What Cost',
+  bpm: 66,
+  echo: 0.45,
+  intro: {
+    lead: ['G4 . C5 - E5 . G5 - - - E5 . G5 - C6 -', 'C6 - - - B5 - Bb5 - Ab5 - - - G5 - - -'],
+    harmony: [
+      'C4+E4+G4 - - - - - - - E4+G4+C5 - - - - - - -',
+      `C4+E4+G4 - - - ${CMIN} - - - C4+Eb4+Ab4 - - - ${GMAJ} - - -`,
+    ],
+    bass: ['C3 - . C3 G2 - . G2 C3 - . C3 G2 - C3 -', 'C3 - - - C3 - - - Ab2 - - - G2 - - -'],
+    drums: ['k . s . k . s . k . s . k s s s', 'k . . . . . . . k . . . . . . .'],
+  },
+  loop: {
+    lead: [
+      'G5 - - - - - - - F5 - Eb5 - - - - -',
+      'D5 - - - - - Eb5 - D5 - - - - - - -',
+      'C6 - - - - - - - Bb5 - - - G5 - - -',
+      'Ab5 - - - - - - - G5 - - - - - - -',
+      'Ab5 - - - G5 - F5 - Eb5 - - - - - D5 -',
+      'Eb5 - - - - - - - . . . . G4 . C5 -',
+      'Eb5 . F5 - - - Ab5 - - - G5 - F5 - - -',
+      'Eb5 - - - D5 - - - - - - - . . . .',
+    ],
+    harmony: [
+      held(CMIN),
+      held('Bb3+D4+G4'),
+      held('Ab3+C4+Eb4+G4'),
+      sigh('C4+D4+G4', GMAJ),
+      held(FMIN),
+      held('Eb4+G4+C5'),
+      held(DBMAJ),
+      sigh('B3+F4+Ab4', GMAJ),
+    ],
+    bass: ['C2', 'Bb1', 'Ab1', 'G1', 'F1', 'Eb2', 'Db2', 'G1'].map(held),
+    drums: [
+      WIN_PULSE,
+      WIN_PULSE,
+      WIN_PULSE,
+      'k . k . . . . . . . . . s . . .',
+      WIN_PULSE,
+      WIN_PULSE,
+      WIN_PULSE,
+      WIN_PULSE,
+    ],
+  },
+};
+
 export const SONGS: readonly Song[] = [
   NULL_ROUTE_WASTES,
   FIREWALL_RIDGE,
@@ -687,4 +745,5 @@ export const SONGS: readonly Song[] = [
   FIREWALL_RIDGE_MINI_BOSS,
   PROXY_MARSH_MINI_BOSS,
   SUBNET_SPRAWL_MINI_BOSS,
+  WIN,
 ];
