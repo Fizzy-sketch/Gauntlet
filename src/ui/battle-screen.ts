@@ -84,6 +84,7 @@ import {
   stageLanes,
   statusSlot,
 } from './layout';
+import { reducedMotion } from './motion';
 import { drawOutcomePanel, outcomeButtonRects, type Tile } from './outcome-panel';
 import { drawMenuIcon } from './popout';
 import { clampScroll, maxScroll, scrollAt, scrollBar } from './scroll-bar';
@@ -402,7 +403,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const lanes = stageLanes(regions.table);
   const play: Rect = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
   const mid = Math.round(play.x + play.w / 2);
-  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = reducedMotion();
   // Everything the screen shows of one enemy. A battle with waves shows each of its enemies in turn.
   const looksOf = (shown: EnemyDef) => {
     const art = artFor(shown.id);

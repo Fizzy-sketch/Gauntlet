@@ -77,6 +77,8 @@ export interface WorldMapOptions {
 
 export interface WorldMap extends Screen {
   arrive(from: number): void;
+  // Where a stop is on the screen, for the wipe into its fight.
+  spot(index: number): { readonly x: number; readonly y: number };
 }
 
 type State = keyof typeof STATE_FRAME;
@@ -308,6 +310,11 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   }
 
   return {
+    spot(index) {
+      const point = pointOf(index);
+      return { x: Math.round(point.x), y: Math.round(point.y) };
+    },
+
     arrive(from) {
       const to = here();
       selected = to;

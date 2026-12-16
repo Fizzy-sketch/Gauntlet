@@ -22,10 +22,13 @@ import {
   createNotice,
   createPauseMenu,
   createSaveStore,
+  createScreenWipe,
   type DeckView,
   GRID_W,
   type Progress,
   type Screen,
+  type WipeTone,
+  wipeLook,
 } from '../ui';
 import { backdropOf } from './backdrops';
 import { LEVELS, runPath, type Stop } from './run';
@@ -132,6 +135,12 @@ export function createRunScreens(options: RunOptions): Screen {
   let fighting: number | null = null;
   let paused = false;
   let deckView: DeckView | null = null;
+  // The wipe into a fight and out of it (src/ui/screen-wipe.ts). The screens change under its cover.
+  const wipe = createScreenWipe();
+
+  function leave(from: number, tone: WipeTone): void {
+    wipe.start({ look: wipeLook(tone), to: map.spot(from), change: () => toMap(from) });
+  }
 
   function toMap(from: number): void {
     fighting = null;
@@ -161,7 +170,7 @@ export function createRunScreens(options: RunOptions): Screen {
       paused = false;
     },
     onMap() {
-      if (fighting !== null) toMap(fighting);
+      if (fighting !== null) leave(fighting, 'left');
     },
     onStartOver() {
       position = 0;
@@ -200,37 +209,43 @@ export function createRunScreens(options: RunOptions): Screen {
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
       playFightMusic(stop);
-      fighting = index;
-      const level = stop.level ?? LEVELS.length;
-      const [enemy, ...next] = wavesOf(stop, rng);
-      shown = createBattleScreen({
-        announcer: options.announcer,
-        deck: deckNow().map(cardById),
-        enemy,
-        next,
-        field: stop.field,
-        backdrop: backdropOf(stop),
-        level,
-        pay(result) {
-          const receipt = payWin(wallet, stop.kind, level, result, rng, paid.has(stop.id));
-          paid.add(stop.id);
-          save();
-          return receipt;
-        },
-        paused: () => paused,
-        onMenu: pause,
-        onWin() {
-          if (index === position) position = index + 1;
-          tried.clear();
-          save();
-          if (stop.kind === 'boss') shown = createWinScreen({ onDone: () => toMap(index) });
-          else toMap(index);
-        },
-        // Only a lost fight comes back this way. Leaving by the pause menu is not a battle played.
-        onBack() {
-          tried.clear();
-          save();
-          toMap(index);
+      wipe.start({
+        look: wipeLook('fight', stop.field),
+        from: map.spot(index),
+        change() {
+          fighting = index;
+          const level = stop.level ?? LEVELS.length;
+          const [enemy, ...next] = wavesOf(stop, rng);
+          shown = createBattleScreen({
+            announcer: options.announcer,
+            deck: deckNow().map(cardById),
+            enemy,
+            next,
+            field: stop.field,
+            backdrop: backdropOf(stop),
+            level,
+            pay(result) {
+              const receipt = payWin(wallet, stop.kind, level, result, rng, paid.has(stop.id));
+              paid.add(stop.id);
+              save();
+              return receipt;
+            },
+            paused: () => paused,
+            onMenu: pause,
+            onWin() {
+              if (index === position) position = index + 1;
+              tried.clear();
+              save();
+              if (stop.kind === 'boss') shown = createWinScreen({ onDone: () => toMap(index) });
+              else leave(index, 'won');
+            },
+            // Only a lost fight comes back this way. Leaving by the pause menu is not a battle played.
+            onBack() {
+              tried.clear();
+              save();
+              leave(index, 'lost');
+            },
+          });
         },
       });
     },
@@ -306,14 +321,19 @@ export function createRunScreens(options: RunOptions): Screen {
       quiz?.draw(ctx, timeMs);
       notice.draw(ctx, timeMs, NOTICE_AT);
       deckView?.draw(ctx, timeMs);
-      if (paused) menu.draw(ctx);
+      if (paused && !wipe.active()) menu.draw(ctx);
+      wipe.draw(ctx, timeMs);
     },
     // A paused fight is still, and the shop between the steps of its few moving things. The map always moves, and a notice has to go away at its time.
     needsFrame(timeMs) {
-      if (quiz || deckView || notice.current(timeMs) !== null) return true;
+      if (wipe.active() || quiz || deckView || notice.current(timeMs) !== null) return true;
       return shown.needsFrame?.(timeMs) ?? true;
     },
     pointer(input) {
+      if (wipe.active()) {
+        if (input.kind === 'down') wipe.skip();
+        return;
+      }
       if (paused) return menu.pointer(input);
       if (deckView) return deckView.pointer(input);
       if (quiz) return quiz.pointer?.(input);
@@ -326,6 +346,10 @@ export function createRunScreens(options: RunOptions): Screen {
       shown.pointer?.(input);
     },
     key(key) {
+      if (wipe.active()) {
+        wipe.skip();
+        return true;
+      }
       if (paused) return menu.key(key);
       if (deckView) return deckView.key(key);
       if (quiz && key.toLowerCase() === 'p') {
@@ -336,7 +360,7 @@ export function createRunScreens(options: RunOptions): Screen {
       return shown.key?.(key) ?? false;
     },
     scroll(input) {
-      if (paused) return false;
+      if (paused || wipe.active()) return false;
       if (deckView) return deckView.scroll(input.delta);
       if (quiz) return false;
       return shown.scroll?.(input) ?? false;

@@ -28,12 +28,15 @@ export {
   MARKER_TIP,
   STOP_KEY,
 } from './map-kit';
+export { reducedMotion, setReducedMotion } from './motion';
 export type { Notice } from './notice';
 export { createNotice } from './notice';
 export type { PauseMenu, PauseMenuOptions } from './pause-menu';
 export { createPauseMenu } from './pause-menu';
 export type { Loaded, OwnedCard, Progress, ProgressLimits, SaveStore } from './save';
 export { clearProgress, createSaveStore } from './save';
+export type { ScreenWipe, WipeLook, WipeOptions, WipeTone } from './screen-wipe';
+export { createScreenWipe, WIPE_MS, wipeLook } from './screen-wipe';
 export type { PointerInput, Screen, Shell, ShellOptions } from './shell';
 export { startShell } from './shell';
 export type { TextStyle } from './text';
