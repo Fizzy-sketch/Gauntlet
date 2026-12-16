@@ -21,7 +21,7 @@
     "idle": "city-cerberus-idle",
     "turn": "city-cerberus-turn",
     "beats": 4,
-    "pace": 15.600000000000001,
+    "pace": 12.0,
     "seed": 1414,
     "visits": 36,
     "spots": [
