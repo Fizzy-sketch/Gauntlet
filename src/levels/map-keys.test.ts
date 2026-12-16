@@ -2,13 +2,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createWorldMap } from './world-map';
 
-function mapWith(fired: string[], shop = true) {
+function mapWith(fired: string[], shop = true, unlocked = true, position = 3) {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
   vi.stubGlobal('Image', class {});
   const map = createWorldMap({
     announcer: { say: () => undefined, remove: () => undefined },
-    position: () => 3,
-    unlocked: true,
+    position: () => position,
+    unlocked,
     cookies: () => 0,
     onEnter: (_stop, index) => fired.push(`fight ${index}`),
     onNewRun: () => fired.push('new run'),
@@ -16,7 +16,7 @@ function mapWith(fired: string[], shop = true) {
     onMenu: () => fired.push('menu'),
     ...(shop ? { onShop: () => fired.push('shop') } : {}),
   });
-  map.arrive(3);
+  map.arrive(position);
   return map;
 }
 
@@ -76,5 +76,31 @@ describe('the keys of the world map', () => {
     map.pointer?.({ kind: 'down', x: 2, y: 100 });
     press(map, 'Enter');
     expect(fired).toEqual(['fight 3']);
+  });
+
+  it('stop at the next fight in the built game, and enter a won battle to fight it again', () => {
+    const fired: string[] = [];
+    const map = mapWith(fired, true, false);
+    press(map, 'ArrowRight', 'ArrowRight', 'Enter', 'ArrowLeft', 'ArrowLeft', 'Enter');
+    expect(fired).toEqual(['fight 3', 'fight 1']);
+  });
+
+  it('start a new run from the world boss of a run that is won, and fight a battle before it again', () => {
+    const fired: string[] = [];
+    const map = mapWith(fired, true, false, 99);
+    press(map, 'Enter', 'ArrowLeft', 'Enter');
+    expect(fired[0]).toBe('new run');
+    expect(fired[1]).toMatch(/^fight \d+$/);
+    expect(fired).toHaveLength(2);
+  });
+
+  it('take no press on a stop past the next fight in the built game, and take one on a won stop', () => {
+    const fired: string[] = [];
+    const map = mapWith(fired, true, false);
+    map.pointer?.({ kind: 'down', ...map.spot(5) });
+    press(map, 'Enter');
+    map.pointer?.({ kind: 'down', ...map.spot(1) });
+    press(map, 'Enter');
+    expect(fired).toEqual(['fight 3', 'fight 1']);
   });
 });

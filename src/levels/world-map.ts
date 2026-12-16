@@ -65,8 +65,8 @@ export interface WorldMapOptions {
   readonly announcer: Announcer;
   readonly position: () => number;
   readonly onEnter: (stop: Stop, index: number) => void;
-  // For the developers: the player can enter the stop that is selected, not only the next fight, and the B key
-  // shows the map bare (bare-map.ts).
+  // For the developers: a stop past the next fight can be selected and entered, and the B key shows the map bare
+  // (bare-map.ts). Without it the player selects the next fight or a won stop, to fight it again (D-101).
   readonly unlocked?: boolean;
   readonly onNewRun: () => void;
   // What the top bar of the HUD shows and opens.
@@ -108,8 +108,10 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   });
   const here = (): number => Math.min(options.position(), last);
   const done = (): boolean => options.position() > last;
-  const target = (): number => (options.unlocked ? selected : here());
+  const reach = (): number => (options.unlocked ? last : here());
+  const newRun = (): boolean => done() && selected === last;
   let selected = here();
+  let furthest = here();
   let hovered = -1;
   let keyboard = false;
   let focus: Focus = 'stops';
@@ -168,9 +170,9 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   }
 
   function buttonLabel(): string {
-    if (done()) return 'Start a new run';
+    if (newRun()) return 'Start a new run';
     return { battle: 'Enter battle', 'mini-boss': 'Fight mini boss', boss: 'Fight world boss' }[
-      STOPS[target()]?.kind ?? 'battle'
+      STOPS[selected]?.kind ?? 'battle'
     ];
   }
 
@@ -180,17 +182,17 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       return;
     }
     banner = null;
-    if (done()) {
+    if (newRun()) {
       options.onNewRun();
       selected = here();
       return;
     }
-    const stop = STOPS[target()];
-    if (stop) options.onEnter(stop, target());
+    const stop = STOPS[selected];
+    if (stop) options.onEnter(stop, selected);
   }
 
   function select(index: number): void {
-    selected = Math.max(0, Math.min(last, index));
+    selected = Math.max(0, Math.min(reach(), index));
     say(selected);
   }
 
@@ -355,7 +357,9 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       keyboard = false;
       focus = 'stops';
       const entering = STOPS[to];
-      const changes = entering?.level !== STOPS[from]?.level;
+      const far = entering?.level !== STOPS[from]?.level;
+      const changes = far && to > furthest;
+      furthest = to;
       banner = null;
       if (done()) banner = { text: 'Run complete', until: null };
       else if (entering && changes)
@@ -363,7 +367,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
           text: entering.level === null ? levelName(entering) : `Level ${entering.level}: ${levelName(entering)}`,
           until: null,
         };
-      travel = still || from === to || done() ? null : { from, to, start: null, ms: changes ? LEVEL_MS : STEP_MS };
+      travel = still || from === to || done() ? null : { from, to, start: null, ms: far ? LEVEL_MS : STEP_MS };
       say(selected);
     },
 
@@ -437,6 +441,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
           input.y,
         );
       });
+      if (hovered > reach()) hovered = -1;
       if (input.kind === 'down') {
         keyboard = false;
         focus = 'stops';

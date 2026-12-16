@@ -41,7 +41,8 @@ import mapFile from './world-map.json';
 export interface RunOptions {
   readonly announcer: Announcer;
   readonly startAt?: number;
-  // Every stop can be entered from the map. The default is on in the dev server and off in the built game.
+  // Every stop can be entered from the map. The default is on in the dev server and off in the built game, where
+  // only the next fight and the won stops can (D-101).
   readonly unlockAll?: boolean;
   // The strength of the screen glow, 0 to 1, and how the pause menu changes it.
   readonly glow?: number;
