@@ -3,30 +3,46 @@
 export const SCENE_W = 88;
 export const SCENE_H = 48;
 
-const URLS = import.meta.glob<string>('./scenes/*.png', { eager: true, import: 'default', query: '?url' });
+const URLS = import.meta.glob<string>(['./scenes/*.png', './portraits/*.png', './portraits/small/*.png'], {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
 const images = new Map<string, HTMLImageElement>();
 
-function load(id: string): HTMLImageElement | undefined {
-  const url = URLS[`./scenes/${id}.png`];
+function loadPath(path: string): HTMLImageElement | undefined {
+  const url = URLS[path];
   if (!url || typeof Image === 'undefined') return undefined;
-  let image = images.get(id);
+  let image = images.get(path);
   if (!image) {
     image = new Image();
     image.src = url;
-    images.set(id, image);
+    images.set(path, image);
   }
   return image;
 }
 
-export const sceneIds = (): string[] => Object.keys(URLS).map((path) => path.slice('./scenes/'.length, -'.png'.length));
+const load = (id: string) => loadPath(`./scenes/${id}.png`);
+const ready = (image: HTMLImageElement | undefined) => (image?.complete && image.naturalWidth > 0 ? image : null);
 
-/** Starts loading every scene, so the cards have them by the time they are drawn. */
+const idsIn = (folder: string): string[] =>
+  Object.keys(URLS)
+    .filter((path) => path.startsWith(folder) && !path.slice(folder.length).includes('/'))
+    .map((path) => path.slice(folder.length, -'.png'.length));
+
+export const sceneIds = (): string[] => idsIn('./scenes/');
+export const portraitIds = (): string[] => idsIn('./portraits/');
+
 export function preloadScenes(): void {
-  for (const id of sceneIds()) load(id);
+  for (const path of Object.keys(URLS)) loadPath(path);
+}
+
+/** The cut-out Higgsfield picture of a card's character at 2x detail once loaded, else null; small is for fights. */
+export function portraitFor(id: string, small = false): HTMLImageElement | null {
+  return ready(loadPath(small ? `./portraits/small/${id}.png` : `./portraits/${id}.png`));
 }
 
 /** The scene of a card once its picture has loaded, else null. */
 export function sceneFor(id: string): HTMLImageElement | null {
-  const image = load(id);
-  return image?.complete && image.naturalWidth > 0 ? image : null;
+  return ready(load(id));
 }

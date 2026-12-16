@@ -2,7 +2,7 @@
 // Everything is drawn in whole "art pixels"; the screen scales the canvas up by a whole number.
 
 import rules from './card-rules.json';
-import { SCENE_H, SCENE_W, sceneFor } from './card-scenes';
+import { portraitFor, SCENE_H, SCENE_W, sceneFor } from './card-scenes';
 import cardsFile from './cards.json';
 import { HOLO, P, TYPE_COLORS } from './palette';
 import { drawText, drawTextCentered, textWidth, wrap } from './pixel-font';
@@ -234,6 +234,38 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   if (look.foil) foilShine(ctx, x + 2, y + 2, CARD_W - 4, CARD_H - 4, t);
 }
 
+/**
+ * Draws the character on a screen whose bottom-left is (left, bottom) and width w: the Higgsfield portrait at half
+ * scale once it has loaded, else the pixel sprite. A foil card gets the Santa hat on top.
+ */
+function character(
+  ctx: CanvasRenderingContext2D,
+  card: Card,
+  left: number,
+  bottom: number,
+  w: number,
+  look: CardLook,
+  small = false,
+): void {
+  const portrait = portraitFor(card.id, small);
+  if (portrait) {
+    const pw = portrait.naturalWidth / 2;
+    const ph = portrait.naturalHeight / 2;
+    const px = left + Math.round((w - pw) / 2);
+    ctx.drawImage(portrait, px, bottom - ph, pw, ph);
+    if (look.foil)
+      drawSprite(ctx, SANTA_HAT, Math.round(px + pw / 2 - SANTA_HAT.w / (SANTA_HAT.res ?? 1) / 2), bottom - ph - 4);
+    return;
+  }
+  const sprite = spriteFor(card.id);
+  const res = sprite.res ?? 1;
+  const sx = left + Math.round((w - sprite.w / res) / 2);
+  const sy = bottom - Math.round(sprite.h / res);
+  if (sceneFor(card.id)) drawSpriteOutline(ctx, sprite, sx, sy, P.void);
+  drawSprite(ctx, sprite, sx, sy);
+  if (look.foil) drawSprite(ctx, SANTA_HAT, sx + sprite.hat.x, sy + sprite.hat.y);
+}
+
 /** The cartridge: rarity trim, a bevelled metal body, two screws and the gold connector. */
 function casing(
   ctx: CanvasRenderingContext2D,
@@ -290,13 +322,7 @@ export function drawCompactCard(
   const scene = sceneFor(card.id);
   if (scene) ctx.drawImage(scene, sx - Math.floor((SCENE_W - sw) / 2), sy - (SCENE_H - sh), SCENE_W, SCENE_H);
   else artWindow(ctx, sx, sy, sw, sh, type.fill);
-  const sprite = spriteFor(card.id);
-  const res = sprite.res ?? 1;
-  const cx = sx + Math.round((sw - sprite.w / res) / 2);
-  const cy = sy + sh - Math.round(sprite.h / res);
-  if (scene) drawSpriteOutline(ctx, sprite, cx, cy, P.void);
-  drawSprite(ctx, sprite, cx, cy);
-  if (look.foil) drawSprite(ctx, SANTA_HAT, cx + sprite.hat.x, cy + sprite.hat.y);
+  character(ctx, card, sx, sy + sh, sw, look, true);
   ctx.restore();
   scanlines(ctx, sx, sy, sw, sh);
 
@@ -364,13 +390,7 @@ function screen(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number,
   const scene = sceneFor(card.id);
   if (scene) ctx.drawImage(scene, x, y, SCENE_W, SCENE_H);
   else artWindow(ctx, x, y, SCENE_W, SCENE_H, tint);
-  const sprite = spriteFor(card.id);
-  const res = sprite.res ?? 1;
-  const sx = x + Math.round((SCENE_W - sprite.w / res) / 2);
-  const sy = y + SCENE_H - Math.round(sprite.h / res);
-  if (scene) drawSpriteOutline(ctx, sprite, sx, sy, P.void);
-  drawSprite(ctx, sprite, sx, sy);
-  if (look.foil) drawSprite(ctx, SANTA_HAT, sx + sprite.hat.x, sy + sprite.hat.y);
+  character(ctx, card, x, y + SCENE_H, SCENE_W, look);
   ctx.restore();
   scanlines(ctx, x, y, SCENE_W, SCENE_H);
   for (const [cx, cy] of [
