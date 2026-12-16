@@ -1,12 +1,12 @@
-// The pause menu, on the map and over a fight: Resume, the strength of the screen glow, Back to map in a fight, and Start over, which asks a second time (DESIGN.md, D-80). Owner: Cameron (lead).
+// The pause menu, on the map and over a fight: Resume, the screen glow switch, Back to map in a fight, and Reset Data, which asks in a popup over the menu (DESIGN.md, D-80). Owner: Cameron (lead).
 import type { Announcer } from './announcer';
-import { dimRect, drawFocusRing, fillRect } from './components';
+import { dimRect, drawFocusRing, fillPanel, fillRect } from './components';
 import { F } from './fight-theme';
 import { drawKey, drawTextKey, type KeyState } from './key-button';
 import { contains, type Rect } from './layout';
 import { drawPopoutFrame, POPOUT_EDGE, POPOUT_HEAD, popoutClose } from './popout';
 import type { PointerInput } from './shell';
-import { drawText, lineHeight } from './text';
+import { drawText, lineHeight, wrapText } from './text';
 import { GRID_H, GRID_W } from './viewport';
 
 export interface PauseMenuOptions {
@@ -16,9 +16,9 @@ export interface PauseMenuOptions {
   readonly onResume: () => void;
   readonly onMap: () => void;
   readonly onStartOver: () => void;
-  // The strength of the screen glow, 0 to 1. With no setGlow the menu has no row for it.
+  // The screen glow, 0 is off and anything above is on. With no setGlow the menu has no row for it.
   readonly glow?: number;
-  readonly setGlow?: (strength: number) => void;
+  readonly setGlow?: (strength: 0 | 1) => void;
   readonly dev?: boolean;
 }
 
@@ -37,16 +37,18 @@ const W = 208;
 const PAD = 12;
 const ROW_H = 24;
 const ROW_STEP = ROW_H + 10;
-const GLOW_STEPS = 4;
 const SCRIM = 0.6;
 const BODY = lineHeight('body');
 const LABEL = lineHeight('label');
-const ROW_LABEL = { resume: 'Resume', map: 'Back to map', over: 'Start over' } as const;
+const WARNING = 'This erases your saved run, your Cookies and your deck. It is permanent and cannot be undone.';
+const WARNING_LINES = wrapText(WARNING, 'body', W - 2 * PAD);
+const ROW_LABEL = { resume: 'Resume', map: 'Back to map', over: 'Reset Data' } as const;
 
 export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   let row = 0;
   let asking = false;
-  let glow = Math.round(Math.max(0, Math.min(1, options.glow ?? 1)) * GLOW_STEPS);
+  let askRow = 1;
+  let glow = (options.glow ?? 1) > 0;
   let mouse = { x: -1, y: -1 };
   let pressed: Target | null = null;
 
@@ -67,16 +69,18 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     return { x: pop.x + PAD, y: pop.y + POPOUT_HEAD + PAD + index * ROW_STEP, w: W - 2 * PAD, h: ROW_H };
   }
 
-  function halves(r: Rect): { yes: Rect; no: Rect } {
-    const half = Math.floor((r.w - 4) / 2);
-    return { yes: { ...r, w: half }, no: { ...r, x: r.x + half + 4, w: half } };
+  function sure(): { pop: Rect; yes: Rect; no: Rect } {
+    const text = WARNING_LINES.length * BODY;
+    const h = POPOUT_HEAD + PAD + text + PAD + 2 * ROW_H + 6 + PAD;
+    const pop = { x: Math.round((GRID_W - W) / 2), y: Math.round((GRID_H - h) / 2), w: W, h };
+    const yes = { x: pop.x + PAD, y: pop.y + POPOUT_HEAD + PAD + text + PAD, w: W - 2 * PAD, h: ROW_H };
+    return { pop, yes, no: { ...yes, y: yes.y + ROW_H + 6 } };
   }
 
   function rectOf(target: Target): Rect {
-    if (target === 'close') return popoutClose(frame());
-    const index = rows().indexOf(target === 'yes' || target === 'no' ? 'over' : target);
-    const r = rowRect(index);
-    return target === 'yes' || target === 'no' ? halves(r)[target] : r;
+    if (target === 'yes' || target === 'no') return sure()[target];
+    if (target === 'close') return popoutClose(asking ? sure().pop : frame());
+    return rowRect(rows().indexOf(target));
   }
 
   function stateOf(target: Target): KeyState {
@@ -84,45 +88,52 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     return contains(rectOf(target), mouse.x, mouse.y) ? 'hover' : 'idle';
   }
 
-  function setGlow(next: number): void {
-    glow = Math.max(0, Math.min(GLOW_STEPS, next));
-    options.setGlow?.(glow / GLOW_STEPS);
-    options.announcer.say(`Screen glow ${glow} of ${GLOW_STEPS}.`);
+  function setGlow(next: boolean): void {
+    glow = next;
+    options.setGlow?.(next ? 1 : 0);
+    options.announcer.say(`Screen glow ${next ? 'on' : 'off'}.`);
   }
 
   function use(id: RowId): void {
     if (id === 'resume') options.onResume();
-    else if (id === 'glow') setGlow(glow === GLOW_STEPS ? 0 : glow + 1);
+    else if (id === 'glow') setGlow(!glow);
     else if (id === 'map') options.onMap();
-    else if (asking) {
-      asking = false;
-      options.onStartOver();
-    } else {
+    else {
       asking = true;
-      options.announcer.say('Erase the run and start from the first fight? Enter erases it. Escape keeps it.');
+      askRow = 1;
+      options.announcer.say(`Are you sure? ${WARNING} Nevermind is selected. Escape keeps your data.`);
     }
   }
 
+  function answer(yes: boolean): void {
+    asking = false;
+    if (yes) options.onStartOver();
+    else options.announcer.say('Nevermind. Your data is kept.');
+  }
+
   function fire(target: Target): void {
-    if (target === 'close') options.onResume();
-    else if (target === 'no') asking = false;
-    else use(target === 'yes' ? 'over' : target);
+    if (asking) answer(target === 'yes');
+    else if (target === 'close') options.onResume();
+    else if (target !== 'yes' && target !== 'no') use(target);
   }
 
   function targetAt(x: number, y: number): Target | null {
+    if (asking) {
+      const { pop, yes, no } = sure();
+      if (contains(popoutClose(pop), x, y)) return 'no';
+      return contains(yes, x, y) ? 'yes' : contains(no, x, y) ? 'no' : null;
+    }
     if (contains(popoutClose(frame()), x, y)) return 'close';
     const list = rows();
     const index = list.findIndex((_, at) => contains(rowRect(at), x, y));
     const id = list[index];
     if (!id) return contains(frame(), x, y) ? null : 'close';
-    if (id !== 'over' || !asking) return id;
-    const { yes, no } = halves(rowRect(index));
-    return contains(yes, x, y) ? 'yes' : contains(no, x, y) ? 'no' : null;
+    return id;
   }
 
   function say(): void {
     const id = rows()[row];
-    if (id === 'glow') options.announcer.say(`Screen glow ${glow} of ${GLOW_STEPS}. Left and right change it.`);
+    if (id === 'glow') options.announcer.say(`Screen glow ${glow ? 'on' : 'off'}. Enter switches it.`);
     else if (id) options.announcer.say(ROW_LABEL[id]);
   }
 
@@ -143,27 +154,41 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
         if (id === 'glow') {
           fillRect(ctx, r, F.ink);
           drawText(ctx, 'SCREEN GLOW', r.x + 6, r.y + Math.round((r.h - BODY) / 2), 'body', F.text);
-          for (let step = 0; step < GLOW_STEPS; step += 1) {
-            const cell = { x: r.x + r.w - 6 - (GLOW_STEPS - step) * 12, y: r.y + 7, w: 10, h: 10 };
-            fillRect(ctx, cell, step < glow ? F.bandwidth.base : F.line);
-          }
-        } else if (id === 'over' && asking) {
-          const { yes, no } = halves(r);
-          const face = drawKey(ctx, yes, stateOf('yes'));
-          const top = face.y + Math.round((face.h - BODY) / 2);
-          drawText(ctx, 'ERASE RUN', face.x + face.w / 2, top, 'body', F.damage.light, 'center');
-          drawTextKey(ctx, no, 'Keep', stateOf('no'));
+          const label = glow ? 'ON' : 'OFF';
+          drawText(
+            ctx,
+            label,
+            r.x + r.w - 6,
+            r.y + Math.round((r.h - BODY) / 2),
+            'body',
+            glow ? F.bandwidth.base : F.muted,
+            'right',
+          );
         } else {
           const face = drawKey(ctx, r, stateOf(id));
           const top = face.y + Math.round((face.h - BODY) / 2);
           const color = id === 'over' ? F.damage.light : F.key.text;
           drawText(ctx, ROW_LABEL[id].toUpperCase(), face.x + face.w / 2, top, 'body', color, 'center');
         }
-        if (index === row) drawFocusRing(ctx, id === 'over' && asking ? halves(r).yes : r);
+        if (index === row && !asking) drawFocusRing(ctx, r);
       });
       if (options.dev) {
         const y = pop.y + pop.h - POPOUT_EDGE - LABEL - 2;
         drawText(ctx, 'DEV BUILD', pop.x + pop.w / 2, y, 'label', F.muted, 'center');
+      }
+      if (asking) {
+        const { pop: ask, yes, no } = sure();
+        dimRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, SCRIM);
+        fillPanel(ctx, ask, F.surface);
+        drawPopoutFrame(ctx, ask, 'ARE YOU SURE?', 'menu', stateOf('close'));
+        WARNING_LINES.forEach((line, at) => {
+          drawText(ctx, line, ask.x + PAD, ask.y + POPOUT_HEAD + PAD + at * BODY, 'body', F.text);
+        });
+        const face = drawKey(ctx, yes, stateOf('yes'));
+        const top = face.y + Math.round((face.h - BODY) / 2);
+        drawText(ctx, 'YES, RESET ALL DATA', face.x + face.w / 2, top, 'body', F.damage.light, 'center');
+        drawTextKey(ctx, no, 'Nevermind', stateOf('no'));
+        drawFocusRing(ctx, askRow === 0 ? yes : no);
       }
     },
 
@@ -177,9 +202,13 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       const target = targetAt(input.x, input.y);
       if (input.kind === 'down') {
         pressed = target;
-        const index = rows().indexOf(target === 'yes' || target === 'no' ? 'over' : (target as RowId));
-        if (index >= 0) row = index;
-        if (rows()[row] !== 'over') asking = false;
+        if (asking) {
+          if (target === 'yes') askRow = 0;
+          else if (target === 'no') askRow = 1;
+        } else {
+          const index = rows().indexOf(target as RowId);
+          if (index >= 0) row = index;
+        }
       }
       if (input.kind === 'up') {
         const fired = pressed !== null && pressed === target ? pressed : null;
@@ -192,18 +221,20 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       const list = rows();
       const id = list[row];
       const before = row;
-      if (key === 'Escape' && asking) asking = false;
-      else if (key === 'Escape' || key.toLowerCase() === 'p') options.onResume();
+      if (asking) {
+        if (key === 'Escape') answer(false);
+        else if (key === 'ArrowDown' || key === 'ArrowUp') askRow = 1 - askRow;
+        else if (key === 'Enter' || key === ' ') answer(askRow === 0);
+        else return false;
+        return true;
+      }
+      if (key === 'Escape' || key.toLowerCase() === 'p') options.onResume();
       else if (key === 'ArrowDown') row = (row + 1) % list.length;
       else if (key === 'ArrowUp') row = (row + list.length - 1) % list.length;
-      else if (id === 'glow' && (key === 'ArrowLeft' || key === 'ArrowRight'))
-        setGlow(glow + (key === 'ArrowLeft' ? -1 : 1));
+      else if (id === 'glow' && (key === 'ArrowLeft' || key === 'ArrowRight')) setGlow(key === 'ArrowRight');
       else if ((key === 'Enter' || key === ' ') && id) use(id);
       else return false;
-      if (row !== before) {
-        asking = false;
-        say();
-      }
+      if (row !== before) say();
       return true;
     },
   };

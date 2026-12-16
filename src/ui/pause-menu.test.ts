@@ -5,7 +5,7 @@ import { createPauseMenu } from './pause-menu';
 
 const silent = { say: () => undefined, remove: () => undefined };
 
-function menuWith(inFight: boolean, glow = true) {
+function menuWith(inFight: boolean, glow = true, strength = 0.5) {
   const fired: string[] = [];
   const menu = createPauseMenu({
     announcer: silent,
@@ -13,7 +13,7 @@ function menuWith(inFight: boolean, glow = true) {
     onResume: () => fired.push('resume'),
     onMap: () => fired.push('map'),
     onStartOver: () => fired.push('over'),
-    glow: 0.5,
+    glow: strength,
     ...(glow ? { setGlow: (strength: number) => fired.push(`glow ${strength}`) } : {}),
     dev: true,
   });
@@ -31,7 +31,7 @@ describe('the pause menu', () => {
   it('has Back to map only in a fight', () => {
     expect(texts(menuWith(false).menu)).not.toContain('BACK TO MAP');
     expect(texts(menuWith(true).menu)).toEqual(
-      expect.arrayContaining(['PAUSED', 'RESUME', 'SCREEN GLOW', 'BACK TO MAP', 'START OVER', 'DEV BUILD']),
+      expect.arrayContaining(['PAUSED', 'RESUME', 'SCREEN GLOW', 'BACK TO MAP', 'RESET DATA', 'DEV BUILD']),
     );
   });
 
@@ -47,11 +47,16 @@ describe('the pause menu', () => {
     expect(fired).toEqual(['resume', 'resume', 'resume']);
   });
 
-  it('changes the glow with left and right, inside its limits', () => {
-    const { menu, fired } = menuWith(true);
+  it('shows the glow state it is given and switches it', () => {
+    const { menu, fired } = menuWith(true, true, 0);
+    expect(texts(menu)).toContain('OFF');
     menu.key('ArrowDown');
-    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) menu.key(key);
-    expect(fired).toEqual(['glow 0.75', 'glow 1', 'glow 1', 'glow 0.75']);
+    menu.key('Enter');
+    expect(texts(menu)).toContain('ON');
+    menu.key('ArrowLeft');
+    menu.key('ArrowLeft');
+    menu.key('ArrowRight');
+    expect(fired).toEqual(['glow 1', 'glow 0', 'glow 0', 'glow 1']);
   });
 
   it('goes back to the map from the third row of a fight', () => {
@@ -62,30 +67,47 @@ describe('the pause menu', () => {
     expect(fired).toEqual(['map']);
   });
 
-  it('asks a second time before it starts over, and Escape keeps the run', () => {
+  it('asks in a popup before it resets, and Nevermind is the default', () => {
     const { menu, fired } = menuWith(false);
     menu.key('ArrowUp');
     menu.key('Enter');
     expect(fired).toEqual([]);
-    expect(texts(menu)).toEqual(expect.arrayContaining(['ERASE RUN', 'KEEP']));
+    expect(texts(menu)).toEqual(
+      expect.arrayContaining(['RESET DATA', 'ARE YOU SURE?', 'YES, RESET ALL DATA', 'NEVERMIND']),
+    );
+    menu.key('Enter');
+    expect(fired).toEqual([]);
+    expect(texts(menu)).not.toContain('ARE YOU SURE?');
+  });
+
+  it('resets only after Yes, and Escape keeps the data', () => {
+    const { menu, fired } = menuWith(false);
+    menu.key('ArrowUp');
+    menu.key('Enter');
     menu.key('Escape');
     expect(fired).toEqual([]);
-    expect(texts(menu)).toContain('START OVER');
+    expect(texts(menu)).not.toContain('ARE YOU SURE?');
     menu.key('Enter');
+    menu.key('ArrowUp');
     menu.key('Enter');
     expect(fired).toEqual(['over']);
   });
 
-  it('forgets the question when the focus moves or the menu opens again', () => {
+  it('ignores the rows under the popup', () => {
     const { menu, fired } = menuWith(false);
     menu.key('ArrowUp');
     menu.key('Enter');
-    menu.key('ArrowUp');
-    menu.key('ArrowDown');
-    menu.key('Enter');
+    menu.pointer({ kind: 'down', x: 5, y: 5 });
+    menu.pointer({ kind: 'up', x: 5, y: 5 });
     expect(fired).toEqual([]);
+  });
+
+  it('forgets the question when the menu opens again', () => {
+    const { menu } = menuWith(false);
+    menu.key('ArrowUp');
+    menu.key('Enter');
     menu.open();
-    expect(texts(menu)).toContain('START OVER');
+    expect(texts(menu)).not.toContain('ARE YOU SURE?');
   });
 
   it('resumes on a press outside the menu', () => {
