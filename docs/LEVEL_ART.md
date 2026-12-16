@@ -392,6 +392,13 @@ wide, between the widths of the two canals of the city.
   Drive stops at the wall.
 - **The offices of the port.** Four tall blocks with lit windows, between
   Waterfront Drive and the Boulevard.
+- **The port town.** South-east of the seawall, between the shore and the
+  Market Lanes: small works with an office, sheds, and narrow tall blocks with
+  lit windows. It stays in the sector of the docks. The ground east of it
+  belongs to the red-light quarter and is not drawn.
+- **The join with Proxy Marsh.** The water of the city takes the tones of the
+  water of the marsh picture in its last eight pixels, and has no bright marks
+  there.
 - **The old shore.** North of the pier there are four jetties. Each jetty has
   a boat and a boat shed.
 - **The back lot.** From the old shore to the expressways: warehouses, cold
@@ -405,8 +412,7 @@ wide, between the widths of the two canals of the city.
 
 What is left in this district:
 
-1. The join of the water of the city and the water of the marsh picture.
-2. Motion: the trolleys of the cranes, the lights of the ship, the boats, the
+1. Motion: the trolleys of the cranes, the lights of the ship, the boats, the
    wagons and the tide race. Motion comes after the still picture of the
    district is complete.
 
