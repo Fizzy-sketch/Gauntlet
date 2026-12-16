@@ -39,6 +39,7 @@ export {
   waveOf,
   wavesAt,
 } from './fight';
+export { DECK_SIZE, fitDeck, inventoryOf } from './loadout';
 export { brief, describe } from './log';
 export type { ClearRate } from './simulate';
 export { clearRate } from './simulate';

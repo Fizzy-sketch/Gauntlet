@@ -38,6 +38,18 @@ Decided by Cameron (lead) on 2026-12-15, to playtest ([DESIGN.md](../DESIGN.md),
 - **There is no way to buy the used pile back.** A player who runs out starts the fight again, as after any loss (D-54).
 - **The starter deck is twenty cards**, not ten ([CARDS.md](CARDS.md)). Ten cards hold about 30 damage, less than the HP of one enemy of battle 3 of level 1.
 
+### The deck and the inventory
+
+Decided by Cameron (lead) on 2026-12-16, to playtest ([DESIGN.md](../DESIGN.md), D-85). Before, every card a player got was added to the deck, so the deck grew through the run.
+
+- **The deck is twenty cards**, always (`player.deckSize` in `src/combat/combat.json`). A run starts with the starter deck as the deck.
+- **A new card goes to the inventory**, from the shop, a crate or the orb. It is in no fight until the player puts it in the deck.
+- **The player swaps one card for one card**, in the deck popout of the world map: a press on a card of the deck and a press on a card of the inventory, in any order. Enter or Space does the same for the card in focus. The deck cannot be changed during a fight.
+- **A sold card leaves the deck.** When a card of the deck is no longer owned, its place is filled from the inventory, cards of the starter deck first.
+- The rule is `fitDeck` and `inventoryOf` in `src/combat/loadout.ts`. The run keeps the chosen deck and saves it (`deck` in the saved progress); a save from before starts with the starter deck.
+
+Measured before it was built, 1,000 whole runs for each way of spending, first try at each stop, of 20 stops won: 15.5 with the growing deck and Market only; with twenty cards 14.6 when the deck holds the cards with the most damage for a Bandwidth, 10.7 with the cards of the most damage, and 8.8 with the rarest cards. Battles 3 and 4 of a level are lost more often, by cards; the mini bosses of levels 3 and 4 are won more often. `wholeRun` of `src/economy/whole-run.ts` still plays the growing deck.
+
 A discount or bonus for "your next attack card" is given when its card is placed and used when the next attack card is placed. A status card does not use it or clear it, so what several cards give adds up on that attack card: two PROPHET SPIDERs make it cost 2 less. A cost is never below 0, and what is not used is gone at the end of the turn. A bonus that counts cards "played this turn" counts the cards placed before that card. A card that plays other cards for free does so when it lands.
 
 ## Winning and losing
@@ -141,7 +153,7 @@ The rules as built:
 - A player who saves for big crates holds few cards and runs out in battles 3 and 4 of levels 1 and 2. This is open for the team.
 - The world boss is not won in any run. Its numbers are not tuned ([VENDORS.md](VENDORS.md), Final boss).
 
-Not built: a Persistent or Zero-Day card that comes back when an enemy falls, damage from stars, and new kinds of enemy move.
+Not built: a Persistent or Zero-Day card that comes back when an enemy falls, and new kinds of enemy move.
 
 ### The proposal of 2026-12-15
 

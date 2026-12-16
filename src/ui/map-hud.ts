@@ -32,7 +32,6 @@ export interface MapHudView {
 
 export interface MapHudOptions {
   readonly cookies: () => number;
-  readonly deckSize: () => number;
   readonly onDeck: () => void;
   readonly onMenu: () => void;
   readonly onEnter: () => void;
@@ -64,7 +63,7 @@ export const MAP_HUD = { top: BAR_H + EDGE, bottom: 312 } as const;
 
 const BELT: Rect = { x: 0, y: MAP_HUD.bottom, w: GRID_W, h: GRID_H - MAP_HUD.bottom };
 const MENU: Rect = { x: GRID_W - 4 - 24, y: 1, w: 24, h: BAR_H - 4 };
-const DECK: Rect = { x: MENU.x - 4 - 44, y: 1, w: 44, h: BAR_H - 4 };
+const DECK: Rect = { x: MENU.x - 4 - MENU.w, y: 1, w: MENU.w, h: BAR_H - 4 };
 const COOKIES: Rect = { x: DECK.x - 4 - 60, y: 1, w: 60, h: BAR_H - 4 };
 const ENTER: Rect = {
   x: GRID_W - MARGIN - ENTER_W,
@@ -140,8 +139,7 @@ export function createMapHud(options: MapHudOptions): MapHud {
       drawText(ctx, view.level, MARGIN, 2, 'body', F.text);
       drawCookies(ctx);
       const deck = drawBarKey(ctx, DECK, 'deck');
-      drawIcon(ctx, 'card', deck.x + 5, deck.y + 2, F.strong);
-      pixelText(ctx, `${options.deckSize()}`, deck.x + 5 + ICON_SIZE + 4, deck.y + 5, F.strong);
+      drawIcon(ctx, 'card', deck.x + Math.round((deck.w - ICON_SIZE) / 2), deck.y + 2, F.strong);
       drawMenuIcon(ctx, drawBarKey(ctx, MENU, 'menu'));
 
       fillRect(ctx, BELT, F.surface);

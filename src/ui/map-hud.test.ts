@@ -21,7 +21,6 @@ const VIEW: MapHudView = {
 function hudWith(fired: string[]) {
   return createMapHud({
     cookies: () => 12345,
-    deckSize: () => 20,
     onDeck: () => fired.push('deck'),
     onMenu: () => fired.push('menu'),
     onEnter: () => fired.push('enter'),

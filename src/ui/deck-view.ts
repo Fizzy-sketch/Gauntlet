@@ -1,6 +1,6 @@
-// The deck of the run, opened from the world map: every card small, and the card under the pointer or the focus described on the left (DESIGN.md, D-80). Owner: Cameron (lead).
+// The deck of the run, opened from the world map: the cards of the deck above the cards of the inventory, every card small, and the card under the pointer or the focus described on the left. A press on a card of one group and then on a card of the other swaps them (DESIGN.md, D-80, D-85). Owner: Cameron (lead).
 import { drawText as pixelText, textWidth as pixelWidth, wrap } from '../cards/pixel-font';
-import { type Card, isStatus } from '../combat';
+import { type Card, DECK_SIZE, isStatus } from '../combat';
 import type { Announcer } from './announcer';
 import { clipTo, dimRect, drawFocusRing, fillRect } from './components';
 import { drawFightCard, rarityOf } from './fight-card';
@@ -14,6 +14,10 @@ import { GRID_H, GRID_W } from './viewport';
 export interface DeckViewOptions {
   readonly announcer: Announcer;
   readonly deck: readonly Card[];
+  // The cards the player owns that are not in the deck.
+  readonly inventory?: readonly Card[];
+  // Called with the new deck after each swap.
+  readonly onChange?: (deck: readonly Card[]) => void;
   readonly onClose: () => void;
 }
 
@@ -28,15 +32,19 @@ const MINI = { w: FIGHT_CARD.w * STATUS_SCALE, h: FIGHT_CARD.h * STATUS_SCALE };
 const GAP = 4;
 const STEP = { x: MINI.w + GAP, y: MINI.h + GAP };
 const COLUMNS = 7;
-const ROWS = 5;
+const DECK_ROWS = Math.ceil(DECK_SIZE / COLUMNS);
+const ROWS = 2;
+const LABEL_H = 14;
 const PAD = 10;
 const PANE_W = 188;
 const BAR_W = 4;
 const SCRIM = 0.6;
 const TEXT_LINE = 9;
 const TEXT_LINES = 8;
+const LIFT = 3;
+const BLINK_MS = 450;
 const POP_W = PAD + PANE_W + 2 * PAD + COLUMNS * STEP.x + BAR_W + PAD;
-const POP_H = POPOUT_HEAD + PAD + ROWS * STEP.y + PAD;
+const POP_H = POPOUT_HEAD + PAD + (DECK_ROWS + ROWS) * STEP.y + LABEL_H + PAD;
 const POP: Rect = { x: Math.round((GRID_W - POP_W) / 2), y: Math.round((GRID_H - POP_H) / 2), w: POP_W, h: POP_H };
 const PANE: Rect = {
   x: POP.x + PAD,
@@ -44,40 +52,107 @@ const PANE: Rect = {
   w: PANE_W,
   h: POP.h - POPOUT_HEAD - 2 * PAD + 2,
 };
-const GRID: Rect = {
+const DECK: Rect = {
   x: PANE.x + PANE.w + 2 * PAD - 2,
   y: POP.y + POPOUT_HEAD + PAD - 2,
   w: COLUMNS * STEP.x,
-  h: ROWS * STEP.y,
+  h: DECK_ROWS * STEP.y,
 };
+const GRID: Rect = { ...DECK, y: DECK.y + DECK.h + LABEL_H, h: ROWS * STEP.y };
 
+const byCost = (a: Card, b: Card) => a.cost - b.cost || a.name.localeCompare(b.name);
+
+function ring(ctx: CanvasRenderingContext2D, r: Rect, color: string): void {
+  fillRect(ctx, { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: 1 }, color);
+  fillRect(ctx, { x: r.x - 1, y: r.y + r.h, w: r.w + 2, h: 1 }, color);
+  fillRect(ctx, { x: r.x - 1, y: r.y, w: 1, h: r.h }, color);
+  fillRect(ctx, { x: r.x + r.w, y: r.y, w: 1, h: r.h }, color);
+}
+
+// A card has one number: the cards of the deck come first, then the cards of the inventory.
 export function createDeckView(options: DeckViewOptions): DeckView {
-  const deck = [...options.deck].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
-  const lastRow = Math.max(0, Math.ceil(deck.length / COLUMNS) - ROWS);
+  const deck = [...options.deck].sort(byCost);
+  const spare = [...(options.inventory ?? [])].sort(byCost);
+  const count = () => deck.length + spare.length;
+  const lastRow = () => Math.max(0, Math.ceil(spare.length / COLUMNS) - ROWS);
+  const cardOf = (index: number) => (index < deck.length ? deck[index] : spare[index - deck.length]);
+  const inDeck = (index: number) => index < deck.length;
   let picked = 0;
+  let held: number | null = null;
   let top = 0;
   let mouse = { x: -1, y: -1 };
   let closing = false;
 
   function cell(index: number): Rect {
-    return {
-      x: GRID.x + 2 + (index % COLUMNS) * STEP.x,
-      y: GRID.y + 2 + (Math.floor(index / COLUMNS) - top) * STEP.y,
-      ...MINI,
-    };
+    const at = inDeck(index) ? index : index - deck.length;
+    const area = inDeck(index) ? DECK : GRID;
+    const row = Math.floor(at / COLUMNS) - (inDeck(index) ? 0 : top);
+    return { x: area.x + 2 + (at % COLUMNS) * STEP.x, y: area.y + 2 + row * STEP.y, ...MINI };
   }
 
   function cardAt(x: number, y: number): number {
-    if (!contains(GRID, x, y)) return -1;
-    return deck.findIndex((_, index) => contains(cell(index), x, y));
+    for (let index = 0; index < count(); index += 1) {
+      if (contains(inDeck(index) ? DECK : GRID, x, y) && contains(cell(index), x, y)) return index;
+    }
+    return -1;
   }
 
   function pick(index: number, spoken: boolean): void {
-    picked = Math.max(0, Math.min(deck.length - 1, index));
-    const row = Math.floor(picked / COLUMNS);
-    top = Math.max(row - ROWS + 1, Math.min(top, row));
-    const card = deck[picked];
-    if (card && spoken) options.announcer.say(`${card.name}. Costs ${card.cost} Bandwidth. ${card.ability.text}`);
+    picked = Math.max(0, Math.min(count() - 1, index));
+    if (!inDeck(picked)) {
+      const row = Math.floor((picked - deck.length) / COLUMNS);
+      top = Math.max(row - ROWS + 1, Math.min(top, row));
+    }
+    const card = cardOf(picked);
+    const place = inDeck(picked) ? 'In the deck' : 'In the inventory';
+    if (card && spoken)
+      options.announcer.say(`${card.name}. ${place}. Costs ${card.cost} Bandwidth. ${card.ability.text}`);
+  }
+
+  // Up and down stay in a column, and cross between the deck and the inventory.
+  function step(by: number): number {
+    if (Math.abs(by) === 1) return picked + by;
+    const column = (inDeck(picked) ? picked : picked - deck.length) % COLUMNS;
+    const to = picked + by;
+    if (inDeck(picked) && to >= deck.length) {
+      return spare.length > 0 ? deck.length + Math.min(column, spare.length - 1) : deck.length - 1;
+    }
+    if (!inDeck(picked) && to < deck.length) {
+      const rowStart = Math.floor((deck.length - 1) / COLUMNS) * COLUMNS;
+      return Math.min(deck.length - 1, rowStart + column);
+    }
+    return to;
+  }
+
+  // The first press holds a card. A press on a card of the other group swaps the two.
+  function press(index: number): void {
+    const card = cardOf(index);
+    if (!card) return;
+    if (held === index) {
+      held = null;
+      options.announcer.say(`${card.name} put back.`);
+      return;
+    }
+    const other = held === null ? undefined : cardOf(held);
+    if (held === null || !other || inDeck(held) === inDeck(index)) {
+      if (spare.length === 0) {
+        options.announcer.say('The inventory is empty. Cards from the shop go there.');
+        return;
+      }
+      held = index;
+      const where = inDeck(index) ? 'the inventory' : 'the deck';
+      options.announcer.say(`${card.name} held. Choose a card of ${where} to swap it with.`);
+      return;
+    }
+    const [inside, outside] = inDeck(index) ? [index, held] : [held, index];
+    const leaves = deck[inside];
+    const joins = spare[outside - deck.length];
+    held = null;
+    if (!leaves || !joins) return;
+    deck[inside] = joins;
+    spare[outside - deck.length] = leaves;
+    options.announcer.say(`${joins.name} is in the deck. ${leaves.name} is in the inventory.`);
+    options.onChange?.([...deck]);
   }
 
   function closeState(): KeyState {
@@ -106,32 +181,44 @@ export function createDeckView(options: DeckViewOptions): DeckView {
     }
   }
 
-  options.announcer.say(`Your deck: ${deck.length} cards.`);
+  options.announcer.say(`Your deck: ${deck.length} cards. Inventory: ${spare.length} cards.`);
 
   return {
     draw(ctx, timeMs) {
       dimRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, SCRIM);
       drawPopoutFrame(ctx, POP, `DECK  ${deck.length}`, 'card', closeState());
+      const blink = Math.floor(timeMs / BLINK_MS) % 2 === 0;
+      const drawCard = (index: number): void => {
+        const card = cardOf(index);
+        if (!card) return;
+        const at = cell(index);
+        const lifted = held === index ? { ...at, y: at.y - LIFT } : at;
+        ctx.save();
+        ctx.translate(lifted.x, lifted.y);
+        ctx.scale(STATUS_SCALE, STATUS_SCALE);
+        const state = { cost: card.cost, affordable: true, matchup: null, timeMs, status: isStatus(card) };
+        drawFightCard(ctx, card, 0, 0, state);
+        ctx.restore();
+        if (held === index) ring(ctx, lifted, F.cookies.base);
+        else if (held !== null && inDeck(held) !== inDeck(index)) ring(ctx, at, blink ? F.cookies.deep : F.line);
+        if (index === picked) drawFocusRing(ctx, lifted);
+      };
+      for (let index = 0; index < deck.length; index += 1) drawCard(index);
+      pixelText(ctx, `INVENTORY  ${spare.length}`, GRID.x + 2, GRID.y - LABEL_H + 5, F.muted);
+      fillRect(ctx, { x: GRID.x + 2, y: GRID.y - 2, w: GRID.w - GAP, h: 1 }, F.line);
       clipTo(ctx, GRID, () => {
-        deck.forEach((card, index) => {
+        for (let index = deck.length; index < count(); index += 1) {
           const at = cell(index);
-          if (at.y + at.h <= GRID.y || at.y >= GRID.y + GRID.h) return;
-          ctx.save();
-          ctx.translate(at.x, at.y);
-          ctx.scale(STATUS_SCALE, STATUS_SCALE);
-          const state = { cost: card.cost, affordable: true, matchup: null, timeMs, status: isStatus(card) };
-          drawFightCard(ctx, card, 0, 0, state);
-          ctx.restore();
-          if (index === picked) drawFocusRing(ctx, at);
-        });
+          if (at.y + at.h > GRID.y && at.y < GRID.y + GRID.h) drawCard(index);
+        }
       });
-      if (lastRow > 0) {
+      if (lastRow() > 0) {
         const track = { x: GRID.x + GRID.w + 2, y: GRID.y, w: BAR_W, h: GRID.h };
-        const h = Math.round((track.h * ROWS) / (ROWS + lastRow));
+        const h = Math.round((track.h * ROWS) / (ROWS + lastRow()));
         fillRect(ctx, track, F.ink);
-        fillRect(ctx, { ...track, y: track.y + Math.round(((track.h - h) * top) / lastRow), h }, F.line);
+        fillRect(ctx, { ...track, y: track.y + Math.round(((track.h - h) * top) / lastRow()), h }, F.line);
       }
-      const card = deck[picked];
+      const card = cardOf(picked);
       if (card) drawPane(ctx, card, timeMs);
     },
 
@@ -146,6 +233,7 @@ export function createDeckView(options: DeckViewOptions): DeckView {
       const over = cardAt(input.x, input.y);
       if (over >= 0 && over !== picked) pick(over, input.kind === 'down');
       if (input.kind === 'down') closing = onClose;
+      if (input.kind === 'down' && over >= 0) press(over);
       if (input.kind === 'up') {
         const fired = closing && onClose;
         closing = false;
@@ -156,14 +244,15 @@ export function createDeckView(options: DeckViewOptions): DeckView {
     key(key) {
       const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }[key];
       if (key === 'Escape' || key.toLowerCase() === 'd') options.onClose();
-      else if (by !== undefined) pick(picked + by, true);
+      else if (key === 'Enter' || key === ' ') press(picked);
+      else if (by !== undefined) pick(step(by), true);
       else return false;
       return true;
     },
 
     scroll(delta) {
-      if (lastRow === 0) return false;
-      top = Math.max(0, Math.min(lastRow, top + Math.sign(delta)));
+      if (lastRow() === 0) return false;
+      top = Math.max(0, Math.min(lastRow(), top + Math.sign(delta)));
       return true;
     },
   };

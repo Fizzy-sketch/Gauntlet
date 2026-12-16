@@ -3,7 +3,7 @@ import { playFightMusic, playMapMusic } from '../audio';
 import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
-import { cardById, type EnemyDef, enemyById, wavesAt } from '../combat';
+import { cardById, type EnemyDef, enemyById, fitDeck, inventoryOf, wavesAt } from '../combat';
 import { createQuizPopup, isTier, overOrb, type Tier } from '../quiz';
 import {
   createShopScreen,
@@ -42,7 +42,8 @@ export interface RunOptions {
   readonly setGlow?: (strength: number) => void;
 }
 
-// A fight uses the proposed starter deck (docs/CARDS.md) and every card bought in the shop.
+// The player owns the proposed starter deck (docs/CARDS.md) and every card bought in the shop. A fight uses the
+// cards of these that the player chose for the deck (docs/COMBAT.md, The deck and the inventory).
 const STARTER_DECK = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
 
 const NOT_LOADED = 'Your save could not be loaded. A new run starts.';
@@ -66,6 +67,9 @@ export function createRunScreens(options: RunOptions): Screen {
   // The Cookies and the cards of the run. The merchant ship on the map opens the shop on this state.
   const rng = mulberry32(Date.now());
   let wallet = newState(rng);
+  let chosen: readonly string[] = [];
+  const cardsOwned = () => deckOf(wallet, STARTER_DECK);
+  const deckNow = () => fitDeck(cardsOwned(), chosen);
   const paid = new Set<string>();
   const asked = new Set<string>();
   const claimed = new Set<Tier>();
@@ -91,6 +95,7 @@ export function createRunScreens(options: RunOptions): Screen {
       shelf: wallet.shelf.map((card) => card?.id ?? null),
       paid: [...paid],
       orb: { claimed: [...claimed], asked: [...asked] },
+      deck: deckNow(),
     };
   }
 
@@ -102,6 +107,7 @@ export function createRunScreens(options: RunOptions): Screen {
       owned: structuredClone(saved.owned) as ShopState['owned'],
       shelf: saved.shelf.map((id) => (id === null ? null : (CARDS.get(id) ?? null))),
     };
+    chosen = saved.deck ?? [];
     paid.clear();
     for (const id of saved.paid) paid.add(id);
     asked.clear();
@@ -156,6 +162,7 @@ export function createRunScreens(options: RunOptions): Screen {
     onStartOver() {
       position = 0;
       wallet = newState(rng);
+      chosen = [];
       paid.clear();
       asked.clear();
       claimed.clear();
@@ -170,11 +177,15 @@ export function createRunScreens(options: RunOptions): Screen {
     position: () => position,
     unlocked: options.unlockAll ?? import.meta.env.DEV,
     cookies: () => wallet.cookies,
-    deckSize: () => deckOf(wallet, STARTER_DECK).length,
     onDeck() {
       deckView = createDeckView({
         announcer: options.announcer,
-        deck: deckOf(wallet, STARTER_DECK).map(cardById),
+        deck: deckNow().map(cardById),
+        inventory: inventoryOf(cardsOwned(), deckNow()).map(cardById),
+        onChange(deck) {
+          chosen = deck.map((card) => card.id);
+          save();
+        },
         onClose() {
           deckView = null;
         },
@@ -189,7 +200,7 @@ export function createRunScreens(options: RunOptions): Screen {
       const [enemy, ...next] = wavesOf(stop, rng);
       shown = createBattleScreen({
         announcer: options.announcer,
-        deck: deckOf(wallet, STARTER_DECK).map(cardById),
+        deck: deckNow().map(cardById),
         enemy,
         next,
         field: stop.field,
@@ -215,6 +226,7 @@ export function createRunScreens(options: RunOptions): Screen {
     onNewRun() {
       position = 0;
       wallet = newState(rng);
+      chosen = [];
       paid.clear();
       asked.clear();
       claimed.clear();

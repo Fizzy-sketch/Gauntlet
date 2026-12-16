@@ -71,7 +71,6 @@ export interface WorldMapOptions {
   readonly onNewRun: () => void;
   // What the top bar of the HUD shows and opens.
   readonly cookies: () => number;
-  readonly deckSize: () => number;
   readonly onDeck: () => void;
   readonly onMenu: () => void;
 }
@@ -111,7 +110,6 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
 
   const hud = createMapHud({
     cookies: options.cookies,
-    deckSize: options.deckSize,
     onDeck: options.onDeck,
     onMenu: options.onMenu,
     onEnter: act,

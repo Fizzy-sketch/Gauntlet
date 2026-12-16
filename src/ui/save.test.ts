@@ -79,6 +79,11 @@ describe('readProgress', () => {
     expect(read({})).toEqual(PROGRESS);
   });
 
+  it('reads the deck the player chose, and a save from before there was one', () => {
+    expect(read({ deck: ['card-a', 'card-a', 'card-b'] })?.deck).toEqual(['card-a', 'card-a', 'card-b']);
+    expect(read({})?.deck).toBeUndefined();
+  });
+
   it('rejects values the game cannot reach', () => {
     const bad: Record<string, unknown>[] = [
       { version: 2 },
@@ -102,6 +107,9 @@ describe('readProgress', () => {
       { orb: { claimed: ['easy', 'easy'], asked: [] } },
       { orb: { claimed: [], asked: [7] } },
       { orb: { claimed: [] } },
+      { deck: ['card-x'] },
+      { deck: 'card-a' },
+      { deck: Array(65).fill('card-a') },
     ];
     for (const change of bad) expect(read(change), JSON.stringify(change)).toBeNull();
     expect(readProgress(null, LIMITS)).toBeNull();

@@ -10,6 +10,7 @@
     "openingHand": 5,
     "drawPerTurn": 2,
     "handLimit": 5,
+    "deckSize": 20,
     "stageAttacks": 5,
     "stageStatus": 6
   },

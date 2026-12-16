@@ -21,6 +21,8 @@ export interface Progress {
   readonly shelf: readonly (string | null)[];
   readonly paid: readonly string[];
   readonly orb?: OrbProgress;
+  // The cards the player chose for the deck. An older save has none, and the run then builds the deck itself.
+  readonly deck?: readonly string[];
 }
 
 export interface ProgressLimits {
@@ -46,6 +48,7 @@ const PREFIX = `g${VERSION}.`;
 const IV_BYTES = 12;
 const MAX_SHELF = 16;
 const MAX_ORB = 64;
+const MAX_DECK = 64;
 // biome-ignore format: 32 random bytes, kept as one block
 const SEAL_KEY = new Uint8Array([
   22, 156, 56, 121, 145, 147, 10, 149, 252, 85, 234, 93, 162, 118, 182, 73,
@@ -74,6 +77,9 @@ const isIdList = (value: unknown): value is string[] =>
   value.every((id) => typeof id === 'string' && id.length > 0 && id.length <= 64) &&
   new Set(value).size === value.length;
 
+const isDeck = (value: unknown, limits: ProgressLimits): value is string[] =>
+  Array.isArray(value) && value.length <= MAX_DECK && value.every((id) => typeof id === 'string' && limits.isCard(id));
+
 // undefined: the save has no orb entry. null: it has one that does not fit.
 function readOrb(value: unknown): OrbProgress | undefined | null {
   if (value === undefined) return undefined;
@@ -94,7 +100,9 @@ export function readProgress(value: unknown, limits: ProgressLimits): Progress |
   if (!onShelf || !stopsPaid || new Set(paid).size !== paid.length) return null;
   const orb = readOrb(value.orb);
   if (orb === null) return null;
-  return { position, cookies, pity, owned, shelf, paid, ...(orb ? { orb } : {}) };
+  const { deck } = value;
+  if (deck !== undefined && !isDeck(deck, limits)) return null;
+  return { position, cookies, pity, owned, shelf, paid, ...(orb ? { orb } : {}), ...(deck ? { deck } : {}) };
 }
 
 function sealKey(subtle: SubtleCrypto): Promise<CryptoKey> {
