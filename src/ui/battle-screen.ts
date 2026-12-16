@@ -483,7 +483,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     grab = null;
     endedAt = at;
     panelAt = at;
-    if (fight.outcome !== 'won') return;
+    if (fight.outcome !== 'won') {
+      announcer.say(fight.outOfCards ? 'Out of cards. The defense holds.' : 'Caught. No time is left in a turn.');
+      return;
+    }
     fallen = calm ? null : fallenSheets();
     if (fallen) panelAt = at + (finale ? CRUMBLE_MS : DEFEAT_MS);
     const result = fightResult(fight);
@@ -573,6 +576,12 @@ export function createBattleScreen(options: BattleOptions): Screen {
     grab = null;
     busy = true;
     nextStrike(now);
+  }
+
+  // A new try starts with every matchup hidden: what was found belongs to the enemy of the wave it was found on.
+  function retry(): void {
+    intel.clear();
+    restart();
   }
 
   function restart(): void {
@@ -670,7 +679,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function outcomeButtons(): OutcomeButton[] {
     const [first, second] = outcomeButtonRects(fight.outcome === 'won');
-    const again = { rect: first, label: fight.outcome === 'won' ? 'Fight again' : 'Try again', act: restart };
+    const again = { rect: first, label: fight.outcome === 'won' ? 'Fight again' : 'Try again', act: retry };
     const buttons: OutcomeButton[] = [{ ...again, kind: 'neutral' }];
     const { onWin, onBack } = options;
     if (fight.outcome === 'won' && onWin) {

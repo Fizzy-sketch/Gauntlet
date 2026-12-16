@@ -48,6 +48,15 @@ describe('the panel at the end of a fight', () => {
     expect(shown(draw({ ...WON, won: false, outOfCards: true }))).toContain('OUT OF CARDS');
   });
 
+  it('shows the deck at nothing beside the Cover when the cards ran out, clear of the title', () => {
+    const lost = { ...WON, won: false, outOfCards: true, turns: 12, coverLeft: 45 };
+    const texts = draw(lost).texts;
+    const title = texts.find((text) => text.text === 'OUT OF CARDS');
+    const none = texts.find((text) => text.text === '0');
+    expect(none?.x ?? 0).toBeGreaterThan((title?.x ?? 0) + (title?.w ?? 0) + 12);
+    expect(shown(draw({ ...lost, outOfCards: false }))).not.toContain('0');
+  });
+
   it('shows every turn of the rings, each ring with its amount, and the turn of the win', () => {
     const texts = shown(draw(WON));
     for (const text of ['1', '2', '3', '4', '5', '6', '7', '8+', '+70', '+44', '+18', '+0', 'TURN 5']) {

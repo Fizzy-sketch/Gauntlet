@@ -34,7 +34,7 @@ function problems(report: FitReport): string[] {
 function ended(screen: Screen, title: string): FitReport | null {
   const report = draw(screen);
   if (shows(report, title)) return report;
-  if (shows(report, 'BREACHED') || shows(report, 'CAUGHT')) screen.key?.('Enter');
+  if (shows(report, 'BREACHED') || shows(report, 'CAUGHT') || shows(report, 'OUT OF CARDS')) screen.key?.('Enter');
   return null;
 }
 
@@ -60,6 +60,27 @@ function playUntil(screen: Screen, title: string, playCards: boolean): FitReport
   }
   throw new Error(`The fight did not reach ${title} in ${MAX_TURNS} turns`);
 }
+
+describe('a fight lost with no card left', () => {
+  const [enemy] = ENEMIES;
+  if (!enemy) throw new Error('combat.json needs an enemy');
+
+  it('says what ran out, and a new try starts with every matchup hidden', () => {
+    const said: string[] = [];
+    const intel = new Set(['exploit']);
+    const screen = createBattleScreen({
+      announcer: { say: (text: string) => said.push(text), remove: () => undefined },
+      deck: [cardById('exploit-kit')],
+      enemy: { ...enemy, hp: 999 },
+      intel,
+    });
+    expect(problems(playUntil(screen, 'OUT OF CARDS', true))).toEqual([]);
+    expect(said.at(-1)).toContain('Out of cards');
+    expect(intel.size).toBeGreaterThan(0);
+    screen.key?.('Enter');
+    expect(intel.size).toBe(0);
+  });
+});
 
 describe('a battle of waves', () => {
   const [first, second] = ENEMIES;

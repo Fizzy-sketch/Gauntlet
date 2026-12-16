@@ -123,7 +123,7 @@ The rules as built:
 - A card that "also hits the next enemy of the battle for half" keeps half of the damage it dealt, rounded up, for the next enemy. It lands when that enemy steps in. On the last wave it does nothing more.
 - A card that reveals weak spots also names the next enemy and its weak spots, and they show at once when it steps in.
 - The win pays one drop for each wave, and each wave after the first gives every ring of the turn bonus 2 more turns (`turnBonus.perWave` in `src/economy/economy.json`).
-- A loss starts the battle again at wave 1.
+- A loss starts the battle again at wave 1, with every matchup hidden again. The panel of a loss names what ran out: CAUGHT for the time of a turn, OUT OF CARDS with the deck at 0 beside the Cover that was left.
 - The fight screen shows one mark for each wave above the plate of the enemy.
 
 **Measured in the game's code** (`wholeRun` of `src/economy/whole-run.ts`, 300 runs, first try at each stop, 72 cards). The auto-player of `src/combat/simulate.ts` plays every card it can each turn and never saves or recycles, so it reads lower than a player who does in levels 3 and 4.

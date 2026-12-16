@@ -182,13 +182,20 @@ function drawTotal(ctx: CanvasRenderingContext2D, view: OutcomeView, inner: Rect
   drawIcon(ctx, 'cookie', right - numberW - 2 - ICON_SIZE, y + TITLE - BODY + 1, F.cookies.base);
 }
 
-function drawCover(ctx: CanvasRenderingContext2D, view: OutcomeView, right: number, y: number): void {
+function drawCover(ctx: CanvasRenderingContext2D, view: OutcomeView, right: number, y: number): number {
   const text = `${view.coverLeft}`;
   const color = view.coverLeft > 0 ? F.cover.light : F.damage.light;
   const x = right - textWidth(text, 'body') - 2 - ICON_SIZE;
   drawIcon(ctx, 'hourglass', x, y + 1, color);
   drawIcon(ctx, sandIcon(view.coverLeft, view.coverMost), x, y + 1, F.sand);
   drawText(ctx, text, right, y, 'body', color, 'right');
+  return x;
+}
+
+// The deck at nothing, beside the Cover that was left: what ran out in this loss.
+function drawNoCards(ctx: CanvasRenderingContext2D, right: number, y: number): void {
+  drawText(ctx, '0', right, y, 'body', F.damage.light, 'right');
+  drawIcon(ctx, 'card', right - textWidth('0', 'body') - 2 - ICON_SIZE, y + 1, F.damage.light);
 }
 
 function drawWon(ctx: CanvasRenderingContext2D, view: OutcomeView, inner: Rect): void {
@@ -229,7 +236,8 @@ export function drawOutcomePanel(ctx: CanvasRenderingContext2D, view: OutcomeVie
   drawText(ctx, title, mid, inner.y, 'display', view.won ? F.cookies.light : F.damage.light, 'center');
   const chipY = inner.y + Math.round((TITLE - BODY) / 2);
   drawText(ctx, `TURN ${view.turns}`, inner.x, chipY, 'label', F.muted);
-  drawCover(ctx, view, inner.x + inner.w, chipY);
+  const coverX = drawCover(ctx, view, inner.x + inner.w, chipY);
+  if (!view.won && view.outOfCards) drawNoCards(ctx, coverX - S.md, chipY);
   if (view.won) drawWon(ctx, view, inner);
   else drawLost(ctx, view, inner);
 }
