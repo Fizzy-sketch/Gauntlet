@@ -6,7 +6,6 @@
     {"id": "world-map-sketch", "file": "world-map-sketch-640x360.png", "kind": "backdrop", "frameW": 640, "frameH": 360, "frames": 16, "fps": 8, "anchor": [0, 0], "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "notes": "The whole map as one picture, taken from the sketch in docs/design/world-map-sketch. It stands in until each biome is redrawn with its own assets."},
     {"id": "world-stop-battle", "file": "world-stop-battle-13x13.png", "kind": "marker", "frameW": 13, "frameH": 13, "frames": 3, "fps": 8, "anchor": [6, 6], "notes": "A battle stop. The frames are states, not an animation: 0 locked, 1 next fight, 2 won. The map writes the battle number on frames 0 and 1."},
     {"id": "world-stop-mini-boss", "file": "world-stop-mini-boss-15x16.png", "kind": "marker", "frameW": 15, "frameH": 16, "frames": 3, "fps": 8, "anchor": [7, 8], "notes": "A mini boss stop, drawn as a gate. The frames are states: 0 locked, 1 next fight, 2 won."},
-    {"id": "world-stop-boss", "file": "world-stop-boss-47x42.png", "kind": "marker", "frameW": 47, "frameH": 42, "frames": 3, "fps": 8, "anchor": [23, 41], "notes": "The CCC Security Center, the last stop. The frames are states: 0 locked, 1 next fight, 2 won. The path ends at its door."},
     {"id": "world-pin", "file": "world-pin-11x11.png", "kind": "marker", "frameW": 11, "frameH": 11, "frames": 1, "fps": 8, "anchor": [5, 10], "notes": "The marker that shows where the player is. Its point is the anchor."}
   ]
 }

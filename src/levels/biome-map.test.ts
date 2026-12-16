@@ -23,7 +23,6 @@ const pictures = import.meta.glob<string>('./assets/*/*.png', { eager: true, que
 const MARKER: Readonly<Record<string, string>> = {
   battle: 'world-stop-battle',
   'mini-boss': 'world-stop-mini-boss',
-  boss: 'world-stop-boss',
 };
 
 const track = buildTrack(
@@ -36,6 +35,8 @@ const drawn = biomes().flatMap((biome) => {
   const file = mapOf(biome);
   return file ? [{ biome, file }] : [];
 });
+const bossMap = drawn.find(({ file }) => file.boss !== undefined);
+const bossGlow = assetsOf(bossMap?.biome ?? '').find((asset) => asset.id === bossMap?.file.boss?.asset);
 
 async function pixelsOf(biome: string, asset: Asset | undefined): Promise<Bitmap> {
   const dataUrl = pictures[`./assets/${biome}/${asset?.file ?? ''}`];
@@ -62,6 +63,17 @@ const sharedPart = (a: Box, b: Box): number => {
   return (Math.max(w, 0) * Math.max(h, 0)) / Math.min(a.w * a.h, b.w * b.h);
 };
 const solid = (area: string | null): boolean => area === 'ground' || area === 'deck';
+// The world boss has no key: its stop is the lit tower of the map that has one, and nothing lies under its glow.
+const stopBoxes = (): Box[] =>
+  runPath().flatMap((stop, index) => {
+    if (stop.kind === 'boss') {
+      const at = bossMap?.file.boss?.at;
+      return bossGlow && at ? [boxOf(bossGlow, at)] : [];
+    }
+    const marker = assetsOf('world').find((asset) => asset.id === MARKER[stop.kind]);
+    const point = track.at(track.stops[index] ?? 0);
+    return marker ? [grown(boxOf(marker, [Math.round(point.x), Math.round(point.y)]), STOP_ROOM)] : [];
+  });
 
 describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
   const byId = new Map(assetsOf(biome).map((asset) => [asset.id, asset] as const));
@@ -139,11 +151,7 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
   it('keeps every sprite off the path, off the stops and off the name of its level', () => {
     const [x = 0, y = 0, w = 0, h = 0] = file.label.box;
     const name: Box = { x, y, w, h };
-    const stops = runPath().flatMap((stop, index) => {
-      const marker = assetsOf('world').find((asset) => asset.id === MARKER[stop.kind]);
-      const point = track.at(track.stops[index] ?? 0);
-      return marker ? [grown(boxOf(marker, [Math.round(point.x), Math.round(point.y)]), STOP_ROOM)] : [];
-    });
+    const stops = stopBoxes();
     for (const { id, box } of things) {
       for (const point of path) {
         const near =
@@ -249,11 +257,7 @@ describe('the merchant ship on the world map', () => {
   });
 
   it('stays off the path, off the stops and off the names of the levels', () => {
-    const stops = runPath().flatMap((stop, index) => {
-      const marker = assetsOf('world').find((asset) => asset.id === MARKER[stop.kind]);
-      const point = track.at(track.stops[index] ?? 0);
-      return marker ? [grown(boxOf(marker, [Math.round(point.x), Math.round(point.y)]), STOP_ROOM)] : [];
-    });
+    const stops = stopBoxes();
     for (const point of path) {
       const near =
         point.x >= swept.x - PATH_ROOM &&
@@ -267,5 +271,25 @@ describe('the merchant ship on the world map', () => {
       const [x = 0, y = 0, w = 0, h = 0] = file.label.box;
       expect(overlaps(swept, { x, y, w, h }), `the ship covers the name of ${biome}`).toBe(false);
     }
+  });
+});
+
+describe('the world boss on the map', () => {
+  const stops = runPath();
+  const point = track.at(track.stops[stops.length - 1] ?? 0);
+
+  it('is the lit tower of one drawn map, a marker of its own manifest', () => {
+    expect(drawn.filter(({ file }) => file.boss !== undefined)).toHaveLength(1);
+    expect(bossGlow?.kind).toBe('marker');
+    expect(bossGlow?.frames).toBe(1);
+  });
+
+  it('ends the path at the foot of the tower', () => {
+    const [x = 0, y = 0] = bossMap?.file.boss?.at ?? [];
+    const box = bossGlow ? boxOf(bossGlow, [x, y]) : { x: 0, y: 0, w: 0, h: 0 };
+    expect(point.x).toBeGreaterThanOrEqual(box.x);
+    expect(point.x).toBeLessThan(box.x + box.w);
+    expect(point.y).toBeGreaterThanOrEqual(box.y + box.h);
+    expect(point.y).toBeLessThan(box.y + box.h + 12);
   });
 });

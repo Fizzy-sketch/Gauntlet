@@ -45,10 +45,8 @@ const DOT_STEP = 8;
 const DOT_CLEAR = 9;
 const HOVER_LIFT = 2;
 const PIN_GAP = 7;
-const BOSS_FOOT = 6;
 const HIT_GROW = 3;
 const RING_GAP = 2;
-const STATE_FRAME = { locked: 0, current: 1, cleared: 2 };
 const PULSE_MS = tokens.motion.base.duration * 2;
 const STEP_MS = tokens.motion.settle.duration + tokens.motion.base.duration;
 const LEVEL_MS = tokens.motion.dramatic.duration;
@@ -60,7 +58,10 @@ const GLITCH_SHARE = 45;
 const BOSS_NAME_AT = { x: 512, y: 85 };
 // A stop that is still locked is partly transparent. A won stop is solid, so the way behind the player shows (D-76).
 const LOCKED_STOP = 0.5;
-const BOSS_SPRITE = 'world-stop-boss';
+// The world boss has no key: it is the CCC tower of the city picture, which glows while it is highlighted.
+const BOSS = LEVELS.map((level) => mapOf(level.biome)?.boss).find((boss) => boss !== undefined);
+const BOSS_GLOW = ASSETS.find((asset) => asset.id === BOSS?.asset);
+const GLOW_MS = tokens.motion.base.duration;
 
 export interface WorldMapOptions {
   readonly announcer: Announcer;
@@ -85,7 +86,7 @@ export interface WorldMap extends Screen {
   spot(index: number): { readonly x: number; readonly y: number };
 }
 
-type State = keyof typeof STATE_FRAME;
+type State = 'locked' | 'current' | 'cleared';
 // What the keyboard focus is on. Up and Down go through the rows; Left and Right stay in a row (D-99).
 type Focus = 'deck' | 'menu' | 'stops' | 'shop' | 'enter';
 
@@ -138,11 +139,31 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       const left = Math.round(point.x) - Math.floor(keyW / 2);
       return { x: left, y: Math.round(point.y) - Math.floor(keyH / 2) - lift, w: keyW, h: keyH };
     }
-    const sprite = sprites.get(BOSS_SPRITE);
-    const w = sprite?.asset.frameW ?? 0;
-    const h = sprite?.asset.frameH ?? 0;
-    const [anchorX = 0, anchorY = 0] = sprite?.asset.anchor ?? [];
-    return { x: Math.round(point.x) - anchorX, y: Math.round(point.y) - anchorY - lift, w, h };
+    const [x = 0, y = 0] = BOSS?.at ?? [];
+    const [anchorX = 0, anchorY = 0] = BOSS_GLOW?.anchor ?? [];
+    return { x: x - anchorX, y: y - anchorY, w: BOSS_GLOW?.frameW ?? 0, h: BOSS_GLOW?.frameH ?? 0 };
+  }
+
+  // The tower, and the ground before its door where the path ends.
+  function hitOf(index: number): Rect {
+    const box = boxOf(index);
+    const foot = Math.round(pointOf(index).y) + 1 - box.y;
+    const h = STOPS[index]?.kind === 'boss' ? Math.max(box.h, foot) : box.h;
+    return { x: box.x - HIT_GROW, y: box.y - HIT_GROW, w: box.w + HIT_GROW * 2, h: h + HIT_GROW * 2 };
+  }
+
+  const glowing = (): boolean =>
+    !bareMap.on &&
+    (hovered === last || (selected === last && ((keyboard && focus === 'stops') || selected !== here())));
+  let glowSince: number | null = null;
+
+  function glowAt(timeMs: number): number {
+    if (!glowing()) {
+      glowSince = null;
+      return 0;
+    }
+    glowSince ??= timeMs;
+    return still ? 1 : Math.min(1, (timeMs - glowSince) / GLOW_MS);
   }
 
   function describe(index: number): { head: string; line: string; state: string } {
@@ -238,27 +259,21 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
 
   function drawStops(ctx: CanvasRenderingContext2D, timeMs: number): void {
     STOPS.forEach((stop, index) => {
-      const boss = stop.kind === 'boss' ? sprites.get(BOSS_SPRITE) : undefined;
-      if (stop.kind === 'boss' && !boss) return;
       const state = stateOf(index);
       const box = boxOf(index, index === hovered ? HOVER_LIFT : 0);
       const rest = boxOf(index);
       const quiet = state === 'locked' && index !== hovered && index !== selected;
       ctx.globalAlpha = quiet ? LOCKED_STOP : 1;
-      if (stop.kind === 'boss') {
-        if (boss) {
-          drawGroundShadow(ctx, { ...rest, y: rest.y + rest.h - BOSS_FOOT, h: BOSS_FOOT });
-          drawFrame(ctx, boss, STATE_FRAME[state], box.x, box.y);
-        }
-      } else {
+      if (stop.kind !== 'boss') {
         drawGroundShadow(ctx, keyBounds(rest));
         drawStopKey(ctx, box, stop.kind, state, String(stop.battle));
       }
-      if (state === 'current' && !travel) {
+      if (state === 'current' && !travel && stop.kind !== 'boss') {
         const pulse = still ? 0 : Math.floor(timeMs / PULSE_MS) % 2;
-        drawHereRing(ctx, stop.kind === 'boss' ? box : keyBounds(box), RING_GAP + pulse);
+        drawHereRing(ctx, keyBounds(box), RING_GAP + pulse);
       }
-      if (index === selected && ((keyboard && focus === 'stops') || selected !== here())) drawFocusRing(ctx, box);
+      const focused = index === selected && ((keyboard && focus === 'stops') || selected !== here());
+      if (focused && stop.kind !== 'boss') drawFocusRing(ctx, box);
       ctx.globalAlpha = 1;
     });
   }
@@ -285,7 +300,6 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       travel !== null,
       pulse,
       Math.floor(walked / DOT_STEP),
-      sprites.has(BOSS_SPRITE),
     ].join();
     if (state !== layer.drawn) {
       layer.drawn = state;
@@ -381,7 +395,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       const backdrop = sprites.get('world-map-sketch');
       fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, C.ink);
       if (backdrop) drawFrame(ctx, backdrop, still ? 0 : frameAt(backdrop.asset, timeMs), 0, 0);
-      for (const { map } of drawn) map.draw(ctx, still ? 0 : timeMs);
+      const glow = glowAt(timeMs);
+      for (const { map } of drawn) map.draw(ctx, still ? 0 : timeMs, glow);
       if (bareMap.on) {
         hud.draw(ctx, hudView());
         return;
@@ -437,14 +452,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
         hovered = -1;
         return;
       }
-      hovered = STOPS.findIndex((_, index) => {
-        const box = boxOf(index);
-        return contains(
-          { x: box.x - HIT_GROW, y: box.y - HIT_GROW, w: box.w + HIT_GROW * 2, h: box.h + HIT_GROW * 2 },
-          input.x,
-          input.y,
-        );
-      });
+      hovered = STOPS.findIndex((_, index) => contains(hitOf(index), input.x, input.y));
       if (hovered > reach()) hovered = -1;
       if (input.kind === 'down') {
         keyboard = false;

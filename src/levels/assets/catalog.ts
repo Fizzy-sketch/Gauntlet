@@ -66,6 +66,8 @@ export interface MapFile {
   readonly things: readonly Placed[];
   readonly roamer?: RoamerFile;
   readonly cover?: string;
+  // The picture of the world boss's building, lit, drawn over the map picture while the world boss stop is highlighted.
+  readonly boss?: { readonly asset: string; readonly at: readonly number[] };
 }
 
 interface ManifestFile {

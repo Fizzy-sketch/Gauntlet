@@ -15,7 +15,8 @@ import { planRound, type Round, shownAt } from './roamer';
 
 export interface BiomeMap {
   readonly ready: boolean;
-  draw(ctx: CanvasRenderingContext2D, timeMs: number): void;
+  // glow, from 0 to 1, is how much the lit world boss building shows, when the map file has one.
+  draw(ctx: CanvasRenderingContext2D, timeMs: number, glow?: number): void;
 }
 
 interface Placed {
@@ -51,6 +52,7 @@ export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
     ...file.things.map((thing) => thing.asset),
     ...clips,
     file.cover ?? file.terrain,
+    file.boss?.asset ?? file.terrain,
   ]);
   const assets = assetsOf(biome);
   const known = new Set(assets.map((asset) => asset.id));
@@ -87,12 +89,20 @@ export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
     get ready() {
       return layers !== null;
     },
-    draw(ctx, timeMs) {
+    draw(ctx, timeMs, glow = 0) {
       if (!layers) return;
       const { picture, placed, loaded, round } = layers;
       const [left = 0, top = 0] = file.at;
       drawFrame(ctx, picture, frameAt(picture.asset, timeMs), left, top);
       for (const { sprite, x, y, flip, phaseMs } of placed) drawSprite(ctx, sprite, timeMs + phaseMs, x, y, flip);
+      // The lit building is part of the picture, so the roamer and the cover stand in front of it.
+      const lit = file.boss ? loaded.get(file.boss.asset) : undefined;
+      if (lit && file.boss && glow > 0) {
+        const [x = 0, y = 0] = file.boss.at;
+        ctx.globalAlpha = Math.min(glow, 1);
+        drawFrame(ctx, lit, 0, x, y);
+        ctx.globalAlpha = 1;
+      }
       const shown = round ? shownAt(round, timeMs) : undefined;
       const clip = shown ? loaded.get(shown.clip) : undefined;
       if (shown && clip) drawSprite(ctx, clip, shown.clipMs, shown.x, shown.y, shown.west);
