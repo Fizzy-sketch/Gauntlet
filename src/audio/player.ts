@@ -106,6 +106,16 @@ export function createMusicPlayer(initialStyle: SoundStyle = 'snes'): MusicPlaye
     stop();
     current = song;
     currentBattle = battle;
+    if (!ctx && navigator.userActivation?.hasBeenActive === false) {
+      const begin = () => {
+        window.removeEventListener('pointerdown', begin);
+        window.removeEventListener('keydown', begin);
+        if (current === song && currentBattle === battle && timer === undefined) start(song, battle);
+      };
+      window.addEventListener('pointerdown', begin);
+      window.addEventListener('keydown', begin);
+      return;
+    }
     start(song, battle);
   }
 
