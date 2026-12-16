@@ -14,6 +14,14 @@ let ducked = false;
 let lowered = false;
 let musicLevel = 0.8;
 let effectsLevel = 1;
+let gameOverTimer: ReturnType<typeof setTimeout> | undefined;
+
+const HONEY_DONE_MS = 5000;
+
+function cancelGameOver(): void {
+  clearTimeout(gameOverTimer);
+  gameOverTimer = undefined;
+}
 
 function applyVolume(): void {
   if (CAN_PLAY) player.setVolume(muted || ducked ? 0 : VOLUME * musicLevel * (lowered ? LOWERED : 1));
@@ -27,6 +35,7 @@ export function lowerMusic(on: boolean): void {
 
 function play(song: Song, battle?: string): void {
   if (!CAN_PLAY || (player.playing === song && player.battle === battle)) return;
+  cancelGameOver();
   if (lowered) lowerMusic(false);
   player.play(song, battle);
 }
@@ -61,6 +70,7 @@ export function duckMusic(on: boolean): void {
 }
 
 export function stopMusic(): void {
+  cancelGameOver();
   if (CAN_PLAY) player.stop();
 }
 
@@ -70,12 +80,13 @@ export function playGameOverSound(): void {
   playGameOver();
 }
 
-// Every fight event's sound. The final boss gets the honey drip instead of the game over sound, and his win screen has its own fanfare.
+// Every fight event's sound. A loss to the final boss plays the honey drip, then the game over sound once the honey has covered the screen, and his win screen has its own fanfare.
 export function playFightSounds(event: FightSfxEvent, boss: boolean): void {
   if (event.kind === 'lost') {
     if (boss) {
       stopMusic();
       playSfx('honey-drip');
+      gameOverTimer = setTimeout(playGameOverSound, HONEY_DONE_MS);
     } else playGameOverSound();
   } else if (event.kind === 'won') {
     lowerMusic(true);
