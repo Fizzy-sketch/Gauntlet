@@ -15,4 +15,4 @@ dim of a card you cannot pay for are unchanged; the mark and the number sit in t
 |---|---|
 | ![](before.png) | ![](after.png) |
 
-Apply it with `git apply docs/design/fight-cartridge/fight-card.patch`. With it, the full check passes.
+Done: applied with Cameron (lead)'s OK on 2026-12-15. The patch is kept for the record.
