@@ -498,6 +498,67 @@ What is left in the centre:
 
 The other districts and the towers are not in this list.
 
+The district of the Google threat hunters is drawn. It is the east of the
+city: the campus hill, the reservoir with its dam, and the campus town south
+of the South Expressway. The scripts are `google.py` and `google_town.py`
+(the picture), `google_life.py` (the motion), `sync_google.py` and
+`sync_google_life.py`, in the folder of the city sketches. A sync copies only
+the box of the district. The box is the campus sector and the whole hill,
+outside the circle of 68 pixels round the plaza.
+
+- **The hill.** Three levels with retaining walls that face south. The top
+  level is lit lawn. The north-west flank is a wooded slope with an
+  observatory dome, a water tank and a mast.
+- **The main hall.** It stands on the top level, east of Hill Road. It is the
+  one building on the hill with all four colours: one band of light along
+  its front and a stack of four lights on its mast. A helipad is behind it.
+- **The wings.** Four office wings stand on the lower levels, two on each
+  side of Hill Road. Each has one of the four colours as a small roof light.
+  Glass links join them, and a glass bridge goes over Hill Road. A canopy of
+  solar panels is on the east step.
+- **The reservoir.** Flat blue water with a pale shore line, an island, an
+  intake tower with a red light, a boathouse with a jetty and three boats.
+  The area picture names this water as ground, because no thing floats on it.
+- **The dam.** A crest walk with lamps, a plated face, four narrow spillway
+  bays, a stilling basin, and a tailrace that goes into a culvert below the
+  Boulevard. A powerhouse is at the east foot.
+- **Battle 3.** The stop stands on a paved terrace at the east end of the
+  dam. Four lamps in the four colours are at its corners. The watch house of
+  the threat hunters is east of it, with a band of the four colours.
+- **The South Expressway.** It is on piers through the district, as the
+  expressways of the docks are. The route goes below it. It comes down to
+  the ground before the Boulevard. One connector goes up to it from the
+  Market Lanes. The two junction rings of the first draft are removed.
+- **The campus town.** West of the Market Lanes: a data hall with rows of
+  chillers and a substation. East of them: a shuttle depot, a pitch, two labs,
+  housing, a store, a small solar field, and a belt of trees along the border
+  with the Mandiant quarter.
+
+The district moves as twelve overlay sheets (`city-google-…`), made the same
+way as the sheets of the docks:
+
+- **The water** (`city-google-reservoir`, `city-google-spillway`,
+  `city-google-basin`). The marks on the reservoir come and go where they
+  are. The boats move one pixel on their lines. Water falls down the four
+  bays, the foam moves, and the tailrace goes west.
+- **The lights** (`city-google-hall`, `city-google-watch`,
+  `city-google-wings-west`, `city-google-wing-red`,
+  `city-google-wing-yellow`). The four colours move along the band of the
+  hall, up its mast, and along the band of the watch house. The lights of the
+  helipad go round. Some rooms go dark for a time.
+- **The grove** (`city-google-grove`). A gust goes across the trees of the
+  north-west flank.
+- **The roads** (`city-google-deck`, `city-google-town`). Cars go along the
+  expressway. A shuttle goes along the lane of the campus town and comes back.
+- **The data hall** (`city-google-data`). A cold light goes along the
+  chillers. The substation makes a spark.
+
+What is left in this district:
+
+1. The four lamps of the terrace and the east ends of two wings do not move.
+   They are too near the stop or the path for a sheet.
+2. Tony has not seen this district. It was drawn while he was away.
+
 ## The picture behind a fight
 
 A stop can have a drawn picture behind its fight. It shows the place of that stop as the player sees it there, from
