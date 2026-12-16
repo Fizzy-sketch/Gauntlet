@@ -49,10 +49,16 @@ When you add a screen, add a row to this table.
 ## Put your screen into the game
 
 A screen is an object with a `draw` function, and optional `pointer` and
-`key` functions. A screen that shows a still picture for a time can also give
+`key` functions. A screen that shows a still picture for a time also gives
 `needsFrame`: while it returns false the shell keeps the last frame up, and
-draws only after an input and once a second (DESIGN.md, D-88). The type is `Screen`, from the UI shell of Cameron (lead) in
+draws only after an input and once a second (DESIGN.md, D-88). The shop and a
+paused fight do this. The type is `Screen`, from the UI shell of Cameron (lead) in
 `src/ui`. The shell gives the screen the frame canvas, the input and the CRT.
+
+The shell calls `draw` 30 times a second at most. What `draw` may cost, and
+the helpers that keep it cheap, are in
+[CODING_STANDARDS.md, Drawing and frame cost](CODING_STANDARDS.md#drawing-and-frame-cost).
+Read it before you write the `draw` of a screen.
 
 1. In your area, write a function that makes your screen. Example:
    `createArtStage` in `src/levels/art-stage.ts`.

@@ -10,6 +10,9 @@ on `main` stops all three people, so obey these rules exactly.
   Know which owner you work for.
 - [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md): how code is written.
 - [DESIGN.md](DESIGN.md): read it before you change anything the player sees.
+- [docs/CODING_STANDARDS.md, Drawing and frame cost](docs/CODING_STANDARDS.md#drawing-and-frame-cost):
+  read it before you write or change any code that draws. The game was made
+  fast on purpose, and one careless `draw` function makes it slow again.
 - [docs/RUNNING.md](docs/RUNNING.md): how to run the game, the rules for the dev
   server, and what to do when a part of a different owner is not ready.
 
@@ -25,6 +28,11 @@ on `main` stops all three people, so obey these rules exactly.
 - If the task needs a change in a shared file, stop. Tell your person. The
   list of shared files is in docs/RESPONSIBILITIES.md.
 - Do not make a branch.
+- When you draw: use the cached helpers for text, icons, sprites and cards,
+  and do not paint pixel by pixel in a frame. Give a new screen `needsFrame`
+  if its picture can be still. Do not start a draw loop of your own.
+- Count the canvas calls of a frame before and after a change to drawing
+  code, and say the two numbers to your person.
 - Write no comments, unless the code cannot show the reason.
 - Run `npm run format` before each commit.
 - Commit small. Use the format `Name: what changed`, with the name of your
@@ -67,4 +75,7 @@ person. Do not end your session with an unfinished rebase.
 - Never use `git rebase --skip`. It drops a commit.
 - Never delete or weaken a test, a lint rule or a `tsconfig.json` option to
   make `npm run check` pass.
+- Never remove a bitmap cache, the 30 frames a second limit, the 2 times
+  limit of the frame canvas or a `needsFrame` to make a change easier. Tell
+  your person.
 - Never say that a push is done before its CI run is green.

@@ -70,6 +70,65 @@ budget.
 - Keep game rules apart from drawing code. A rule that does not touch the
   canvas can have a test.
 
+## Drawing and frame cost
+
+The game must stay smooth on a classroom laptop. Each rule below was built to
+remove a measured cost ([DESIGN.md](../DESIGN.md), D-86 to D-89 and D-91). New
+drawing code keeps to them, and a change does not undo them.
+
+- **Do not paint pixel by pixel in a frame.** A loop of `fillRect` calls for
+  each pixel of a glyph, an icon or a sprite runs once, into a bitmap. Each
+  frame then copies the bitmap with one `drawImage`.
+- **Use the helpers that already do this.** Do not write a new per-pixel
+  painter next to them.
+
+  | To draw | Use | From |
+  | --- | --- | --- |
+  | Text in the game fonts | `drawText`, `drawShadowText`, `drawOutlinedText` | `src/ui` |
+  | Text in the 5x7 pixel font | `drawText`, `drawTextCentered` | `src/cards/pixel-font.ts` |
+  | An icon | `drawIcon` | `src/ui` |
+  | A code-made sprite (`Sprite` of `src/cards/sprites.ts`) | `drawSpriteAt` | `src/cards/card-cache.ts` |
+  | A card | `drawCardAt`, `drawMiniCardAt`, `drawFightCard` | `src/cards/card-cache.ts`, `src/ui` |
+  | A picture from a file | `drawFrame` after `loadSprite` | `src/levels/assets` |
+
+  `drawSprite`, `drawCard` and `drawMiniCard` paint pixel by pixel. Call them
+  only to fill a bitmap, or for a thing that changes every frame (a foil
+  card).
+- **A new cache has a key and a limit.** The key holds all that changes the
+  picture: the text, the color, the size. A cache that a counter or a clock
+  can fill has a limit (`BITMAPS_MAX` in `src/cards/pixel-font.ts`).
+- **Keep the pixels sharp.** Draw a bitmap at whole design pixels, with
+  `imageSmoothingEnabled` set to `false`. A canvas that you make starts with
+  it set to `true`.
+- **Many still things go on one layer.** If a group of shapes changes only on
+  an input or an event, draw the group to a canvas of its own when it
+  changes, and copy that canvas each frame. Example: `drawOverlay` in
+  `src/levels/world-map.ts`.
+- **A screen says when its picture is still.** Give the screen `needsFrame`
+  (D-88). It returns false while the next frame would be the same picture,
+  and the shell keeps the last frame up. It must return true for all that
+  moves by the clock: an animation, a toast that has to go away, a count
+  that still runs. Example: `needsFrame` and `poseAt` in
+  `src/shop/shop-screen.ts`. When you add a thing that moves to a screen that
+  has `needsFrame`, add it there too, or it will not move.
+- **Do not go around the shell.** The shell draws 30 frames a second at most
+  and none in a hidden tab (D-87), on a frame canvas that is 2 times the
+  design grid at most (D-86). Do not start a `requestAnimationFrame` loop or
+  a timer that draws, and do not make the frame canvas larger.
+- **Animate by the time, not by the frame.** `draw` gets `timeMs`. A screen
+  that counts frames runs at a different speed when frames are skipped.
+- **Load only the pictures that the screen shows**, and not inside `draw`. A
+  fight loads the pictures of its deck (`preloadCards` in
+  `src/cards/card-scenes.ts`, D-89).
+- **Count before and after.** When you add drawing to a screen, or change one
+  of the helpers above, count the canvas calls of one frame with a stand-in
+  canvas (`src/ui/draw-cache.test.ts` shows how). One frame of the map
+  or of the shop costs tens of calls to a few hundred, not thousands. If your change adds more than that, cache it.
+- **A drawing test needs no browser.** The tests have no `document`. Text in
+  the pixel font and the marker of the map paint pixel by pixel there, so a
+  test can read where the pixels go. A test that needs the bitmaps gives a
+  stand-in `document`, as `src/ui/draw-cache.test.ts` does.
+
 ## Data
 
 - Game data is JSON in the folder of the area that owns it.
