@@ -3,11 +3,14 @@
 export const SCENE_W = 88;
 export const SCENE_H = 48;
 
-const URLS = import.meta.glob<string>(['./scenes/*.png', './portraits/*.png', './portraits/small/*.png'], {
-  eager: true,
-  import: 'default',
-  query: '?url',
-});
+const URLS = import.meta.glob<string>(
+  ['./scenes/*.png', './portraits/*.png', './portraits/small/*.png', './portraits/mini/*.png'],
+  {
+    eager: true,
+    import: 'default',
+    query: '?url',
+  },
+);
 const images = new Map<string, HTMLImageElement>();
 
 function loadPath(path: string): HTMLImageElement | undefined {
@@ -37,9 +40,9 @@ export function preloadScenes(): void {
   for (const path of Object.keys(URLS)) loadPath(path);
 }
 
-/** The cut-out Higgsfield picture of a card's character at 2x detail once loaded, else null; small is for fights. */
-export function portraitFor(id: string, small = false): HTMLImageElement | null {
-  return ready(loadPath(small ? `./portraits/small/${id}.png` : `./portraits/${id}.png`));
+/** The cut-out Higgsfield picture of a card's character at 2x detail once loaded, else null: big, fight or reel size. */
+export function portraitFor(id: string, size: 'big' | 'small' | 'mini' = 'big'): HTMLImageElement | null {
+  return ready(loadPath(size === 'big' ? `./portraits/${id}.png` : `./portraits/${size}/${id}.png`));
 }
 
 /** The scene of a card once its picture has loaded, else null. */

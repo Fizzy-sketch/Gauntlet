@@ -245,9 +245,9 @@ function character(
   bottom: number,
   w: number,
   look: CardLook,
-  small = false,
+  size: 'big' | 'small' | 'mini' = 'big',
 ): void {
-  const portrait = portraitFor(card.id, small);
+  const portrait = portraitFor(card.id, size);
   if (portrait) {
     const pw = portrait.naturalWidth / 2;
     const ph = portrait.naturalHeight / 2;
@@ -322,7 +322,7 @@ export function drawCompactCard(
   const scene = sceneFor(card.id);
   if (scene) ctx.drawImage(scene, sx - Math.floor((SCENE_W - sw) / 2), sy - (SCENE_H - sh), SCENE_W, SCENE_H);
   else artWindow(ctx, sx, sy, sw, sh, type.fill);
-  character(ctx, card, sx, sy + sh, sw, look, true);
+  character(ctx, card, sx, sy + sh, sw, look, 'small');
   ctx.restore();
   scanlines(ctx, sx, sy, sw, sh);
 
@@ -415,8 +415,20 @@ export function drawMiniCard(
   const type = TYPE_COLORS[card.damageType] ?? { fill: P.steel, text: P.void };
   drawFrame(ctx, x, y, MINI_W, MINI_H, r, t, 2);
   rect(ctx, x + 3, y + 3, MINI_W - 6, MINI_H - 6, P.deep);
-  artWindow(ctx, x + 3, y + 3, MINI_W - 6, 21, type.fill);
-  drawSpriteHalf(ctx, spriteFor(card.id), x + 4, y + 5);
+  const scene = sceneFor(card.id);
+  if (portraitFor(card.id, 'mini') && scene) {
+    const ww = MINI_W - 6;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 3, y + 3, ww, 21);
+    ctx.clip();
+    ctx.drawImage(scene, x + 3 - Math.floor((SCENE_W - ww) / 2), y + 24 - SCENE_H, SCENE_W, SCENE_H);
+    character(ctx, card, x + 3, y + 24, ww, look, 'mini');
+    ctx.restore();
+  } else {
+    artWindow(ctx, x + 3, y + 3, MINI_W - 6, 21, type.fill);
+    drawSpriteHalf(ctx, spriteFor(card.id), x + 4, y + 5);
+  }
   rect(ctx, x + 3, y + 24, MINI_W - 6, 1, type.fill);
   drawTextCentered(ctx, damageText(card), x + 14, y + 27, P.pink);
   if (look.foil) foilShine(ctx, x + 3, y + 3, MINI_W - 6, MINI_H - 6, t);
