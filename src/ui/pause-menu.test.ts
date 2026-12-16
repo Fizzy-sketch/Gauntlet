@@ -11,13 +11,19 @@ afterEach(() => setReducedMotion(null));
 function menuWith(inFight: boolean, glow = true, strength = 0.5, withSound = false) {
   const fired: string[] = [];
   const level = { music: 0.5, effects: 1 };
+  const setGlow = (next: number) => {
+    strength = next;
+    fired.push(`glow ${next}`);
+  };
   const menu = createPauseMenu({
     announcer: silent,
     inFight: () => inFight,
     onResume: () => fired.push('resume'),
     onMap: () => fired.push('map'),
     onStartOver: () => fired.push('over'),
-    glow: strength,
+    get glow() {
+      return strength;
+    },
     ...(withSound
       ? {
           sound: {
@@ -34,11 +40,11 @@ function menuWith(inFight: boolean, glow = true, strength = 0.5, withSound = fal
           },
         }
       : {}),
-    ...(glow ? { setGlow: (strength: number) => fired.push(`glow ${strength}`) } : {}),
+    ...(glow ? { setGlow } : {}),
     dev: true,
   });
   menu.open();
-  return { menu, fired };
+  return { menu, fired, setGlow };
 }
 
 function texts(menu: ReturnType<typeof menuWith>['menu']): string[] {
@@ -115,6 +121,18 @@ describe('the pause menu', () => {
     menu.key('ArrowLeft');
     menu.key('ArrowRight');
     expect(fired).toEqual(['glow 1', 'glow 0', 'glow 0', 'glow 1']);
+  });
+
+  it('reads glow changes made outside the pause menu and toggles from that state', () => {
+    setReducedMotion(false);
+    const { menu, fired, setGlow } = menuWith(true);
+    expect(texts(menu)).toContain('ON');
+    setGlow(0);
+    expect(texts(menu)).not.toContain('ON');
+    menu.key('ArrowDown');
+    menu.key('Enter');
+    expect(fired).toEqual(['glow 0', 'glow 1']);
+    expect(texts(menu)).toContain('ON');
   });
 
   it('switches reduced motion from the row under the glow, and shows what is set', () => {

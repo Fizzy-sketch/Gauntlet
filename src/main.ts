@@ -5,7 +5,7 @@
 import { stopMusic } from './audio';
 import { bareMap, createArtStage, createRunScreens } from './levels';
 import { createShopScreen } from './shop';
-import { type Announcer, clearProgress, type Screen, startShell } from './ui';
+import { type Announcer, clearProgress, reducedMotion, type Screen, setReducedMotion, startShell } from './ui';
 
 interface ScreenEntry {
   readonly label: string;
@@ -21,11 +21,10 @@ const RUN: ScreenEntry = {
     createRunScreens({
       announcer,
       startAt: DEV ? Number(query.get('at') ?? '0') || 0 : 0,
-      glow: glowNow,
-      setGlow(strength) {
-        glowNow = strength;
-        shell.setCrt(strength);
+      get glow() {
+        return glowNow;
       },
+      setGlow,
     }),
 };
 
@@ -44,10 +43,36 @@ const ids = Object.keys(SCREENS);
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
 if (!canvas) throw new Error('#game is missing from index.html');
-const crt = Number(query.get('crt') ?? '1');
+const DEV_GLOW_KEY = 'gauntlet.dev.screen-glow';
+
+function savedDevGlow(): string | null {
+  try {
+    return localStorage.getItem(DEV_GLOW_KEY);
+  } catch (error) {
+    console.warn('The dev screen glow setting could not be read.', error);
+    return null;
+  }
+}
+
+const crt = Number(query.get('crt') ?? (DEV ? savedDevGlow() : null) ?? '1');
 let glowNow = Number.isNaN(crt) ? 1 : crt;
 const shell = startShell(canvas, { draw: () => undefined }, { crt: glowNow });
 let markScreen: (id: string) => void = () => undefined;
+
+function setGlow(strength: number): void {
+  glowNow = strength;
+  shell.setCrt(strength);
+  if (!DEV) return;
+  if (query.has('crt')) {
+    query.set('crt', String(strength));
+    history.replaceState(null, '', `?${query}`);
+  }
+  try {
+    localStorage.setItem(DEV_GLOW_KEY, String(strength));
+  } catch (error) {
+    console.warn('The dev screen glow setting could not be saved.', error);
+  }
+}
 
 function show(id: string): void {
   const entry = SCREENS[id];
@@ -98,16 +123,52 @@ if (DEV) {
   });
   menu.addRow('Progress').append(startOver);
 
-  const bare = document.createElement('button');
-  bare.type = 'button';
-  bare.textContent = 'Bare map (B)';
-  bare.setAttribute('aria-pressed', 'false');
-  bareMap.watch((on) => bare.setAttribute('aria-pressed', String(on)));
-  bare.addEventListener('click', () => {
-    bareMap.toggle();
-    canvas.focus();
+  const row = menu.addRow('For developers');
+  const addToggle = (label: string, isOn: () => boolean, toggle: () => void): (() => void) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    const refresh = () => button.setAttribute('aria-pressed', String(isOn()));
+    refresh();
+    button.addEventListener('click', () => {
+      toggle();
+      refresh();
+      canvas.focus();
+    });
+    row.append(button);
+    return refresh;
+  };
+
+  const refreshBare = addToggle(
+    'Bare map (B)',
+    () => bareMap.on,
+    () => {
+      const on = bareMap.toggle();
+      shell.announcer.say(on ? 'Bare map: the names, the path and the stops are hidden.' : 'The map shows all.');
+    },
+  );
+  bareMap.watch(refreshBare);
+  const refreshMotion = addToggle('Reduced motion', reducedMotion, () => {
+    const on = !reducedMotion();
+    setReducedMotion(on);
+    shell.announcer.say(`Reduced motion ${on ? 'on' : 'off'}.`);
   });
-  menu.addRow('For developers').append(bare);
+  const refreshGlow = addToggle(
+    'CRT shader',
+    () => glowNow > 0,
+    () => {
+      const on = !(glowNow > 0);
+      setGlow(on ? 1 : 0);
+      shell.announcer.say(`CRT shader ${on ? 'on' : 'off'}.`);
+    },
+  );
+  // The pause menu changes the same two settings, so the buttons read them again each time the menu opens.
+  const details = row.closest('details');
+  details?.addEventListener('toggle', () => {
+    if (!details.open) return;
+    refreshMotion();
+    refreshGlow();
+  });
 }
 
 const asked = DEV ? query.get('screen') : null;

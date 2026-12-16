@@ -81,7 +81,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   let row = 0;
   let asking: 'over' | 'map' | null = null;
   let askRow = 1;
-  let glow = (options.glow ?? 1) > 0;
+  const glowOn = () => (options.glow ?? 1) > 0;
   let mouse = { x: -1, y: -1 };
   let pressed: Target | null = null;
   let dragging: 'music' | 'effects' | null = null;
@@ -148,7 +148,6 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   }
 
   function setGlow(next: boolean): void {
-    glow = next;
     options.setGlow?.(next ? 1 : 0);
     options.announcer.say(`CRT shader ${next ? 'on' : 'off'}.`);
   }
@@ -160,7 +159,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
 
   function use(id: RowId): void {
     if (id === 'resume') options.onResume();
-    else if (id === 'glow') setGlow(!glow);
+    else if (id === 'glow') setGlow(!glowOn());
     else if (id === 'motion') setCalm(!reducedMotion());
     else if (id === 'music' || id === 'effects') return;
     else {
@@ -203,7 +202,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     const id = rows()[row];
     if (id === 'music' || id === 'effects')
       options.announcer.say(`${ROW_LABEL[id]} ${Math.round(levelOf(id) * 100)} percent. Left and right change it.`);
-    else if (id === 'glow') options.announcer.say(`CRT shader ${glow ? 'on' : 'off'}. Enter switches it.`);
+    else if (id === 'glow') options.announcer.say(`CRT shader ${glowOn() ? 'on' : 'off'}. Enter switches it.`);
     else if (id === 'motion')
       options.announcer.say(`Reduced motion ${reducedMotion() ? 'on' : 'off'}. Enter switches it.`);
     else if (id) options.announcer.say(ROW_LABEL[id]);
@@ -235,7 +234,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
           const knob = t.x + Math.round(t.w * level);
           fillRect(ctx, { x: Math.min(knob, t.x + t.w - 2) - 1, y: t.y - 3, w: 4, h: t.h + 6 }, F.text);
         } else if (id === 'glow' || id === 'motion') {
-          const on = id === 'glow' ? glow : reducedMotion();
+          const on = id === 'glow' ? glowOn() : reducedMotion();
           const top = r.y + Math.round((r.h - BODY) / 2);
           fillRect(ctx, r, F.ink);
           drawText(ctx, id === 'glow' ? 'CRT SHADER' : 'REDUCED MOTION', r.x + 6, top, 'body', F.text);

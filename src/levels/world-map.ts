@@ -21,6 +21,7 @@ import {
   type MapHudView,
   type PointerInput,
   type Rect,
+  reducedMotion,
   type Screen,
   STOP_KEY,
   textWidth,
@@ -93,7 +94,7 @@ const levelName = (stop: Stop): string =>
   (stop.level === null ? bossFile.boss.place : (LEVELS[stop.level - 1]?.name ?? '')).toUpperCase();
 
 export function createWorldMap(options: WorldMapOptions): WorldMap {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let still = reducedMotion();
   const sprites = new Map<string, Sprite>();
   for (const asset of ASSETS.filter((entry) => entry.biome === 'world')) {
     loadSprite(asset)
@@ -367,13 +368,16 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
           text: entering.level === null ? levelName(entering) : `Level ${entering.level}: ${levelName(entering)}`,
           until: null,
         };
-      travel = still || from === to || done() ? null : { from, to, start: null, ms: far ? LEVEL_MS : STEP_MS };
+      travel =
+        reducedMotion() || from === to || done() ? null : { from, to, start: null, ms: far ? LEVEL_MS : STEP_MS };
       say(selected);
     },
 
     shopFocused: () => keyboard && focus === 'shop',
 
     draw(ctx, timeMs) {
+      still = reducedMotion();
+      if (still) travel = null;
       const backdrop = sprites.get('world-map-sketch');
       fillRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, C.ink);
       if (backdrop) drawFrame(ctx, backdrop, still ? 0 : frameAt(backdrop.asset, timeMs), 0, 0);

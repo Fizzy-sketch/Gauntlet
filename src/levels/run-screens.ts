@@ -183,7 +183,9 @@ export function createRunScreens(options: RunOptions): Screen {
   const menu = createPauseMenu({
     announcer: options.announcer,
     inFight: () => fighting !== null,
-    ...(options.glow === undefined ? {} : { glow: options.glow }),
+    get glow() {
+      return options.glow ?? 1;
+    },
     ...(options.setGlow ? { setGlow: options.setGlow } : {}),
     sound: { music: musicVolume, effects: effectsVolume, setMusic: setMusicVolume, setEffects: setEffectsVolume },
     dev: import.meta.env.DEV,
