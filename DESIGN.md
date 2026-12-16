@@ -473,7 +473,7 @@ frames were added so cards, rarities and damage types do not all look alike.
 That is 49 colors. `src/cards/palette.ts` is the same list for code, and a
 test keeps the two identical. Cards, rarity colors and
 damage type colors use it now. Surfaces, stat roles and fields still hold
-their Resurrect 64 values until their owners move them (see O-10). Until then
+their Resurrect 64 values until Cameron (lead) confirms the shared token values (see O-10). Until then
 a color token may come from either file, and `node design/build.mjs` accepts
 both. Card art uses only the card palette.
 
@@ -1443,7 +1443,7 @@ wait for them.
 | D-09 | Attackers are animals, defenses are architecture | Tony | Proposed |
 | D-10 | Holiday content is a skin limited to shop, crates, foil and boss | Tony | Proposed; set for one part: the skin can be switched off. Where it shows in the UI is O-20 |
 | D-11 | Values come from the token block; generated files are never edited by hand | Tony | Set |
-| D-12 | Stat role colors and their mapping to Cover, Bandwidth, Cookies, shields | Cameron (lead) | Set for the mapping; the hex values wait on O-10 |
+| D-12 | Stat role colors and their mapping to Cover, Bandwidth, Cookies, shields | Cameron (lead) | Set for the mapping; Tony approved the overall card-palette direction, exact hex values wait for Cameron (lead) under O-10 |
 | D-13 | Default combat screen: 72 dp rail of icons and numbers, enemies, table, hand | Cameron (lead) | Set |
 | D-14 | Combat readability rules in [Combat](#combat) | Cameron (lead) | Proposed |
 | D-15 | Shared UI components as listed in [Components](#components) | Cameron (lead) | Set |
@@ -1453,7 +1453,7 @@ wait for them.
 | D-19 | Crate reveal order and intensity by rarity, as built in [Shop & Economy](#shop--economy) | Cameron (aqua) | Set |
 | D-20 | One field per level; `wine` reserved for the boss | Tony | Proposed |
 | D-21 | Enemy and boss sprite sizes and required states | Tony | Proposed |
-| D-22 | The game's palette is the Cyber Punk swatch set plus neon accents and greys, 49 colors (`gauntlet-cyber.hex`). Cards and the shop use it now; other areas move to it under O-10. Amends D-03 | Cameron (aqua) | Set for cards and shop, proposed elsewhere |
+| D-22 | The game's palette is the Cyber Punk swatch set plus neon accents and greys, 49 colors (`gauntlet-cyber.hex`). Cards and the shop use it now; other areas move to it under O-10. Amends D-03 | Cameron (aqua) | Set for cards and shop; Tony approved the overall direction elsewhere, exact shared token values await Cameron (lead) under O-10 |
 | D-23 | Cards and the shop use the built-in 5×7 pixel font, 1× on a card and 2× in the shop. Amends D-06 for those two | Cameron (aqua) | Set |
 | D-24 | Every card has its own character, drawn from shaded shapes in code. Crates are drawn the same way | Cameron (aqua) | Set |
 | D-25 | The shop is three tabs (Market, Crates, My Cards) with everything at 2×, and an inspect view in place of tooltips | Cameron (aqua) | Set |
@@ -1485,7 +1485,7 @@ wait for them.
 | D-51 | The fight screen takes its colors from the card palette (D-22). Damage keeps the red of D-12. The Cover icon is an hourglass, because Cover is a timer: the sand is on top at full Cover and moves down one step for each third that is lost | Cameron (lead) | Set |
 | D-52 | Small windows: the frame is drawn at the next whole-number scale up and then shrunk smoothly to fit the window. There is no minimum scale. Answers O-13 and replaces the minimum of D-04. Cameron (lead) changes `gauntlet.grid.min-scale`, Layout and Accessibility together with the shell | Tony | Set |
 | D-53 | A regular battle is played as waves: battles 1 to 4 have one, two, three and four waves. The last wave is the enemy of that battle, drawn at random from the pool of the battle, and earlier waves are enemies of earlier battles of the level. A mini boss and the boss fight alone. Answers question 2 of `docs/COMBAT.md` and the waves proposal of 2026-12-15 | Tony | Set |
-| D-54 | A loss does not end the run. A player who loses in a battle starts that battle again at wave 1. A player who loses to a mini boss or to the boss fights it again. The player keeps the cards and the Cookies of the try that failed | Tony | Set |
+| D-54 | In normal mode, a loss does not end the run. A player who loses in a battle starts that battle again at wave 1. A player who loses to a mini boss or to the boss fights it again. The player keeps the cards and the Cookies of the try that failed. Hardcore mode is the exception for a lost world-boss fight (D-93) | Tony | Set |
 | D-55 | The difficulty targets in `docs/COMBAT.md` are the starting values for the first playtest. A target is for one battle with its three waves, and it is tuned against D-54. Answers question 1 of `docs/COMBAT.md` | Tony | Set for the first playtest |
 | D-56 | There is no room display. What a room would show is part of the view of each player. Answers O-9 | Tony | Set |
 | D-57 | The words of D-34 stay: level, battle, mini boss, boss. One word is new: a **wave** is one group of enemies in a battle (D-53). The code, the data and the docs of each area use these words. Answers the words of O-15 | Tony | Set |
@@ -1527,6 +1527,7 @@ wait for them.
 | D-90 | An enemy has seven kinds of move: detect, shield, throttle, decoy, lock, heal and trace (`docs/COMBAT.md`, Enemy moves). Each has its own chip, and what a move leaves behind shows until it ends: a decoy on the plate of the enemy, a lock on each card of the locked type, fewer faint Bandwidth pips after a throttle, and a blinking end of the time bar that grows with each card placed before a trace. The icons `heal` and `decoy` are new in `src/ui/icons.ts`. The types and moves of the 36 enemies of the run changed with it (`docs/VENDORS.md`, Types and moves) | Cameron (lead) | Built on 2026-12-16, to playtest. Checked in tests only, not in a browser. The types and moves of the enemies wait for Tony; four of the new moves borrow a sound that was there (O-21, Emma) |
 | D-91 | What is drawn pixel by pixel is painted once to a bitmap and copied after that: a pixel-font string (`src/cards/pixel-font.ts`, by text, colour, size and shadow), an icon in a colour (`drawIcon`), outlined text with its 12 outline copies (`drawOutlinedText`), the marker of the player, and the merchant's ship, figure and portrait (`drawSpriteAt`). The trail and the stops of the world map are on a layer of their own, drawn again only on a step of the walk, a hover, a selection, a win and the pulse of the ring. The shop gives `needsFrame` (D-88): it is still between the steps of the merchant's bob, of the crates and of a holo card, and needs every frame during a crate reveal, a toast, a Cookie count and while a foil card shows. Canvas calls for one frame, counted with a stand-in canvas: the ship 1,539 to 29, the map overlay and HUD 1,929 to 153, the Market 4,451 to 47 and drawn about 1 frame in 20. D-88 said the shop is never still; that part is replaced. The world map still draws every frame | Cameron (lead) | Built on 2026-12-16. Tony and Cameron (aqua) agreed to the changes in their files. Checked in tests only, not in a browser |
 | D-92 | A wipe carries the player into a fight and back to the map (`src/ui/screen-wipe.ts`). A target frame closes on the stop of the map, an emblem holds on the cover, and the fight opens from the middle of the screen; out of a fight the frame closes on the middle and opens on the stop. Into a fight the cover has the dark color of the field of the fight and a sword; after a win it is dark with a gold trophy, after a loss dark with a red skull, and on Back to map plain. It lasts 900 ms (close 325, hold 250, open 325), which is longer than `dramatic`: a click or a key ends it at once, so input is not blocked. One frame of it costs 20 canvas calls at most. Reduced motion is a setting of the player (`src/ui/motion.ts`): it starts as the browser asks, the switch in the pause menu changes it, and the choice is kept in the browser. With it on the wipe is a plain fade of the same length. The wipe, the pause menu and a fight that starts after the change read the setting; the map and the shop still read the browser only | Cameron (lead) | Built. The map and the shop are still to follow the setting |
+| D-93 | Hardcore is an optional mode chosen at the start of a run. A lost world-boss fight ends the run; losing to a mini boss still retries that fight under D-54. Normal mode is unchanged | Tony | Set; Tony approved on 2026-12-16 |
 
 ## Open Decisions
 
@@ -1535,10 +1536,9 @@ These are not decided. Nobody should build on a guess.
 | # | Question | Decides |
 | --- | --- | --- |
 | O-8 | Sound is not covered here yet: palette of sounds, pitch rising in a sequence, music per field. | Not assigned |
-| O-10 | Surfaces, stat roles (damage, health, shield, energy, status, warning) and the seven fields still use Resurrect 64. Which card palette colors replace them? The palette now has red, orange, gold, green and grey ramps to draw on. | Tony, Cameron (lead) |
+| O-10 | Tony approved the overall card-palette direction and the proposed role and field mappings on 2026-12-16. Exact shared token values and the UI migration remain for Cameron (lead) to confirm. | Cameron (lead) |
 | O-18 | A leaderboard, and a way to watch the run of a different player. Tony wants the two. The leaderboard is first: a run sends one result at its end. The game is a static site, so each of them needs a server. Combat reports each change as an event (`src/combat/fight.ts`), so a view for a watcher can replay the events. Who owns this, and when is it built? No work waits for it. | Not assigned |
-| O-19 | A hardcore mode that the player can choose: a lost boss fight ends the run. The normal game has no such rule (D-54). This is an idea of Tony, not a decision. Does it apply to the mini bosses, to the boss, or to all of them? | Tony |
-| O-20 | Does the holiday skin of D-10 also show in the UI? Tony's first idea: on the start screen and on the summary screen after a battle (D-58), and not on the fight screen or the world map, where the player must read numbers and each level has its own colors. The skin can be switched off, so the game also works outside the season. Which screens, and who or what switches it off: the player, or the date? | Cameron (lead), Tony |
+| O-20 | Tony approves showing the holiday skin on the start screen and post-battle summary, not the fight screen or world map; a player can switch it off manually. Cameron (lead) to confirm the final UI behavior. | Cameron (lead) |
 | O-21 | Four of the enemy moves of D-90 have no sound of their own. A detect and a shield each have theirs (`detect`, `shield-up` in `src/audio/sfx.ts`). Until each new kind has one, `playFightSfx` plays a sound that was there: `shield-up` for a decoy that goes up, a lock and a heal, and `hit-resist` for a throttle and for a card that the decoy takes (Cameron (lead), 2026-12-16, with Emma's OK). Does each kind get its own sound? The events of `src/combat/fight.ts`: `throttle` (the enemy takes Bandwidth from the next turn; `amount` is how much), `decoy` (a decoy goes up) and `decoyed` (the decoy takes a card: the card deals no damage, and no `hit` event comes), `lock` (a damage type is locked for a turn; `damageType` is null when nothing was locked), `heal` (the enemy gets HP back; `amount` can be 0). A trace needs nothing: it is a detection, gives the `cover` event and plays `detect`. Asked by Cameron (lead) on 2026-12-16 | Emma |
 
 Answered: O-3 by D-39, O-4 by D-30, O-5 by D-37, O-6 by D-32, O-7 by D-33, O-16 and O-17 by Tony on 2026-12-15 (O-16: the vendors of level 4 and the order of D-46 are in D-44 and D-46; O-17: the honeypot illusion as proposed, with the 2× map of level 1 as an exception to one pixel density).
@@ -1555,6 +1555,9 @@ for the renaming and the reward amounts.
 
 Answered: O-12 by D-50 and D-66. The hand holds at most 5 cards. A fight
 shows the compact card at 1×, and five fit the hand side by side.
+
+Answered: O-19 by D-93. Hardcore is optional; only losing the world-boss
+fight ends the run. Mini-boss losses still retry, and normal mode is unchanged.
 
 Answered: O-2. The reel is honest: every card on it is rolled at the crate's
 real odds, with no staged near-misses (`src/shop/shop-logic.ts`).
