@@ -410,11 +410,43 @@ wide, between the widths of the two canals of the city.
   ramps connect them where they cross. East of world x 528 the Harbour
   Expressway is flat again, until that district is drawn.
 
+The district moves. Its motion is not in the picture of the city, because
+that picture is one still. It is ten overlay sheets (`city-docks-…`) in
+`things` of `map.json`. Each sheet fits only on its place in the picture, and
+it holds only the pixels that change. No sheet is nearer than 3 pixels to the
+path, so nothing moves where the path goes across the tide race.
+
+- **The tide race** (`city-docks-race`, `city-docks-race-head`). Marks four
+  pixels long go down the flow, one pixel in each tick, with the bright end
+  in front. The standing waves get brighter and darker in their place. Foam
+  comes and goes on the seawall, and the red lights of the wall blink.
+- **The quay** (`city-docks-quay`). The trolley of each crane lifts a box
+  from the ship, moves it to the quay, sets it down and goes back empty. The
+  three cranes are not in step. The pilot boat goes out along the quay and
+  comes back. The water of the basin has the swells of every sea of the map.
+- **The yard** (`city-docks-gantry-north`, `city-docks-gantry-south`). The
+  trolley of each yard crane moves along its frame.
+- **The freight line** (`city-docks-train`). The engine pushes one wagon up
+  across the level crossing and comes back to the pier. The lights of the
+  crossing flash while it moves.
+- **The roads** (`city-docks-expressway`, `city-docks-drive`). Cars on the
+  North Expressway and trucks on the north part of Waterfront Drive: white
+  lights come south, red lights go north.
+- **The old shore** (`city-docks-old-shore`). The boats at the jetties move
+  on their lines.
+- **The lights** (`city-docks-lot-lights`). Some windows go dark for a time,
+  and a neon sign flickers.
+
+The area picture names the tide race as deep water. Before, it named it as
+ground.
+
 What is left in this district:
 
-1. Motion: the trolleys of the cranes, the lights of the ship, the boats, the
-   wagons and the tide race. Motion comes after the still picture of the
-   district is complete.
+1. The water of the tide race near the path, and all the water outside the
+   boxes of the sheets, does not move. To move it, the picture of the city
+   must become a strip of frames, as the picture of Proxy Marsh is.
+2. The offices and the port town have too few lit windows for their lights
+   to show a change.
 
 The other districts, the plaza and the towers are not in this list.
 

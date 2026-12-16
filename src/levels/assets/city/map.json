@@ -15,7 +15,18 @@
     {"text": "MANDIANT", "at": [592, 288]},
     {"text": "OUTLINE", "at": [600, 26]}
   ],
-  "things": [],
+  "things": [
+    {"asset": "city-docks-quay", "at": [362, 162]},
+    {"asset": "city-docks-race", "at": [436, 242]},
+    {"asset": "city-docks-race-head", "at": [388, 201]},
+    {"asset": "city-docks-train", "at": [386, 122]},
+    {"asset": "city-docks-gantry-north", "at": [429, 134]},
+    {"asset": "city-docks-gantry-south", "at": [423, 153]},
+    {"asset": "city-docks-expressway", "at": [453, 34]},
+    {"asset": "city-docks-old-shore", "at": [358, 82]},
+    {"asset": "city-docks-lot-lights", "at": [408, 42]},
+    {"asset": "city-docks-drive", "at": [377, 42]}
+  ],
   "roamer": {
     "walk": "city-cerberus-walk",
     "idle": "city-cerberus-idle",
