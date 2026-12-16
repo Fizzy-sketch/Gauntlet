@@ -7,6 +7,7 @@ export const KINDS = [
   'stamp',
   'overlay',
   'marker',
+  'actor',
   'backdrop',
   'terrain',
   'areas',
@@ -38,6 +39,16 @@ export interface Placed {
   readonly flip?: boolean;
 }
 
+export interface RoamerFile {
+  readonly walk: string;
+  readonly idle: string;
+  readonly turn: string;
+  readonly pace: number;
+  readonly seed: number;
+  readonly visits: number;
+  readonly spots: readonly { readonly at: readonly number[]; readonly acts: readonly string[] }[];
+}
+
 export interface MapFile {
   readonly at: readonly number[];
   readonly terrain: string;
@@ -52,6 +63,7 @@ export interface MapFile {
   readonly plants: readonly string[];
   readonly words?: readonly { readonly text: string; readonly at: readonly number[] }[];
   readonly things: readonly Placed[];
+  readonly roamer?: RoamerFile;
 }
 
 interface ManifestFile {

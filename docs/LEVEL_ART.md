@@ -113,6 +113,7 @@ of one frame. `manifest.json` has one entry for each sheet:
 | `overlay` | A flat thing that lies on the ground or the water: a pond, lily pads |
 | `stamp` | A small piece that is drawn many times along a line: a plank, shore foam |
 | `marker` | A sign on the world map: a stop, the marker of the player. Its frames can be states and not an animation |
+| `actor` | One clip of a figure that moves about a drawn map: a walk, a turn, a thing it does. All clips of one figure have the same frame size and anchor, the figure faces east, and its feet are on the anchor |
 | `backdrop` | One whole picture behind a screen. It has no clear pixels |
 | `terrain` | The ground, the water and the boardwalks of a biome on the world map, drawn as one picture. Only the water moves from frame to frame |
 | `areas` | A picture that says where the ground, the deck, the shallow water and the deep water of a `terrain` are. One color for each. The game does not show it |
@@ -128,6 +129,7 @@ A biome that is drawn on the world map also has a file `map.json` in its folder:
 | `plants` | The ids of the sprites that grow together. Two of them can overlap |
 | `words` | Not needed. Words that the game writes on the picture, each with `text` and `at` (the center of its top). They are for a stand-in picture: they say what will be drawn where |
 | `things` | Each sprite on the picture: `asset`, `at` (the point where its anchor goes), and `flip` set to `true` to mirror it |
+| `roamer` | Not needed. One figure that walks between spots on the picture, above every sprite. It can cross the path and the stops. `walk`, `idle` and `turn` are the ids of its clips of kind `actor`: `walk` and `idle` loop, and `turn` takes it from facing east to facing west. `pace` is its speed in pixels a second. `spots` are the places where it stands, each with `at` and `acts`, the clips it can play there. `seed` sets where it goes next, how long it stays and what it does, and `visits` is how many spots it visits before the round starts again. Every clip starts and ends in the same pose |
 
 `npm run check` fails when:
 

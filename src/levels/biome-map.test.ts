@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Asset, assetsOf, type Bitmap, biomes, decodePng, mapOf } from './assets';
 import { type Areas, isWater, readAreas } from './biome-areas';
+import { clipsOf } from './biome-map';
 import { LEVELS, runPath } from './run';
 import { buildTrack } from './track';
 import mapFile from './world-map.json';
@@ -165,6 +166,27 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
       } else {
         expect(isWater(areas.at(x, y)), where).toBe(true);
       }
+    }
+  });
+
+  it('gives its roamer clips of one size from its own manifest, and solid ground at every spot', async () => {
+    if (!file.roamer) return;
+    const areas = await areasOf();
+    const clips = clipsOf(file.roamer).map((id) => byId.get(id));
+    for (const clip of clips) {
+      expect(clip?.kind).toBe('actor');
+      expect([clip?.frameW, clip?.frameH, clip?.anchor]).toEqual([
+        clips[0]?.frameW,
+        clips[0]?.frameH,
+        clips[0]?.anchor,
+      ]);
+    }
+    expect(file.roamer.pace).toBeGreaterThan(0);
+    expect(file.roamer.spots.length).toBeGreaterThan(2);
+    for (const spot of file.roamer.spots) {
+      const [x = 0, y = 0] = spot.at;
+      expect(spot.acts.length, `the spot at ${x},${y}`).toBeGreaterThan(0);
+      expect(solid(areas.at(x, y)), `the spot at ${x},${y}`).toBe(true);
     }
   });
 

@@ -1,6 +1,17 @@
-// Draws a biome that is drawn on the world map: its picture, then the sprites placed on it, the flat things first and the standing things back to front. Owner: Tony.
+// Draws a biome that is drawn on the world map: its picture, then the sprites placed on it, the flat things first and the standing things back to front, then its roamer. Owner: Tony.
 // The data is assets/<biome>/map.json. docs/LEVEL_ART.md explains it.
-import { assetsOf, drawFrame, drawSprite, frameAt, loadSprite, loopTicks, type MapFile, type Sprite } from './assets';
+import {
+  assetsOf,
+  drawFrame,
+  drawSprite,
+  frameAt,
+  loadSprite,
+  loopTicks,
+  type MapFile,
+  type RoamerFile,
+  type Sprite,
+} from './assets';
+import { planRound, type Round, shownAt } from './roamer';
 
 export interface BiomeMap {
   readonly ready: boolean;
@@ -23,17 +34,30 @@ const phaseOf = (sprite: Sprite, x: number, y: number): number => {
   return (step * SECOND) / sprite.asset.fps;
 };
 
+export const clipsOf = (roamer: RoamerFile): string[] => [
+  roamer.walk,
+  roamer.idle,
+  roamer.turn,
+  ...roamer.spots.flatMap((spot) => spot.acts),
+];
+
 const backToFront = (a: Placed, b: Placed): number =>
   Number(a.sprite.asset.kind === 'landmark') - Number(b.sprite.asset.kind === 'landmark') || a.y - b.y;
 
 export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
-  const wanted = new Set([file.terrain, ...file.things.map((thing) => thing.asset)]);
+  const clips = file.roamer ? clipsOf(file.roamer) : [];
+  const wanted = new Set([file.terrain, ...file.things.map((thing) => thing.asset), ...clips]);
   const assets = assetsOf(biome);
   const known = new Set(assets.map((asset) => asset.id));
   for (const id of wanted) {
     if (!known.has(id)) console.warn(`map.json of ${biome} names the asset "${id}", but its manifest does not have it`);
   }
-  let layers: { picture: Sprite; placed: readonly Placed[] } | null = null;
+  let layers: {
+    picture: Sprite;
+    placed: readonly Placed[];
+    loaded: ReadonlyMap<string, Sprite>;
+    round?: Round;
+  } | null = null;
 
   Promise.all(assets.filter((asset) => wanted.has(asset.id)).map(loadSprite))
     .then((sprites) => {
@@ -45,7 +69,12 @@ export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
         const [x = 0, y = 0] = thing.at;
         return sprite ? [{ sprite, x, y, flip: thing.flip === true, phaseMs: phaseOf(sprite, x, y) }] : [];
       });
-      layers = { picture, placed: placed.sort(backToFront) };
+      const clipMs = (id: string): number => {
+        const asset = loaded.get(id)?.asset;
+        return asset ? (loopTicks(asset) * SECOND) / asset.fps : 0;
+      };
+      const round = file.roamer ? planRound(file.roamer, clipMs) : undefined;
+      layers = { picture, placed: placed.sort(backToFront), loaded, round };
     })
     .catch((error: unknown) => console.warn(String(error)));
 
@@ -55,10 +84,13 @@ export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
     },
     draw(ctx, timeMs) {
       if (!layers) return;
-      const { picture, placed } = layers;
+      const { picture, placed, loaded, round } = layers;
       const [left = 0, top = 0] = file.at;
       drawFrame(ctx, picture, frameAt(picture.asset, timeMs), left, top);
       for (const { sprite, x, y, flip, phaseMs } of placed) drawSprite(ctx, sprite, timeMs + phaseMs, x, y, flip);
+      const shown = round ? shownAt(round, timeMs) : undefined;
+      const clip = shown ? loaded.get(shown.clip) : undefined;
+      if (shown && clip) drawSprite(ctx, clip, shown.clipMs, shown.x, shown.y, shown.west);
     },
   };
 }

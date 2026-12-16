@@ -1,5 +1,5 @@
 // Public parts of the levels art assets. Owner: Tony.
-export type { Asset, AssetEntry, AssetKind, MapFile, Placed } from './catalog';
+export type { Asset, AssetEntry, AssetKind, MapFile, Placed, RoamerFile } from './catalog';
 export { ASSETS, assetsOf, biomes, KINDS, mapOf, SHEET_PATHS } from './catalog';
 export { checkEntry, checkPixels } from './check';
 export type { Bitmap } from './png';
