@@ -9,9 +9,9 @@ import { MERCHANT_FIGURE } from './merchant-sprites';
 
 const C = tokens.colors;
 
-// The ship's berth, in dp of the 640 by 360 screen: the open water of the bay at the bottom of the map, between the shore of level 1 and the small island. The
+// The ship's berth, in dp of the 640 by 360 screen: the open water of the marsh in the middle of the map. The
 // city's landmass now covers the open ocean in the bottom right where it sailed before.
-export const MERCHANT_SHIP = { x: 186, y: 269, w: 60, h: 36 } as const;
+export const MERCHANT_SHIP = { x: 187, y: 263, w: 60, h: 36 } as const;
 // The ship rides at anchor in that berth. The loop is off until its route through the map is drawn.
 export const SHIP_LOOP = { rx: 0, ry: 0 } as const;
 const LAP_MS = 36000;
