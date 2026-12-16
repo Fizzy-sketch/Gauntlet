@@ -1,6 +1,16 @@
 // Fight sound checks. Owner: unassigned (DESIGN.md O-8).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { coverWarningFor, laserCuesFor, playCoverWarning, playFightSfx, playSfx, SFX_IDS } from './sfx';
+import enemyArt from '../ui/enemy-art/manifest.json';
+import {
+  CREATURE_IDS,
+  coverWarningFor,
+  EXPLODE_FRAME,
+  laserCuesFor,
+  playCoverWarning,
+  playFightSfx,
+  playSfx,
+  SFX_IDS,
+} from './sfx';
 
 class FakeParam {
   value = 0;
@@ -169,5 +179,32 @@ describe('laser cues', () => {
     expect(laserCuesFor({ charging: true, firing: false }, 0.1, 0)).toEqual(['laser-fire']);
     expect(laserCuesFor({ charging: true, firing: true }, 0.2, 0.1)).toEqual([]);
     expect(laserCuesFor({ charging: true, firing: true }, null, 0.9)).toEqual([]);
+  });
+});
+
+describe('enemy animation sounds', () => {
+  it('times explosions only for enemies that power down, inside their 16 frame defeat', () => {
+    for (const [id, frame] of Object.entries(EXPLODE_FRAME)) {
+      expect(enemyArt.art.find((a) => a.id === id)?.defeat, id).toBe('power-down');
+      expect(frame, id).toBeGreaterThan(0);
+      expect(frame, id).toBeLessThan(16);
+    }
+  });
+
+  it('times sounds to the sheets of every creature that runs off', () => {
+    const creatures = enemyArt.art.filter((a) => a.defeat === 'flee').map((a) => a.id);
+    expect([...CREATURE_IDS].sort()).toEqual(creatures.sort());
+  });
+
+  it('makes a sound for every move of every enemy', async () => {
+    vi.stubGlobal('AudioContext', FakeContext);
+    const { playEnemySfx } = await freshSfx();
+    for (const a of enemyArt.art) {
+      for (const move of ['attack', 'defeat'] as const) {
+        made.length = 0;
+        playEnemySfx(move, a.defeat, a.id);
+        expect(made.length, `${a.id} ${move}`).toBeGreaterThan(0);
+      }
+    }
   });
 });

@@ -23,9 +23,11 @@ export {
 export type { MusicPlayer, SoundStyle } from './player';
 export { createMusicPlayer, SOUND_STYLES } from './player';
 export {
+  CREATURE_IDS,
   type FightSfxEvent,
   type LaserCue,
   playCoverWarning,
+  playEnemySfx,
   playFightSfx,
   playLaserCues,
   playSfx,

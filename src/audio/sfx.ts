@@ -419,6 +419,407 @@ export function playSfx(id: SfxId, opts: SfxOptions = {}): void {
   VOICES[id](c, bus, c.currentTime + 0.01 + (opts.delaySec ?? 0), opts.amount ?? 0);
 }
 
+const MOVE_KIND: Record<string, 'machine' | 'creature' | 'mech'> = {
+  'power-down': 'machine',
+  flee: 'creature',
+  'break-apart': 'mech',
+};
+
+const machineAttack: Voice = (c, out, at) => {
+  for (let i = 0; i < 3; i++) blip(c, out, at + i * 0.05, 0.25, 300 + i * 220, 420 + i * 260, 0.045, 0.05 + i * 0.02);
+  hiss(c, out, at + 0.16, 0.18, 0.16, [8000, 1500]);
+  blip(c, out, at + 0.16, 0.5, 900, 120, 0.16, 0.12);
+  thump(c, out, at + 0.2, 0.12, 80);
+};
+
+const creatureAttack: Voice = (c, out, at) => {
+  for (let i = 0; i < 4; i++) {
+    const f = 1500 - i * 120 + Math.random() * 200;
+    blip(c, out, at + i * 0.035, 0.125, f, f * 0.7, 0.035, 0.05);
+  }
+  blip(c, out, at + 0.15, 0.25, 2200, 600, 0.14, 0.08);
+  hiss(c, out, at + 0.12, 0.16, 0.12, [2500, 7000]);
+  thump(c, out, at + 0.24, 0.08, 120);
+};
+
+const mechAttack: Voice = (c, out, at) => {
+  hiss(c, out, at, 0.22, 0.1, [700, 2500]);
+  blip(c, out, at, 'triangle', 90, 260, 0.22, 0.1);
+  thump(c, out, at + 0.22, 0.2, 55);
+  thump(c, out, at + 0.34, 0.16, 45);
+  blip(c, out, at + 0.22, 0.125, hz(86), hz(84), 0.05, 0.03);
+};
+
+const machineDefeat: Voice = (c, out, at) => {
+  for (let i = 0; i < 8; i++) {
+    const t = at + i * 0.075;
+    if (i % 2 === 0) blip(c, out, t, 0.5, 700 - i * 40, 700 - i * 40, 0.04, 0.06);
+    hiss(c, out, t, 0.03, 0.1 * Math.random(), [3000 + Math.random() * 5000, 2000]);
+  }
+  blip(c, out, at, 'triangle', 900, 60, 1.3, 0.12);
+  blip(c, out, at + 0.05, 0.125, 1800, 120, 1.2, 0.03);
+  thump(c, out, at + 0.82, 0.14, 60);
+  for (let i = 0; i < 3; i++) hiss(c, out, at + 1 + i * 0.25, 0.2, 0.05, [800, 300]);
+};
+
+const creatureDefeat: Voice = (c, out, at) => {
+  blip(c, out, at, 0.25, 900, 2600, 0.12, 0.09);
+  blip(c, out, at + 0.12, 0.25, 2600, 1800, 0.08, 0.06);
+  for (let i = 0; i < 5; i++) {
+    const t = at + 0.3 + i * 0.2;
+    const fade = 1 - i / 6;
+    blip(c, out, t, 0.5, 520, 260, 0.04, 0.09 * fade);
+    hiss(c, out, t, 0.04, 0.08 * fade, [2500, 1200]);
+    blip(c, out, t + 0.08, 0.5, 600, 300, 0.035, 0.06 * fade);
+  }
+};
+
+const mechDefeat: Voice = (c, out, at) => {
+  const crack = at + 0.2;
+  blip(c, out, at, 0.125, hz(90), hz(78), 0.2, 0.05);
+  hiss(c, out, crack, 0.5, 0.35, [7000, 400]);
+  thump(c, out, crack, 0.22, 50);
+  blip(c, out, crack, 'triangle', 160, 35, 0.9, 0.16);
+  for (let i = 0; i < 12; i++) {
+    const t = crack + 0.1 + (i / 12) ** 1.3 * 1.3 + Math.random() * 0.04;
+    const midi = 80 + Math.floor(Math.random() * 14) - i;
+    blip(c, out, t, 0.125, hz(midi), hz(midi - 1), 0.05, 0.05 * (1 - i / 14));
+    if (i % 3 === 0) hiss(c, out, t, 0.04, 0.06, [5000, 2500]);
+  }
+};
+
+const DEFEAT_FRAME_MS = 90;
+// The frame of each defeat sheet where the fireball starts, read from the sheets in src/ui/enemy-art/anim.
+export const EXPLODE_FRAME: Readonly<Record<string, number>> = {
+  'ex-switch': 10,
+  fortianalyzer: 8,
+  fortigate: 9,
+  fortisandbox: 10,
+  fortiweb: 11,
+  'mist-ap': 12,
+  'mx-router': 11,
+  'ptx-dish': 9,
+  'purple-ai': 9,
+  ranger: 12,
+  'sentinel-agent': 11,
+  'session-smart': 9,
+  storyline: 12,
+};
+
+function explosion(c: AudioContext, out: AudioNode, at: number): void {
+  hiss(c, out, at, 0.9, 0.45, [5000, 150]);
+  hiss(c, out, at, 0.12, 0.3, [9000, 3000]);
+  blip(c, out, at, 'triangle', 180, 28, 0.8, 0.3);
+  blip(c, out, at, 0.5, 120, 30, 0.35, 0.18);
+  thump(c, out, at, 0.3, 45);
+  for (let i = 0; i < 10; i++) {
+    const t = at + 0.1 + (i / 10) ** 1.5 * 0.8 + Math.random() * 0.03;
+    hiss(c, out, t, 0.04, 0.12 * (1 - i / 11), [1500 + Math.random() * 4000, 800]);
+  }
+  hiss(c, out, at + 0.3, 1, 0.06, [400, 120]);
+}
+
+const blowUp =
+  (frame: number): Voice =>
+  (c, out, at) => {
+    const boom = at + frame * (DEFEAT_FRAME_MS / 1000);
+    for (let t = at; t < boom - 0.05; t += 0.075) {
+      if (Math.random() < 0.6) blip(c, out, t, 0.5, 700 - (t - at) * 300, 600 - (t - at) * 300, 0.035, 0.05);
+      hiss(c, out, t, 0.03, 0.09 * Math.random(), [3000 + Math.random() * 5000, 2000]);
+    }
+    blip(c, out, at, 'triangle', 300, 900, boom - at, 0.06);
+    blip(c, out, boom - 0.25, 0.125, 400, 2400, 0.25, 0.05);
+    explosion(c, out, boom);
+  };
+
+const ATTACK_FRAME_MS = 70;
+
+let hissNoise: AudioBuffer | undefined;
+
+function airNoise(c: AudioContext): AudioBuffer {
+  if (hissNoise) return hissNoise;
+  hissNoise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const data = hissNoise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return hissNoise;
+}
+
+// One unbroken "sss": only the top of the noise, where the s of a hiss lives, so it reads as a hiss and not as static.
+function sss(
+  c: AudioContext,
+  out: AudioNode,
+  at: number,
+  swell: number,
+  surge: number,
+  end: number,
+  gain: number,
+): void {
+  const src = c.createBufferSource();
+  src.buffer = airNoise(c);
+  src.loop = true;
+  const high = c.createBiquadFilter();
+  high.type = 'highpass';
+  high.frequency.value = 4200;
+  high.Q.value = 0.9;
+  const edge = c.createBiquadFilter();
+  edge.type = 'peaking';
+  edge.frequency.value = 7000;
+  edge.Q.value = 1.2;
+  edge.gain.value = 9;
+  const env = c.createGain();
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(gain * 0.2, swell);
+  env.gain.exponentialRampToValueAtTime(gain, surge);
+  env.gain.linearRampToValueAtTime(gain * 0.75, surge + (end - surge) * 0.6);
+  env.gain.exponentialRampToValueAtTime(0.0001, end);
+  const anger = c.createGain();
+  anger.gain.value = 0.8;
+  const lfo = c.createOscillator();
+  lfo.frequency.value = 9;
+  const depth = c.createGain();
+  depth.gain.value = 0.2;
+  lfo.connect(depth).connect(anger.gain);
+  src.connect(high).connect(edge).connect(anger).connect(env).connect(out);
+  src.start(at, Math.random() * 0.5);
+  src.stop(end + 0.01);
+  lfo.start(at);
+  lfo.stop(end + 0.01);
+}
+
+// Junos Rat crouches for 4 frames, lunges with its mouth open on frame 4, swipes on frame 5 and closes its mouth after frame 8.
+const ratAttack: Voice = (c, out, at) => {
+  const lunge = at + 4 * (ATTACK_FRAME_MS / 1000);
+  const shut = at + 9 * (ATTACK_FRAME_MS / 1000);
+  const tail = shut + 0.35;
+  sss(c, out, at + 0.02, lunge - 0.02, lunge + 0.04, tail, 0.9);
+  for (let t = at; t < lunge; t += 0.04) {
+    const grow = (t - at) / (lunge - at);
+    blip(c, out, t, 0.125, 70 + grow * 20, 65 + grow * 20, 0.04, 0.02 + 0.03 * grow);
+  }
+  blip(c, out, lunge, 0.25, 2600, 700, 0.18, 0.05);
+  for (let t = lunge; t < shut; t += 0.03) {
+    const fade = 1 - (t - lunge) / (shut - lunge);
+    blip(c, out, t, 0.125, 82 + Math.random() * 14, 70, 0.035, 0.05 * fade);
+  }
+  hiss(c, out, lunge + 0.07, 0.12, 0.14, [2000, 9000]);
+  thump(c, out, lunge + 0.09, 0.08, 120);
+};
+
+const AF = ATTACK_FRAME_MS / 1000;
+const DF = DEFEAT_FRAME_MS / 1000;
+
+const flap = (c: AudioContext, out: AudioNode, at: number, gain: number) => {
+  hiss(c, out, at, 0.09, gain, [500, 1600]);
+  blip(c, out, at, 'triangle', 120, 80, 0.05, gain * 0.5);
+};
+const click = (c: AudioContext, out: AudioNode, at: number, gain: number, high = 3200) =>
+  blip(c, out, at, 0.125, high, high * 0.8, 0.012, gain);
+const screech = (
+  c: AudioContext,
+  out: AudioNode,
+  at: number,
+  from: number,
+  to: number,
+  length: number,
+  gain: number,
+) => {
+  blip(c, out, at, 0.125, from, to, length, gain);
+  blip(c, out, at, 0.25, from * 1.06, to * 1.06, length, gain * 0.5);
+};
+const chomp = (c: AudioContext, out: AudioNode, at: number, gain: number, low = 100) => {
+  thump(c, out, at, gain, low);
+  hiss(c, out, at, 0.08, gain, [2500, 700]);
+  click(c, out, at, gain * 0.4, 1800);
+};
+const zap = (c: AudioContext, out: AudioNode, at: number, length: number, gain: number) => {
+  for (let t = 0; t < length; t += 0.02) {
+    const f = 300 + Math.random() * 900;
+    blip(c, out, at + t, 0.5, f, f * 1.5, 0.02, gain);
+  }
+  hiss(c, out, at, length, gain, [7000, 3000]);
+};
+const scurry = (c: AudioContext, out: AudioNode, at: number, steps: number, gap: number, gain: number, high = 2600) => {
+  for (let i = 0; i < steps; i++) {
+    const fade = 1 - i / steps;
+    click(c, out, at + i * gap, gain * fade, high + Math.random() * 400);
+    if (i % 2 === 0) hiss(c, out, at + i * gap, 0.02, gain * 0.6 * fade, [3000, 2000]);
+  }
+};
+const slither = (c: AudioContext, out: AudioNode, at: number, length: number, gain: number) => {
+  for (let t = 0; t < length; t += 0.06) {
+    const fade = 1 - t / length;
+    hiss(c, out, at + t, 0.1, gain * fade * (0.6 + Math.random() * 0.4), [1800, 900]);
+  }
+};
+const hop = (c: AudioContext, out: AudioNode, at: number, gain: number) => {
+  blip(c, out, at, 'triangle', 200, 700, 0.1, gain);
+  thump(c, out, at + 0.16, gain * 0.6, 140);
+};
+
+const creatureMoves: Readonly<Record<string, { attack: Voice; defeat: Voice }>> = {
+  'junos-rat': {
+    attack: ratAttack,
+    defeat: (c, out, at) => {
+      screech(c, out, at + 8 * DF, 2400, 3200, 0.1, 0.06);
+      scurry(c, out, at + 9 * DF, 12, 0.045, 0.07);
+    },
+  },
+  'mist-moth': {
+    attack: (c, out, at) => {
+      for (let i = 0; i < 6; i++) flap(c, out, at + i * AF, 0.05);
+      hiss(c, out, at + 6 * AF, 0.35, 0.16, [1500, 6000]);
+      blip(c, out, at + 6 * AF, 0.25, 600, 1500, 0.12, 0.05);
+      for (let i = 0; i < 4; i++) blip(c, out, at + 6 * AF + 0.05 + i * 0.05, 0.125, 2800 + i * 300, 3000, 0.03, 0.03);
+    },
+    defeat: (c, out, at) => {
+      blip(c, out, at, 0.25, 1600, 900, 0.1, 0.04);
+      for (let i = 0; i < 8; i++) flap(c, out, at + 11 * DF + i * 0.07, 0.06 * (1 - i / 9));
+    },
+  },
+  'qfx-crawler': {
+    attack: (c, out, at) => {
+      scurry(c, out, at, 10, 0.035, 0.05, 3000);
+      blip(c, out, at + 2 * AF, 0.25, 200, 500, 0.2, 0.05);
+      chomp(c, out, at + 6 * AF, 0.16, 110);
+      chomp(c, out, at + 7.5 * AF, 0.12, 120);
+      screech(c, out, at + 6 * AF, 1800, 1300, 0.12, 0.04);
+    },
+    defeat: (c, out, at) => {
+      thump(c, out, at, 0.1, 140);
+      blip(c, out, at, 0.25, 1500, 600, 0.12, 0.06);
+      scurry(c, out, at + 2 * DF, 24, 0.045, 0.06, 3000);
+    },
+  },
+  fortibat: {
+    attack: (c, out, at) => {
+      for (let i = 0; i < 3; i++) flap(c, out, at + i * 2 * AF, 0.07);
+      hiss(c, out, at + 6 * AF, 0.08, 0.1, [800, 3000]);
+      screech(c, out, at + 7 * AF, 3600, 2400, 0.22, 0.08);
+      chomp(c, out, at + 8 * AF, 0.1, 130);
+    },
+    defeat: (c, out, at) => {
+      screech(c, out, at + 3 * DF, 3800, 2000, 0.2, 0.07);
+      hiss(c, out, at + 7 * DF, 0.12, 0.08, [1200, 500]);
+      for (let i = 0; i < 6; i++) flap(c, out, at + 10 * DF + i * 0.09, 0.08 * (1 - i / 7));
+    },
+  },
+  fortibeetle: {
+    attack: (c, out, at) => {
+      for (let t = 0; t < 5 * AF; t += 0.025) blip(c, out, at + t, 0.5, 140 + t * 300, 140 + t * 300, 0.025, 0.04);
+      blip(c, out, at + 5 * AF, 'triangle', 600, 1200, 0.06, 0.06);
+      for (let i = 0; i < 3; i++) chomp(c, out, at + (6 + i) * AF, 0.11, 150);
+    },
+    defeat: (c, out, at) => {
+      thump(c, out, at + 3 * DF, 0.14, 90);
+      blip(c, out, at + 3 * DF, 0.125, 3000, 2600, 0.05, 0.04);
+      hiss(c, out, at + 5 * DF, 0.3, 0.06, [5000, 3000]);
+      for (let t = 0; t < 0.6; t += 0.025) blip(c, out, at + 8 * DF + t, 0.5, 160, 150, 0.025, 0.03 * (1 - t / 0.6));
+      scurry(c, out, at + 9 * DF, 10, 0.06, 0.05, 1800);
+    },
+  },
+  forticrab: {
+    attack: (c, out, at) => {
+      scurry(c, out, at, 4, 0.06, 0.05, 2200);
+      hiss(c, out, at + 3.5 * AF, 0.06, 0.08, [1000, 3000]);
+      chomp(c, out, at + 4 * AF, 0.18, 160);
+      click(c, out, at + 4 * AF, 0.1, 4200);
+      chomp(c, out, at + 7 * AF, 0.14, 170);
+      click(c, out, at + 7 * AF, 0.08, 4200);
+    },
+    defeat: (c, out, at) => {
+      for (let i = 0; i < 3; i++) click(c, out, at + 2 * DF + i * 0.04, 0.06, 4500);
+      scurry(c, out, at + 8 * DF, 16, 0.04, 0.07, 2000);
+    },
+  },
+  fortiworm: {
+    attack: (c, out, at) => {
+      slither(c, out, at, 6 * AF, 0.06);
+      blip(c, out, at + 4 * AF, 'triangle', 90, 180, 3 * AF, 0.1);
+      hiss(c, out, at + 7 * AF, 0.35, 0.22, [600, 2500]);
+      for (let t = 0; t < 0.35; t += 0.03) blip(c, out, at + 7 * AF + t, 0.5, 70 + Math.random() * 30, 60, 0.03, 0.1);
+      hiss(c, out, at + 7 * AF, 0.4, 0.06, [4000, 1500]);
+    },
+    defeat: (c, out, at) => {
+      blip(c, out, at, 0.25, 800, 300, 0.15, 0.06);
+      blip(c, out, at + 4 * DF, 'triangle', 300, 120, 0.15, 0.08);
+      slither(c, out, at + 6 * DF, 0.9, 0.1);
+    },
+  },
+  'sentinel-frog': {
+    attack: (c, out, at) => {
+      blip(c, out, at, 0.5, 110, 95, 0.12, 0.08);
+      blip(c, out, at + 0.15, 0.5, 115, 95, 0.12, 0.08);
+      blip(c, out, at + 4 * AF, 'triangle', 200, 900, 0.12, 0.1);
+      blip(c, out, at + 5 * AF, 0.25, 1400, 300, 0.1, 0.06);
+      chomp(c, out, at + 6.5 * AF, 0.12, 120);
+      hiss(c, out, at + 6.5 * AF, 0.1, 0.08, [1500, 600]);
+    },
+    defeat: (c, out, at) => {
+      blip(c, out, at, 0.5, 130, 90, 0.18, 0.08);
+      for (const f of [9, 11, 13, 15]) hop(c, out, at + f * DF, 0.08 * (1 - (f - 9) / 9));
+    },
+  },
+  'ranger-heron': {
+    attack: (c, out, at) => {
+      hiss(c, out, at + 3 * AF, 0.15, 0.04, [800, 1600]);
+      screech(c, out, at + 6 * AF, 1200, 900, 0.14, 0.07);
+      hiss(c, out, at + 6 * AF, 0.08, 0.12, [1500, 6000]);
+      click(c, out, at + 7 * AF, 0.14, 2400);
+      thump(c, out, at + 7 * AF, 0.08, 180);
+    },
+    defeat: (c, out, at) => {
+      screech(c, out, at + 8 * DF, 1100, 800, 0.2, 0.07);
+      for (let i = 0; i < 6; i++) flap(c, out, at + 8 * DF + i * 0.13, 0.1 * (1 - i / 7));
+    },
+  },
+  'storyline-eel': {
+    attack: (c, out, at) => {
+      slither(c, out, at, 5 * AF, 0.05);
+      chomp(c, out, at + 6 * AF, 0.16, 120);
+      zap(c, out, at + 8 * AF, 0.18, 0.06);
+    },
+    defeat: (c, out, at) => {
+      zap(c, out, at + DF, 0.2, 0.05);
+      blip(c, out, at + 5 * DF, 'triangle', 250, 90, 0.15, 0.08);
+      slither(c, out, at + 5 * DF, 0.9, 0.08);
+    },
+  },
+  'purple-gator': {
+    attack: (c, out, at) => {
+      hiss(c, out, at + 3 * AF, 0.25, 0.08, [1500, 4000]);
+      blip(c, out, at + 6 * AF, 0.125, 90, 70, 0.1, 0.12);
+      chomp(c, out, at + 7 * AF, 0.24, 80);
+      hiss(c, out, at + 7 * AF, 0.05, 0.25, [9000, 5000]);
+      blip(c, out, at + 7 * AF, 'triangle', 120, 50, 0.25, 0.12);
+    },
+    defeat: (c, out, at) => {
+      thump(c, out, at + 2 * DF, 0.12, 80);
+      blip(c, out, at + 2 * DF, 0.125, 90, 60, 0.2, 0.08);
+      for (let i = 0; i < 6; i++) thump(c, out, at + 10 * DF + i * 0.12, 0.08 * (1 - i / 7), 70);
+    },
+  },
+};
+
+export const CREATURE_IDS = Object.keys(creatureMoves);
+
+const ATTACKS = { machine: machineAttack, creature: creatureAttack, mech: mechAttack };
+const DEFEATS = { machine: machineDefeat, creature: creatureDefeat, mech: mechDefeat };
+
+// An enemy's attack and defeat animations each get a sound that fits its kind, read from the way it leaves a fight. A machine whose sheet blows up gets an explosion on its fireball frame, and each creature has sounds timed to its own sheets.
+export function playEnemySfx(move: 'attack' | 'defeat', defeat: string, id = ''): void {
+  if (muted || level === 0) return;
+  const c = audio();
+  if (!c) return;
+  const kind = MOVE_KIND[defeat] ?? 'machine';
+  const bus = c.createGain();
+  bus.gain.value = VOLUME;
+  bus.connect(output(c));
+  const frame = EXPLODE_FRAME[id];
+  const own = creatureMoves[id]?.[move];
+  const voice = own ?? (move === 'attack' ? ATTACKS[kind] : frame === undefined ? DEFEATS[kind] : blowUp(frame));
+  voice(c, bus, c.currentTime + 0.01, 0);
+}
+
 export function playFightSfx(event: FightSfxEvent, boss = false): void {
   if (event.kind === 'played') playSfx('play-card');
   else if (event.kind === 'hit')
