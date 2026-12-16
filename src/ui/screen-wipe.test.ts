@@ -88,7 +88,7 @@ describe('wipeLook', () => {
     expect(wipeLook('fight', 'nowhere').fill).toBe(wipeLook('fight').fill);
     expect(wipeLook('won').icon).not.toBe(wipeLook('lost').icon);
     expect(wipeLook('won').lit).not.toBe(wipeLook('lost').lit);
-    expect(wipeLook('left').icon).toBeUndefined();
+    expect(wipeLook('left').icon).toBe('map');
     expect(wipeLook('shop').icon).toBe('cookie');
     expect(wipeLook('shop').lit).not.toBe(wipeLook('won').lit);
   });

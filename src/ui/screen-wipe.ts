@@ -47,7 +47,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 export function wipeLook(tone: WipeTone, field?: string): WipeLook {
   if (tone === 'won') return { fill: F.ink, lit: F.cookies.base, icon: 'trophy' };
   if (tone === 'lost') return { fill: F.ink, lit: F.damage.base, icon: 'skull' };
-  if (tone === 'left') return { fill: F.ink, lit: F.muted };
+  if (tone === 'left') return { fill: F.ink, lit: F.muted, icon: 'map' };
   if (tone === 'shop') return { fill: F.raised, lit: SHOP_LIT, icon: 'cookie' };
   return { fill: FIELDS[`${field}-dark`] ?? F.raised, lit: F.strong, icon: 'damage' };
 }
