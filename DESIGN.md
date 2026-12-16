@@ -1161,8 +1161,8 @@ A **wave** is one group of enemies in a battle (D-57).
 | 1 | Null Route Wastes | The wasteland outside the city, around a huge sinkhole: dead racks, broken dishes, craters | `moss` |
 | 2 | Firewall Ridge | A ridge of volcanoes that ends at the Firewall. Fortinet holds it | `rust` |
 | 3 | Proxy Marsh | The delta at the head of the bay, crossed on boardwalks | `teal` |
-| 4 | Subnet Sprawl | The megacorp city on the headland, behind a canal. The Firewall protects it | `plum` |
-| Boss | CCC Security Center | An island off the city, reached by a bridge | `wine` |
+| 4 | Subnet Sprawl | The megacorp city on the main land, east of the Firewall. Each battle has a district with its own vendor (D-82) | `plum` |
+| Boss | CCC Security Center | The main tower in the plaza in the middle of the city (D-81) | `wine` |
 
 The sea is `indigo`.
 
@@ -1206,8 +1206,22 @@ the stops. The art will be redrawn (D-42).
   edge of the map. The land is never a plain oval.
 - **The geography.** The wastes are in the south-west. The ridge is in the
   north-west. A bay cuts in from the south, and the marsh is at its head. The
-  city is on a headland in the east. The security center is on an island
-  off the city.
+  city is the main land in the east (D-80). It runs off the north, east and
+  south edges of the map, so no sea shows on those sides. The security center
+  is in the middle of the city.
+- **The city** (D-80 to D-83). Water shows only on its west side: the channel
+  of the Firewall, where the docks are, and the bay of the marsh. The middle
+  of the city is a round plaza with a large hologram above it. The towers of
+  the five vendors stand in a ring around the plaza, and a ring canal with one
+  gate closes it. The main tower in the middle is the CCC Security Center.
+  The gate is at the CrowdStrike tower, and it is the mini boss of level 4.
+  The fog of D-41 stays on the main tower: the hologram is a separate display.
+  Each battle has a district with one vendor: the docks (Unit 42), the
+  mainframe works (X-Force), the campus on a hill (Google threat hunting) and
+  the red-light quarter (Mandiant). The city has its own network of
+  expressways, avenues and streets, and the path follows these roads: two
+  times around the city, then in through the gate. The crossing from Proxy
+  Marsh is wide open water, and the picture shows why it is dangerous.
 - **The Firewall** (D-40) is a wall with fire on top. It closes each neck of
   land between the outer levels (1 and 2) and the inner levels (3 and 4). It
   has two entrances (D-63). The official one is the sea gate at the harbour
@@ -1237,7 +1251,7 @@ the stops. The art will be redrawn (D-42).
   | 1 | Juniper | The Null Route (D-45) |
   | 2 | Fortinet | A massive volcano (D-49), and the Firewall, made more prominent, with its gate |
   | 3 | SentinelOne | The delta and its boardwalks |
-  | 4 | CrowdStrike, Mandiant, Google threat hunting, X-Force, Unit 42 | Five towers, one for each team, above a cyberpunk city |
+  | 4 | CrowdStrike, Mandiant, Google threat hunting, X-Force, Unit 42 | The plaza and its hologram, with five towers in a ring, one for each team (D-81) |
 
 - **The run goes from the outside in** (D-46): the open internet
   in the wastes, the perimeter at the ridge, the endpoints in the marsh, the
@@ -1267,7 +1281,8 @@ the stops. The art will be redrawn (D-42).
   map and in a battle, so no two levels share one. All five battles of a
   level use its field. `indigo` is the sea, so no level uses it.
 - **Where the path leaves the land** there is always something to walk on: a
-  boardwalk in the marsh, a deck across the canal, a bridge to the island.
+  boardwalk in the marsh, a deck across the water to the city, a bridge at
+  the gate of the ring canal.
 - **Map art** (D-42) keeps hard pixels and gets richer. These rules are for
   the world map only:
   - Shade with ramps that change hue: shadows go toward blue and purple,
@@ -1474,6 +1489,10 @@ wait for them.
 | D-77 | The run saves itself in the storage of the browser after each won fight: the fights won, the Cookies, the cards, the pity count, the shelf and the stops that were paid. The entry is sealed (AES-GCM, key in the page), so it cannot be read or edited by hand, and an entry that does not open or does not fit the game is dropped and the run starts fresh; a notice in the top right corner of the map tells the player, in the look of a fight toast, for 8 seconds. The same notice says when the browser cannot save. A fight is not saved part way: a page that is loaded again in a fight opens on the map. This is not proof against a player who reads the code, and a copy of an entry still loads; a page with no server cannot stop either. "Start over" in the stand-in Menu erases the entry after a question, and will move to the pause menu. A browser with no storage, or a page not on HTTPS, plays without saving | Cameron (lead) | Set |
 | D-78 | The player can look at the deck during a fight. A click on the pile of the rail, or the D key, opens a popout with every card of the deck at half size, sorted by cost and name so that the draw order stays hidden. A card still in the draw pile is bright and any other card is dark; the title bar counts the cards left to draw. The card under the pointer or the focus is described on the left, with the text of the details popup. Nothing is played from the popout and the turn clock does not stop for it. The deck is one more stop of the keyboard focus, between End turn and the hand | Cameron (lead) | Set; the look was checked in a software render only, not in a browser |
 | D-79 | Cards are conserved in a fight, to playtest. A used card does not come back: the used pile is not shuffled into the draw pile, and the next fight starts with the whole deck again. Recycling has no limit in a turn, and each swap costs the card. A fight is lost when no card is left to play, with the title "OUT OF CARDS"; there is no way to buy the used pile back, and the player starts the fight again (D-54). The starter deck is twenty cards, each card of the old deck twice. The enemies of `docs/VENDORS.md` fight in the run with their proposed numbers. Changes the reshuffle and the one recycle a turn of `docs/COMBAT.md`. Waves come back as a proposal in `docs/COMBAT.md` (Waves), which changes D-53 if the team agrees | Cameron (lead) | Set for the playtest; Tony agreed on 2026-12-15 |
+| D-80 | Level 4 is the main land, not an island. The city fills the east of the map and runs off its north, east and south edges. Water shows only in the west: the channel of the Firewall (D-63) and the bay of the marsh. The security center is in the middle of the city, not on an island, and there is no bridge to it. This changes the geography of the map and the two last rows of the table of the levels (D-39) | Tony | Set |
+| D-81 | The middle of the city is a round plaza with a large hologram above it. The towers of the five vendors of level 4 stand in a ring around the plaza, and a ring canal with one gate closes it. The main tower in the middle is the CCC Security Center, where the world boss is. The gate is at the CrowdStrike tower and is the mini boss of level 4. The fog of D-41 stays on the main tower: the hologram is a separate display | Tony | Set |
+| D-82 | Each battle of level 4 has a district of the city with one vendor: battle 1 the docks (Unit 42), battle 2 the mainframe works (X-Force), battle 3 the campus on a hill (Google threat hunting), battle 4 the red-light quarter (Mandiant). The order of the teams is that of docs/VENDORS.md | Tony | Set |
+| D-83 | The city has its own network of expressways, avenues and streets, and the path of level 4 follows these roads. It goes two times around the city, then in through the gate to the plaza. The crossing from Proxy Marsh to the city is wide open water, and the picture shows why it is dangerous | Tony | Set |
 | D-80 | The things of the player on the world map are in the top bar, and the map says less in words. Top left: the name of the level the player is in. Top right: the Cookies in a dark well, then the deck (card icon and count) and the menu, as two flat keys in the colors of a raised key; a key in the bar is 16 dp tall and its touch target is the 22 dp of the bar. Under the map: a plate with the name of the selected battle above a track of 21 pips in the colors of the levels (won is filled, the next fight is gold, locked is hollow, a mini boss and the boss are larger, the selected stop is underlined), and the Enter key. The track replaces the count of fights won and the words NEXT FIGHT, WON and LOCKED; the STAND-IN UI and ROUGH SKETCH labels go, and the dev server says DEV BUILD in the pause menu. The deck key and D open the deck. The menu key, Escape and P open the pause menu, on the map and in a fight: Resume, the strength of the screen glow, Back to map in a fight, and Start over, which asks a second time. A paused fight stops its clock and does not draw its cards, toasts and popouts; the backdrop, the enemy, the stage and the rail stay (`paused` in `BattleOptions`). The pieces are in `src/ui` (`map-hud.ts`, `deck-view.ts`, `pause-menu.ts`); the map of `src/levels` draws the HUD and the run hosts the deck and the menu. In a fight the menu key is left of the intel key, and Escape opens the menu where it left the fight before; a fight that is over still goes back to the map with Escape. A battle with no name in `levels.json` shows BATTLE and its number, or MINI BOSS; the boss shows WORLD BOSS until the player reaches it. The strength of the glow is not saved. The shop is a place on the map and belongs to Cameron (aqua) | Cameron (lead) | Built. Tony agreed to the layout on 2026-12-15. The names of the battles are still to write |
 | D-81 | The card face is a game cartridge: a bevelled navy casing in a rarity trim, an engraved name plate, a CRT screen with a scene of its own behind every character (made with Higgsfield, cut to the card palette), a label strip, an ability display and a hatched rarity stripe. The card stays 100×124 and keeps the labels of D-16; the family tag is left off when the name or the rarity already says it | Cameron (aqua) | Set. Cameron (aqua) chose it from four concepts on 2026-12-15 |
 | D-82 | The compact card of the fight shows the scene of the cartridge (D-81) in its art window, cut to the window with no scaling and with the character outlined on it; a card whose scene has not loaded shows the neon grid. The orb quiz of the map is drawn in the frame of the pause menu (title bar, close key, dark scrim), and the P key opens the pause menu over it | Cameron (lead) | Set. The look was checked in tests and the build only, not in a browser |

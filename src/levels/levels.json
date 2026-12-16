@@ -51,7 +51,7 @@
       "id": "level-4",
       "name": "Subnet Sprawl",
       "biome": "city",
-      "theme": "The megacorp city on the headland, behind a canal. CrowdStrike, Mandiant, Google threat hunting, X-Force and Unit 42 defend it, each with a tower.",
+      "theme": "The megacorp city on the main land, east of the Firewall. Unit 42, X-Force, Google threat hunting and Mandiant each hold a district. The towers of the five teams stand in a ring around the plaza, and the CrowdStrike tower is its gate.",
       "field": "plum",
       "battles": [
         { "id": "level-4-battle-1", "kind": "battle", "placeholder": true, "name": "Placeholder Battle 4-1" },
