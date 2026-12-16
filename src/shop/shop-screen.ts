@@ -1,5 +1,6 @@
-// The shop screen: Market, Crates and My Cards tabs, card inspect and the crate reveal. Owner: Cameron (aqua).
+// The shop screen: Market, Crates and My Cards tabs, the detail pane and the crate reveal. Owner: Cameron (aqua).
 // It is a Screen for the UI shell (docs/RUNNING.md): the shell gives it the frame context and the input.
+// The tabs are drawn with the pieces of the fight and the map (DESIGN.md, D-94); the crate reveal keeps the double size of D-25.
 
 import { type CrateReveal, duckMusic, playCrateReveal, playShopMusic, stopMusic } from '../audio';
 import {
@@ -16,11 +17,19 @@ import {
 } from '../cards/card-art';
 import { drawCardAt, drawMiniCardAt, drawSpriteAt } from '../cards/card-cache';
 import rules from '../cards/card-rules.json';
-import { HOLO, P } from '../cards/palette';
+import { HOLO, P, TYPE_COLORS } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font';
-import { COOKIE, type Sprite } from '../cards/sprites';
+import type { Sprite } from '../cards/sprites';
 import economy from '../economy/economy.json';
 import type { Screen } from '../ui';
+import { BUTTON_H, drawButton, drawFocusRing } from '../ui/components';
+import { drawFightCard } from '../ui/fight-card';
+import { F, FIGHT_BUTTONS } from '../ui/fight-theme';
+import { drawIcon, ICON_SIZE, type IconName } from '../ui/icons';
+import { drawKey, drawTextKey, type KeyState } from '../ui/key-button';
+import { FIGHT_CARD, type Rect } from '../ui/layout';
+import { drawText as drawType, lineHeight, textWidth as typeWidth } from '../ui/text';
+import { CABIN, type CabinRoom, cabinPose, drawCabin } from './cabin-art';
 import { CRATE_SPRITES } from './crate-art';
 import { MERCHANT_PORTRAIT } from './merchant-sprites';
 import shop from './shop.json';
@@ -51,12 +60,8 @@ import {
 // DESIGN.md, Layout: the 640x360 design grid.
 const W = 640;
 const H = 360;
-// All shop text and cards are drawn at double size so they read from across a room.
+// The crate reveal is drawn at double size so it reads from across a room.
 const BIG = 2;
-const LINE = 16;
-const PAGE_SIZE = 30;
-// Leaves room for the stand-in Menu button of index.html in the top left corner.
-const MENU_GAP = 46;
 const SHAKE_MS = 400;
 const POP_MS = 200;
 // DESIGN.md, Motion: a full-screen flash is at most 40% opacity for 120 ms.
@@ -66,8 +71,43 @@ const JACKPOT_HOLD_MS = 700;
 const BIG_SHAKE_MS = 400;
 const REEL_STEP = (MINI_W + 4) * BIG;
 
+// The top bar and the belt are those of the world map (D-80). The goods are between them, the pane is on the right.
+const BAR_H = 20;
+const WELL: Rect = { x: W - 4 - 60, y: 1, w: 60, h: BAR_H - 4 };
+const BELT_Y = 312;
+const TAB = { x: 8, y: 323, w: 108, h: 24, step: 112 } as const;
+const LEAVE: Rect = { x: 480, y: 323, w: 152, h: 24 };
+const AREA: Rect = { x: 8, y: 30, w: 428, h: 274 };
+const PANE: Rect = { x: 444, y: 30, w: 188, h: 274 };
+const PANE_PAD = 8;
+const PANE_KEY: Rect = {
+  x: PANE.x + PANE_PAD,
+  y: PANE.y + PANE.h - 10 - BUTTON_H,
+  w: PANE.w - 2 * PANE_PAD,
+  h: BUTTON_H,
+};
+const WALL: Rect = { x: AREA.x + 2, y: AREA.y + 2, ...CABIN };
+const COUNTER: Rect = { x: WALL.x, y: WALL.y + WALL.h, w: WALL.w, h: AREA.y + AREA.h - 2 - WALL.y - WALL.h };
+const MERCHANT_X = AREA.x + 44;
+const BUBBLE = { x: AREA.x + 84, y: 50, h: 22, pad: 8, tail: 5 } as const;
+const BUBBLE_LAG = 1.2;
+const REROLL: Rect = { x: AREA.x + AREA.w - 8 - 112, y: AREA.y + 10, w: 112, h: BUTTON_H };
+const COUNT: Rect = { x: AREA.x + AREA.w - 96, y: AREA.y + 10, w: 86, h: 18 };
+// A line of the merchant must end before the key or the well at the right of the cabin.
+const SAY_MAX = REROLL.x - 6 - BUBBLE.x - 2 * BUBBLE.pad;
+const SHELF_Y = COUNTER.y + 32;
+const SHELF_GAP = 40;
+const SELECT_LIFT = 12;
+const HOVER_LIFT = 2;
+const TILE = { y: COUNTER.y + 18, w: 96, h: 150, step: 101 } as const;
+const HALF = { w: FIGHT_CARD.w / 2, h: FIGHT_CARD.h / 2 } as const;
+const GRID = { x: AREA.x + 12, y: COUNTER.y + 9, columns: 9, rows: 3, stepX: 44, stepY: 57 } as const;
+const TRACK: Rect = { x: AREA.x + AREA.w - 11, y: GRID.y, w: 4, h: (GRID.rows - 1) * GRID.stepY + HALF.h + 4 };
+const PIXEL_LINE = 9;
+
 type Tab = 'market' | 'crates' | 'cards';
 type Crate = (typeof shop.crates)[number];
+type Mood = 'greet' | 'good' | 'no';
 
 interface Zone {
   x: number;
@@ -75,7 +115,6 @@ interface Zone {
   w: number;
   h: number;
   click?: () => void;
-  crate?: string;
 }
 
 export interface ShopOptions {
@@ -83,23 +122,25 @@ export interface ShopOptions {
   cookies?: number;
   // The run's own Cookies, cards, pity and shelf. Without it the shop keeps a state of its own.
   state?: ShopState;
-  // Shown in the top bar, for example "BATTLE 2 WON".
+  // No longer shown: the top bar says SHOP only (D-94).
   title?: string;
-  // Called by the "BACK TO MAP" button. Without it the shop shows its dev button.
+  // Called by the "BACK TO MAP" key. Without it the shop shows its dev key.
   onLeave?: () => void;
   // Put new cards on the shelf when the shop opens. The run sets it after a battle is won (shop.json, market.restock).
   restock?: boolean;
   tab?: string;
   demo?: { open: string; at?: number; show?: string; foil?: boolean };
+  // Selects this card on the shelf, or in My Cards when the player owns it.
   inspect?: string;
 }
 
 const ORDERED = [...rules.rarities].sort((a, b) => a.order - b.order);
 const rankOf = new Map(ORDERED.map((r) => [r.id, r.order]));
-const TABS: readonly { id: Tab; label: string; greeting: string }[] = [
-  { id: 'market', label: 'MARKET', greeting: 'FRESH STOCK, FRIEND!' },
-  { id: 'crates', label: 'CRATES', greeting: 'FEELING LUCKY?' },
-  { id: 'cards', label: 'MY CARDS', greeting: 'NICE COLLECTION!' },
+const LINES = shop.merchant;
+const TABS: readonly { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'market', label: 'MARKET', icon: 'cookie' },
+  { id: 'crates', label: 'CRATES', icon: 'crate' },
+  { id: 'cards', label: 'MY CARDS', icon: 'card' },
 ];
 
 export function createShopScreen(options: ShopOptions = {}): Screen {
@@ -108,7 +149,10 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let ctx: CanvasRenderingContext2D = scratch;
   let scale = 1;
 
-  const rng = mulberry32(options.seed ?? Date.now());
+  const seed = options.seed ?? Date.now();
+  const rng = mulberry32(seed);
+  // The merchant picks his lines with a generator of his own, so a line never changes what a crate rolls.
+  const chatter = mulberry32(seed + 1);
   const state = options.state ?? newState(rng);
   if (options.state && options.restock) restock(state, rng);
   if (options.cookies !== undefined) state.cookies = options.cookies;
@@ -117,13 +161,14 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let shown = state.cookies;
   let zones: Zone[] = [];
   let mouse = { x: -1, y: -1 };
+  let slot = 0;
   let selectedCrate = shop.crates[0]?.id ?? '';
-  let toast = { text: '', until: 0 };
+  // The card in the pane of My Cards: undefined until the tab is first drawn, null after its last copy is sold.
+  let picked: string | null | undefined;
+  let top = 0;
+  let said: { text: string; mood: Mood; until: number } | null = null;
   let reveal: { result: CrateResult; start: number; skippedAt?: number } | null = null;
   let crateSound: CrateReveal | undefined;
-  let inspect: { card: Card; slot?: number } | null = null;
-  let battle = 1;
-  let page = 0;
   let stagedOnce = false;
   let now = 0;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -132,18 +177,16 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     ctx.fillStyle = c;
     ctx.fillRect(x, y, w, h);
   };
+  const fill = (r: Rect, c: string) => rect(r.x, r.y, r.w, r.h, c);
   const panel = (x: number, y: number, w: number, h: number) => {
     rect(x - 1, y - 1, w + 2, h + 2, P.void);
     rect(x, y, w, h, P.deep);
     rect(x, y, w, 1, P.dusk);
   };
-  const text = (s: string, x: number, y: number, c: string) => drawText(ctx, s, x, y, c, BIG, P.void);
   const centered = (s: string, cx: number, y: number, c: string) => drawTextCentered(ctx, s, cx, y, c, BIG, P.void);
-  const width = (s: string) => textWidth(s, BIG);
-  const over = (x: number, y: number, w: number, h: number) =>
-    mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
+  const over = (r: Rect) => mouse.x >= r.x && mouse.x < r.x + r.w && mouse.y >= r.y && mouse.y < r.y + r.h;
   // What the last frame drew that moves by itself. `needsFrame` reads it to tell a still picture from a moving one (D-88).
-  let moving = { foil: false, holo: false, toast: false };
+  let moving = { foil: false, holo: false };
   let drawnPose = '';
   const note = (card: Card, look: CardLook) => {
     if (look.foil) moving.foil = true;
@@ -157,53 +200,84 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     note(card, look);
     drawMiniCardAt(ctx, card, x, y, BIG, BIG * scale, look);
   };
+  const bigSprite = (sprite: Sprite, x: number, y: number) => drawSpriteAt(ctx, sprite, x, y, BIG, BIG * scale);
   const merchantBob = (t: number) => (calm ? 0 : Math.round(Math.sin(t / 500)));
+  // The bubble hovers a little after the merchant.
+  const bubbleBob = (t: number) => (calm ? 0 : Math.round(Math.sin(t / 500 - BUBBLE_LAG)));
+  const room = (): CabinRoom => (tab === 'crates' ? 'hold' : 'store');
   const crateBob = (t: number, i: number) => (calm ? 0 : Math.sin(t / 400 + i));
+  const speaking = (t: number) => said !== null && t < said.until;
   // The pose of all that moves by the clock alone. Two moments with the same pose give the same picture.
   // A crate moves by less than a screen pixel between most frames, so its bob counts in screen pixels.
   function poseAt(t: number): string {
     const crates = tab === 'crates' ? shop.crates.map((_, i) => Math.round(crateBob(t, i) * scale)).join() : '';
-    return `${merchantBob(t)}|${moving.holo ? Math.floor(t / HOLO_STEP_MS) : 0}|${crates}`;
+    const holo = moving.holo ? Math.floor(t / HOLO_STEP_MS) : 0;
+    const cabin = cabinPose(t, room(), calm);
+    return `${merchantBob(t)}|${bubbleBob(t)}|${cabin.lights}|${cabin.sea}|${holo}|${crates}|${speaking(t)}`;
   }
-  const bigSprite = (sprite: Sprite, x: number, y: number) => drawSpriteAt(ctx, sprite, x, y, BIG, BIG * scale);
-  const say = (s: string) => {
-    toast = { text: s, until: now + 1800 };
-  };
 
-  function button(
-    x: number,
-    y: number,
-    w: number,
-    label: string,
-    enabled: boolean,
-    click: () => void,
-    price?: number,
-  ): void {
-    const h = 20;
-    const lit = enabled && over(x, y, w, h);
-    rect(x - 1, y - 1, w + 2, h + 4, P.void);
-    const priced = price !== undefined;
-    const face = priced ? (lit ? P.lemon : P.gold) : lit ? P.aqua : P.cyan;
-    rect(x, y, w, h, enabled ? face : P.navy);
-    rect(x, y + h, w, 2, enabled ? (priced ? P.amber : P.cobalt) : P.deep);
-    const ink = enabled ? P.void : P.steel;
-    if (price === undefined) {
-      drawTextCentered(ctx, label, x + w / 2, y + 3, ink, BIG);
-    } else {
-      const s = `${label} ${price}`;
-      const left = Math.round(x + (w - width(s) - 20) / 2);
-      drawText(ctx, s, left, y + 3, ink, BIG);
-      bigSprite(COOKIE, left + width(s) + 4, y + 2);
+  // The card of the fight, whole or at half size (D-50). The shop knows no enemy, so the card has no matchup.
+  function fightCard(card: Card, x: number, y: number, half = false): void {
+    if ('holo' in rarityOf(card)) moving.holo = true;
+    const look = {
+      cost: card.cost,
+      affordable: true,
+      matchup: null,
+      mark: false,
+      timeMs: now,
+      status: isStatusCard(card),
+    };
+    if (!half) {
+      drawFightCard(ctx, card, x, y, look);
+      return;
     }
-    const short = price === undefined ? 0 : price - state.cookies;
-    const refuse = () => say(short > 0 ? `YOU NEED ${short} MORE COOKIES` : 'NOT ENOUGH COOKIES');
-    zones.push({ x, y, w, h, click: enabled ? click : refuse });
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(0.5, 0.5);
+    drawFightCard(ctx, card, 0, 0, look);
+    ctx.restore();
+  }
+
+  // The merchant says a line about what the player did. It gives way to the greeting of the tab after a while.
+  function say(pool: readonly string[], mood: Mood, words: { card?: string; n?: number } = {}): void {
+    const fits = pool
+      .map((line) =>
+        line
+          .replace('{card}', words.card ?? '')
+          .replace('{n}', `${words.n ?? ''}`)
+          .toUpperCase(),
+      )
+      .filter((line) => typeWidth(line, 'body') <= SAY_MAX);
+    const line = fits[Math.floor(chatter() * fits.length)];
+    if (line) said = { text: line, mood, until: now + LINES.seconds * 1000 };
+  }
+  const refuse = (short: number) => say(LINES.short, 'no', { n: short });
+
+  const keyState = (r: Rect): KeyState => (over(r) ? 'hover' : 'idle');
+
+  function amountOn(r: Rect, word: string, amount: string, ink: string): void {
+    const wordW = word ? typeWidth(word, 'label') + 6 : 0;
+    const left = Math.round(r.x + (r.w - wordW - ICON_SIZE - 3 - typeWidth(amount, 'label')) / 2);
+    const y = r.y + Math.round((r.h - lineHeight('label')) / 2);
+    if (word) drawType(ctx, word, left, y, 'label', ink);
+    drawIcon(ctx, 'cookie', left + wordW, r.y + Math.round((r.h - ICON_SIZE) / 2), ink);
+    drawType(ctx, amount, left + wordW + ICON_SIZE + 3, y, 'label', ink);
+  }
+
+  // A key that spends Cookies is the gold button of the fight. One the player cannot afford is off, and a press on it makes the merchant say how many Cookies are missing.
+  function spend(r: Rect, price: number, click: () => void, word = ''): void {
+    const able = state.cookies >= price;
+    const look = FIGHT_BUTTONS.confirm;
+    drawButton(ctx, r, '', 'confirm', able ? 'idle' : 'disabled', look);
+    amountOn(r, word, `${price}`, able ? look.text : look.offText);
+    zones.push({ ...r, click: able ? click : () => refuse(price - state.cookies) });
   }
 
   function open(crateId: string): void {
     const result = openCrate(state, crateId, rng);
     if (!result) {
-      say('NOT ENOUGH COOKIES');
+      const price = shop.crates.find((c) => c.id === crateId)?.price ?? 0;
+      refuse(Math.max(1, price - state.cookies));
       return;
     }
     const staged = stagedOnce ? undefined : ALL_CARDS.find((c) => c.id === options.demo?.show);
@@ -216,6 +290,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       result.bonus = result.jackpot ? shop.unboxing.jackpot.bonusCookies : 0;
     }
     reveal = { result, start: now };
+    said = null;
     crateSound?.stop();
     crateSound = playCrateReveal(
       {
@@ -231,247 +306,336 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     duckMusic(true);
   }
 
-  function buy(slot: number): void {
-    const gain = buyFromShelf(state, slot);
+  function buy(at: number): void {
+    const gain = buyFromShelf(state, at);
     if (!gain) return;
-    inspect = null;
-    say(gain.starUp ? `${gain.card.name} STAR UP!` : `BOUGHT ${gain.card.name}`);
+    say(gain.starUp ? LINES.star : LINES.bought, 'good', { card: gain.card.name });
   }
 
-  function drawMerchant(from: number, to: number): void {
-    const greeting = TABS.find((t) => t.id === tab)?.greeting ?? '';
-    const bob = merchantBob(now);
-    const portraitW = Math.ceil(MERCHANT_PORTRAIT.w / 2);
-    if (to - from < portraitW + 8 + width(greeting)) return;
-    drawSpriteAt(ctx, MERCHANT_PORTRAIT, from, 1 + bob, 1, scale);
-    text(greeting, from + portraitW + 8, 6, P.lilac);
+  function sell(card: Card): void {
+    const price = sellCard(state, card);
+    // No card takes its place in the pane, so a second press on the key cannot sell a different card.
+    if (!state.owned[card.id]) picked = null;
+    say(LINES.sold, 'good', { card: card.name, n: price });
   }
 
   function drawTopBar(): void {
-    rect(0, 0, W, 26, P.void);
-    rect(0, 26, W, 1, P.plum);
-    drawText(ctx, 'SHOP', MENU_GAP, 6, P.pink, BIG, P.plum);
-    const title = options.title ?? `BATTLE ${battle} WON`;
-    text(title, MENU_GAP + 60, 6, P.steel);
-    const amount = `${shown}`;
-    const left = W - 10 - width(amount);
-    drawMerchant(MENU_GAP + 60 + width(title) + 14, left - 30);
-    text(amount, left, 6, P.gold);
-    bigSprite(COOKIE, left - 22, 5);
+    rect(0, 0, W, BAR_H, F.surface);
+    rect(0, BAR_H - 2, W, 2, F.frame.edge);
+    rect(0, BAR_H, W, 2, F.ink);
+    drawType(ctx, 'SHOP', AREA.x, 2, 'body', P.pink);
+    fill(WELL, F.ink);
+    drawIcon(ctx, 'cookie', WELL.x + 4, WELL.y + Math.round((WELL.h - ICON_SIZE) / 2), F.cookies.base);
+    const color = shown === state.cookies ? F.cookies.base : F.cookies.light;
+    drawText(ctx, `${shown}`, WELL.x + 4 + ICON_SIZE + 4, WELL.y + Math.round((WELL.h - 7) / 2), color);
   }
 
-  function drawTabs(): void {
-    const total = Object.values(state.owned).reduce((sum, owned) => sum + owned.count, 0);
+  function drawBelt(): void {
+    rect(0, BELT_Y, W, H - BELT_Y, F.surface);
+    rect(0, BELT_Y, W, 1, F.ink);
+    rect(0, BELT_Y + 1, W, 2, F.frame.edge);
     TABS.forEach((t, i) => {
-      const x = 10 + i * 140;
-      const active = tab === t.id;
-      const label = t.id === 'cards' ? `${t.label} ${total}` : t.label;
-      rect(x - 1, 30, 134, 22, P.void);
-      rect(x, 31, 132, 20, active ? P.pink : over(x, 31, 132, 20) ? P.dusk : P.deep);
-      drawTextCentered(ctx, label, x + 66, 34, active ? P.void : P.lilac, BIG);
+      const r = { x: TAB.x + i * TAB.step, y: TAB.y, w: TAB.w, h: TAB.h };
+      const on = tab === t.id;
+      const face = drawKey(ctx, r, on ? 'pressed' : keyState(r));
+      const left = Math.round(face.x + (face.w - typeWidth(t.label, 'body') - ICON_SIZE - 4) / 2);
+      drawIcon(ctx, t.icon, left, face.y + Math.round((face.h - ICON_SIZE) / 2), on ? P.pink : F.key.text);
+      const y = face.y + Math.round((face.h - lineHeight('body')) / 2);
+      drawType(ctx, t.label, left + ICON_SIZE + 4, y, 'body', on ? F.strong : F.key.text);
+      if (on) rect(face.x + 2, face.y + face.h - 4, face.w - 4, 2, P.pink);
       zones.push({
-        x,
-        y: 31,
-        w: 132,
-        h: 20,
+        ...r,
         click: () => {
+          if (tab !== t.id) said = null;
           tab = t.id;
         },
       });
     });
     const leave = options.onLeave;
-    if (leave) {
-      button(458, 31, 172, 'BACK TO MAP', true, () => {
-        stopMusic();
-        leave();
-      });
-    } else {
-      button(458, 31, 172, 'DEV: WIN BATTLE', true, () => {
+    drawTextKey(ctx, LEAVE, leave ? 'BACK TO MAP' : 'DEV: WIN BATTLE', keyState(LEAVE));
+    zones.push({
+      ...LEAVE,
+      click: () => {
+        if (leave) {
+          stopMusic();
+          leave();
+          return;
+        }
         for (let wave = 0; wave < economy.run.wavesPerBattle; wave++) state.cookies += rollWaveDrop(1, rng);
         state.cookies += winReward('battle', 1, 7);
-        battle += 1;
         restock(state, rng);
-      });
+      },
+    });
+  }
+
+  function drawBubble(): void {
+    const owns = Object.keys(state.owned).length > 0;
+    const greeting = tab === 'cards' && !owns ? LINES.greetings.cardsEmpty : LINES.greetings[tab];
+    const line = said && speaking(now) ? said : { text: greeting.toUpperCase(), mood: 'greet' as Mood };
+    const face = line.mood === 'greet' ? P.deep : line.mood === 'good' ? P.pink : P.rose;
+    const edge = line.mood === 'greet' ? P.lilac : face;
+    const { x, h, pad, tail } = BUBBLE;
+    const y = BUBBLE.y + bubbleBob(now);
+    const w = typeWidth(line.text, 'body') + 2 * pad;
+    const mid = y + h / 2;
+    rect(x - 2, y - 2, w + 4, h + 4, P.void);
+    for (let row = -tail; row <= tail; row += 1) rect(x - 3 - (tail - Math.abs(row)), mid + row, 2, 1, P.void);
+    rect(x - 1, y - 1, w + 2, h + 2, edge);
+    for (let row = 1 - tail; row < tail; row += 1) rect(x - 1 - (tail - Math.abs(row)), mid + row, 2, 1, edge);
+    rect(x, y, w, h, face);
+    drawType(
+      ctx,
+      line.text,
+      x + pad,
+      y + Math.round((h - lineHeight('body')) / 2),
+      'body',
+      line.mood === 'greet' ? P.lilac : P.void,
+    );
+  }
+
+  // The store: the cabin of the merchant's ship, the merchant behind his counter, and what he says.
+  function drawStore(): void {
+    rect(AREA.x - 1, AREA.y - 1, AREA.w + 2, AREA.h + 2, F.ink);
+    fill(AREA, F.frame.edge);
+    rect(AREA.x, AREA.y, AREA.w - 2, 2, F.frame.lit);
+    rect(AREA.x, AREA.y, 2, AREA.h - 2, F.frame.lit);
+    drawCabin(ctx, WALL.x, WALL.y, scale, room(), cabinPose(now, room(), calm));
+    const portrait = { w: MERCHANT_PORTRAIT.w, h: MERCHANT_PORTRAIT.h };
+    const feet = COUNTER.y + 4 + merchantBob(now);
+    drawSpriteAt(ctx, MERCHANT_PORTRAIT, Math.round(MERCHANT_X - portrait.w / 2), feet - portrait.h, 2, 2 * scale);
+    fill(COUNTER, F.raised);
+    rect(COUNTER.x, COUNTER.y - 1, COUNTER.w, 1, F.ink);
+    rect(COUNTER.x, COUNTER.y, COUNTER.w, 3, P.rust);
+    rect(COUNTER.x, COUNTER.y, COUNTER.w, 1, P.orange);
+    rect(COUNTER.x, COUNTER.y + 3, COUNTER.w, 1, P.pink);
+    drawBubble();
+  }
+
+  function drawPaneFrame(edge: string): void {
+    rect(PANE.x - 1, PANE.y - 1, PANE.w + 2, PANE.h + 2, F.ink);
+    fill(PANE, F.raised);
+    rect(PANE.x, PANE.y, PANE.w, 2, edge);
+  }
+
+  // What the pane says of a card: the card of the fight, its name, rarity and family, cost, damage and type, the ability, and the flavor where there is room.
+  function drawCardPane(card: Card, foil: boolean): void {
+    const rarity = rarityOf(card);
+    const type = TYPE_COLORS[card.damageType] ?? { fill: F.line, text: F.ink };
+    const status = isStatusCard(card);
+    const x = PANE.x + PANE_PAD;
+    const w = PANE.w - 2 * PANE_PAD;
+    const end = PANE_KEY.y - 6;
+    drawPaneFrame(rarity.color);
+    fightCard(card, PANE.x + Math.round((PANE.w - FIGHT_CARD.w) / 2), PANE.y + 10);
+    let y = PANE.y + 10 + FIGHT_CARD.h + 10;
+    drawText(ctx, card.name, x, y, F.strong);
+    y += 11;
+    drawText(ctx, rarity.name, x, y, rarity.light);
+    const tags = foil ? `${card.family} FOIL` : card.family;
+    drawText(ctx, tags, x + textWidth(rarity.name) + 6, y, F.muted);
+    y += 12;
+    rect(x - 2, y, w + 4, 16, F.ink);
+    drawIcon(ctx, 'bandwidth', x + 1, y + 2, F.bandwidth.light);
+    drawText(ctx, `${card.cost}`, x + 16, y + 5, F.bandwidth.light);
+    drawIcon(ctx, status ? 'bolt' : 'damage', x + 30, y + 2, status ? F.cookies.base : F.damage.base);
+    const hit = card.turns > 1 ? `${card.damage} ×${card.turns}` : `${card.damage}`;
+    if (!status) drawText(ctx, hit, x + 45, y + 5, F.damage.light);
+    const typeName = card.damageType.toUpperCase();
+    const chipW = textWidth(typeName) + 6;
+    rect(x + w - chipW, y + 3, chipW, 10, type.fill);
+    drawText(ctx, typeName, x + w - chipW + 3, y + 5, type.text);
+    y += 22;
+    drawText(ctx, card.ability.name, x, y, F.accent);
+    y += 11;
+    for (const line of wrap(card.ability.text, w)) {
+      if (y + 7 > end) return;
+      drawText(ctx, line, x, y, F.text);
+      y += PIXEL_LINE;
     }
-    rect(0, 54, W, 1, P.pink);
+    y += 4;
+    for (const line of wrap(card.flavor, w)) {
+      if (y + 7 > end) return;
+      drawText(ctx, line, x, y, F.muted);
+      y += PIXEL_LINE;
+    }
+  }
+
+  function shelfX(at: number): number {
+    const count = state.shelf.length;
+    const used = count * FIGHT_CARD.w + (count - 1) * SHELF_GAP;
+    return Math.round(AREA.x + (AREA.w - used) / 2) + at * (FIGHT_CARD.w + SHELF_GAP);
   }
 
   function drawMarket(): void {
+    if (!state.shelf[slot]) slot = Math.max(0, state.shelf.findIndex(Boolean));
     state.shelf.forEach((card, i) => {
-      const x = 10 + i * 210;
-      const y = 58;
-      const w = CARD_W * BIG;
-      const h = CARD_H * BIG;
+      const home = { x: shelfX(i), y: SHELF_Y, ...FIGHT_CARD };
       if (!card) {
-        rect(x, y, w, h, P.deep);
-        centered('SOLD', x + w / 2, y + 116, P.steel);
+        rect(home.x, home.y, home.w, home.h, F.line);
+        rect(home.x + 1, home.y + 1, home.w - 2, home.h - 2, F.raised);
+        drawText(ctx, 'SOLD', Math.round(home.x + (home.w - textWidth('SOLD')) / 2), home.y + 44, F.offText);
         return;
       }
-      bigCard(card, x, over(x, y, w, h) ? y - 2 : y, { t: now });
+      const lift = i === slot ? SELECT_LIFT : over(home) ? HOVER_LIFT : 0;
+      fightCard(card, home.x, home.y - lift);
+      if (i === slot) drawFocusRing(ctx, { ...home, y: home.y - lift });
       zones.push({
-        x,
-        y,
-        w,
-        h,
+        ...home,
+        y: home.y - SELECT_LIFT,
+        h: home.h + SELECT_LIFT,
         click: () => {
-          inspect = { card, slot: i };
+          slot = i;
         },
       });
-      const price = marketPrice(card) ?? 0;
-      button(x + 20, y + h + 4, w - 40, 'BUY', state.cookies >= price, () => buy(i), price);
+      const key = { x: home.x, y: home.y + home.h + 6, w: home.w, h: BUTTON_H };
+      spend(key, marketPrice(card) ?? 0, () => buy(i));
     });
-    text('CLICK A CARD TO READ IT', 10, 341, P.steel);
-    const cost = shop.market.reroll.cost;
-    button(458, 337, 172, 'REROLL', state.cookies >= cost, () => reroll(state, rng), cost);
+    spend(REROLL, shop.market.reroll.cost, () => reroll(state, rng), 'REROLL');
+    const card = state.shelf[slot];
+    if (!card) {
+      drawPaneFrame(F.frame.lit);
+      return;
+    }
+    drawCardPane(card, false);
+    spend(PANE_KEY, marketPrice(card) ?? 0, () => buy(slot), 'BUY');
   }
 
-  function rareChance(crate: Crate): number {
+  function drawOddsBar(crate: Crate, x: number, y: number, w: number): void {
     const odds: Readonly<Record<string, number>> = crate.odds;
-    const total = shop.crateOnlyRarities.reduce((sum, r) => sum + (odds[r] ?? 0), 0);
-    return Math.round(total * 10) / 10;
+    rect(x - 1, y - 1, w + 2, 8, F.ink);
+    let at = 0;
+    let sum = 0;
+    for (const r of ORDERED) {
+      sum += odds[r.id] ?? 0;
+      const to = Math.round((w * sum) / 100);
+      if (to > at) rect(x + at, y, to - at, 6, r.color);
+      at = to;
+    }
   }
 
-  function drawOdds(crate: Crate): void {
+  function drawCrateSprite(crate: Crate, cx: number, y: number): void {
+    const sprite = CRATE_SPRITES[crate.id];
+    if (!sprite) return;
+    drawSpriteAt(ctx, sprite, Math.round(cx - sprite.w / (sprite.res ?? 1) / 2), y, 1, scale);
+  }
+
+  // The opens without a Targeted card or better are filled pips. The square after the arrow is what the last pip pays.
+  function drawPity(x: number, y: number): void {
+    const { opensWithoutHit, guarantee } = shop.unboxing.pity;
+    const prize = ORDERED.find((r) => r.id === guarantee) ?? ORDERED[0];
+    for (let i = 0; i < opensWithoutHit; i += 1) {
+      rect(x + i * 9, y, 7, 7, F.line);
+      rect(x + i * 9 + 1, y + 1, 5, 5, i < state.pity ? F.strong : F.ink);
+    }
+    const at = x + opensWithoutHit * 9 + 3;
+    for (let row = 0; row < 4; row += 1) rect(at + row, y + row, 1, 7 - 2 * row, F.muted);
+    if (!prize) return;
+    rect(at + 9, y, 7, 7, prize.color);
+    drawText(ctx, `${prize.name}+`, at + 20, y, prize.light);
+  }
+
+  function drawCratePane(crate: Crate): void {
     const odds: Readonly<Record<string, number>> = crate.odds;
-    panel(10, 258, 620, 98);
-    text(`${crate.name.toUpperCase()} ODDS`, 18, 262, P.pink);
-    ORDERED.forEach((r, i) => {
-      const x = 18 + Math.floor(i / 3) * 310;
-      const y = 282 + (i % 3) * LINE;
+    const x = PANE.x + 10;
+    const w = PANE.w - 20;
+    drawPaneFrame(F.frame.lit);
+    drawCrateSprite(crate, PANE.x + PANE.w / 2, PANE.y + 10);
+    drawType(ctx, crate.name.toUpperCase(), PANE.x + PANE.w / 2, PANE.y + 64, 'body', F.strong, 'center');
+    let y = PANE.y + 88;
+    for (const r of ORDERED) {
       const pct = odds[r.id] ?? 0;
-      rect(x, y + 2, 10, 10, pct > 0 ? r.color : P.navy);
-      text(r.name.toUpperCase(), x + 16, y, pct > 0 ? r.light : P.steel);
       const label = pct > 0 ? `${pct}%` : '-';
-      text(label, x + 290 - width(label), y, pct > 0 ? P.mist : P.steel);
-    });
-    const left = Math.max(0, shop.unboxing.pity.opensWithoutHit - state.pity);
-    const pity = left === 0 ? 'PITY READY: NEXT IS TARGETED OR BETTER' : `PITY: TARGETED OR BETTER IN ${left} OPENS`;
-    text(pity, 18, 336, left === 0 ? P.pink : P.steel);
+      rect(x, y, 7, 7, pct > 0 ? r.color : F.off);
+      drawText(ctx, r.name, x + 12, y, pct > 0 ? r.light : F.offText);
+      drawText(ctx, label, x + w - textWidth(label), y, pct > 0 ? F.strong : F.offText);
+      y += 12;
+    }
+    rect(PANE.x + PANE_PAD, y + 2, PANE.w - 2 * PANE_PAD, 1, F.line);
+    drawPity(x, y + 10);
+    spend(PANE_KEY, crate.price, () => open(crate.id), 'OPEN');
   }
 
   function drawCrates(): void {
+    const left = Math.round(AREA.x + (AREA.w - (shop.crates.length - 1) * TILE.step - TILE.w) / 2);
     shop.crates.forEach((crate, i) => {
-      const x = 10 + i * 157;
-      const y = 60;
-      const selected = selectedCrate === crate.id;
-      panel(x, y, 150, 192);
-      if (selected) rect(x, y, 150, 2, P.pink);
-      const sprite = CRATE_SPRITES[crate.id];
-      const bob = crateBob(now, i);
-      if (sprite) bigSprite(sprite, x + 27, y + 4 + bob);
-      wrap(crate.name.toUpperCase(), 146, BIG).forEach((line, n) => {
-        centered(line, x + 75, y + 104 + n * LINE, P.mist);
+      const tile = { x: left + i * TILE.step, y: TILE.y, w: TILE.w, h: TILE.h };
+      rect(tile.x - 1, tile.y - 1, tile.w + 2, tile.h + 2, F.ink);
+      fill(tile, F.surface);
+      if (selectedCrate === crate.id) drawFocusRing(ctx, tile);
+      drawCrateSprite(crate, tile.x + tile.w / 2, tile.y + 8 + crateBob(now, i));
+      const lines = wrap(crate.name.toUpperCase(), tile.w - 8);
+      lines.forEach((line, n) => {
+        const y = tile.y + 62 + n * PIXEL_LINE + (lines.length > 1 ? 0 : 4);
+        drawText(ctx, line, Math.round(tile.x + (tile.w - textWidth(line)) / 2), y, F.strong);
       });
-      centered(`RARE ${rareChance(crate)}%`, x + 75, y + 142, P.pink);
-      zones.push({ x, y, w: 150, h: 192, crate: crate.id });
-      button(x + 8, y + 166, 134, 'OPEN', state.cookies >= crate.price, () => open(crate.id), crate.price);
+      drawOddsBar(crate, tile.x + 8, tile.y + 86, tile.w - 16);
+      zones.push({
+        ...tile,
+        click: () => {
+          selectedCrate = crate.id;
+        },
+      });
+      const key = { x: tile.x + 6, y: tile.y + tile.h - 8 - BUTTON_H, w: tile.w - 12, h: BUTTON_H };
+      spend(key, crate.price, () => {
+        selectedCrate = crate.id;
+        open(crate.id);
+      });
     });
     const crate = shop.crates.find((c) => c.id === selectedCrate);
-    if (crate) drawOdds(crate);
-  }
-
-  function sell(card: Card): void {
-    const price = sellCard(state, card);
-    inspect = state.owned[card.id] ? { card } : null;
-    say(`SOLD ${card.name} FOR ${price}`);
+    if (crate) drawCratePane(crate);
   }
 
   function drawMyCards(): void {
     const owned = ALL_CARDS.filter((c) => state.owned[c.id]).sort(
       (a, b) => (rankOf.get(b.rarity) ?? 0) - (rankOf.get(a.rarity) ?? 0),
     );
-    if (!owned.length) {
-      centered('NO CARDS YET', W / 2, 150, P.mist);
-      centered('BUY ONE IN THE MARKET OR OPEN A CRATE', W / 2, 176, P.steel);
-      return;
-    }
-    const pages = Math.ceil(owned.length / PAGE_SIZE);
-    page = Math.min(page, pages - 1);
-    owned.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).forEach((card, i) => {
-      const x = 12 + (i % 10) * 62;
-      const y = 62 + Math.floor(i / 10) * 98;
-      const have = state.owned[card.id];
+    const found = `${owned.length} / ${ALL_CARDS.length}`;
+    fill(COUNT, F.ink);
+    drawIcon(ctx, 'card', COUNT.x + 6, COUNT.y + 3, F.muted);
+    drawText(ctx, found, COUNT.x + 24, COUNT.y + 6, F.text);
+    const card = picked === undefined ? owned[0] : owned.find((c) => c.id === picked);
+    picked = card?.id ?? null;
+    const last = Math.max(0, Math.ceil(owned.length / GRID.columns) - GRID.rows);
+    top = Math.max(0, Math.min(top, last));
+    const first = top * GRID.columns;
+    owned.slice(first, first + GRID.columns * GRID.rows).forEach((c, i) => {
+      const at = {
+        x: GRID.x + (i % GRID.columns) * GRID.stepX,
+        y: GRID.y + Math.floor(i / GRID.columns) * GRID.stepY,
+        ...HALF,
+      };
+      const have = state.owned[c.id];
       const count = have?.count ?? 1;
-      bigMini(card, x, y, { t: now, foil: have?.foil ?? false });
       const stars = starsFor(count);
-      const note = stars > 1 ? '*'.repeat(stars) : count > 1 ? `x${count}` : '';
-      if (note) centered(note, x + MINI_W, y + MINI_H * BIG + 2, P.pink);
+      const mark = stars > 1 ? '*'.repeat(stars) : count > 1 ? `×${count}` : '';
+      fightCard(c, at.x, at.y, true);
+      if (mark) drawText(ctx, mark, Math.round(at.x + (at.w - textWidth(mark)) / 2), at.y + at.h + 2, F.cookies.light);
+      if (c.id === picked) drawFocusRing(ctx, at);
       zones.push({
-        x,
-        y,
-        w: MINI_W * BIG,
-        h: MINI_H * BIG,
+        ...at,
         click: () => {
-          inspect = { card };
+          picked = c.id;
         },
       });
     });
-    text(`${owned.length} OF ${ALL_CARDS.length} FOUND. CLICK ONE TO READ OR SELL IT`, 12, 342, P.steel);
-    if (pages > 1) {
-      button(458, 337, 172, `PAGE ${page + 1} OF ${pages}`, true, () => {
-        page = (page + 1) % pages;
-      });
+    if (last > 0) {
+      const thumb = Math.round((TRACK.h * GRID.rows) / (GRID.rows + last));
+      const thumbY = TRACK.y + Math.round(((TRACK.h - thumb) * top) / last);
+      fill(TRACK, F.ink);
+      rect(TRACK.x, thumbY, TRACK.w, thumb, F.line);
+      const reach = { x: TRACK.x - 4, w: TRACK.w + 8 };
+      zones.push({ ...reach, y: TRACK.y, h: thumbY - TRACK.y, click: () => (top -= 1) });
+      zones.push({ ...reach, y: thumbY + thumb, h: TRACK.y + TRACK.h - thumbY - thumb, click: () => (top += 1) });
     }
-  }
-
-  function drawInspect(): void {
-    if (!inspect) return;
-    const { card, slot } = inspect;
-    const r = rarityOf(card);
-    ctx.globalAlpha = 0.92;
-    rect(0, 0, W, H, P.void);
-    ctx.globalAlpha = 1;
-    zones = [
-      {
-        x: 0,
-        y: 0,
-        w: W,
-        h: H,
-        click: () => {
-          inspect = null;
-        },
-      },
-    ];
-    bigCard(card, 14, 20, { t: now, foil: state.owned[card.id]?.foil ?? false });
-    const x = 228;
-    let y = 22;
-    const lines = (s: string, color: string, max: number) => {
-      for (const line of wrap(s.toUpperCase(), W - x - 10, BIG).slice(0, max)) {
-        text(line, x, y, color);
-        y += LINE;
-      }
-    };
-    lines(card.name, P.mist, 2);
-    const aka = card.aka[0];
-    if (aka) lines(`AKA ${aka}`, P.steel, 1);
-    lines(`${r.name} ${card.family}`, r.light, 1);
-    const turns = card.turns > 1 ? `x${card.turns}` : '';
-    const damage = isStatusCard(card) ? 'STATUS' : `DAMAGE ${card.damage}${turns}`;
-    lines(`${card.damageType} - COST ${card.cost} - ${damage}`, P.aqua, 2);
-    y += 8;
-    lines(card.ability.name, P.pink, 1);
-    lines(card.ability.text, P.ice, 6);
-    y += 8;
-    lines(card.flavor, P.steel, Math.max(0, Math.floor((300 - y) / LINE)));
-    if (slot !== undefined && state.shelf[slot]) {
-      const price = marketPrice(card) ?? 0;
-      button(x, 330, 180, 'BUY', state.cookies >= price, () => buy(slot), price);
-      text('OR CLICK TO CLOSE', x + 196, 334, P.steel);
-    } else if (tab === 'cards' && state.owned[card.id]) {
-      button(x, 330, 180, 'SELL FOR', true, () => sell(card), sellPrice(card));
-      text('OR CLICK TO CLOSE', x + 196, 334, P.steel);
-    } else {
-      text('CLICK TO CLOSE', x, 334, P.steel);
+    if (!card) {
+      drawPaneFrame(F.frame.lit);
+      return;
     }
-  }
-
-  function drawToast(): void {
-    if (now > toast.until) return;
-    moving.toast = true;
-    const w = width(toast.text) + 24;
-    rect(W / 2 - w / 2 - 1, 163, w + 2, 28, P.void);
-    rect(W / 2 - w / 2, 164, w, 26, P.magenta);
-    drawTextCentered(ctx, toast.text, W / 2, 170, P.void, BIG);
+    drawCardPane(card, state.owned[card.id]?.foil ?? false);
+    const look = FIGHT_BUTTONS.neutral;
+    drawButton(ctx, PANE_KEY, '', 'neutral', 'idle', look);
+    amountOn(PANE_KEY, 'SELL', `+${sellPrice(card)}`, look.text);
+    zones.push({ ...PANE_KEY, click: () => sell(card) });
   }
 
   function drawReel(result: CrateResult, t: number, skippedAt?: number): void {
@@ -719,7 +883,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   }
 
   function click(): void {
-    const hit = [...zones].reverse().find((z) => z.click && over(z.x, z.y, z.w, z.h));
+    const hit = [...zones].reverse().find((z) => z.click && over(z));
     hit?.click?.();
   }
 
@@ -731,8 +895,10 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       shown = state.cookies;
       open(options.demo.open);
     }
-    const preset = ALL_CARDS.find((c) => c.id === options.inspect);
-    if (preset) inspect = { card: preset };
+    const preset = options.inspect;
+    const onShelf = state.shelf.findIndex((c) => c?.id === preset);
+    if (onShelf >= 0) slot = onShelf;
+    else if (preset && state.owned[preset]) picked = preset;
   }
 
   return {
@@ -744,30 +910,26 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const frozen = options.demo?.at;
       if (frozen !== undefined && reveal) now = reveal.start + frozen;
       zones = [];
-      moving = { foil: false, holo: false, toast: false };
+      moving = { foil: false, holo: false };
       const step = Math.max(1, Math.ceil(Math.abs(state.cookies - shown) / 8));
       shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));
 
       ctx.imageSmoothingEnabled = false;
-      rect(0, 0, W, H, P.night);
+      rect(0, 0, W, H, F.surface);
       drawTopBar();
       playShopMusic(tab);
-      drawTabs();
+      drawBelt();
+      drawStore();
       if (tab === 'market') drawMarket();
       else if (tab === 'crates') drawCrates();
       else drawMyCards();
-      drawInspect();
-      drawToast();
       drawReveal();
-
-      const pointed = [...zones].reverse().find((z) => z.crate && over(z.x, z.y, z.w, z.h));
-      if (pointed?.crate) selectedCrate = pointed.crate;
       drawnPose = poseAt(now);
     },
-    // The shop is still between the steps of the merchant's bob, of the crates and of a holo card (D-88).
-    // A crate reveal, a foil card, a toast and a Cookie count that still runs need every frame.
+    // The shop is still between the steps of the merchant's bob, of the crates and of a holo card, and until a line of the merchant ends (D-88).
+    // A crate reveal, a foil card and a Cookie count that still runs need every frame.
     needsFrame(timeMs) {
-      if (pending || reveal || moving.foil || moving.toast || shown !== state.cookies) return true;
+      if (pending || reveal || moving.foil || shown !== state.cookies) return true;
       return poseAt(timeMs) !== drawnPose;
     },
     pointer(input) {
@@ -775,10 +937,14 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       if (input.kind === 'down') click();
     },
     key(key) {
-      const overlay = reveal !== null || inspect !== null;
-      if (!overlay || !['Enter', ' ', 'Escape'].includes(key)) return false;
+      if (reveal === null || !['Enter', ' ', 'Escape'].includes(key)) return false;
       mouse = { x: 0, y: 0 };
       click();
+      return true;
+    },
+    scroll(input) {
+      if (reveal !== null || tab !== 'cards') return false;
+      top += Math.sign(input.delta);
       return true;
     },
   };

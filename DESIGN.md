@@ -1009,7 +1009,7 @@ a CRT screen in the middle. Inside it:
   damage. It carries no other text.
 - **Reading size.** A card face at 1× has 7 dp letters, below the 11 dp
   minimum for body text. Wherever a card must be read it is shown at 2×
-  (the shop) or in the inspect view.
+  (the crate reveal) or beside its details (the pane of the shop, D-94).
 - **Speed.** `src/cards/card-cache.ts` renders each card once to a bitmap
   and reuses it. Foil cards are drawn live because their shine moves.
 - **Card back:** one design for the whole game: `ink` with the Gauntlet mark
@@ -1088,19 +1088,49 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
 `src/shop/shop.json` and `src/economy/economy.json`; the rules are in
 `src/shop/shop-logic.ts`, apart from the drawing code.
 
-- **Everything is double size.** All shop text is the card font at 2× and
-  all cards, mini cards and crates are drawn at 2×, so the shop reads from
-  across a room. Nothing in the shop mixes 1× and 2× art.
-- **Field.** A flat `night` field from the card palette. `pine` is not used.
-- **Cookies** are gold with the Cookie icon, top right, and always count up
-  or down, never swapped in one frame.
-- **Three tabs** under the top bar: Market, Crates, My Cards. The shop opens
-  from the world map (D-58). The market shelf gets new cards each time the
-  player wins a battle, not each time the shop opens.
-- **Market.** A shelf of three face-up cards. Under each is a gold BUY
-  button with its price and the Cookie icon. REROLL replaces the shelf.
-  Persistent and Zero-Day cards are never on the shelf; they come only from
-  crates.
+- **The shop is drawn with the pieces of the fight and the map** (D-94):
+  Departure Mono 11 for words on keys and in the bubble, the card font at
+  1× for the rest, the compact card of the fight (D-50), raised keys and
+  the gold button. Only the crate reveal is still at double size.
+- **Field.** The `surface` ground of the fight. The top bar and the belt are
+  those of the world map (D-80). The top bar says SHOP in `pink` and
+  nothing else.
+- **Cookies** are gold with the Cookie icon in a dark well, top right, and
+  always count up or down, never swapped in one frame.
+- **The store.** The goods are in a framed panel on the left. Its top is the
+  cabin of the merchant's ship, seen from the front: a steel bulkhead, two
+  portholes on the night sea, each in the middle of a wall panel, cargo and
+  a jar of Cookies on a shelf, and a string of lights. The merchant stands
+  behind a counter with a `rust` edge. The Crates tab has its own music, and
+  its own room: the hold of the ship, darker, with a hazard beam, stacked
+  cargo, a crate on a hook and lights in gold, orange and magenta. A room is
+  painted once to bitmaps (`src/shop/cabin-art.ts`).
+- **The ship is on the water.** The sea in the portholes rises and falls by
+  1 dp, the colors of the lights step one bulb to the right every 600 ms,
+  and the merchant and his bubble bob by 1 dp, the bubble a little after
+  him. Reduced motion stops all four.
+- **The merchant speaks in a bubble** beside him, never in a toast. Each tab
+  has a greeting: "FRESH STOCK, FRIEND!", "FEELING LUCKY?", "NICE
+  COLLECTION!". After a purchase, a sale, a star or a press on a key the
+  player cannot afford, he says a line about it in his own voice, picked at
+  random from a few. The line stays for 6 seconds, then the greeting comes
+  back. A new action or a change of tab replaces it at once. A greeting is
+  `lilac` on `deep`; good news is on `pink`; a refusal is on `rose`. The
+  lines are in `src/shop/shop.json`, under `merchant`.
+- **The pane** on the right, 188 dp wide, says everything about the selected
+  card or crate and has the key that acts on it. It stands in for the
+  tooltip and replaces the full-screen inspect view.
+- **Three tabs** as raised keys in the belt, each with an icon: Market,
+  Crates, My Cards. The tab that is open is the pressed key with a `pink`
+  icon and underline. BACK TO MAP is the key at the right of the belt. The
+  shop opens from the world map (D-58). The market shelf gets new cards each
+  time the player wins a battle, not each time the shop opens.
+- **Market.** A shelf of three compact cards on the counter. A click selects
+  a card: it rises 12 dp and has a focus ring. Under each is a gold key with
+  its price and the Cookie icon. A slot that was bought says SOLD. REROLL
+  replaces the shelf. Persistent and Zero-Day cards are never on the shelf;
+  they come only from crates. A card in the shop has no matchup mark,
+  because the shop has no enemy.
 - **Crates.** Four 48 dp sprites that get visibly richer by tier. The
   Stocking Stuffer is a red Christmas stocking stuffed with a candy cane and
   a present. The Holiday Haul is a green gift box with a red ribbon. The
@@ -1109,20 +1139,22 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
   dressing: it is a bomb-headed figure with a lit fuse, a pull-pin choker and
   a dynamite belt, in front of an eclipse ring. It is fan art of Reze's bomb
   form from Chainsaw Man (Tatsuki Fujimoto), drawn by us at Cameron (aqua)'s
-  request. Each crate shows its name, its chance of a crate-only card
-  ("RARE 15%") and a gold OPEN button with its price.
-- **Odds.** Pointing at a crate fills the panel below with its odds table:
-  one row per rarity, in rarity order, each with a square of the rarity
-  color, the rarity's name and its percentage, then the pity timer.
-- **My Cards.** Every card owned, rarest first, as 2× mini cards, 30 to a
-  page. Duplicates show a count or stars under the card.
-- **Inspect.** Clicking any card opens a full-screen view: the card at 2×
-  on the left; its name, also-known-as, rarity, family, type, cost, damage,
-  ability text and flavor on the right. From the market it has a BUY button.
-  A click closes it. This stands in for the tooltip in the shop.
-- **Buttons** are 20 dp tall with a 2 dp lip. A button that spends Cookies
-  is gold; any other is cyan. One the player cannot afford is `navy` with
-  muted text, and clicking it says how many Cookies are missing.
+  request. Each crate is a tile with its sprite, its name, a bar of its odds
+  in the rarity colors and a gold key with its price.
+- **Odds.** A click on a crate puts its odds table in the pane: one row per
+  rarity, in rarity order, each with a square of the rarity color, the
+  rarity's name and its percentage. Under it is the pity timer: one pip for
+  each open without a Targeted card or better, then an arrow and what the
+  last pip pays.
+- **My Cards.** Every card owned, rarest first, as compact cards at half
+  size, 27 to a page, with a scroll bar. Duplicates show a count or stars
+  under the card. A well in the cabin says how many of all the cards the
+  player has found. The pane has a silver SELL key with the Cookies it pays.
+  After the last copy of a card is sold the pane is empty, so a second press
+  cannot sell a different card.
+- **Buttons.** A key that spends Cookies is the gold button of the fight.
+  One the player cannot afford is off, and a press on it makes the merchant
+  say how many Cookies are missing.
 - **The reveal** runs in this order and can be skipped at any point:
   1. The crate shakes for 400 ms.
   2. The reel of mini cards scrolls and slows for 1800 ms. Every card on it
@@ -1147,9 +1179,9 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
   Hovering a market card lifts it 2 dp. Reduced motion turns off shake, bob,
   fireworks and confetti.
 - **Not built yet:** sound, keyboard control and focus rings, the game-speed
-  multiplier, hover tilt and idle bob on cards, the CRT pass, and
-  `price-tag` and tooltip components (the shop uses buttons and the inspect
-  view instead).
+  multiplier, hover tilt and idle bob on cards, the deck and menu keys of
+  the map's top bar, and `price-tag` and tooltip components (the shop uses
+  buttons and the pane instead).
 
 ## Levels
 
@@ -1456,7 +1488,7 @@ wait for them.
 | D-22 | The game's palette is the Cyber Punk swatch set plus neon accents and greys, 49 colors (`gauntlet-cyber.hex`). Cards and the shop use it now; other areas move to it under O-10. Amends D-03 | Cameron (aqua) | Set for cards and shop; Tony approved the overall direction elsewhere, exact shared token values await Cameron (lead) under O-10 |
 | D-23 | Cards and the shop use the built-in 5×7 pixel font, 1× on a card and 2× in the shop. Amends D-06 for those two | Cameron (aqua) | Set |
 | D-24 | Every card has its own character, drawn from shaded shapes in code. Crates are drawn the same way | Cameron (aqua) | Set |
-| D-25 | The shop is three tabs (Market, Crates, My Cards) with everything at 2×, and an inspect view in place of tooltips | Cameron (aqua) | Set |
+| D-25 | The shop is three tabs (Market, Crates, My Cards) with everything at 2×, and an inspect view in place of tooltips | Cameron (aqua) | Replaced in part by D-94: the three tabs and the reveal at 2× stay |
 | D-26 | Persistent and Zero-Day cards are crate-only; the reel is honest; a foil Zero-Day is the jackpot | Cameron (aqua) | Set |
 | D-27 | Rarity's second signal is its name, not pips. Damage types show their name until icons are drawn | Cameron (aqua) | Set |
 | D-28 | Cookies and buy buttons are the card palette's gold; the `currency` token holds that value | Cameron (aqua) | Set |
@@ -1515,7 +1547,7 @@ wait for them.
 | D-81 | The middle of the city is a round plaza with a large hologram above it. The towers of the five vendors of level 4 stand in a ring around the plaza, and a ring canal with one gate closes it. The main tower in the middle is the CCC Security Center, where the world boss is. The gate is at the CrowdStrike tower and is the mini boss of level 4. The fog of D-41 stays on the main tower: the hologram is a separate display | Tony | Set |
 | D-82 | Each battle of level 4 has a district of the city with one vendor: battle 1 the docks (Unit 42), battle 2 the mainframe works (X-Force), battle 3 the campus on a hill (Google threat hunting), battle 4 the red-light quarter (Mandiant). The order of the teams is that of docs/VENDORS.md | Tony | Set |
 | D-83 | The city has its own network of expressways, avenues and streets, and the path of level 4 follows these roads. It goes two times around the city, then in through the gate to the plaza. The crossing from Proxy Marsh to the city is wide open water, and the picture shows why it is dangerous | Tony | Set |
-| D-80 | The things of the player on the world map are in the top bar, and the map says less in words. Top left: the name of the level the player is in. Top right: the Cookies in a dark well, then the deck (card icon; no count since D-85, the deck is always twenty cards) and the menu, as two flat keys in the colors of a raised key; a key in the bar is 16 dp tall and its touch target is the 22 dp of the bar. Under the map: a plate with the name of the selected battle above a track of 21 pips in the colors of the levels (won is filled, the next fight is gold, locked is hollow, a mini boss and the boss are larger, the selected stop is underlined), and the Enter key. The track replaces the count of fights won and the words NEXT FIGHT, WON and LOCKED; the STAND-IN UI and ROUGH SKETCH labels go, and the dev server says DEV BUILD in the pause menu. The deck key and D open the deck. The menu key, Escape and P open the pause menu, on the map and in a fight: Resume, the screen glow (an on-off switch, on by default), reduced motion (an on-off switch, D-92), Back to map in a fight, and Reset Data, which asks "Are you sure?" in a popup over the menu (Yes, Reset All Data / Nevermind). A paused fight stops its clock and does not draw its cards, toasts and popouts; the backdrop, the enemy, the stage and the rail stay (`paused` in `BattleOptions`). The pieces are in `src/ui` (`map-hud.ts`, `deck-view.ts`, `pause-menu.ts`); the map of `src/levels` draws the HUD and the run hosts the deck and the menu. In a fight the menu key is left of the intel key, and Escape opens the menu where it left the fight before; a fight that is over still goes back to the map with Escape. A battle with no name in `levels.json` shows BATTLE and its number, or MINI BOSS; the boss shows WORLD BOSS until the player reaches it. Whether the glow is on is not saved. The shop is a place on the map and belongs to Cameron (aqua) | Cameron (lead) | Built. Tony agreed to the layout on 2026-12-15. The names of the battles are still to write |
+| D-80 | The things of the player on the world map are in the top bar, and the map says less in words. Top left: the name of the level the player is in. Top right: the Cookies in a dark well, then the deck (card icon; no count since D-85, the deck is always twenty cards) and the menu, as two flat keys in the colors of a raised key; a key in the bar is 16 dp tall and its touch target is the 22 dp of the bar. Under the map: a plate with the name of the selected battle above a track of 21 pips in the colors of the levels (won is filled, the next fight is gold, locked is hollow, a mini boss and the boss are larger, the selected stop is underlined), and the Enter key. The track replaces the count of fights won and the words NEXT FIGHT, WON and LOCKED; the STAND-IN UI and ROUGH SKETCH labels go, and the dev server says DEV BUILD in the pause menu. The deck key and D open the deck. The menu key, Escape and P open the pause menu, on the map and in a fight: Resume, the music and SFX sliders (0 to 100 percent, kept in the browser, set by Left and Right in steps of 10 or by a press or drag on the bar), the CRT shader (an on-off switch, on by default), reduced motion (an on-off switch, D-92), Back to map in a fight, and Reset Data, which asks "Are you sure?" in a popup over the menu (Yes, Reset All Data / Nevermind). A paused fight stops its clock and does not draw its cards, toasts and popouts; the backdrop, the enemy, the stage and the rail stay (`paused` in `BattleOptions`). The pieces are in `src/ui` (`map-hud.ts`, `deck-view.ts`, `pause-menu.ts`); the map of `src/levels` draws the HUD and the run hosts the deck and the menu. In a fight the menu key is left of the intel key, and Escape opens the menu where it left the fight before; a fight that is over still goes back to the map with Escape. A battle with no name in `levels.json` shows BATTLE and its number, or MINI BOSS; the boss shows WORLD BOSS until the player reaches it. Whether the glow is on is not saved. The shop is a place on the map and belongs to Cameron (aqua) | Cameron (lead) | Built. Tony agreed to the layout on 2026-12-15. The names of the battles are still to write |
 | D-81 | The card face is a game cartridge: a bevelled navy casing in a rarity trim, an engraved name plate, a CRT screen with a scene of its own behind every character (made with Higgsfield, cut to the card palette), a label strip, an ability display and a hatched rarity stripe. The card stays 100×124 and keeps the labels of D-16; the family tag is left off when the name or the rarity already says it | Cameron (aqua) | Set. Cameron (aqua) chose it from four concepts on 2026-12-15 |
 | D-82 | The compact card of the fight shows the scene of the cartridge (D-81) in its art window, cut to the window with no scaling and with the character outlined on it; a card whose scene has not loaded shows the neon grid. The orb quiz of the map is drawn in the frame of the pause menu (title bar, close key, dark scrim), and the P key opens the pause menu over it | Cameron (lead) | Set. The look was checked in tests and the build only, not in a browser |
 | D-84 | The chip of the enemy's move (icon and number, orange for a detection, blue for a shield) is beside the enemy only while the enemy makes that move: from the wind-up until 1.6 s after, with a short fade. Before, the chip of the next move stayed there for the whole fight, and it was hard to tell what it was for during the player's turn. The next move stays in the intel popout and in the blinking end of the time bar | Cameron (lead) | Built on 2026-12-16. Checked in tests only, not in a browser |
@@ -1528,6 +1560,7 @@ wait for them.
 | D-91 | What is drawn pixel by pixel is painted once to a bitmap and copied after that: a pixel-font string (`src/cards/pixel-font.ts`, by text, colour, size and shadow), an icon in a colour (`drawIcon`), outlined text with its 12 outline copies (`drawOutlinedText`), the marker of the player, and the merchant's ship, figure and portrait (`drawSpriteAt`). The trail and the stops of the world map are on a layer of their own, drawn again only on a step of the walk, a hover, a selection, a win and the pulse of the ring. The shop gives `needsFrame` (D-88): it is still between the steps of the merchant's bob, of the crates and of a holo card, and needs every frame during a crate reveal, a toast, a Cookie count and while a foil card shows. Canvas calls for one frame, counted with a stand-in canvas: the ship 1,539 to 29, the map overlay and HUD 1,929 to 153, the Market 4,451 to 47 and drawn about 1 frame in 20. D-88 said the shop is never still; that part is replaced. The world map still draws every frame | Cameron (lead) | Built on 2026-12-16. Tony and Cameron (aqua) agreed to the changes in their files. Checked in tests only, not in a browser |
 | D-92 | A wipe carries the player into a fight and back to the map (`src/ui/screen-wipe.ts`). A target frame closes on the stop of the map, an emblem holds on the cover, and the fight opens from the middle of the screen; out of a fight the frame closes on the middle and opens on the stop. Into a fight the cover has the dark color of the field of the fight and a sword; after a win it is dark with a gold trophy, after a loss dark with a red skull, and on Back to map plain. It lasts 900 ms (close 325, hold 250, open 325), which is longer than `dramatic`: a click or a key ends it at once, so input is not blocked. One frame of it costs 20 canvas calls at most. Reduced motion is a setting of the player (`src/ui/motion.ts`): it starts as the browser asks, the switch in the pause menu changes it, and the choice is kept in the browser. With it on the wipe is a plain fade of the same length. The wipe, the pause menu and the fight (D-95) read the setting; the map and the shop still read the browser only | Cameron (lead) | Built. The map and the shop are still to follow the setting |
 | D-93 | Hardcore is an optional mode chosen at the start of a run. A lost world-boss fight ends the run; losing to a mini boss still retries that fight under D-54. Normal mode is unchanged | Tony | Set; Tony approved on 2026-12-16 |
+| D-94 | The shop is drawn with the pieces of the fight and the map, in place of everything at 2× (D-25): the top bar and the belt of the map, the compact card of the fight with no matchup mark, raised keys and the gold button, Departure Mono 11 and the card font at 1×. The goods are in a panel on the left under the cabin of the merchant's ship, and a pane on the right with the details and the key of the selected card or crate replaces the inspect view. The merchant speaks in a bubble: a greeting for each tab, and a line in his own voice after a purchase, a sale, a star or a refusal, picked at random, that gives way to the greeting after 6 seconds. The tabs, the goods, the prices and the crate reveal are as they were | Cameron (aqua), Cameron (lead) | Set |
 | D-95 | Reduced motion acts on the whole fight, and the fight reads the setting in each frame, so the switch of the pause menu acts on the fight that runs. With it on: the enemy has no idle motion, no moving part, no lunge, no shake, no stoop and no fall (D-73); a card fades in on its slot and does not slide there, and at the end of the turn it fades out on its slot and does not fly to the enemy; a status card has its flash and no ring that grows; the number of the damage stays in place and fades; the foil of a card and the backdrop stand still; the lasers and the mascot of the final boss are not drawn, and the game over screen of the final boss fades in whole. What stays: the white flash of a hit, the blink of the time bar and of a charged card, the toasts and the sounds, so nothing is told by the motion alone (Motion, rule 5). The glitch, the blink and the idle loop of the final boss himself still play: they are drawn in `src/boss/final-boss.ts` | Cameron (lead) | Built. The final boss himself is still to follow the setting |
 
 ## Open Decisions

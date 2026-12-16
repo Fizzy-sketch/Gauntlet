@@ -18,6 +18,8 @@ export interface FightCardState {
   // A status card shows a bolt in place of damage. An attack card that waits on the stage shows its place in the queue.
   readonly status?: boolean;
   readonly order?: number;
+  // False where there is no enemy to match, as in the shop: the card shows no matchup mark.
+  readonly mark?: boolean;
   // What earlier cards set up for this card: a lower cost, and damage on top of its own. Each shows in gold with an arrow.
   readonly cut?: boolean;
   readonly boost?: number;
@@ -123,6 +125,7 @@ interface Overlay {
   readonly damage: string;
   readonly boosted: boolean;
   readonly matchup: Matchup | null;
+  readonly marked: boolean;
   readonly order: number | undefined;
   readonly locked: boolean;
 }
@@ -145,7 +148,7 @@ function drawStats(ctx: CanvasRenderingContext2D, shown: Overlay): void {
 
 function drawOverlay(ctx: CanvasRenderingContext2D, shown: Overlay): void {
   const { x: left, y: top, w: screenW, h: screenH } = COMPACT_SCREEN;
-  if (!shown.status) {
+  if (shown.marked) {
     rect(ctx, left + screenW - MARK_BOX.w, top + screenH - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);
     drawMark(ctx, left + screenW - MARK_BOX.w + 2, top + screenH - MARK_BOX.h + 2, shown.matchup);
   }
@@ -215,6 +218,7 @@ function overlayBitmap(shown: Overlay): HTMLCanvasElement {
     shown.damage,
     shown.boosted,
     shown.matchup,
+    shown.marked,
     shown.order,
     shown.locked,
   ].join('|');
@@ -241,6 +245,7 @@ export function drawFightCard(
     damage: status ? '' : damage,
     boosted: !status && boost > 0,
     matchup: status ? null : state.matchup,
+    marked: !status && state.mark !== false,
     order: state.order,
     locked: state.locked === true,
   };

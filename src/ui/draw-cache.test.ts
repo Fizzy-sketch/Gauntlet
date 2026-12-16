@@ -1,6 +1,5 @@
 // Text, icons and sprites are painted once to a bitmap and copied after that. Owner: Cameron (lead).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CARD_H } from '../cards/card-art';
 import { drawText as pixelText } from '../cards/pixel-font';
 import { createShopScreen } from '../shop/shop-screen';
 import { drawIcon } from './icons';
@@ -82,7 +81,7 @@ describe('drawing from bitmaps', () => {
 });
 
 describe('the shop says when its picture is still', () => {
-  it('skips most frames on the market, and none while a toast is up', () => {
+  it('skips most frames on the market, and draws again when a line of the merchant ends', () => {
     const { ctx } = setup();
     const shop = createShopScreen({ seed: 1, cookies: 0, tab: 'market', onLeave: noop });
     let drawn = 0;
@@ -93,12 +92,23 @@ describe('the shop says when its picture is still', () => {
       drawn += 1;
     }
     expect(drawn).toBeLessThan(15);
-    // A click on a BUY key without the Cookies puts a toast up.
-    shop.pointer?.({ kind: 'down', x: 60, y: 58 + CARD_H * 2 + 10 });
-    shop.draw(ctx, 4000);
-    expect(shop.needsFrame?.(4033)).toBe(true);
-    shop.draw(ctx, 6000);
-    expect(shop.needsFrame?.(6001)).toBe(false);
+    // A press on a price key without the Cookies makes the merchant say so for 6 seconds. The bubble is still.
+    const said = 9425;
+    shop.pointer?.({ kind: 'down', x: 80, y: 260 });
+    shop.draw(ctx, said);
+    expect(shop.needsFrame?.(said + 1)).toBe(false);
+    expect(shop.needsFrame?.(said + 6001)).toBe(true);
+  });
+
+  it('draws one frame of a tab with a few hundred canvas calls at most', () => {
+    for (const tab of ['market', 'crates', 'cards']) {
+      const { ctx, calls } = setup();
+      const shop = createShopScreen({ seed: 1, cookies: 500, tab, onLeave: noop });
+      shop.draw(ctx, 1000);
+      calls.length = 0;
+      shop.draw(ctx, 1033);
+      expect(calls.length, tab).toBeLessThan(400);
+    }
   });
 
   it('draws again when the merchant bobs', () => {

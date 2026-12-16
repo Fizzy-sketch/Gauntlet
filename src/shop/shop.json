@@ -40,6 +40,35 @@
       "zero-day": 150
     }
   },
+  "merchant": {
+    "text": "What the merchant says in the bubble beside him. A greeting shows for each tab. A line about an action is picked at random, shows for `seconds`, then the greeting comes back. {card} is the name of the card and {n} a number of Cookies. A line that does not fit the bubble is left out, so keep a line under 28 characters with its card name.",
+    "seconds": 6,
+    "greetings": {
+      "market": "Fresh stock, friend!",
+      "crates": "Feeling lucky?",
+      "cards": "Nice collection!",
+      "cardsEmpty": "No cards yet? Let's fix that!"
+    },
+    "bought": [
+      "{card}? Good eye!",
+      "Pleasure doing business!",
+      "It's all yours, friend!"
+    ],
+    "short": [
+      "You're {n} Cookies short!",
+      "Come back with {n} more!",
+      "No credit on this ship!"
+    ],
+    "sold": [
+      "{n} Cookies for you, friend!",
+      "I'll find it a good home.",
+      "A fair trade, friend!"
+    ],
+    "star": [
+      "Another one? That's a star!",
+      "You've got a collection going!"
+    ]
+  },
   "crates": [
     {
       "id": "stocking-stuffer",

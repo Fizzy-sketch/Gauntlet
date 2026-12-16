@@ -21,6 +21,7 @@ export type IconName =
   | 'heal'
   | 'decoy'
   | 'check'
+  | 'crate'
   | SandIcon;
 
 const SAND_STAGES: readonly SandIcon[] = ['sand-0', 'sand-1', 'sand-2', 'sand-3'];
@@ -235,6 +236,20 @@ export const ICONS: Readonly<Record<IconName, readonly string[]>> = {
     '..########..',
     '..##.##.##..',
     '..##.##.##..',
+    '............',
+  ],
+  crate: [
+    '............',
+    '..##....##..',
+    '.#..#..#..#.',
+    '..########..',
+    '.##########.',
+    '.####..####.',
+    '............',
+    '.####..####.',
+    '.####..####.',
+    '.####..####.',
+    '.####..####.',
     '............',
   ],
   card: [
