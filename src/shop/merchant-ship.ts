@@ -9,10 +9,11 @@ import { MERCHANT_FIGURE } from './merchant-sprites';
 
 const C = tokens.colors;
 
-// The middle of the ship's loop, in dp of the 640 by 360 screen: the open water in the bottom right of the map.
-export const MERCHANT_SHIP = { x: 455, y: 263, w: 60, h: 36 } as const;
-// The ship sails a flat circle around that point, once every LAP_MS, between the label of level 4 and the islands.
-export const SHIP_LOOP = { rx: 26, ry: 9 } as const;
+// The ship's berth, in dp of the 640 by 360 screen: the open water of the marsh in the middle of the map. The
+// city's landmass now covers the open ocean in the bottom right where it sailed before.
+export const MERCHANT_SHIP = { x: 187, y: 263, w: 60, h: 36 } as const;
+// The ship rides at anchor in that berth. The loop is off until its route through the map is drawn.
+export const SHIP_LOOP = { rx: 0, ry: 0 } as const;
 const LAP_MS = 36000;
 const LABEL = 'SHOP';
 const DECK = { x: 24, y: 24 } as const;
@@ -70,7 +71,7 @@ export function shipAt(timeMs: number): { x: number; y: number; left: boolean } 
   return {
     x: Math.round(MERCHANT_SHIP.x + Math.cos(turn) * SHIP_LOOP.rx),
     y: Math.round(MERCHANT_SHIP.y + Math.sin(turn) * SHIP_LOOP.ry),
-    left: Math.sin(turn) > 0,
+    left: SHIP_LOOP.rx > 0 && Math.sin(turn) > 0,
   };
 }
 

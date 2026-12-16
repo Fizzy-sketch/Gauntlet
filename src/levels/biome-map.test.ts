@@ -1,5 +1,6 @@
 // Checks the map file of each biome that is drawn on the world map: its pictures, the stops of its level, and every sprite placed on it. Owner: Tony.
 import { describe, expect, it } from 'vitest';
+import { MERCHANT_SHIP, SHIP_LOOP } from '../shop/merchant-ship';
 import { type Asset, assetsOf, type Bitmap, biomes, decodePng, mapOf } from './assets';
 import { type Areas, isWater, readAreas } from './biome-areas';
 import { clipsOf } from './biome-map';
@@ -207,6 +208,64 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
         const most = plants.has(first.id) && plants.has(second.id) ? SHARED_MOST : 0;
         expect(sharedPart(first.box, second.box), `${first.id} and ${second.id}`).toBeLessThanOrEqual(most);
       }
+    }
+  });
+});
+
+describe('the merchant ship on the world map', () => {
+  // Where the ship can ever be: its box grown by the loop it sails around its berth (no loop while it rides at anchor).
+  const swept: Box = {
+    x: MERCHANT_SHIP.x - SHIP_LOOP.rx,
+    y: MERCHANT_SHIP.y - SHIP_LOOP.ry,
+    w: MERCHANT_SHIP.w + 2 * SHIP_LOOP.rx,
+    h: MERCHANT_SHIP.h + 2 * SHIP_LOOP.ry,
+  };
+
+  async function areasOfEveryBiome(): Promise<readonly Areas[]> {
+    const maps: Areas[] = [];
+    for (const { biome, file } of drawn) {
+      const asset = assetsOf(biome).find((entry) => entry.id === file.areas.asset);
+      const dataUrl = pictures[`./assets/${biome}/${asset?.file ?? ''}`];
+      if (!dataUrl) throw new Error(`The picture "${asset?.id ?? ''}" is not in the folder ${biome}`);
+      const text = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+      const picture = await decodePng(Uint8Array.from(text, (char) => char.charCodeAt(0)));
+      maps.push(readAreas(file.areas, picture, file.at));
+    }
+    return maps;
+  }
+
+  it('rides only on the water that the drawn maps claim under it', async () => {
+    for (const areas of await areasOfEveryBiome()) {
+      for (let j = 0; j < swept.h; j++) {
+        for (let i = 0; i < swept.w; i++) {
+          const x = swept.x + i;
+          const y = swept.y + j;
+          const area = areas.at(x, y);
+          if (area === null) continue;
+          expect(isWater(area), `the ship stands on ${area} at ${x},${y}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('stays off the path, off the stops and off the names of the levels', () => {
+    const stops = runPath().flatMap((stop, index) => {
+      const marker = assetsOf('world').find((asset) => asset.id === MARKER[stop.kind]);
+      const point = track.at(track.stops[index] ?? 0);
+      return marker ? [grown(boxOf(marker, [Math.round(point.x), Math.round(point.y)]), STOP_ROOM)] : [];
+    });
+    for (const point of path) {
+      const near =
+        point.x >= swept.x - PATH_ROOM &&
+        point.x < swept.x + swept.w + PATH_ROOM &&
+        point.y >= swept.y - PATH_ROOM &&
+        point.y < swept.y + swept.h + PATH_ROOM;
+      expect(near, `the ship covers the path at ${Math.round(point.x)},${Math.round(point.y)}`).toBe(false);
+    }
+    for (const stop of stops) expect(overlaps(swept, stop), 'the ship covers a stop').toBe(false);
+    for (const { biome, file } of drawn) {
+      const [x = 0, y = 0, w = 0, h = 0] = file.label.box;
+      expect(overlaps(swept, { x, y, w, h }), `the ship covers the name of ${biome}`).toBe(false);
     }
   });
 });
