@@ -89,6 +89,8 @@ describe('wipeLook', () => {
     expect(wipeLook('won').icon).not.toBe(wipeLook('lost').icon);
     expect(wipeLook('won').lit).not.toBe(wipeLook('lost').lit);
     expect(wipeLook('left').icon).toBeUndefined();
+    expect(wipeLook('shop').icon).toBe('cookie');
+    expect(wipeLook('shop').lit).not.toBe(wipeLook('won').lit);
   });
 });
 

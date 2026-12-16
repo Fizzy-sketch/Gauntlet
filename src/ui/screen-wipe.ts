@@ -1,12 +1,13 @@
-// The wipe between the map and a fight: a target frame closes over the old screen, the screens change under it, and it opens on the new one (DESIGN.md, Motion). Owner: Cameron (lead).
+// The wipe between the map and a fight or the shop: a target frame closes over the old screen, the screens change under it, and it opens on the new one (DESIGN.md, Motion). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
+import { P } from '../cards/palette';
 import { F } from './fight-theme';
 import { drawIcon, ICON_SIZE, type IconName } from './icons';
 import { reducedMotion } from './motion';
 import { GRID_H, GRID_W, type Point } from './viewport';
 
 export type WipeStage = 'close' | 'open';
-export type WipeTone = 'fight' | 'won' | 'lost' | 'left';
+export type WipeTone = 'fight' | 'shop' | 'won' | 'lost' | 'left';
 
 export interface WipeLook {
   readonly fill: string;
@@ -33,6 +34,8 @@ export interface ScreenWipe {
 // 900 ms together, by the choice of Cameron (lead): longer than `dramatic`, so a click or a key skips it.
 export const WIPE_MS = { close: 325, hold: 250, open: 325 } as const;
 const FIELDS: Record<string, string | undefined> = tokens.colors.field;
+// The pink of the word SHOP in the top bar of the shop.
+const SHOP_LIT = P.pink;
 const MIDDLE: Point = { x: GRID_W / 2, y: GRID_H / 2 };
 const BRACKET = { arm: 14, w: 2, least: 20 };
 const EMBLEM_SCALE = 4;
@@ -45,6 +48,7 @@ export function wipeLook(tone: WipeTone, field?: string): WipeLook {
   if (tone === 'won') return { fill: F.ink, lit: F.cookies.base, icon: 'trophy' };
   if (tone === 'lost') return { fill: F.ink, lit: F.damage.base, icon: 'skull' };
   if (tone === 'left') return { fill: F.ink, lit: F.muted };
+  if (tone === 'shop') return { fill: F.raised, lit: SHOP_LIT, icon: 'cookie' };
   return { fill: FIELDS[`${field}-dark`] ?? F.raised, lit: F.strong, icon: 'damage' };
 }
 

@@ -74,6 +74,11 @@ export function shipAt(timeMs: number): { x: number; y: number; left: boolean } 
   };
 }
 
+/** The middle of the ship where it was last drawn: where a wipe closes into the shop and opens out of it. */
+export function merchantShipSpot(): { x: number; y: number } {
+  return { x: at.x + MERCHANT_SHIP.w / 2, y: at.y + MERCHANT_SHIP.h / 2 };
+}
+
 /** True when (x, y) is on the ship where it was last drawn. */
 export function overMerchantShip(x: number, y: number): boolean {
   const { w, h } = MERCHANT_SHIP;

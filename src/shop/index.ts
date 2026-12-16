@@ -1,6 +1,6 @@
 // Public parts of the shop area. Owner: Cameron (aqua).
 
-export { drawMerchantShip, MERCHANT_SHIP, overMerchantShip } from './merchant-ship';
+export { drawMerchantShip, MERCHANT_SHIP, merchantShipSpot, overMerchantShip } from './merchant-ship';
 export type { Card, Crate, CrateResult, FightKind, Gain, Owned, Rng, ShopState, WinPay } from './shop-logic';
 export {
   addCard,

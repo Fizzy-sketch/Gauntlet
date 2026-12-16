@@ -9,6 +9,7 @@ import {
   createShopScreen,
   deckOf,
   drawMerchantShip,
+  merchantShipSpot,
   mulberry32,
   newState,
   overMerchantShip,
@@ -135,7 +136,7 @@ export function createRunScreens(options: RunOptions): Screen {
   let fighting: number | null = null;
   let paused = false;
   let deckView: DeckView | null = null;
-  // The wipe into a fight and out of it (src/ui/screen-wipe.ts). The screens change under its cover.
+  // The wipe into a fight or the shop and out of it (src/ui/screen-wipe.ts). The screens change under its cover.
   const wipe = createScreenWipe();
 
   function leave(from: number, tone: WipeTone): void {
@@ -289,11 +290,21 @@ export function createRunScreens(options: RunOptions): Screen {
   function openShop(): void {
     options.announcer.say('The merchant ship: the shop.');
     overShip = false;
-    shown = createShopScreen({
-      state: wallet,
-      title: 'MERCHANT SHIP',
-      onLeave() {
-        save();
+    wipe.start({
+      look: wipeLook('shop'),
+      from: merchantShipSpot(),
+      change() {
+        shown = createShopScreen({ state: wallet, onLeave: closeShop });
+      },
+    });
+  }
+
+  function closeShop(): void {
+    save();
+    wipe.start({
+      look: wipeLook('left'),
+      to: merchantShipSpot(),
+      change() {
         shown = map;
         map.arrive(position);
         mapMusic();
