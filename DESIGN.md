@@ -956,7 +956,7 @@ a CRT screen in the middle. Inside it:
 
 ```
 +--------------------------------------+
-| <2>  [   FANCY BEAR   ]       <11>   |  24  cost gem, engraved name plate, damage gem
+| <2>  [   FANCY BEAR   ]       <11>   |  24  cost, engraved name plate, damage
 | +==================================+ |
 | | [PHISH]                   TOOL   | |
 | |      scene + character 88 x 48   | |  48  type chip, family tag, scene, character
@@ -970,11 +970,12 @@ a CRT screen in the middle. Inside it:
 ```
 
 - **The face carries the character, three numbers and five labels.** Numbers:
-  cost (cyan gem, top left), damage (pink gem, top right) and turns when a
+  cost (top left, under the Bandwidth icon, in `aqua`), damage (top right,
+  under the damage icon, in the damage red) and turns when a
   card lasts more than one (`×3` chip). Labels: name, family, damage type,
   specialty, and the ability's name. The ability's rules text, also-known-as
   and flavor live in the tooltip. Rules text never goes on the face.
-- **Name:** two lines of up to nine characters, centred between the gems.
+- **Name:** two lines of up to nine characters, centred between the cost and the damage.
   Adversary names break between the two words. All 36 current names fit. A
   new card name must fit too.
 - **Type on cards** is the built-in 5×7 pixel font in
@@ -1090,7 +1091,7 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
 
 - **The shop is drawn with the pieces of the fight and the map** (D-94):
   Departure Mono 11 for words on keys and in the bubble, the card font at
-  1× for the rest, the compact card of the fight (D-50), raised keys and
+  1× for the rest, the full card at 1× (D-96), raised keys and
   the gold button. Only the crate reveal is still at double size.
 - **Field.** The `surface` ground of the fight. The top bar and the belt are
   those of the world map (D-80). The top bar says SHOP in `pink` and
@@ -1125,12 +1126,11 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
   icon and underline. BACK TO MAP is the key at the right of the belt. The
   shop opens from the world map (D-58). The market shelf gets new cards each
   time the player wins a battle, not each time the shop opens.
-- **Market.** A shelf of three compact cards on the counter. A click selects
+- **Market.** A shelf of three full cards on the counter. A click selects
   a card: it rises 12 dp and has a focus ring. Under each is a gold key with
   its price and the Cookie icon. A slot that was bought says SOLD. REROLL
   replaces the shelf. Persistent and Zero-Day cards are never on the shelf;
-  they come only from crates. A card in the shop has no matchup mark,
-  because the shop has no enemy.
+  they come only from crates.
 - **Crates.** Four 48 dp sprites that get visibly richer by tier. The
   Stocking Stuffer is a red Christmas stocking stuffed with a candy cane and
   a present. The Holiday Haul is a green gift box with a red ribbon. The
@@ -1146,8 +1146,8 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
   rarity's name and its percentage. Under it is the pity timer: one pip for
   each open without a Targeted card or better, then an arrow and what the
   last pip pays.
-- **My Cards.** Every card owned, rarest first, as compact cards at half
-  size, 27 to a page, with a scroll bar. Duplicates show a count or stars
+- **My Cards.** Every card owned, rarest first, as full cards at half
+  size, 16 to a page, with a scroll bar. Duplicates show a count or stars
   under the card. A well in the cabin says how many of all the cards the
   player has found. The pane has a silver SELL key with the Cookies it pays.
   After the last copy of a card is sold the pane is empty, so a second press
@@ -1562,6 +1562,8 @@ wait for them.
 | D-93 | Hardcore is an optional mode chosen at the start of a run. A lost world-boss fight ends the run; losing to a mini boss still retries that fight under D-54. Normal mode is unchanged | Tony | Set; Tony approved on 2026-12-16 |
 | D-94 | The shop is drawn with the pieces of the fight and the map, in place of everything at 2× (D-25): the top bar and the belt of the map, the compact card of the fight with no matchup mark, raised keys and the gold button, Departure Mono 11 and the card font at 1×. The goods are in a panel on the left under the cabin of the merchant's ship, and a pane on the right with the details and the key of the selected card or crate replaces the inspect view. The merchant speaks in a bubble: a greeting for each tab, and a line in his own voice after a purchase, a sale, a star or a refusal, picked at random, that gives way to the greeting after 6 seconds. The tabs, the goods, the prices and the crate reveal are as they were | Cameron (aqua), Cameron (lead) | Set |
 | D-95 | Reduced motion acts on the whole fight, and the fight reads the setting in each frame, so the switch of the pause menu acts on the fight that runs. With it on: the enemy has no idle motion, no moving part, no lunge, no shake, no stoop and no fall (D-73); a card fades in on its slot and does not slide there, and at the end of the turn it fades out on its slot and does not fly to the enemy; a status card has its flash and no ring that grows; the number of the damage stays in place and fades; the foil of a card and the backdrop stand still; the lasers and the mascot of the final boss are not drawn, and the game over screen of the final boss fades in whole. What stays: the white flash of a hit, the blink of the time bar and of a charged card, the toasts and the sounds, so nothing is told by the motion alone (Motion, rule 5). The glitch, the blink and the idle loop of the final boss himself still play: they are drawn in `src/boss/final-boss.ts` | Cameron (lead) | Built. The final boss himself is still to follow the setting |
+| D-96 | The shop shows the full card (100×124) and not the compact card of the fight that D-94 put there: the rarity of a card counts most in the shop, and the full card shows it in its frame and its rarity band. The shelf and the pane show it at 1×, with the foil shine and the stars of a card the player owns. My Cards shows it at half size, 16 to a page, with no foil shine so that the grid stays a grid of bitmaps. The pane still gives the details in words, because the letters of a card at 1× are smaller than body text | Cameron (aqua), Cameron (lead) | Set |
+| D-97 | The full card shows its cost and its damage as the compact card of the fight does (D-50): the Bandwidth icon over the cost at the top left and the damage icon over the damage at the top right, each in a dark well. They replace the cyan and pink gems, so a number means the same thing on the shelf of the shop as in the hand of a fight | Cameron (aqua), Cameron (lead) | Set |
 
 ## Open Decisions
 

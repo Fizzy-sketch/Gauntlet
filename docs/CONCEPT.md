@@ -21,7 +21,7 @@ card list and data are in [CARDS.md](CARDS.md).
   violet and pink with neon red, orange, gold and green accents
   (`design/palette/gauntlet-cyber.hex`). Each rarity, damage type and
   character has its own color so cards are easy to tell apart.
-- Each card is a threat-intel file: a rarity frame, cost and damage gems, the
+- Each card is a threat-intel file: a rarity frame, its cost and damage under their icons, the
   adversary's name, a character in a neon art window, its damage type,
   specialty, ability name and rarity.
 - Every card has its own character. Adversaries are their CrowdStrike animal

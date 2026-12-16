@@ -23,11 +23,10 @@ import type { Sprite } from '../cards/sprites';
 import economy from '../economy/economy.json';
 import type { Screen } from '../ui';
 import { BUTTON_H, drawButton, drawFocusRing } from '../ui/components';
-import { drawFightCard } from '../ui/fight-card';
 import { F, FIGHT_BUTTONS } from '../ui/fight-theme';
 import { drawIcon, ICON_SIZE, type IconName } from '../ui/icons';
 import { drawKey, drawTextKey, type KeyState } from '../ui/key-button';
-import { FIGHT_CARD, type Rect } from '../ui/layout';
+import type { Rect } from '../ui/layout';
 import { drawText as drawType, lineHeight, textWidth as typeWidth } from '../ui/text';
 import { CABIN, type CabinRoom, cabinPose, drawCabin } from './cabin-art';
 import { CRATE_SPRITES } from './crate-art';
@@ -95,13 +94,14 @@ const REROLL: Rect = { x: AREA.x + AREA.w - 8 - 112, y: AREA.y + 10, w: 112, h: 
 const COUNT: Rect = { x: AREA.x + AREA.w - 96, y: AREA.y + 10, w: 86, h: 18 };
 // A line of the merchant must end before the key or the well at the right of the cabin.
 const SAY_MAX = REROLL.x - 6 - BUBBLE.x - 2 * BUBBLE.pad;
-const SHELF_Y = COUNTER.y + 32;
-const SHELF_GAP = 40;
+const FULL = { w: CARD_W, h: CARD_H } as const;
+const SHELF_Y = COUNTER.y + 17;
+const SHELF_GAP = 28;
 const SELECT_LIFT = 12;
 const HOVER_LIFT = 2;
 const TILE = { y: COUNTER.y + 18, w: 96, h: 150, step: 101 } as const;
-const HALF = { w: FIGHT_CARD.w / 2, h: FIGHT_CARD.h / 2 } as const;
-const GRID = { x: AREA.x + 12, y: COUNTER.y + 9, columns: 9, rows: 3, stepX: 44, stepY: 57 } as const;
+const HALF = { w: CARD_W / 2, h: CARD_H / 2 } as const;
+const GRID = { x: AREA.x + 7, y: COUNTER.y + 13, columns: 8, rows: 2, stepX: 51, stepY: 76 } as const;
 const TRACK: Rect = { x: AREA.x + AREA.w - 11, y: GRID.y, w: 4, h: (GRID.rows - 1) * GRID.stepY + HALF.h + 4 };
 const PIXEL_LINE = 9;
 
@@ -216,27 +216,19 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     return `${merchantBob(t)}|${bubbleBob(t)}|${cabin.lights}|${cabin.sea}|${holo}|${crates}|${speaking(t)}`;
   }
 
-  // The card of the fight, whole or at half size (D-50). The shop knows no enemy, so the card has no matchup.
-  function fightCard(card: Card, x: number, y: number, half = false): void {
-    if ('holo' in rarityOf(card)) moving.holo = true;
-    const look = {
-      cost: card.cost,
-      affordable: true,
-      matchup: null,
-      mark: false,
-      timeMs: now,
-      status: isStatusCard(card),
-    };
-    if (!half) {
-      drawFightCard(ctx, card, x, y, look);
-      return;
-    }
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(0.5, 0.5);
-    drawFightCard(ctx, card, 0, 0, look);
-    ctx.restore();
+  // The full card, whole or at half size: the shop is where the rarity of a card counts most (D-96).
+  // At half size the foil shine is left out, so a full grid stays a grid of bitmaps.
+  function fullCard(card: Card, x: number, y: number, look: CardLook, half = false): void {
+    const size = half ? 0.5 : 1;
+    const shown = half ? { ...look, foil: false } : look;
+    note(card, shown);
+    drawCardAt(ctx, card, x, y, size, size * scale, shown);
   }
+  // Stars and foil belong to a card the player owns. A card on the shelf has neither.
+  const ownedLook = (card: Card): CardLook => {
+    const have = state.owned[card.id];
+    return { t: now, foil: have?.foil ?? false, stars: starsFor(have?.count ?? 1) };
+  };
 
   // The merchant says a line about what the player did. It gives way to the greeting of the tab after a while.
   function say(pool: readonly string[], mood: Mood, words: { card?: string; n?: number } = {}): void {
@@ -418,7 +410,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   }
 
   // What the pane says of a card: the card of the fight, its name, rarity and family, cost, damage and type, the ability, and the flavor where there is room.
-  function drawCardPane(card: Card, foil: boolean): void {
+  function drawCardPane(card: Card, look: CardLook): void {
     const rarity = rarityOf(card);
     const type = TYPE_COLORS[card.damageType] ?? { fill: F.line, text: F.ink };
     const status = isStatusCard(card);
@@ -426,12 +418,12 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     const w = PANE.w - 2 * PANE_PAD;
     const end = PANE_KEY.y - 6;
     drawPaneFrame(rarity.color);
-    fightCard(card, PANE.x + Math.round((PANE.w - FIGHT_CARD.w) / 2), PANE.y + 10);
-    let y = PANE.y + 10 + FIGHT_CARD.h + 10;
+    fullCard(card, PANE.x + Math.round((PANE.w - FULL.w) / 2), PANE.y + 8, look);
+    let y = PANE.y + 8 + FULL.h + 7;
     drawText(ctx, card.name, x, y, F.strong);
     y += 11;
     drawText(ctx, rarity.name, x, y, rarity.light);
-    const tags = foil ? `${card.family} FOIL` : card.family;
+    const tags = look.foil ? `${card.family} FOIL` : card.family;
     drawText(ctx, tags, x + textWidth(rarity.name) + 6, y, F.muted);
     y += 12;
     rect(x - 2, y, w + 4, 16, F.ink);
@@ -453,31 +445,37 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       y += PIXEL_LINE;
     }
     y += 4;
-    for (const line of wrap(card.flavor, w)) {
-      if (y + 7 > end) return;
-      drawText(ctx, line, x, y, F.muted);
-      y += PIXEL_LINE;
-    }
+    const flavor = wrap(card.flavor, w);
+    if (y + flavor.length * PIXEL_LINE - 2 > end) return;
+    flavor.forEach((line, at) => {
+      drawText(ctx, line, x, y + at * PIXEL_LINE, F.muted);
+    });
   }
 
   function shelfX(at: number): number {
     const count = state.shelf.length;
-    const used = count * FIGHT_CARD.w + (count - 1) * SHELF_GAP;
-    return Math.round(AREA.x + (AREA.w - used) / 2) + at * (FIGHT_CARD.w + SHELF_GAP);
+    const used = count * FULL.w + (count - 1) * SHELF_GAP;
+    return Math.round(AREA.x + (AREA.w - used) / 2) + at * (FULL.w + SHELF_GAP);
   }
 
   function drawMarket(): void {
     if (!state.shelf[slot]) slot = Math.max(0, state.shelf.findIndex(Boolean));
     state.shelf.forEach((card, i) => {
-      const home = { x: shelfX(i), y: SHELF_Y, ...FIGHT_CARD };
+      const home = { x: shelfX(i), y: SHELF_Y, ...FULL };
       if (!card) {
         rect(home.x, home.y, home.w, home.h, F.line);
         rect(home.x + 1, home.y + 1, home.w - 2, home.h - 2, F.raised);
-        drawText(ctx, 'SOLD', Math.round(home.x + (home.w - textWidth('SOLD')) / 2), home.y + 44, F.offText);
+        drawText(
+          ctx,
+          'SOLD',
+          Math.round(home.x + (home.w - textWidth('SOLD')) / 2),
+          home.y + Math.round(home.h / 2) - 4,
+          F.offText,
+        );
         return;
       }
       const lift = i === slot ? SELECT_LIFT : over(home) ? HOVER_LIFT : 0;
-      fightCard(card, home.x, home.y - lift);
+      fullCard(card, home.x, home.y - lift, { t: now });
       if (i === slot) drawFocusRing(ctx, { ...home, y: home.y - lift });
       zones.push({
         ...home,
@@ -496,7 +494,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       drawPaneFrame(F.frame.lit);
       return;
     }
-    drawCardPane(card, false);
+    drawCardPane(card, { t: now });
     spend(PANE_KEY, marketPrice(card) ?? 0, () => buy(slot), 'BUY');
   }
 
@@ -608,7 +606,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const count = have?.count ?? 1;
       const stars = starsFor(count);
       const mark = stars > 1 ? '*'.repeat(stars) : count > 1 ? `×${count}` : '';
-      fightCard(c, at.x, at.y, true);
+      fullCard(c, at.x, at.y, ownedLook(c), true);
       if (mark) drawText(ctx, mark, Math.round(at.x + (at.w - textWidth(mark)) / 2), at.y + at.h + 2, F.cookies.light);
       if (c.id === picked) drawFocusRing(ctx, at);
       zones.push({
@@ -631,7 +629,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       drawPaneFrame(F.frame.lit);
       return;
     }
-    drawCardPane(card, state.owned[card.id]?.foil ?? false);
+    drawCardPane(card, ownedLook(card));
     const look = FIGHT_BUTTONS.neutral;
     drawButton(ctx, PANE_KEY, '', 'neutral', 'idle', look);
     amountOn(PANE_KEY, 'SELL', `+${sellPrice(card)}`, look.text);

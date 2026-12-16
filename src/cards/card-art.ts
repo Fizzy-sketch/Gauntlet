@@ -1,6 +1,8 @@
 // Card rendering: big inspect card and mini card. Owner: Cameron (aqua).
 // Everything is drawn in whole "art pixels"; the screen scales the canvas up by a whole number.
 
+import tokens from '../../design/tokens.json';
+import { drawIcon, type IconName } from '../ui/icons';
 import rules from './card-rules.json';
 import { portraitFor, SCENE_H, SCENE_W, sceneFor } from './card-scenes';
 import cardsFile from './cards.json';
@@ -128,18 +130,20 @@ function damageText(card: Card): string {
 }
 
 /** Diamond gem centred on (cx, cy) with a short label: cost or damage. */
-function gem(ctx: CanvasRenderingContext2D, cx: number, cy: number, label: string, top: string, bottom: string): void {
-  const R = 8;
-  const e = label.length > 1 ? 3 : 0; // widen the gem for two digits
-  for (let dy = -R; dy <= R; dy++) {
-    const half = R - Math.abs(dy) + e;
-    rect(ctx, cx - half - 1, cy + dy, half * 2 + 3, 1, P.void);
-  }
-  for (let dy = -R + 1; dy <= R - 1; dy++) {
-    const half = R - 1 - Math.abs(dy) + e;
-    rect(ctx, cx - half, cy + dy, half * 2 + 1, 1, dy < 0 ? top : bottom);
-  }
-  drawTextCentered(ctx, label, cx + 1, cy - 3, P.void);
+// The cost and the damage of a card, as on the compact card of the fight: the icon, and the number under it.
+function stat(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  icon: IconName,
+  label: string,
+  colors: { icon: string; text: string },
+): void {
+  rect(ctx, x, y, STAT_W, STAT_H, P.void);
+  rect(ctx, x + 1, y + 1, STAT_W - 2, STAT_H - 2, P.deep);
+  rect(ctx, x + 1, y + 1, STAT_W - 2, 1, P.night);
+  drawIcon(ctx, icon, x + 2, y + 1, colors.icon);
+  drawTextCentered(ctx, label, x + STAT_W / 2, y + 14, colors.text);
 }
 
 /** The family tag is left off when the name already says it (FANCY BEAR) or the rarity stripe does (ZERO-DAY). */
@@ -147,6 +151,10 @@ const showsFamily = (card: Card): boolean =>
   !card.name.toUpperCase().includes(card.family) && card.family.toLowerCase() !== card.rarity.toLowerCase();
 
 /** Names that are one long word get a break so they fit between the gems. */
+const STAT_W = 16;
+const STAT_H = 22;
+const DAMAGE = tokens.colors.damage;
+
 const NAME_BREAKS: Readonly<Record<string, string>> = { eternalblue: 'ETERNAL BLUE', shinyhunters: 'SHINY HUNTERS' };
 
 /** Draws the full-size card (100x124) with its top-left at (x, y). */
@@ -158,10 +166,10 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
 
   casing(ctx, x, y, r, t);
 
-  // Name plate, engraved into the casing between the two corner gems
+  // Name plate, engraved into the casing between the cost and the damage
   const dmg = damageText(card) && `${card.damage}`;
   const nameLeft = x + 20;
-  const nameRight = x + CARD_W - (dmg.length > 1 ? 26 : dmg ? 20 : 8);
+  const nameRight = x + CARD_W - (dmg ? 20 : 8);
   rect(ctx, nameLeft - 1, y + 4, nameRight - nameLeft + 2, 20, P.void);
   rect(ctx, nameLeft, y + 5, nameRight - nameLeft, 18, P.deep);
   rect(ctx, nameLeft, y + 5, nameRight - nameLeft, 1, P.night);
@@ -226,10 +234,10 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
   // Rarity stripe, hatched at both ends
   rarityStripe(ctx, x + 8, y + 111, CARD_W - 16, r);
 
-  // Corner gems: cost (cyan, left) and damage (pink, right)
+  // The corners: the Bandwidth cost on the left and the damage on the right
   if (card.rarity !== TROPHY_RARITY.id) {
-    gem(ctx, x + 10, y + 11, `${card.cost}`, P.aqua, P.cyan);
-    if (dmg) gem(ctx, x + CARD_W - 11 - (dmg.length > 1 ? 3 : 0), y + 11, dmg, P.pink, P.orchid);
+    stat(ctx, x + 3, y + 3, 'bandwidth', `${card.cost}`, { icon: P.aqua, text: P.aqua });
+    if (dmg) stat(ctx, x + CARD_W - 3 - STAT_W, y + 3, 'damage', dmg, { icon: DAMAGE.base, text: DAMAGE.light });
   }
   if (look.foil) foilShine(ctx, x + 2, y + 2, CARD_W - 4, CARD_H - 4, t);
 }
