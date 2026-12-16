@@ -638,8 +638,10 @@ in the Market Lanes, looking east: the sealed building and its striped barriers 
 maglev station with its train and the elevated guideway on the right. The mini boss is the CrowdStrike gate bridge on
 Gate Road, looking north: the two pylons and striped lintel of the gate flank the boss, the black CrowdStrike tower
 with its one red slot of light runs off the top on the left, and the hologram's cyan glow shows beyond the bridge on
-the right. The scripts are in `~/Gauntlet-sketches/sprawl/battles/<stop>/`: `build_still.py` draws one frame and
-`animate.py` writes the moving sheet.
+the right. Each has 32 frames (4 seconds): the sea and the basin, the sluices and the spill pool, the puddle glints
+and the steam rise or drift one way; the beacons, the neon signs, the rail lights and the lamps blink on their own
+clocks; the status LEDs, the cyan glow and the red slot of the CrowdStrike tower breathe. The scripts are in
+`~/Gauntlet-sketches/sprawl/battles/<stop>/`: `build_still.py` draws the still and `animate.py` writes the frames.
 
 ## Add or change an asset
 
