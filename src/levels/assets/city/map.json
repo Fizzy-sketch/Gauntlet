@@ -33,7 +33,19 @@
     {"asset": "city-plaza-north-east", "at": [568, 132]},
     {"asset": "city-plaza-east", "at": [571, 172]},
     {"asset": "city-plaza-south-east", "at": [528, 202]},
-    {"asset": "city-plaza-south", "at": [528, 226]}
+    {"asset": "city-plaza-south", "at": [528, 226]},
+    {"asset": "city-google-reservoir", "at": [591, 152]},
+    {"asset": "city-google-spillway", "at": [598, 180]},
+    {"asset": "city-google-basin", "at": [586, 187]},
+    {"asset": "city-google-hall", "at": [617, 108]},
+    {"asset": "city-google-wings-west", "at": [593, 132]},
+    {"asset": "city-google-wing-red", "at": [620, 130]},
+    {"asset": "city-google-wing-yellow", "at": [628, 141]},
+    {"asset": "city-google-grove", "at": [583, 102]},
+    {"asset": "city-google-deck", "at": [632, 206]},
+    {"asset": "city-google-town", "at": [626, 227]},
+    {"asset": "city-google-data", "at": [588, 217]},
+    {"asset": "city-google-watch", "at": [634, 185]}
   ],
   "roamer": {
     "walk": "city-cerberus-walk",
