@@ -382,6 +382,16 @@ wide, between the widths of the two canals of the city.
   Waterfront Drive. The east yard has a fence, a truck gate and two yard
   cranes.
 - **The south cape.** Two sheds, a tank and a row of stacks.
+- **The crossing.** There is no deck and no bridge between Proxy Marsh and
+  the city (D-83). The gap is a tide race. The water runs along the south
+  shore of the cape, then south down the gap. Short marks show the flow, and
+  four standing waves go across the narrow part. The path of the run still
+  goes across this water.
+- **The seawall.** A heavy wall along all the shore of the gap. It has a
+  coping two pixels wide, a dark face in the water and red lights. Waterfront
+  Drive stops at the wall.
+- **The offices of the port.** Four tall blocks with lit windows, between
+  Waterfront Drive and the Boulevard.
 - **The old shore.** North of the pier there are four jetties. Each jetty has
   a boat and a boat shed.
 - **The back lot.** From the old shore to the expressways: warehouses, cold
@@ -395,10 +405,10 @@ wide, between the widths of the two canals of the city.
 
 What is left in this district:
 
-1. The south of the district.
-2. Motion: the trolleys of the cranes, the lights of the ship, the boats and
-   the wagons. Motion comes after the still picture of the district is
-   complete.
+1. The join of the water of the city and the water of the marsh picture.
+2. Motion: the trolleys of the cranes, the lights of the ship, the boats, the
+   wagons and the tide race. Motion comes after the still picture of the
+   district is complete.
 
 The other districts, the plaza and the towers are not in this list.
 
