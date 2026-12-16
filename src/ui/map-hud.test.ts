@@ -15,7 +15,7 @@ const VIEW: MapHudView = {
   pips: PIPS,
   selected: 7,
   enter: 'Fight world boss',
-  focused: true,
+  focus: 'enter',
 };
 
 function hudWith(fired: string[]) {

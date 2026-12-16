@@ -1,5 +1,5 @@
 // The keys of the player in a top bar: the deck and the menu, as two flat keys, and the place of the Cookies well left of them (DESIGN.md, D-80). The world map and the shop have the same bar. Owner: Cameron (lead).
-import { fillRect } from './components';
+import { drawFocusRing, fillRect } from './components';
 import { F } from './fight-theme';
 import { drawIcon, ICON_SIZE } from './icons';
 import type { KeyState } from './key-button';
@@ -13,13 +13,15 @@ export interface BarKeysOptions {
   readonly onMenu: () => void;
 }
 
+export type BarKeyId = 'deck' | 'menu';
+
 export interface BarKeys {
-  draw(ctx: CanvasRenderingContext2D): void;
+  draw(ctx: CanvasRenderingContext2D, focused?: BarKeyId | null): void;
   // True when the pointer is on a key, so what is under the bar does not take the press.
   pointer(input: PointerInput): boolean;
 }
 
-type KeyId = 'deck' | 'menu';
+type KeyId = BarKeyId;
 
 export const BAR_H = 20;
 const EDGE = 2;
@@ -58,10 +60,11 @@ export function createBarKeys(options: BarKeysOptions): BarKeys {
   }
 
   return {
-    draw(ctx) {
+    draw(ctx, focused = null) {
       const deck = drawBarKey(ctx, DECK, 'deck');
       drawIcon(ctx, 'card', deck.x + Math.round((deck.w - ICON_SIZE) / 2), deck.y + 2, F.strong);
       drawMenuIcon(ctx, drawBarKey(ctx, MENU, 'menu'));
+      if (focused) drawFocusRing(ctx, focused === 'deck' ? DECK : MENU);
     },
 
     pointer(input) {

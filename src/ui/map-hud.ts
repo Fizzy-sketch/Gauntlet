@@ -1,7 +1,7 @@
 // The HUD of the world map: a top bar with the level, the Cookies, the deck key and the menu key, and under the map the selected battle above a track of pips, and the Enter key (DESIGN.md, D-80). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
 import { drawText as pixelText } from '../cards/pixel-font';
-import { BAR_H, BAR_WELL, createBarKeys } from './bar-keys';
+import { BAR_H, BAR_WELL, type BarKeyId, createBarKeys } from './bar-keys';
 import { drawFocusRing, fillRect } from './components';
 import { F } from './fight-theme';
 import { drawIcon, ICON_SIZE } from './icons';
@@ -27,7 +27,7 @@ export interface MapHudView {
   readonly pips: readonly MapPip[];
   readonly selected: number;
   readonly enter: string;
-  readonly focused: boolean;
+  readonly focus: BarKeyId | 'enter' | null;
 }
 
 export interface MapHudOptions {
@@ -112,7 +112,7 @@ export function createMapHud(options: MapHudOptions): MapHud {
       fillRect(ctx, { x: 0, y: BAR_H, w: GRID_W, h: EDGE }, F.ink);
       drawText(ctx, view.level, MARGIN, 2, 'body', F.text);
       drawCookies(ctx);
-      keys.draw(ctx);
+      keys.draw(ctx, view.focus === 'enter' ? null : view.focus);
 
       fillRect(ctx, BELT, F.surface);
       fillRect(ctx, { ...BELT, h: 1 }, F.ink);
@@ -121,7 +121,7 @@ export function createMapHud(options: MapHudOptions): MapHud {
       drawText(ctx, view.title, PLATE.x + MARGIN, PLATE.y + 2, 'body', F.strong);
       drawPips(ctx, view, PLATE.x + MARGIN, PLATE.y + 2 + BODY + 1);
       drawTextKey(ctx, ENTER, view.enter, enterState());
-      if (view.focused) drawFocusRing(ctx, ENTER);
+      if (view.focus === 'enter') drawFocusRing(ctx, ENTER);
     },
 
     pointer(input) {

@@ -58,8 +58,33 @@ describe('the shop', () => {
     expect(shop.key?.('d')).toBe(true);
     expect(shop.key?.('P')).toBe(true);
     expect(shop.key?.('Escape')).toBe(true);
-    expect(shop.key?.('Enter')).toBe(false);
+    expect(shop.key?.('x')).toBe(false);
     expect(fired).toEqual(['deck', 'menu', 'menu']);
+  });
+
+  it('reaches the keys of its top bar with Up, and goes between them with Left and Right', () => {
+    const fired: string[] = [];
+    const shop = shopWith(fired);
+    for (let press = 0; press < 4; press += 1) shop.key?.('ArrowUp');
+    shop.key?.('Enter');
+    shop.key?.('ArrowRight');
+    shop.key?.(' ');
+    shop.key?.('ArrowLeft');
+    shop.key?.('Enter');
+    expect(fired).toEqual(['deck', 'menu', 'deck']);
+  });
+
+  it('reaches the keys of its belt with Down, and the last of them goes back to the map', () => {
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({}) }) });
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    let left = 0;
+    const shop = createShopScreen({ seed: 1, onLeave: () => (left += 1) });
+    shop.key?.('ArrowDown');
+    shop.key?.('Enter');
+    expect(left).toBe(0);
+    for (let press = 0; press < 5; press += 1) shop.key?.('ArrowRight');
+    shop.key?.('Enter');
+    expect(left).toBe(1);
   });
 
   it('has no such keys without a run to open them', () => {

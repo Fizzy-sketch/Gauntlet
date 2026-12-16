@@ -9,6 +9,7 @@ import {
   createShopScreen,
   deckOf,
   drawMerchantShip,
+  MERCHANT_SHIP,
   merchantShipSpot,
   mulberry32,
   newState,
@@ -25,6 +26,7 @@ import {
   createSaveStore,
   createScreenWipe,
   type DeckView,
+  drawFocusRing,
   GRID_W,
   type Progress,
   type Screen,
@@ -211,6 +213,7 @@ export function createRunScreens(options: RunOptions): Screen {
     cookies: () => wallet.cookies,
     onDeck: openDeck,
     onMenu: pause,
+    onShop: openShop,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
       playFightMusic(stop);
@@ -273,6 +276,15 @@ export function createRunScreens(options: RunOptions): Screen {
   map.arrive(position);
   mapMusic();
 
+  function drawShip(ctx: CanvasRenderingContext2D, timeMs: number): void {
+    const focused = map.shopFocused();
+    drawMerchantShip(ctx, timeMs, overShip || focused);
+    if (!focused) return;
+    const { w, h } = MERCHANT_SHIP;
+    const middle = merchantShipSpot();
+    drawFocusRing(ctx, { x: middle.x - w / 2, y: middle.y - h / 2, w, h });
+  }
+
   function openQuiz(): void {
     options.announcer.say('The orb stirs.');
     quiz = createQuizPopup({
@@ -332,7 +344,7 @@ export function createRunScreens(options: RunOptions): Screen {
   return {
     draw(ctx, timeMs) {
       shown.draw(ctx, timeMs);
-      if (shown === map) drawMerchantShip(ctx, timeMs, overShip);
+      if (shown === map) drawShip(ctx, timeMs);
       quiz?.draw(ctx, timeMs);
       notice.draw(ctx, timeMs, NOTICE_AT);
       deckView?.draw(ctx, timeMs);

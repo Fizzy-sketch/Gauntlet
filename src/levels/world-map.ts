@@ -73,15 +73,20 @@ export interface WorldMapOptions {
   readonly cookies: () => number;
   readonly onDeck: () => void;
   readonly onMenu: () => void;
+  // The shop on the map. With it the keyboard focus has a stop between the battles and the Enter key.
+  readonly onShop?: () => void;
 }
 
 export interface WorldMap extends Screen {
   arrive(from: number): void;
+  shopFocused(): boolean;
   // Where a stop is on the screen, for the wipe into its fight.
   spot(index: number): { readonly x: number; readonly y: number };
 }
 
 type State = keyof typeof STATE_FRAME;
+// What the keyboard focus is on. Up and Down go through the rows; Left and Right stay in a row (D-99).
+type Focus = 'deck' | 'menu' | 'stops' | 'shop' | 'enter';
 
 const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const levelName = (stop: Stop): string =>
@@ -107,6 +112,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   let selected = here();
   let hovered = -1;
   let keyboard = false;
+  let focus: Focus = 'stops';
   let travel: { from: number; to: number; start: number | null; ms: number } | null = null;
   let banner: { text: string; until: number | null } | null = null;
 
@@ -188,6 +194,34 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     say(selected);
   }
 
+  function focusOn(next: Focus): void {
+    focus = next;
+    if (next === 'stops') say(selected);
+    else options.announcer.say({ deck: 'Deck.', menu: 'Menu.', shop: 'Shop.', enter: `${buttonLabel()}.` }[next]);
+  }
+
+  function moveRow(by: number): void {
+    const rows: Focus[] = options.onShop ? ['deck', 'stops', 'shop', 'enter'] : ['deck', 'stops', 'enter'];
+    const next = rows[(focus === 'menu' ? 0 : rows.indexOf(focus)) + by];
+    if (next) focusOn(next);
+  }
+
+  function moveInRow(by: number): void {
+    if (focus === 'deck' || focus === 'menu') {
+      focusOn(by > 0 ? 'menu' : 'deck');
+      return;
+    }
+    if (focus === 'shop') focus = 'stops';
+    select(selected + by);
+  }
+
+  function use(): void {
+    if (focus === 'deck') options.onDeck();
+    else if (focus === 'menu') options.onMenu();
+    else if (focus === 'shop' && options.onShop) options.onShop();
+    else act();
+  }
+
   function drawTrail(ctx: CanvasRenderingContext2D, walked: number): void {
     for (let distance = 0; distance <= TRACK.length; distance += DOT_STEP) {
       if (TRACK.stops.some((stop) => Math.abs(stop - distance) < DOT_CLEAR)) continue;
@@ -221,7 +255,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
         const pulse = still ? 0 : Math.floor(timeMs / PULSE_MS) % 2;
         drawHereRing(ctx, stop.kind === 'boss' ? box : keyBounds(box), RING_GAP + pulse);
       }
-      if (index === selected && (keyboard || selected !== here())) drawFocusRing(ctx, box);
+      if (index === selected && ((keyboard && focus === 'stops') || selected !== here())) drawFocusRing(ctx, box);
       ctx.globalAlpha = 1;
     });
   }
@@ -244,7 +278,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       options.position(),
       hovered,
       selected,
-      keyboard,
+      keyboard && focus === 'stops',
       travel !== null,
       pulse,
       Math.floor(walked / DOT_STEP),
@@ -300,7 +334,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       })),
       selected,
       enter: buttonLabel(),
-      focused: keyboard && selected === here(),
+      focus: keyboard && focus !== 'stops' && focus !== 'shop' ? focus : null,
     };
   }
 
@@ -319,6 +353,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       const to = here();
       selected = to;
       keyboard = false;
+      focus = 'stops';
       const entering = STOPS[to];
       const changes = entering?.level !== STOPS[from]?.level;
       banner = null;
@@ -331,6 +366,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       travel = still || from === to || done() ? null : { from, to, start: null, ms: changes ? LEVEL_MS : STEP_MS };
       say(selected);
     },
+
+    shopFocused: () => keyboard && focus === 'shop',
 
     draw(ctx, timeMs) {
       const backdrop = sprites.get('world-map-sketch');
@@ -402,16 +439,19 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       });
       if (input.kind === 'down') {
         keyboard = false;
+        focus = 'stops';
         banner = null;
         if (hovered >= 0) select(hovered);
       }
     },
 
     key(key) {
-      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[key];
-      if (step !== undefined) select(selected + step);
-      else if (key === 'Home') select(here());
-      else if (key === 'Enter' || key === ' ') act();
+      if (key === 'ArrowLeft' || key === 'ArrowRight') moveInRow(key === 'ArrowRight' ? 1 : -1);
+      else if (key === 'ArrowUp' || key === 'ArrowDown') moveRow(key === 'ArrowDown' ? 1 : -1);
+      else if (key === 'Home') {
+        focus = 'stops';
+        select(here());
+      } else if (key === 'Enter' || key === ' ') use();
       else if (key.toLowerCase() === 'd') options.onDeck();
       else if (key === 'Escape' || key.toLowerCase() === 'p') options.onMenu();
       else if (options.unlocked && key.toLowerCase() === 'b') {

@@ -109,6 +109,8 @@ const PIXEL_LINE = 9;
 type Tab = 'market' | 'crates' | 'cards';
 type Crate = (typeof shop.crates)[number];
 type Mood = 'greet' | 'good' | 'no';
+// The rows of the keyboard focus, from the top. Up and Down go through them; Left and Right stay in one (D-99).
+type Row = 'bar' | 'reroll' | 'items' | 'belt';
 
 interface Zone {
   x: number;
@@ -174,6 +176,9 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   // The card in the pane of My Cards: undefined until the tab is first drawn, null after its last copy is sold.
   let picked: string | null | undefined;
   let top = 0;
+  let keyboard = false;
+  let row: Row = 'items';
+  let column = 0;
   let said: { text: string; mood: Mood; until: number } | null = null;
   let reveal: { result: CrateResult; start: number; skippedAt?: number } | null = null;
   let crateSound: CrateReveal | undefined;
@@ -270,7 +275,120 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     const look = FIGHT_BUTTONS.confirm;
     drawButton(ctx, r, '', 'confirm', able ? 'idle' : 'disabled', look);
     amountOn(r, word, `${price}`, able ? look.text : look.offText);
-    zones.push({ ...r, click: able ? click : () => refuse(price - state.cookies) });
+    zones.push({ ...r, click: () => pay(price, click) });
+  }
+
+  function pay(price: number, act: () => void): void {
+    if (state.cookies >= price) act();
+    else refuse(price - state.cookies);
+  }
+
+  function setTab(id: Tab): void {
+    if (tab !== id) said = null;
+    tab = id;
+  }
+
+  function leaveShop(): void {
+    if (options.onLeave) {
+      stopMusic();
+      options.onLeave();
+      return;
+    }
+    for (let wave = 0; wave < economy.run.wavesPerBattle; wave++) state.cookies += rollWaveDrop(1, rng);
+    state.cookies += winReward('battle', 1, 7);
+    restock(state, rng);
+  }
+
+  const ownedCards = (): Card[] =>
+    ALL_CARDS.filter((c) => state.owned[c.id]).sort(
+      (a, b) => (rankOf.get(b.rarity) ?? 0) - (rankOf.get(a.rarity) ?? 0),
+    );
+  const itemsRing = (): boolean => !keyboard || row === 'items';
+
+  function rows(): Row[] {
+    const items =
+      tab === 'market'
+        ? state.shelf.some(Boolean)
+        : tab === 'crates'
+          ? shop.crates.length > 0
+          : ownedCards().length > 0;
+    const list: Row[] = ['belt'];
+    if (items) list.unshift('items');
+    if (tab === 'market') list.unshift('reroll');
+    if (barKeys) list.unshift('bar');
+    return list;
+  }
+
+  function toRow(next: Row): void {
+    row = next;
+    column = next === 'belt' ? TABS.findIndex((t) => t.id === tab) : 0;
+  }
+
+  // Moves the picked card of My Cards and keeps it on the page. False when there is no card that way.
+  function moveCard(by: number): boolean {
+    const owned = ownedCards();
+    const at = owned.findIndex((c) => c.id === picked);
+    const lastLine = Math.floor((owned.length - 1) / GRID.columns);
+    let to = at < 0 ? 0 : at + by;
+    if (to >= owned.length && Math.floor(at / GRID.columns) < lastLine) to = owned.length - 1;
+    const card = owned[to];
+    if (!card) return false;
+    picked = card.id;
+    const line = Math.floor(to / GRID.columns);
+    top = Math.max(line - GRID.rows + 1, Math.min(top, line));
+    return true;
+  }
+
+  function moveRow(by: number): void {
+    if (row === 'items' && tab === 'cards' && moveCard(by * GRID.columns)) return;
+    const list = rows();
+    const next = list[list.indexOf(row) + by];
+    if (next) toRow(next);
+  }
+
+  function moveInRow(by: number): void {
+    if (row === 'bar') column = by > 0 ? 1 : 0;
+    else if (row === 'belt') column = Math.max(0, Math.min(TABS.length, column + by));
+    else if (row !== 'items') return;
+    else if (tab === 'cards') moveCard(by);
+    else if (tab === 'crates') {
+      const at = shop.crates.findIndex((c) => c.id === selectedCrate);
+      selectedCrate = shop.crates[at + by]?.id ?? selectedCrate;
+    } else {
+      for (let at = slot + by; at >= 0 && at < state.shelf.length; at += by) {
+        if (!state.shelf[at]) continue;
+        slot = at;
+        return;
+      }
+    }
+  }
+
+  function use(): void {
+    if (row === 'bar') (column === 0 ? onDeck : onMenu)?.();
+    else if (row === 'reroll') pay(shop.market.reroll.cost, () => reroll(state, rng));
+    else if (row === 'belt') {
+      const to = TABS[column];
+      if (to) setTab(to.id);
+      else leaveShop();
+    } else if (tab === 'crates') open(selectedCrate);
+    else if (tab === 'cards') {
+      const card = ownedCards().find((c) => c.id === picked);
+      if (card) sell(card);
+    } else {
+      const card = state.shelf[slot];
+      if (card) pay(marketPrice(card) ?? 0, () => buy(slot));
+    }
+  }
+
+  function focusKey(key: string): boolean {
+    const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[key];
+    if (by === undefined && key !== 'Enter' && key !== ' ') return false;
+    if (!rows().includes(row)) toRow('belt');
+    if (by === undefined) use();
+    else if (key === 'ArrowUp' || key === 'ArrowDown') moveRow(by);
+    else moveInRow(by);
+    keyboard = true;
+    return true;
   }
 
   function open(crateId: string): void {
@@ -328,7 +446,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     drawIcon(ctx, 'cookie', WELL.x + 4, WELL.y + Math.round((WELL.h - ICON_SIZE) / 2), F.cookies.base);
     const color = shown === state.cookies ? F.cookies.base : F.cookies.light;
     drawText(ctx, `${shown}`, WELL.x + 4 + ICON_SIZE + 4, WELL.y + Math.round((WELL.h - 7) / 2), color);
-    barKeys?.draw(ctx);
+    barKeys?.draw(ctx, keyboard && row === 'bar' ? (column === 0 ? 'deck' : 'menu') : null);
   }
 
   function drawBelt(): void {
@@ -344,29 +462,12 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const y = face.y + Math.round((face.h - lineHeight('body')) / 2);
       drawType(ctx, t.label, left + ICON_SIZE + 4, y, 'body', on ? F.strong : F.key.text);
       if (on) rect(face.x + 2, face.y + face.h - 4, face.w - 4, 2, P.pink);
-      zones.push({
-        ...r,
-        click: () => {
-          if (tab !== t.id) said = null;
-          tab = t.id;
-        },
-      });
+      zones.push({ ...r, click: () => setTab(t.id) });
+      if (keyboard && row === 'belt' && column === i) drawFocusRing(ctx, r);
     });
-    const leave = options.onLeave;
-    drawTextKey(ctx, LEAVE, leave ? 'BACK TO MAP' : 'DEV: WIN BATTLE', keyState(LEAVE));
-    zones.push({
-      ...LEAVE,
-      click: () => {
-        if (leave) {
-          stopMusic();
-          leave();
-          return;
-        }
-        for (let wave = 0; wave < economy.run.wavesPerBattle; wave++) state.cookies += rollWaveDrop(1, rng);
-        state.cookies += winReward('battle', 1, 7);
-        restock(state, rng);
-      },
-    });
+    drawTextKey(ctx, LEAVE, options.onLeave ? 'BACK TO MAP' : 'DEV: WIN BATTLE', keyState(LEAVE));
+    zones.push({ ...LEAVE, click: leaveShop });
+    if (keyboard && row === 'belt' && column === TABS.length) drawFocusRing(ctx, LEAVE);
   }
 
   function drawBubble(): void {
@@ -485,7 +586,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       }
       const lift = i === slot ? SELECT_LIFT : over(home) ? HOVER_LIFT : 0;
       fullCard(card, home.x, home.y - lift, { t: now });
-      if (i === slot) drawFocusRing(ctx, { ...home, y: home.y - lift });
+      if (i === slot && itemsRing()) drawFocusRing(ctx, { ...home, y: home.y - lift });
       zones.push({
         ...home,
         y: home.y - SELECT_LIFT,
@@ -498,6 +599,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       spend(key, marketPrice(card) ?? 0, () => buy(i));
     });
     spend(REROLL, shop.market.reroll.cost, () => reroll(state, rng), 'REROLL');
+    if (keyboard && row === 'reroll') drawFocusRing(ctx, REROLL);
     const card = state.shelf[slot];
     if (!card) {
       drawPaneFrame(F.frame.lit);
@@ -568,7 +670,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const tile = { x: left + i * TILE.step, y: TILE.y, w: TILE.w, h: TILE.h };
       rect(tile.x - 1, tile.y - 1, tile.w + 2, tile.h + 2, F.ink);
       fill(tile, F.surface);
-      if (selectedCrate === crate.id) drawFocusRing(ctx, tile);
+      if (selectedCrate === crate.id && itemsRing()) drawFocusRing(ctx, tile);
       drawCrateSprite(crate, tile.x + tile.w / 2, tile.y + 8 + crateBob(now, i));
       const lines = wrap(crate.name.toUpperCase(), tile.w - 8);
       lines.forEach((line, n) => {
@@ -593,9 +695,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   }
 
   function drawMyCards(): void {
-    const owned = ALL_CARDS.filter((c) => state.owned[c.id]).sort(
-      (a, b) => (rankOf.get(b.rarity) ?? 0) - (rankOf.get(a.rarity) ?? 0),
-    );
+    const owned = ownedCards();
     const found = `${owned.length} / ${ALL_CARDS.length}`;
     fill(COUNT, F.ink);
     drawIcon(ctx, 'card', COUNT.x + 6, COUNT.y + 3, F.muted);
@@ -617,7 +717,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const mark = stars > 1 ? '*'.repeat(stars) : count > 1 ? `×${count}` : '';
       fullCard(c, at.x, at.y, ownedLook(c), true);
       if (mark) drawText(ctx, mark, Math.round(at.x + (at.w - textWidth(mark)) / 2), at.y + at.h + 2, F.cookies.light);
-      if (c.id === picked) drawFocusRing(ctx, at);
+      if (c.id === picked && itemsRing()) drawFocusRing(ctx, at);
       zones.push({
         ...at,
         click: () => {
@@ -941,20 +1041,24 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     },
     pointer(input) {
       mouse = input.kind === 'leave' ? { x: -1, y: -1 } : { x: input.x, y: input.y };
+      if (input.kind === 'down') {
+        keyboard = false;
+        row = 'items';
+      }
       if (reveal === null && barKeys?.pointer(input)) return;
       if (input.kind === 'down') click();
     },
     key(key) {
-      if (reveal === null && barKeys) {
-        const letter = key.toLowerCase();
-        if (letter === 'd') onDeck?.();
-        else if (key === 'Escape' || letter === 'p') onMenu?.();
-        else return false;
+      if (reveal !== null) {
+        if (!['Enter', ' ', 'Escape'].includes(key)) return false;
+        mouse = { x: 0, y: 0 };
+        click();
         return true;
       }
-      if (reveal === null || !['Enter', ' ', 'Escape'].includes(key)) return false;
-      mouse = { x: 0, y: 0 };
-      click();
+      const letter = key.toLowerCase();
+      if (barKeys && letter === 'd') onDeck?.();
+      else if (barKeys && (key === 'Escape' || letter === 'p')) onMenu?.();
+      else return focusKey(key);
       return true;
     },
     scroll(input) {
