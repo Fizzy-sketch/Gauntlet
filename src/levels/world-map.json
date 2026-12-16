@@ -90,9 +90,7 @@
     {"level": 1, "at": [72, 284]},
     {"level": 2, "at": [168, 124]},
     {"level": 3, "at": [322, 218]},
-    {"level": 4, "at": [484, 230]},
-    {"text": "THE FIREWALL", "at": [368, 60]},
-    {"text": "SECURITY CENTER CITY", "at": [512, 74]}
+    {"level": 4, "at": [592, 23]}
   ],
   "stops": [
     {"id": "level-1-battle-1", "point": 26},

@@ -24,7 +24,6 @@ import {
   reducedMotion,
   type Screen,
   STOP_KEY,
-  textWidth,
 } from '../ui';
 import { ASSETS, drawFrame, frameAt, loadSprite, mapOf, type Sprite } from './assets';
 import { bareMap } from './bare-map';
@@ -52,10 +51,6 @@ const STEP_MS = tokens.motion.settle.duration + tokens.motion.base.duration;
 const LEVEL_MS = tokens.motion.dramatic.duration;
 // No token holds a banner time yet. Half of the longest intro is long enough to read a level name.
 const BANNER_MS = tokens.timing['intro-max'] / 2;
-const HIDDEN_NAME = 'UNIDENTIFIED';
-const GLITCH = '#%&$@?!<>/=+*';
-const GLITCH_SHARE = 45;
-const BOSS_NAME_AT = { x: 512, y: 85 };
 // A stop that is still locked is partly transparent. A won stop is solid, so the way behind the player shows (D-76).
 const LOCKED_STOP = 0.5;
 // The world boss has no key: it is the CCC tower of the city picture, which glows while it is highlighted.
@@ -313,22 +308,6 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     ctx.drawImage(layer.canvas, 0, 0, GRID_W, GRID_H);
   }
 
-  function drawBossName(ctx: CanvasRenderingContext2D, timeMs: number): void {
-    if (options.position() >= last) {
-      const name = bossFile.boss.name.toUpperCase();
-      drawOutlinedText(ctx, name, BOSS_NAME_AT.x, BOSS_NAME_AT.y, 'body', C['text-strong'], 'center');
-      return;
-    }
-    const step = textWidth('0', 'body');
-    let x = BOSS_NAME_AT.x - Math.round((step * HIDDEN_NAME.length) / 2);
-    for (const [i, letter] of [...HIDDEN_NAME].entries()) {
-      const roll = Math.imul(Math.floor((timeMs + i * 131) / tokens.motion.settle.duration) + i * 7, 2654435761) >>> 0;
-      const shown = still ? '?' : roll % 100 < GLITCH_SHARE ? (GLITCH[roll % GLITCH.length] ?? '?') : letter;
-      drawOutlinedText(ctx, shown, x, BOSS_NAME_AT.y, 'body', C['text-strong']);
-      x += step;
-    }
-  }
-
   // The name of a battle is on the plate under the map. A battle that Tony has not named yet shows its number.
   function titleOf(index: number): string {
     const stop = STOPS[index];
@@ -409,13 +388,8 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
           drawOutlinedText(ctx, word.text, x, y, 'label', C['text-muted'], 'center');
         }
       }
-      for (const { level, text, at } of mapFile.names) {
-        const [x = 0, y = 0] =
-          (level === undefined ? undefined : mapOf(LEVELS[level - 1]?.biome ?? '')?.label.at) ?? at;
-        if (level === undefined) {
-          drawOutlinedText(ctx, text ?? '', x, y, 'body', C['text-strong'], 'center');
-          continue;
-        }
+      for (const { level, at } of mapFile.names) {
+        const [x = 0, y = 0] = mapOf(LEVELS[level - 1]?.biome ?? '')?.label.at ?? at;
         drawOutlinedText(ctx, `LEVEL ${level}`, x, y, 'body', C['text-muted'], 'center');
         const title = (LEVELS[level - 1]?.name ?? '').toUpperCase();
         drawOutlinedText(ctx, title, x, y + lineHeight('body') - 2, 'body', C['text-strong'], 'center');
@@ -436,7 +410,6 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
       }
 
       drawOverlay(ctx, timeMs, walked);
-      drawBossName(ctx, timeMs);
       drawPin(ctx, timeMs, at, at.y - lift);
       hud.draw(ctx, hudView());
       if (banner) {
