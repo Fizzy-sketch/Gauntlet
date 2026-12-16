@@ -7,6 +7,7 @@ export interface Step {
   readonly clip: string;
   readonly startMs: number;
   readonly endMs: number;
+  readonly clipSpanMs: number;
   readonly from: Point;
   readonly to: Point;
   readonly west: boolean;
@@ -52,8 +53,11 @@ export function planRound(file: RoamerFile, clipMs: (id: string) => number): Rou
   let west = false;
   let lastAct = '';
 
+  // A walk ends on a beat of its clip, where the figure is nearest to its standing pose, so that the next clip joins it.
+  const beatMs = clipMs(file.walk) / file.beats;
   const add = (clip: string, ms: number, from: Point, to: Point): void => {
-    steps.push({ clip, startMs: clock, endMs: clock + ms, from, to, west });
+    const clipSpanMs = clip === file.walk ? Math.max(1, Math.round(ms / beatMs)) * beatMs : ms;
+    steps.push({ clip, startMs: clock, endMs: clock + ms, clipSpanMs, from, to, west });
     clock += ms;
   };
   const stand = (clip: string): void => add(clip, clipMs(clip), pointOf(here), pointOf(here));
@@ -103,7 +107,7 @@ export function shownAt(round: Round, timeMs: number): Shown | undefined {
   const done = (at - step.startMs) / (step.endMs - step.startMs);
   return {
     clip: step.clip,
-    clipMs: at - step.startMs,
+    clipMs: done * step.clipSpanMs,
     x: step.from[0] + (step.to[0] - step.from[0]) * done,
     y: step.from[1] + (step.to[1] - step.from[1]) * done,
     west: step.west,

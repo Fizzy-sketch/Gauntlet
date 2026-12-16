@@ -187,6 +187,7 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
       ]);
     }
     expect(file.roamer.pace).toBeGreaterThan(0);
+    expect(file.roamer.beats).toBeGreaterThan(0);
     expect(file.roamer.spots.length).toBeGreaterThan(2);
     for (const spot of file.roamer.spots) {
       const [x = 0, y = 0] = spot.at;

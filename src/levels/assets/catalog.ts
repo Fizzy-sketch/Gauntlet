@@ -43,6 +43,7 @@ export interface RoamerFile {
   readonly walk: string;
   readonly idle: string;
   readonly turn: string;
+  readonly beats: number;
   readonly pace: number;
   readonly seed: number;
   readonly visits: number;

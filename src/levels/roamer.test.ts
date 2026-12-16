@@ -9,6 +9,7 @@ const file: RoamerFile = {
   walk: 'walk',
   idle: 'idle',
   turn: 'turn',
+  beats: 4,
   pace: 20,
   seed: 7,
   visits: 30,
@@ -53,6 +54,14 @@ describe('the round of a roamer', () => {
     for (const walk of walks) {
       const length = Math.hypot(walk.to[0] - walk.from[0], walk.to[1] - walk.from[1]);
       expect(walk.endMs - walk.startMs).toBeCloseTo((length / file.pace) * 1000);
+    }
+  });
+
+  it('ends every walk on a beat of the walk clip', () => {
+    const beat = clipMs('walk') / file.beats;
+    for (const walk of walks) {
+      expect(walk.clipSpanMs / beat).toBeCloseTo(Math.max(1, Math.round((walk.endMs - walk.startMs) / beat)));
+      expect(shownAt(round, walk.endMs - 0.001)?.clipMs).toBeCloseTo(walk.clipSpanMs, 0);
     }
   });
 
