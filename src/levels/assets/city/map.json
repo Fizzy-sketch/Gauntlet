@@ -20,7 +20,7 @@
     "walk": "city-cerberus-walk",
     "idle": "city-cerberus-idle",
     "turn": "city-cerberus-turn",
-    "beats": 8,
+    "beats": 4,
     "pace": 19.5,
     "seed": 1414,
     "visits": 36,
