@@ -360,6 +360,48 @@ Not part of this level's work:
 The marker of a stop and the pin of the player cover about 16x24 pixels. Do
 not put the most important art of a place under its stop.
 
+## Subnet Sprawl: what is drawn, and what is left
+
+Subnet Sprawl is level 4 (DESIGN.md, Levels, D-80 to D-82). Its ground is one
+picture, `city-map-terrain`, and it is a draft. The words of the plan are
+still on the map (`words` in its `map.json`). The scripts are in
+`~/Gauntlet-sketches/sprawl/final/`.
+
+The district of Unit 42, the docks, is drawn. It is a container terminal in
+charcoal and orange. All its parts are small: the ship is 31 pixels long and 5
+wide, between the widths of the two canals of the city.
+
+- **The pier and the basin.** The old shore is cut square into a pier. A
+  container ship lies along its south quay, with one open hold. Three cranes
+  stand on the quay. The map shows them from above: a frame on the rails and
+  a boom across the ship. A breakwater closes the west of the basin.
+- **The operations block.** The place of battle 1. A heavy charcoal building
+  with one orange light strip, west of the stop. The ground between the
+  block and the truck gate is its forecourt.
+- **The yards.** Stacks of containers in rows on the pier and east of
+  Waterfront Drive. The east yard has a fence, a truck gate and two yard
+  cranes.
+- **The south cape.** Two sheds, a tank and a row of stacks.
+- **The old shore.** North of the pier there are four jetties. Each jetty has
+  a boat and a boat shed.
+- **The back lot.** From the old shore to the expressways: warehouses, cold
+  stores, tank farms and truck depots. No two rows have the same buildings.
+  A freight line comes in at the north edge, opens into three sidings,
+  crosses Waterfront Drive and ends on the pier.
+- **The expressways.** The Harbour Expressway and the North Expressway stand
+  on piers. Each has a shadow to the south-east and a ramp at its foot. Two
+  ramps connect them where they cross. East of world x 528 the Harbour
+  Expressway is flat again, until that district is drawn.
+
+What is left in this district:
+
+1. The south of the district.
+2. Motion: the trolleys of the cranes, the lights of the ship, the boats and
+   the wagons. Motion comes after the still picture of the district is
+   complete.
+
+The other districts, the plaza and the towers are not in this list.
+
 ## The picture behind a fight
 
 A stop can have a drawn picture behind its fight. It shows the place of that stop as the player sees it there, from
