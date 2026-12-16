@@ -133,13 +133,29 @@ describe('the pause menu', () => {
     expect(texts(menuWith(true, false).menu)).toContain('REDUCED MOTION');
   });
 
-  it('goes back to the map from the fourth row of a fight', () => {
+  it('goes back to the map from the fourth row of a fight, after asking', () => {
     const { menu, fired } = menuWith(true);
     menu.key('ArrowDown');
     menu.key('ArrowDown');
     menu.key('ArrowDown');
     menu.key('Enter');
+    expect(fired).toEqual([]);
+    expect(texts(menu)).toEqual(expect.arrayContaining(['ARE YOU SURE?', 'YES, LEAVE THE FIGHT', 'NEVERMIND']));
+    menu.key('ArrowUp');
+    menu.key('Enter');
     expect(fired).toEqual(['map']);
+  });
+
+  it('stays in the fight on Nevermind or Escape when asked about the map', () => {
+    const { menu, fired } = menuWith(true);
+    for (let i = 0; i < 3; i++) menu.key('ArrowDown');
+    menu.key('Enter');
+    menu.key('Enter');
+    expect(texts(menu)).not.toContain('ARE YOU SURE?');
+    menu.key('Enter');
+    menu.key('Escape');
+    expect(texts(menu)).not.toContain('ARE YOU SURE?');
+    expect(fired).toEqual([]);
   });
 
   it('asks in a popup before it resets, and Nevermind is the default', () => {

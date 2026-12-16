@@ -1,4 +1,4 @@
-// The pause menu, on the map and over a fight: Resume, the music and sound effects sliders, the CRT shader switch, the reduced motion switch, Back to map in a fight, and Reset Data, which asks in a popup over the menu (DESIGN.md, D-80). Owner: Cameron (lead).
+// The pause menu, on the map and over a fight: Resume, the music and sound effects sliders, the CRT shader switch, the reduced motion switch, Back to map in a fight, and Reset Data, which both ask in a popup over the menu (DESIGN.md, D-80). Owner: Cameron (lead).
 import type { Announcer } from './announcer';
 import { dimRect, drawFocusRing, fillPanel, fillRect } from './components';
 import { F } from './fight-theme';
@@ -48,8 +48,24 @@ const ROW_STEP = ROW_H + 10;
 const SCRIM = 0.6;
 const BODY = lineHeight('body');
 const LABEL = lineHeight('label');
-const WARNING = 'This erases your saved run, your Cookies and your deck. It is permanent and cannot be undone.';
-const WARNING_LINES = wrapText(WARNING, 'body', W - 2 * PAD);
+// What each question says, and how its Yes key reads. Reset Data and Back to map both ask before they act.
+const ASK = {
+  over: {
+    warning: 'This erases your saved run, your Cookies and your deck. It is permanent and cannot be undone.',
+    yes: 'YES, RESET ALL DATA',
+    no: 'Your data is kept.',
+  },
+  map: {
+    warning: 'The fight is not saved. If you leave now, you lose its progress and go back to the map.',
+    yes: 'YES, LEAVE THE FIGHT',
+    no: 'You stay in the fight.',
+  },
+} as const;
+const ASK_LINES = {
+  over: wrapText(ASK.over.warning, 'body', W - 2 * PAD),
+  map: wrapText(ASK.map.warning, 'body', W - 2 * PAD),
+};
+const ASK_LONGEST = Math.max(ASK_LINES.over.length, ASK_LINES.map.length);
 const VOLUME_STEP = 0.1;
 const SLIDER_LABEL_W = 62;
 const SLIDER_LABEL = { music: 'MUSIC', effects: 'SFX' } as const;
@@ -63,7 +79,7 @@ const ROW_LABEL = {
 
 export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   let row = 0;
-  let asking = false;
+  let asking: 'over' | 'map' | null = null;
   let askRow = 1;
   let glow = (options.glow ?? 1) > 0;
   let mouse = { x: -1, y: -1 };
@@ -90,7 +106,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   }
 
   function sure(): { pop: Rect; yes: Rect; no: Rect } {
-    const text = WARNING_LINES.length * BODY;
+    const text = ASK_LONGEST * BODY;
     const h = POPOUT_HEAD + PAD + text + PAD + 2 * ROW_H + 6 + PAD;
     const pop = { x: Math.round((GRID_W - W) / 2), y: Math.round((GRID_H - h) / 2), w: W, h };
     const yes = { x: pop.x + PAD, y: pop.y + POPOUT_HEAD + PAD + text + PAD, w: W - 2 * PAD, h: ROW_H };
@@ -146,19 +162,21 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     if (id === 'resume') options.onResume();
     else if (id === 'glow') setGlow(!glow);
     else if (id === 'motion') setCalm(!reducedMotion());
-    else if (id === 'map') options.onMap();
     else if (id === 'music' || id === 'effects') return;
     else {
-      asking = true;
+      asking = id;
       askRow = 1;
-      options.announcer.say(`Are you sure? ${WARNING} Nevermind is selected. Escape keeps your data.`);
+      options.announcer.say(`Are you sure? ${ASK[id].warning} Nevermind is selected. Escape cancels.`);
     }
   }
 
   function answer(yes: boolean): void {
-    asking = false;
-    if (yes) options.onStartOver();
-    else options.announcer.say('Nevermind. Your data is kept.');
+    const was = asking;
+    asking = null;
+    if (!was) return;
+    if (!yes) options.announcer.say(`Nevermind. ${ASK[was].no}`);
+    else if (was === 'map') options.onMap();
+    else options.onStartOver();
   }
 
   function fire(target: Target): void {
@@ -194,7 +212,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   return {
     open() {
       row = 0;
-      asking = false;
+      asking = null;
       pressed = null;
       dragging = null;
       options.announcer.say('Paused. Resume.');
@@ -239,12 +257,12 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
         dimRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, SCRIM);
         fillPanel(ctx, ask, F.surface);
         drawPopoutFrame(ctx, ask, 'ARE YOU SURE?', 'menu', stateOf('close'));
-        WARNING_LINES.forEach((line, at) => {
+        ASK_LINES[asking].forEach((line, at) => {
           drawText(ctx, line, ask.x + PAD, ask.y + POPOUT_HEAD + PAD + at * BODY, 'body', F.text);
         });
         const face = drawKey(ctx, yes, stateOf('yes'));
         const top = face.y + Math.round((face.h - BODY) / 2);
-        drawText(ctx, 'YES, RESET ALL DATA', face.x + face.w / 2, top, 'body', F.damage.light, 'center');
+        drawText(ctx, ASK[asking].yes, face.x + face.w / 2, top, 'body', F.damage.light, 'center');
         drawTextKey(ctx, no, 'Nevermind', stateOf('no'));
         drawFocusRing(ctx, askRow === 0 ? yes : no);
       }
