@@ -644,6 +644,17 @@ and the steam rise or drift one way; the beacons, the neon signs, the rail light
 clocks; the status LEDs, the cyan glow and the red slot of the CrowdStrike tower breathe. The scripts are in
 `~/Gauntlet-sketches/sprawl/battles/<stop>/`: `build_still.py` draws the still and `animate.py` writes the frames.
 
+The world boss has its picture too. It is the one picture that is not from the ground: the eye stands on the roof of
+the CCC Security Center and looks west over the whole road of the run. Behind the boss are the roofs and the docks of
+the city, the bay and the far shore. Left of him is the top of the Unit 42 tower and the marsh. Right of him are the
+sea channel, the Firewall with its red scan line, and the volcano with its smoke. One blade of the tower's head runs
+off the top at the right edge, and the roof deck with its rail is the ground of the fight. The sky is in the wine
+family, because wine is the field of the boss. It has 32 frames (4 seconds): the water of the channel and the bay
+drifts, a pulse runs along the scan line, the lava runs down the cone, and the lights of the wall, the ships, the
+marsh, the cranes, the roofs and the rail blink on their own clocks. The clouds and the smoke do not move. The
+scripts are in `world-boss/` of the same folder; `view.py` there holds the camera. Tony has not seen this picture. It
+was drawn while he was away.
+
 ## Add or change an asset
 
 1. Draw the sheet. Use only the colors in `design/palette/gauntlet-64.hex`.
