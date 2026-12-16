@@ -1,8 +1,9 @@
 // The compact card of the fight: the frame, picture and colors of the shop card, with only what a turn needs (DESIGN.md, D-16, D-43). Owner: Cameron (lead).
 
-import { COMPACT_SCREEN, drawCompactCard } from '../cards/card-art';
+import { COMPACT_SCREEN, drawCompactCard, rarityOf as frameRarityOf, HOLO_STEP_MS } from '../cards/card-art';
 import rules from '../cards/card-rules.json';
-import { P } from '../cards/palette';
+import { portraitFor, sceneFor } from '../cards/card-scenes';
+import { HOLO, P } from '../cards/palette';
 import { drawText as pixelText, textWidth as pixelWidth } from '../cards/pixel-font';
 import type { Card, Matchup } from '../combat';
 import { F } from './fight-theme';
@@ -29,6 +30,10 @@ const MARK_BOX = { w: 12, h: 10 };
 const ORDER_BOX = 12;
 const ARROW = { w: 5, h: 3 };
 const LOCKED_DIM = 0.45;
+// Portraits carry half-pixel detail, so the body is kept at twice the card. The marks are whole pixels.
+const BODY_PIXEL = 2;
+const BODY_CAP = 160;
+const OVERLAY_CAP = 200;
 const OUTLINE = [
   [-1, 0],
   [1, 0],
@@ -39,6 +44,9 @@ const OUTLINE = [
   [-1, 1],
   [1, 1],
 ] as const;
+
+const bodies = new Map<string, HTMLCanvasElement>();
+const overlays = new Map<string, HTMLCanvasElement>();
 
 const rarityById = new Map(rules.rarities.map((rarity) => [rarity.id, rarity]));
 
@@ -105,26 +113,101 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, up: bool
   }
 }
 
-function drawStats(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number, state: FightCardState): void {
-  const cut = state.cut === true;
-  const boost = state.boost ?? 0;
-  const costColor = !state.affordable ? F.damage.light : cut ? F.cookies.light : F.bandwidth.light;
-  // The extra damage is on the first hit only, so a card that repeats keeps its own numbers.
-  const damage = card.turns > 1 ? `${card.damage}×${card.turns}` : `${card.damage + boost}`;
-  const damageX = x + W - EDGE - 1 - ICON_SIZE - 2 - pixelWidth(damage);
-  const costX = x + EDGE + ICON_SIZE + 2;
-  outlinedIcon(ctx, 'bandwidth', x + EDGE, y + EDGE, costColor);
-  outlinedText(ctx, `${state.cost}`, costX, y + EDGE + 3, costColor);
-  if (cut) drawArrow(ctx, costX + pixelWidth(`${state.cost}`) + 2, y + EDGE + 5, false);
-  if (state.status) {
-    outlinedIcon(ctx, 'bolt', x + W - EDGE - 1 - ICON_SIZE, y + EDGE, F.cookies.base);
-    return;
-  }
-  outlinedIcon(ctx, 'damage', damageX, y + EDGE, F.damage.base);
-  outlinedText(ctx, damage, damageX + ICON_SIZE + 2, y + EDGE + 3, boost > 0 ? F.cookies.light : F.damage.light);
-  if (boost > 0) drawArrow(ctx, damageX - ARROW.w - 2, y + EDGE + 5, true);
+interface Overlay {
+  readonly cost: number;
+  readonly affordable: boolean;
+  readonly cut: boolean;
+  readonly status: boolean;
+  readonly damage: string;
+  readonly boosted: boolean;
+  readonly matchup: Matchup | null;
+  readonly order: number | undefined;
 }
 
+function drawStats(ctx: CanvasRenderingContext2D, shown: Overlay): void {
+  const costColor = !shown.affordable ? F.damage.light : shown.cut ? F.cookies.light : F.bandwidth.light;
+  const damageX = W - EDGE - 1 - ICON_SIZE - 2 - pixelWidth(shown.damage);
+  const costX = EDGE + ICON_SIZE + 2;
+  outlinedIcon(ctx, 'bandwidth', EDGE, EDGE, costColor);
+  outlinedText(ctx, `${shown.cost}`, costX, EDGE + 3, costColor);
+  if (shown.cut) drawArrow(ctx, costX + pixelWidth(`${shown.cost}`) + 2, EDGE + 5, false);
+  if (shown.status) {
+    outlinedIcon(ctx, 'bolt', W - EDGE - 1 - ICON_SIZE, EDGE, F.cookies.base);
+    return;
+  }
+  outlinedIcon(ctx, 'damage', damageX, EDGE, F.damage.base);
+  outlinedText(ctx, shown.damage, damageX + ICON_SIZE + 2, EDGE + 3, shown.boosted ? F.cookies.light : F.damage.light);
+  if (shown.boosted) drawArrow(ctx, damageX - ARROW.w - 2, EDGE + 5, true);
+}
+
+function drawOverlay(ctx: CanvasRenderingContext2D, shown: Overlay): void {
+  const { x: left, y: top, w: screenW, h: screenH } = COMPACT_SCREEN;
+  if (!shown.status) {
+    rect(ctx, left + screenW - MARK_BOX.w, top + screenH - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);
+    drawMark(ctx, left + screenW - MARK_BOX.w + 2, top + screenH - MARK_BOX.h + 2, shown.matchup);
+  }
+  if (shown.order !== undefined) {
+    rect(ctx, left, top + screenH - ORDER_BOX, ORDER_BOX, ORDER_BOX, F.damage.base);
+    pixelText(ctx, `${shown.order}`, left + 4, top + screenH - ORDER_BOX + 3, P.void);
+  }
+  if (!shown.affordable) {
+    ctx.globalAlpha = LOCKED_DIM;
+    rect(ctx, 0, 0, W, H, P.void);
+    ctx.globalAlpha = 1;
+  }
+  drawStats(ctx, shown);
+}
+
+// A bitmap drawn once and kept under its key. The one used longest ago goes first when the cache is full.
+function bitmap(
+  cache: Map<string, HTMLCanvasElement>,
+  cap: number,
+  key: string,
+  pixel: number,
+  draw: (ctx: CanvasRenderingContext2D) => void,
+): HTMLCanvasElement {
+  let canvas = cache.get(key);
+  if (canvas) {
+    cache.delete(key);
+  } else {
+    canvas = document.createElement('canvas');
+    canvas.width = W * pixel;
+    canvas.height = H * pixel;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D canvas unavailable');
+    ctx.imageSmoothingEnabled = false;
+    ctx.scale(pixel, pixel);
+    draw(ctx);
+    const oldest = cache.size >= cap ? cache.keys().next() : null;
+    if (oldest && !oldest.done) cache.delete(oldest.value);
+  }
+  cache.set(key, canvas);
+  return canvas;
+}
+
+function bodyBitmap(card: Card, timeMs: number): HTMLCanvasElement {
+  const step = 'holo' in frameRarityOf(card) ? Math.floor(timeMs / HOLO_STEP_MS) % HOLO.length : 0;
+  const images = `${sceneFor(card.id) ? 's' : ''}${portraitFor(card.id, 'small') ? 'p' : ''}`;
+  return bitmap(bodies, BODY_CAP, `${card.id}|${step}|${images}`, BODY_PIXEL, (ctx) =>
+    drawCompactCard(ctx, card, 0, 0, { t: step * HOLO_STEP_MS }),
+  );
+}
+
+function overlayBitmap(shown: Overlay): HTMLCanvasElement {
+  const key = [
+    shown.cost,
+    shown.affordable,
+    shown.cut,
+    shown.status,
+    shown.damage,
+    shown.boosted,
+    shown.matchup,
+    shown.order,
+  ].join('|');
+  return bitmap(overlays, OVERLAY_CAP, key, 1, (ctx) => drawOverlay(ctx, shown));
+}
+
+// The card is two bitmaps: the body, which depends on the card alone, and the marks of the fight over it.
 export function drawFightCard(
   ctx: CanvasRenderingContext2D,
   card: Card,
@@ -132,23 +215,20 @@ export function drawFightCard(
   y: number,
   state: FightCardState,
 ): void {
-  drawCompactCard(ctx, card, x, y, { t: state.timeMs });
-  const left = x + COMPACT_SCREEN.x;
-  const top = y + COMPACT_SCREEN.y;
-  const { w: screenW, h: screenH } = COMPACT_SCREEN;
-  if (!state.status) {
-    rect(ctx, left + screenW - MARK_BOX.w, top + screenH - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);
-    drawMark(ctx, left + screenW - MARK_BOX.w + 2, top + screenH - MARK_BOX.h + 2, state.matchup);
-  }
-  if (state.order !== undefined) {
-    rect(ctx, left, top + screenH - ORDER_BOX, ORDER_BOX, ORDER_BOX, F.damage.base);
-    pixelText(ctx, `${state.order}`, left + 4, top + screenH - ORDER_BOX + 3, P.void);
-  }
-
-  if (!state.affordable) {
-    ctx.globalAlpha = LOCKED_DIM;
-    rect(ctx, x, y, W, H, P.void);
-    ctx.globalAlpha = 1;
-  }
-  drawStats(ctx, card, x, y, state);
+  const status = state.status === true;
+  const boost = state.boost ?? 0;
+  // The extra damage is on the first hit only, so a card that repeats keeps its own numbers.
+  const damage = card.turns > 1 ? `${card.damage}×${card.turns}` : `${card.damage + boost}`;
+  const shown: Overlay = {
+    cost: state.cost,
+    affordable: state.affordable,
+    cut: state.cut === true,
+    status,
+    damage: status ? '' : damage,
+    boosted: !status && boost > 0,
+    matchup: status ? null : state.matchup,
+    order: state.order,
+  };
+  ctx.drawImage(bodyBitmap(card, state.timeMs), x, y, W, H);
+  ctx.drawImage(overlayBitmap(shown), x, y, W, H);
 }
