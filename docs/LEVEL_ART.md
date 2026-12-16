@@ -626,6 +626,21 @@ and a stub of the wall stands at the right edge. Fireboxes glow in the foot of t
 the static flickers, the squares blink and drift, the slices jump, the scan lines pulse along the glass, the fireboxes
 flicker and the city's roof beacons blink. The scripts are in `mini-boss/` of the same folder.
 
+The five stops of Subnet Sprawl have their pictures too (level 4, the city). Each is the player's-eye view at its stop
+on the map as the city picture stands. Battle 1 is the Unit 42 container terminal: the eye stands on Waterfront Drive
+and looks west down the quay line, three ship-to-shore cranes receding, the ship and the basin to the left, the Unit 42
+operations block with its orange strip on the right. Battle 2 is the X-Force mainframe yard on Works Row, looking
+east: the fenced yard of large mainframe cabinets on the left, the server hall on the right, the two cooling towers
+with their steam small on the skyline. Battle 3 is the Google campus terrace by the reservoir dam on Hill Road,
+looking west along the dam's downstream face: the sluices pour into the spill pool at the left, the abutment towers
+on the right, and the tower ring with the hologram's cyan glow is far ahead. Battle 4 is the Mandiant cordoned block
+in the Market Lanes, looking east: the sealed building and its striped barriers on the left under floodlights, the
+maglev station with its train and the elevated guideway on the right. The mini boss is the CrowdStrike gate bridge on
+Gate Road, looking north: the two pylons and striped lintel of the gate flank the boss, the black CrowdStrike tower
+with its one red slot of light runs off the top on the left, and the hologram's cyan glow shows beyond the bridge on
+the right. The scripts are in `~/Gauntlet-sketches/sprawl/battles/<stop>/`: `build_still.py` draws one frame and
+`animate.py` writes the moving sheet.
+
 ## Add or change an asset
 
 1. Draw the sheet. Use only the colors in `design/palette/gauntlet-64.hex`.
