@@ -21,6 +21,7 @@ export interface DevMenuOptions {
 
 export interface DevMenu {
   setScreen(id: string): void;
+  addRow(title: string): HTMLElement;
   remove(): void;
 }
 
@@ -40,7 +41,7 @@ const CSS = `
 .g-menu h2 { margin: ${S.md}px 0 ${S.sm}px; font-size: 0.85rem; font-weight: normal; color: ${C['text-muted']}; }
 .g-menu p { margin: 0; color: ${C['text-muted']}; }
 .g-menu .g-row { display: flex; flex-wrap: wrap; gap: ${S.sm}px; }
-.g-menu [aria-current="page"] { background: ${C.primary}; color: ${C.ink}; }
+.g-menu [aria-current="page"], .g-menu [aria-pressed="true"] { background: ${C.primary}; color: ${C.ink}; }
 .g-menu :focus-visible { outline: 2px solid ${C['text-strong']}; outline-offset: 2px; }
 `;
 
@@ -113,6 +114,7 @@ export function mountDevMenu(options: DevMenuOptions): DevMenu {
   document.body.append(menu);
   return {
     setScreen,
+    addRow: (title) => row(nav, title),
     remove() {
       style.remove();
       menu.remove();

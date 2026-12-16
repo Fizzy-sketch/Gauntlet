@@ -70,8 +70,10 @@ requests, so these rules are what keep three people from breaking each other.
    npm run check
    ```
 
-   CI runs the same checks on every push to `main`: lint, type check, tests
-   and build. It also fails on a merge commit or a force-push.
+   CI runs the same checks on every push to `main`: lint, type check, tests,
+   build and the check of the build. It also fails on a merge commit or a
+   force-push. A push that passes is published to GitHub Pages
+   ([RUNNING.md, Deploy](RUNNING.md#deploy)).
 
 3. **Commit small and push often.** The longer work sits on your machine, the
    worse the conflict when it lands.

@@ -14,21 +14,24 @@ npm run dev
 The command prints an address, for example `http://localhost:5173/`. Open it
 in a browser. You see the game. The page loads again when you save a file.
 
-The game has a "Menu" button in the top left corner. It is a stand-in until
-the game has a start screen.
+On the dev server, the game has a "Menu" button in the top left corner. It is
+for developers. The built game does not have it
+([The built game](#the-built-game)).
 
 | In the menu | What it does |
 | --- | --- |
-| The buttons below "Screens of the game" | Show one screen of the game |
+| The buttons below "Screens of this page" | Show one screen of the game |
 | "Start over", below "Progress" | Asks first, then erases the saved progress and starts the run again from the first fight |
-| The links below "Parts alone" | Open the preview page of one area. Use the Back button of the browser to come back. The links show on the dev server only, because the build has no preview pages |
+| "Bare map (B)", below "For developers" | Hides the names, the path and the stops of the world map |
+| The links below "Pages" | Open the preview page of one area. Use the "game" link or the Back button of the browser to come back |
 
 If port 5173 is in use, Vite uses the next free port and prints it. To choose
 a port, run `npx vite --port 5180`.
 
 ## Pick a screen with the address
 
-The address can pick the screen and set options.
+On the dev server, the address can pick the screen and set options. The built
+game reads `crt` only and always shows the run.
 
 | Address | Screen | Owner |
 | --- | --- | --- |
@@ -36,7 +39,7 @@ The address can pick the screen and set options.
 | `/?screen=levels-art` | The art of one biome in the game frame | Tony |
 | `/?screen=shop` | The shop: Market, Crates and My Cards, with the crate reveal | Cameron (aqua) |
 
-- Press F2 to go to the next screen in the list.
+- On the dev server, press F2 to go to the next screen in the list.
 - On the dev server, press B on the world map, or use "Bare map (B)" in the Menu, to hide the names, the path and
   the stops and see only the map.
 - The screen glow (CRT) is on by default. Add `&crt=0` to turn it off, or use the switch in the pause menu. A number from 0 to 1 sets its strength.
@@ -95,7 +98,7 @@ owner.
 | Deck view and pause menu | Real. The deck key of the map opens the deck of the run. The menu key, Escape and P open the pause menu on the map and in a fight: Resume, the screen glow switch (on by default), the reduced motion switch (kept in the browser), Back to map in a fight and Reset Data (both ask in a popup). The dev server says DEV BUILD in it. Whether the glow is on is not saved | Cameron (lead) |
 | A fight | The rules are real ([COMBAT.md](COMBAT.md)). The run opens the fight screen of `src/ui` at every stop. The backdrop is a plain grid in the color of the level, but Battle 1, Battle 2 and Battle 3 of Null Route Wastes have their drawn pictures, which move (Tony, [LEVEL_ART.md](LEVEL_ART.md)). A battle or mini boss draws one enemy at random from the pool of its stop, with the numbers proposed in [VENDORS.md](VENDORS.md) (`src/combat/combat.json`), and shows its sketch; the world boss is Hsiawen Hull (`src/boss`), who changes with his health; a loss to him ends on the honey GAME OVER, and a win on the win screen. Every fight uses the proposed starter deck. The pictures are baked from the sketches of Cameron (aqua) with `node src/ui/enemy-art/bake.mjs`. Escape with no card selected goes back to the map. The run saves itself in the browser after each won fight: the fights won, the Cookies and the cards (`src/ui/save.ts`, DESIGN.md D-77). "Reset Data" in the pause menu erases it. A run opened with `&at=` is not saved | Cameron (lead) |
 | Start screen | Not there. The game starts on the map | Cameron (lead) |
-| Menu button on the game page | Stand-in: a plain list of the screens and the preview pages | Cameron (lead) |
+| Menu button on the game page | For developers: a plain list of the screens and the preview pages, on the dev server only (`src/ui/dev-menu.ts`) | Cameron (lead) |
 | Firewall Ridge on the map | Drawn in part: the ground, the volcano and its range, the lava streams, the dam with its lake and outlet, the watch spire, the north beach, the toll yard with its checkpoint building, the proving ground, the fumarole field in the south-east, the beaten track to the break, and the east arm of the Firewall with its break and its end column are drawn. The static in the break is one still frame: it is not animated yet. The harbour (a mail hall on a square basin) and the sea gate of the Firewall are drawn as a first pass. The sea channel east of the Firewall is cut into the sketch backdrop and runs on into the water of Proxy Marsh. The ridge is animated in part: the magma flows, the static in the break flickers, the sea gate opens and shuts, the steam of the fumarole field wavers, smoke drifts west from the crater of the volcano, the lamps of the harbour and the sea gate signal, the two mail ships move on their moorings, and the charge in the proving ground is set off once in the loop. The path and the stops of level 2 are the ones Tony set | Tony |
 | Subnet Sprawl on the map | Stand-in: a first draft of the city at night, under refinement. The city is the main land (DESIGN.md, D-80 to D-83): dark roofs with the lights of each district, the roads, the canals, the campus hill, the plaza with its hologram and ring of towers, and the crossing from Proxy Marsh. The path follows the roads; no line is painted for it. The vendor names are plan words, kept until the districts are final | Tony |
 | Null Route Wastes on the map | Stand-in: an outline of the redraw with the words of the plan on it (the sinkhole, the scarp, the dead highway, the track under the path, the moat). The path of level 1 is the new one. The drawn picture will replace the outline | Tony |
@@ -168,13 +171,34 @@ Rules for a person or an agent that uses a dev server:
 - **The checks are the same for everybody.** `npm run check` on your machine
   and CI on each push run the same lint, tests and build.
 
-## Play the built game
+## The built game
 
 ```bash
 npm run build
 npm run preview
 ```
 
-This builds the game into `dist/` and serves it as a player gets it. The
-deploy to GitHub Pages is a manual workflow and Pages is not switched on yet
-(see the [README](../README.md#deploying)).
+This builds the game into `dist/` and serves it as a player gets it.
+
+The built game has no parts for developers. These work on the dev server
+only:
+
+| Part | Where the switch is |
+| --- | --- |
+| The "Menu" button: the screen list, "Start over", "Bare map (B)" and the links to the preview pages | `src/main.ts` |
+| `?screen=`, `?at=`, `?biome=` and the F2 key | `src/main.ts` |
+| Every stop open on the map, and the B key | `src/levels/run-screens.ts` |
+| DEV BUILD in the pause menu | `src/levels/run-screens.ts` |
+| The preview pages, `docs/` and `design/sheet.html` | Not in `dist/`: the build takes `index.html` only |
+
+Put a new part for developers behind `import.meta.env.DEV`. Then the build
+leaves its code out. `npm run check` ends with `npm run check:dist`, which
+fails when `dist/` holds a second page, a source file or the text of the
+developer menu (`scripts/check-dist.mjs`).
+
+## Deploy
+
+Each push to `main` runs `.github/workflows/deploy.yml`. It runs
+`npm run check` and publishes `dist/` to GitHub Pages:
+<https://fizzy-sketch.github.io/Gauntlet/>. A push that fails a check is not
+published. See the [README](../README.md#deploying).

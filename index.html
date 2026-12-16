@@ -19,85 +19,12 @@
       #game {
         image-rendering: pixelated;
       }
-      #menu {
-        position: fixed;
-        top: 8px;
-        left: 8px;
-        max-width: calc(100vw - 16px);
-        font: 15px/1.4 system-ui, sans-serif;
-        color: var(--g-color-text);
-      }
-      #menu summary,
-      #menu button,
-      #menu a {
-        display: inline-block;
-        font: inherit;
-        color: var(--g-color-text-strong);
-        background: var(--g-color-surface-raised);
-        border: 1px solid var(--g-color-ink);
-        border-bottom-width: 3px;
-        padding: 4px 10px;
-        text-decoration: none;
-        cursor: pointer;
-      }
-      #menu summary {
-        list-style: none;
-        width: max-content;
-      }
-      #menu nav {
-        margin-top: 4px;
-        padding: 10px 12px;
-        background: var(--g-color-surface);
-        border: 1px solid var(--g-color-ink);
-      }
-      #menu h2 {
-        margin: 10px 0 4px;
-        font-size: 13px;
-        font-weight: normal;
-        color: var(--g-color-text-muted);
-      }
-      #menu p {
-        margin: 0;
-        color: var(--g-color-text-muted);
-      }
-      #menu .row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      #menu button[aria-current="page"],
-      #menu button[aria-pressed="true"] {
-        background: var(--g-color-primary);
-        color: var(--g-color-ink);
-        border-color: var(--g-color-shield-deep);
-      }
-      #menu :focus-visible {
-        outline: 2px solid var(--g-color-text-strong);
-        outline-offset: 2px;
-      }
-      #menu-dev-title[hidden],
-      #menu-parts-title[hidden] {
-        display: none;
-      }
     </style>
   </head>
   <body>
     <canvas id="game" tabindex="0" role="img" aria-label="Gauntlet game screen">
       Gauntlet needs a browser with canvas support.
     </canvas>
-    <!-- Stand-in menu. src/main.ts fills it. The start screen of Cameron (lead) will replace it. -->
-    <details id="menu">
-      <summary>Menu</summary>
-      <nav aria-label="Screens and pages">
-        <p>Stand-in menu, until the game has a start screen.</p>
-        <h2>Screens of the game</h2>
-        <div class="row" id="menu-screens"></div>
-        <h2 id="menu-dev-title" hidden>For developers</h2>
-        <div class="row" id="menu-dev"></div>
-        <h2 id="menu-parts-title" hidden>Parts alone (dev server only, come back with the Back button)</h2>
-        <div class="row" id="menu-parts"></div>
-      </nav>
-    </details>
     <noscript>Gauntlet needs JavaScript enabled.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>

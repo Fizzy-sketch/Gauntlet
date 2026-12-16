@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "lint": "biome check --error-on-warnings . && node scripts/lint-repo.mjs",
     "format": "biome check --write .",
-    "check": "npm run lint && npm test && npm run build"
+    "check:dist": "node scripts/check-dist.mjs",
+    "check": "npm run lint && npm test && npm run build && npm run check:dist"
   },
   "type": "module",
   "devDependencies": {

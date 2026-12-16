@@ -60,7 +60,7 @@ npm run check      # lint, tests, type check and build (what CI runs)
 - TypeScript (strict) + Vite
 - Vitest
 - Biome for format and lint
-- GitHub Actions: CI on every push and PR, manual deploy to Pages
+- GitHub Actions: CI on every push and PR, deploy to Pages on every push to `main`
 
 ## Layout
 
@@ -78,16 +78,23 @@ design/        tokens, palette, fonts and reference sheet for DESIGN.md
 
 ## Deploying
 
-`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages. It
-is manual-trigger until Pages is switched on for the repo:
+The game is at <https://fizzy-sketch.github.io/Gauntlet/>.
+
+`.github/workflows/deploy.yml` runs on every push to `main`. It runs
+`npm run check`, then publishes `dist/` to GitHub Pages. The site holds the
+game page and its assets only: no preview pages, no docs and no developer menu
+([docs/RUNNING.md, The built game](docs/RUNNING.md#the-built-game)).
+
+Pages must take its source from GitHub Actions. An admin of the repo sets it
+once, in Settings > Pages > Source, or with:
 
 ```bash
-gh api -X POST repos/Fizzy-sketch/Gauntlet/pages -f build_type=workflow
-gh workflow run deploy.yml
+gh api -X PUT repos/Fizzy-sketch/Gauntlet/pages -f build_type=workflow
 ```
 
-Note: a Pages site is public on the internet even when the repo is private, and
-Pages on a private repo needs a paid GitHub plan.
+Until then the workflow warns and does not deploy, and Pages serves the files
+of the repo as they are, which does not run the game. To deploy by hand:
+`gh workflow run deploy.yml`.
 
 ## Contributing
 
