@@ -16,6 +16,10 @@ export const CARD_W = 100;
 export const CARD_H = 124;
 export const MINI_W = 28;
 export const MINI_H = 38;
+export const COMPACT_W = 76;
+export const COMPACT_H = 96;
+/** The screen of the compact card, from its top-left: where a fight can lay its own marks over the picture. */
+export const COMPACT_SCREEN = { x: 6, y: 5, w: 64, h: 38 } as const;
 export const HOLO_STEP_MS = 110;
 
 export interface CardLook {
@@ -231,21 +235,86 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, x: number, y
 }
 
 /** The cartridge: rarity trim, a bevelled metal body, two screws and the gold connector. */
-function casing(ctx: CanvasRenderingContext2D, x: number, y: number, r: Rarity, t: number): void {
-  rounded(ctx, x, y, CARD_W, CARD_H, P.void);
-  for (let row = 1; row < CARD_H - 1; row++) rect(ctx, x + 1, y + row, CARD_W - 2, 1, frameColor(r, row, t));
-  rounded(ctx, x + 2, y + 2, CARD_W - 4, CARD_H - 4, P.void);
-  rect(ctx, x + 3, y + 3, CARD_W - 6, CARD_H - 6, P.navy);
-  rect(ctx, x + 3, y + 3, CARD_W - 6, 1, P.slate);
-  rect(ctx, x + 3, y + 3, 1, CARD_H - 6, P.slate);
-  rect(ctx, x + 3, y + CARD_H - 4, CARD_W - 6, 1, P.deep);
-  rect(ctx, x + CARD_W - 4, y + 3, 1, CARD_H - 6, P.deep);
-  screw(ctx, x + 4, y + CARD_H - 9);
-  screw(ctx, x + CARD_W - 9, y + CARD_H - 9);
-  const pins = 15;
-  const px = x + CARD_W / 2 - pins;
-  rect(ctx, px - 1, y + CARD_H - 4, pins * 2 + 2, 3, P.void);
-  for (let p = 0; p < pins; p++) rect(ctx, px + p * 2, y + CARD_H - 4, 1, 2, p % 2 ? P.amber : P.gold);
+function casing(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: Rarity,
+  t: number,
+  w = CARD_W,
+  h = CARD_H,
+  pins = 15,
+): void {
+  rounded(ctx, x, y, w, h, P.void);
+  for (let row = 1; row < h - 1; row++) rect(ctx, x + 1, y + row, w - 2, 1, frameColor(r, row, t));
+  rounded(ctx, x + 2, y + 2, w - 4, h - 4, P.void);
+  rect(ctx, x + 3, y + 3, w - 6, h - 6, P.navy);
+  rect(ctx, x + 3, y + 3, w - 6, 1, P.slate);
+  rect(ctx, x + 3, y + 3, 1, h - 6, P.slate);
+  rect(ctx, x + 3, y + h - 4, w - 6, 1, P.deep);
+  rect(ctx, x + w - 4, y + 3, 1, h - 6, P.deep);
+  screw(ctx, x + 4, y + h - 9);
+  screw(ctx, x + w - 9, y + h - 9);
+  const px = x + w / 2 - pins;
+  rect(ctx, px - 1, y + h - 4, pins * 2 + 2, 3, P.void);
+  for (let p = 0; p < pins; p++) rect(ctx, px + p * 2, y + h - 4, 1, 2, p % 2 ? P.amber : P.gold);
+}
+
+/**
+ * Draws the compact cartridge (76x96) of the fight hand with its top-left at (x, y): the casing, the screen with
+ * the scene and character, the damage type, the name plate and the family on the rarity stripe. The top corners
+ * are left free for the cost and damage of the fight.
+ */
+export function drawCompactCard(
+  ctx: CanvasRenderingContext2D,
+  card: Card,
+  x: number,
+  y: number,
+  look: CardLook = {},
+): void {
+  const t = look.t ?? 0;
+  const r = rarityOf(card);
+  const type = TYPE_COLORS[card.damageType] ?? { fill: P.steel, text: P.void };
+  const mid = x + COMPACT_W / 2;
+  casing(ctx, x, y, r, t, COMPACT_W, COMPACT_H, 10);
+
+  const { w: sw, h: sh } = COMPACT_SCREEN;
+  const sx = x + COMPACT_SCREEN.x;
+  const sy = y + COMPACT_SCREEN.y;
+  rounded(ctx, sx - 2, sy - 2, sw + 4, sh + 4, P.void);
+  rect(ctx, sx - 1, sy - 1, sw + 2, sh + 2, P.deep);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(sx, sy, sw, sh);
+  ctx.clip();
+  const scene = sceneFor(card.id);
+  if (scene) ctx.drawImage(scene, sx - Math.floor((SCENE_W - sw) / 2), sy - (SCENE_H - sh), SCENE_W, SCENE_H);
+  else artWindow(ctx, sx, sy, sw, sh, type.fill);
+  const sprite = spriteFor(card.id);
+  const res = sprite.res ?? 1;
+  const cx = sx + Math.round((sw - sprite.w / res) / 2);
+  const cy = sy + sh - Math.round(sprite.h / res);
+  if (scene) drawSpriteOutline(ctx, sprite, cx, cy, P.void);
+  drawSprite(ctx, sprite, cx, cy);
+  if (look.foil) drawSprite(ctx, SANTA_HAT, cx + sprite.hat.x, cy + sprite.hat.y);
+  ctx.restore();
+  scanlines(ctx, sx, sy, sw, sh);
+
+  rounded(ctx, x + 6, y + 46, COMPACT_W - 12, 9, type.fill);
+  drawTextCentered(ctx, card.damageType.toUpperCase(), mid, y + 47, type.text);
+
+  const plateW = COMPACT_W - 10;
+  rect(ctx, x + 5, y + 56, plateW, 20, P.void);
+  rect(ctx, x + 6, y + 57, plateW - 2, 18, P.deep);
+  rect(ctx, x + 6, y + 57, plateW - 2, 1, P.night);
+  rect(ctx, x + 6, y + 74, plateW - 2, 1, P.indigo);
+  const lines = wrap(NAME_BREAKS[card.id] ?? card.name.toUpperCase(), plateW - 4).slice(0, 2);
+  lines.forEach((line, i) => {
+    drawTextCentered(ctx, line, mid, y + (lines.length > 1 ? 58 : 62) + i * 9, P.mist);
+  });
+
+  rarityStripe(ctx, x + 8, y + 77, COMPACT_W - 16, r, card.family);
+  if (look.foil) foilShine(ctx, x + 2, y + 2, COMPACT_W - 4, COMPACT_H - 4, t);
 }
 
 function screw(ctx: CanvasRenderingContext2D, x: number, y: number): void {
@@ -267,7 +336,7 @@ function brackets(ctx: CanvasRenderingContext2D, x: number, y: number, w: number
   }
 }
 
-function rarityStripe(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, r: Rarity): void {
+function rarityStripe(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, r: Rarity, label = r.name): void {
   rect(ctx, x - 1, y - 1, w + 2, 11, P.void);
   rect(ctx, x, y, w, 9, r.dark);
   for (let k = 0; k < 4; k++) {
@@ -276,7 +345,7 @@ function rarityStripe(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
       rect(ctx, x + w - 16 + k * 4 + (8 - row) / 2, y + row, 2, 1, r.color);
     }
   }
-  const name = r.name.toUpperCase();
+  const name = label.toUpperCase();
   const nw = textWidth(name) + 6;
   rect(ctx, x + (w - nw) / 2, y, nw, 9, P.void);
   drawTextCentered(ctx, name, x + w / 2, y + 1, r.light);

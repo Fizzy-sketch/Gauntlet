@@ -1,0 +1,148 @@
+diff --git a/src/ui/fight-card.ts b/src/ui/fight-card.ts
+index fa8d84a..2409eac 100644
+--- a/src/ui/fight-card.ts
++++ b/src/ui/fight-card.ts
+@@ -1,9 +1,9 @@
+ // The compact card of the fight: the frame, picture and colors of the shop card, with only what a turn needs (DESIGN.md, D-16, D-43). Owner: Cameron (lead).
++
++import { COMPACT_SCREEN, drawCompactCard } from '../cards/card-art';
+ import rules from '../cards/card-rules.json';
+-import { SCENE_H, SCENE_W, sceneFor } from '../cards/card-scenes';
+-import { HOLO, P, TYPE_COLORS } from '../cards/palette';
+-import { drawText as pixelText, textWidth as pixelWidth, wrap } from '../cards/pixel-font';
+-import { drawSprite, drawSpriteOutline, spriteFor } from '../cards/sprites';
++import { P } from '../cards/palette';
++import { drawText as pixelText, textWidth as pixelWidth } from '../cards/pixel-font';
+ import type { Card, Matchup } from '../combat';
+ import { F } from './fight-theme';
+ import { drawIcon, ICON_SIZE, type IconName } from './icons';
+@@ -24,21 +24,11 @@ export interface FightCardState {
+ 
+ const { w: W, h: H } = FIGHT_CARD;
+ const EDGE = 3;
+-const INSET = 5;
+-const INNER_W = W - 2 * INSET;
+-const ART_H = 38;
+-const BAND_H = 11;
+-const FOOT_H = 12;
+-const LINE = 9;
+-const NAME_TOP = 58;
+ const MARK = 7;
+ const MARK_BOX = { w: 12, h: 10 };
+ const ORDER_BOX = 12;
+ const ARROW = { w: 5, h: 3 };
+-const HOLO_STEP_MS = 110;
+-const HOLO_BAND = 5;
+ const LOCKED_DIM = 0.45;
+-const SPRITE_AT = { x: 13, y: 4 };
+ const OUTLINE = [
+   [-1, 0],
+   [1, 0],
+@@ -57,11 +47,6 @@ function rect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
+   ctx.fillRect(x, y, w, h);
+ }
+ 
+-function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
+-  rect(ctx, x + 1, y, w - 2, h, color);
+-  rect(ctx, x, y + 1, w, h - 2, color);
+-}
+-
+ export function rarityOf(card: Card): (typeof rules.rarities)[number] {
+   const rarity = rarityById.get(card.rarity);
+   if (!rarity) throw new Error(`Unknown rarity "${card.rarity}" on ${card.id}`);
+@@ -82,41 +67,6 @@ export function tagLines(card: Card, width: number): readonly string[] {
+   return pixelWidth(one) <= width ? [one] : [rarityOf(card).name, tags];
+ }
+ 
+-function drawFrame(ctx: CanvasRenderingContext2D, card: Card, x: number, y: number, timeMs: number): void {
+-  const rarity = rarityOf(card);
+-  rounded(ctx, x, y, W, H, P.void);
+-  for (let row = 1; row < H - 1; row += 1) {
+-    const holo = HOLO[(Math.floor(timeMs / HOLO_STEP_MS) + Math.floor(row / HOLO_BAND)) % HOLO.length];
+-    rect(ctx, x + 1, y + row, W - 2, 1, 'holo' in rarity && holo ? holo : rarity.color);
+-  }
+-  rect(ctx, x + 2, y + 1, W - 4, 1, rarity.light);
+-  rect(ctx, x + 1, y + 2, 1, H - 4, rarity.light);
+-  rect(ctx, x + 2, y + H - 2, W - 4, 1, rarity.dark);
+-  rect(ctx, x + W - 2, y + 2, 1, H - 4, rarity.dark);
+-  rounded(ctx, x + EDGE, y + EDGE, W - 2 * EDGE, H - 2 * EDGE, P.void);
+-  rect(ctx, x + EDGE + 1, y + EDGE + 1, W - 2 * EDGE - 2, H - 2 * EDGE - 2, P.deep);
+-}
+-
+-// The neon grid of the shop card's art window (src/cards/card-art.ts), at the size of this card.
+-function drawArtWindow(ctx: CanvasRenderingContext2D, x: number, y: number, tint: string): void {
+-  const horizon = y + Math.floor(ART_H * 0.55);
+-  const mid = x + INNER_W / 2;
+-  rect(ctx, x, y, INNER_W, ART_H, P.night);
+-  ctx.globalAlpha = 0.22;
+-  rect(ctx, x, horizon, INNER_W, y + ART_H - horizon, tint);
+-  ctx.globalAlpha = 0.55;
+-  for (let row = horizon, step = 2; row < y + ART_H; row += step, step += 1) rect(ctx, x, row, INNER_W, 1, tint);
+-  for (let line = -4; line <= 4; line += 1) {
+-    for (let row = horizon; row < y + ART_H; row += 1) {
+-      const at = Math.round(mid + line * (row - horizon + 2) * 0.9);
+-      if (at >= x && at < x + INNER_W) rect(ctx, at, row, 1, 1, tint);
+-    }
+-  }
+-  ctx.globalAlpha = 0.18;
+-  for (let row = 0; row < ART_H; row += 2) rect(ctx, x, y + row, INNER_W, 1, P.dusk);
+-  ctx.globalAlpha = 1;
+-}
+-
+ export function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, matchup: Matchup | null): void {
+   if (matchup === null) {
+     pixelText(ctx, '?', x + 1, y, F.muted);
+@@ -182,45 +132,19 @@ export function drawFightCard(
+   y: number,
+   state: FightCardState,
+ ): void {
+-  const type = TYPE_COLORS[card.damageType] ?? { fill: P.steel, text: P.void };
+-  const left = x + INSET;
+-  const top = y + INSET;
+-  const mid = x + W / 2;
+-  const centered = (text: string, at: number, color: string) =>
+-    pixelText(ctx, text, Math.round(mid - pixelWidth(text) / 2), at, color);
+-
+-  drawFrame(ctx, card, x, y, state.timeMs);
+-  if (!sceneFor(card.id)) drawArtWindow(ctx, left, top, type.fill);
+-  ctx.save();
+-  ctx.beginPath();
+-  ctx.rect(left, top, INNER_W, ART_H);
+-  ctx.clip();
+-  // The scene of the cartridge (D-81) is cut to this window with no scaling, so it stays on the pixel grid. The character stands on its floor.
+-  const scene = sceneFor(card.id);
+-  if (scene)
+-    ctx.drawImage(scene, left - Math.floor((SCENE_W - INNER_W) / 2), top - (SCENE_H - ART_H), SCENE_W, SCENE_H);
+-  const sprite = spriteFor(card.id);
+-  if (scene) drawSpriteOutline(ctx, sprite, left + SPRITE_AT.x, top + SPRITE_AT.y, P.void, 1);
+-  drawSprite(ctx, sprite, left + SPRITE_AT.x, top + SPRITE_AT.y);
+-  ctx.restore();
++  drawCompactCard(ctx, card, x, y, { t: state.timeMs });
++  const left = x + COMPACT_SCREEN.x;
++  const top = y + COMPACT_SCREEN.y;
++  const { w: screenW, h: screenH } = COMPACT_SCREEN;
+   if (!state.status) {
+-    rect(ctx, left + INNER_W - MARK_BOX.w, top + ART_H - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);
+-    drawMark(ctx, left + INNER_W - MARK_BOX.w + 2, top + ART_H - MARK_BOX.h + 2, state.matchup);
++    rect(ctx, left + screenW - MARK_BOX.w, top + screenH - MARK_BOX.h, MARK_BOX.w, MARK_BOX.h, P.void);
++    drawMark(ctx, left + screenW - MARK_BOX.w + 2, top + screenH - MARK_BOX.h + 2, state.matchup);
+   }
+   if (state.order !== undefined) {
+-    rect(ctx, left, top + ART_H - ORDER_BOX, ORDER_BOX, ORDER_BOX, F.damage.base);
+-    pixelText(ctx, `${state.order}`, left + 4, top + ART_H - ORDER_BOX + 3, P.void);
++    rect(ctx, left, top + screenH - ORDER_BOX, ORDER_BOX, ORDER_BOX, F.damage.base);
++    pixelText(ctx, `${state.order}`, left + 4, top + screenH - ORDER_BOX + 3, P.void);
+   }
+ 
+-  rect(ctx, left, top + ART_H + 1, INNER_W, BAND_H, type.fill);
+-  centered(card.damageType.toUpperCase(), top + ART_H + 3, type.text);
+-  const lines = wrap(card.name.toUpperCase(), INNER_W).slice(0, 2);
+-  lines.forEach((line, i) => {
+-    centered(line, y + NAME_TOP + (lines.length > 1 ? 0 : 4) + i * LINE, P.mist);
+-  });
+-  rect(ctx, left, y + H - INSET - FOOT_H, INNER_W, FOOT_H, P.night);
+-  centered(card.family, y + H - INSET - FOOT_H + 3, rarityOf(card).light);
+-
+   if (!state.affordable) {
+     ctx.globalAlpha = LOCKED_DIM;
+     rect(ctx, x, y, W, H, P.void);
