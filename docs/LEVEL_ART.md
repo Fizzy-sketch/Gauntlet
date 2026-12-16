@@ -415,8 +415,14 @@ over the containers into the basin. The mail hall runs down the left, two moored
 and the Firewall closes the view with its two gate towers and the sea gate. It has 64 frames (8 seconds): the basin's
 water drifts toward the gate and the wall lights ripple in it, the ships rock at their moorings with foam at the bow,
 the hall's door lamps, the tower and mast lamps pulse, a scan line climbs the Firewall and gulls glide across the sky.
-Its geometry is taken from the harbour's own map script. The scripts are in `battle-4/` of the same folder. The mini
-boss of the ridge has no picture yet.
+Its geometry is taken from the harbour's own map script. The scripts are in `battle-4/` of the same folder. The mini boss
+of the ridge is the break in the Firewall, seen from the beaten track a few steps before the wall. The black glass of
+the wall fills the left half and runs off the top of the frame, and at its end it comes apart as a digital fault:
+squares drop out and drift toward the marsh, level slices of the wall sit shifted sideways, and static fills the
+opening. Through the break the ridge ground runs on to the marsh, the strait and the far lights of the Subnet Sprawl,
+and a stub of the wall stands at the right edge. Fireboxes glow in the foot of the wall. It has 64 frames (8 seconds):
+the static flickers, the squares blink and drift, the slices jump, the scan lines pulse along the glass, the fireboxes
+flicker and the city's roof beacons blink. The scripts are in `mini-boss/` of the same folder.
 
 ## Add or change an asset
 
