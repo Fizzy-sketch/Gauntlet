@@ -111,6 +111,7 @@ const ACT_MS = 2 * tokens.motion.base.duration;
 const MOVE_SHOWN_MS = ACT_MS + 1600;
 const MOVE_FADE_MS = tokens.motion.base.duration;
 const ZAP_MS = tokens.motion.dramatic.duration;
+const GAME_OVER_FADE_MS = tokens.motion.dramatic.duration;
 const TOAST_MS = 4500;
 const TOASTS_SHOWN = 2;
 const TOAST_LINES = 2;
@@ -403,7 +404,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const lanes = stageLanes(regions.table);
   const play: Rect = { x: regions.enemies.x, y: 0, w: regions.enemies.w, h: GRID_H };
   const mid = Math.round(play.x + play.w / 2);
-  const calm = reducedMotion();
+  // Read again in each frame, so the switch of the pause menu acts on the fight that runs.
+  let calm = reducedMotion();
   // Everything the screen shows of one enemy. A battle with waves shows each of its enemies in turn.
   const looksOf = (shown: EnemyDef) => {
     const art = artFor(shown.id);
@@ -420,8 +422,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
       foe: enemySpot(regions.enemies, size),
       unit: motionUnit(size),
       motion: art?.motion ?? 'breathe',
-      face: art && !calm ? faceOf(art.id) : undefined,
-      dives: art !== undefined && !calm && stoops(art.id),
+      face: art ? faceOf(art.id) : undefined,
+      dives: art !== undefined && stoops(art.id),
     };
   };
   const looks = [options.enemy, ...(options.next ?? [])].map(looksOf);
@@ -622,7 +624,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       const move = nextMove(fight);
       actAt = at;
       acted = move ? { move, at } : null;
-      stoopAt = dives && comingDetection(fight) > 0 ? at : Number.NEGATIVE_INFINITY;
+      stoopAt = !calm && dives && comingDetection(fight) > 0 ? at : Number.NEGATIVE_INFINITY;
       steps.push({ at: at + (stoopAt === at ? STOOP_STRIKE_MS : ACT_MS), run: enemyActs });
       return;
     }
@@ -808,7 +810,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     fillRect(ctx, play, F.floor);
     if (options.backdrop) {
       const paint = options.backdrop;
-      clipTo(ctx, play, () => paint(ctx, play, now));
+      clipTo(ctx, play, () => paint(ctx, play, calm ? 0 : now));
       return;
     }
     fillRect(ctx, { ...play, h: HORIZON }, F.sky);
@@ -991,7 +993,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
         ctx.drawImage(frame.image, frame.sx, 0, size, size, body.x, body.y, body.w, body.h);
       } else {
         const whole = body.w === size;
-        const moving = whole && face && fight.hp > 0 ? face : undefined;
+        const moving = !calm && whole && face && fight.hp > 0 ? face : undefined;
         if (picture.shadow && whole) ctx.drawImage(picture.shadow, body.x - SHADOW_REACH, body.y - SHADOW_REACH);
         if (moving && rattling(moving, now / 1000)) drawRattled(ctx, moving, image, body, now / 1000);
         else ctx.drawImage(image, body.x, body.y, body.w, body.h);
@@ -1012,7 +1014,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   }
 
   function drawEnemy(ctx: CanvasRenderingContext2D): void {
-    if ((fight.outcome === 'won' || fight.fallen) && fallen) {
+    if (!calm && (fight.outcome === 'won' || fight.fallen) && fallen) {
       const sheets = fallen;
       const seconds = (now - endedAt) / 1000;
       if (!fight.fallen && !falling()) return;
@@ -1031,7 +1033,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       picture?.image && picture.flash && picture.trail
         ? { normal: picture.image, flash: picture.flash, trail: picture.trail }
         : null;
-    if (sheets && stooping(dive) && fight.hp > 0) {
+    if (!calm && sheets && stooping(dive) && fight.hp > 0) {
       clipTo(ctx, play, () => drawStoop(ctx, sheets, foe, dive));
       return;
     }
@@ -1039,7 +1041,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const hurt = calm || fight.hp === 0 ? null : animFrame(anims, 'hit', size, hit);
     const acting = calm || hurt || stoopAt === actAt ? null : animFrame(anims, 'attack', size, now - actAt);
     const frame = hurt ?? acting;
-    const drop = stoopAt === actAt || acting ? 0 : lungeDrop((now - actAt) / ACT_MS, unit);
+    const drop = calm || stoopAt === actAt || acting ? 0 : lungeDrop((now - actAt) / ACT_MS, unit);
     const struck = !frame && hit >= 0 && hit < tokens.timing['hitstop-big'];
     const shake = calm || frame ? 0 : shakeShift(hit, unit);
     const idle = !calm && fight.hp > 0 && drop === 0 && shake === 0 && !frame;
@@ -1089,8 +1091,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawText(ctx, `${fight.hp}`, right, bar.y - 4, 'body', F.damage.light, 'right');
 
     if (!pop || now - pop.at > POP_MS || now < pop.at) return;
-    const rise = Math.round(((now - pop.at) / POP_MS) * 12);
+    const age = now - pop.at;
+    const rise = calm ? 0 : Math.round((age / POP_MS) * 12);
     const at = { x: foe.x + foe.w + S.md, y: foe.y + 16 - rise };
+    if (calm) ctx.globalAlpha = Math.min(1, (POP_MS - age) / MOVE_FADE_MS);
     for (const [dx, dy] of [
       [-1, 0],
       [1, 0],
@@ -1100,6 +1104,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       drawText(ctx, pop.text, at.x + dx, at.y + dy, 'display', F.ink);
     }
     drawText(ctx, pop.text, at.x, at.y, 'display', pop.color);
+    ctx.globalAlpha = 1;
   }
 
   function drawCard(ctx: CanvasRenderingContext2D, card: Card, box: Box, state: FightCardState): void {
@@ -1117,7 +1122,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function stagedState(entry: Staged): FightCardState {
     const cut = entry.setup.some((p) => p.discount > 0) && entry.cost < entry.card.cost;
     const boost = entry.setup.reduce((sum, p) => sum + p.bonus, 0);
-    const base = { cost: entry.cost, affordable: true, timeMs: now, cut, boost };
+    const base = { cost: entry.cost, affordable: true, timeMs: calm ? 0 : now, cut, boost };
     if (entry.status) return { ...base, matchup: null, status: true };
     const order = fight.stage.filter((other) => !other.status).indexOf(entry) + 1;
     return { ...base, matchup: knownMatchup(fight, entry.card.damageType), order };
@@ -1140,18 +1145,20 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const to = boxOf(entry);
     const arrival = arrivals.get(entry);
     const age = arrival ? now - arrival.at : PLACE_MS + ZAP_MS;
-    const box = age < PLACE_MS ? mix(arrival?.from ?? to, to, age / PLACE_MS) : to;
+    const box = age < PLACE_MS && !calm ? mix(arrival?.from ?? to, to, age / PLACE_MS) : to;
     const area = { x: box.x, y: box.y, w: FIGHT_CARD.w * box.scale, h: FIGHT_CARD.h * box.scale };
     const charged = !busy && isCharged(fight, entry);
     const glow = Math.floor(now / BLINK_MS) % 2 === 0 ? F.cookies.light : F.cookies.base;
     if (!entry.status && !busy) outline(ctx, grown(area, 1), F.damage.base);
     if (charged && age >= PLACE_MS) outline(ctx, grown(area, entry.status ? 1 : 2), glow);
+    if (calm && age < PLACE_MS) ctx.globalAlpha = Math.max(0, age / PLACE_MS);
     drawCard(ctx, entry.card, box, stagedState(entry));
+    ctx.globalAlpha = 1;
     if (!entry.status) return;
     const landed = age - PLACE_MS;
     if (landed >= ZAP_MS && !charged) dimRect(ctx, area, SPENT_DIM);
     if (landed < 0 || landed >= ZAP_MS) return;
-    outline(ctx, grown(area, 1 + Math.round((landed / ZAP_MS) * 6)), F.cookies.base);
+    if (!calm) outline(ctx, grown(area, 1 + Math.round((landed / ZAP_MS) * 6)), F.cookies.base);
     ctx.globalAlpha = 0.8 * (1 - landed / ZAP_MS);
     fillRect(ctx, area, F.strong);
     ctx.globalAlpha = 1;
@@ -1212,8 +1219,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function drawFlight(ctx: CanvasRenderingContext2D): void {
     if (!flight) return;
     const target = { x: mid - Math.round((FIGHT_CARD.w * STRIKE_SCALE) / 2), y: foe.y, scale: STRIKE_SCALE };
-    const box = mix(flight.from, target, (now - flight.at) / STRIKE_MS);
-    drawCard(ctx, flight.entry.card, box, stagedState(flight.entry));
+    const done = (now - flight.at) / STRIKE_MS;
+    if (calm) ctx.globalAlpha = Math.max(0, Math.min(1, 1 - done));
+    drawCard(ctx, flight.entry.card, calm ? flight.from : mix(flight.from, target, done), stagedState(flight.entry));
+    ctx.globalAlpha = 1;
   }
 
   function logVisuals(ctx: CanvasRenderingContext2D, area: { x: number; w: number }): Visual[] {
@@ -1387,7 +1396,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const matchup = status ? null : knownMatchup(fight, card.damageType);
     const setup = setupFor(fight, card);
     const locked = !status && fight.locked === card.damageType;
-    const state = { cost, affordable: cost <= fight.bandwidth, matchup, timeMs: now, status, locked };
+    const state = { cost, affordable: cost <= fight.bandwidth, matchup, timeMs: calm ? 0 : now, status, locked };
     return { ...state, cut: setup.discount > 0, boost: setup.bonus };
   }
 
@@ -1541,7 +1550,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
         if (cell.y + cell.h <= deckView.y || cell.y >= deckView.y + deckView.h) return;
         const status = isStatus(card);
         const matchup = status ? null : knownMatchup(fight, card.damageType);
-        const state = { cost: card.cost, affordable: true, matchup, timeMs: now, status };
+        const state = { cost: card.cost, affordable: true, matchup, timeMs: calm ? 0 : now, status };
         drawCard(ctx, card, { x: cell.x, y: cell.y, scale: STATUS_SCALE }, state);
         if (!waits[index]) dimRect(ctx, cell, DRAWN_DIM);
         if (index === picked) drawFocusRing(ctx, cell);
@@ -1881,6 +1890,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   return {
     draw(ctx, timeMs) {
+      calm = reducedMotion();
       const loading = waitsForArt(timeMs);
       const paused = options.paused?.() ?? false;
       // The time since a paused frame is paused time too: the shell does not draw each frame of a pause (D-88).
@@ -1923,7 +1933,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
       drawRail(ctx, regions.rail);
       if (finale && !calm) finale.drawOver(ctx, now / 1000, fight.outcome === 'playing');
       if (gameOver()) {
-        drawGameOver(ctx, (now - endedAt) / 1000);
+        if (calm) ctx.globalAlpha = Math.min(1, (now - endedAt) / GAME_OVER_FADE_MS);
+        drawGameOver(ctx, calm ? BOSS_STILL_S : (now - endedAt) / 1000);
+        ctx.globalAlpha = 1;
         if (gameOverDone((now - endedAt) / 1000))
           drawText(ctx, 'CLICK TO GO BACK TO THE MAP', mid, GAME_OVER_PROMPT_Y, 'body', F.ink, 'center');
       } else if (fight.outcome !== 'playing' && !falling()) drawOutcome(ctx);

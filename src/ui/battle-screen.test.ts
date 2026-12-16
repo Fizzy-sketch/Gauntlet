@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { FINAL_BOSS_ID } from '../boss';
 import cardsFile from '../cards/cards.json';
 import { cardById, ENEMIES, PLAYER } from '../combat';
@@ -6,6 +6,7 @@ import { createBattleScreen } from './battle-screen';
 import { checkFit, type FitReport } from './fit-check';
 import { createHandStrip } from './hand-strip';
 import { combatRegions, stageLanes } from './layout';
+import { setReducedMotion } from './motion';
 import type { Screen } from './shell';
 
 const silent = { say: () => undefined, remove: () => undefined };
@@ -488,5 +489,59 @@ describe('a paused fight', () => {
     const report = draw(screen);
     expect(shows(report, 'END TURN')).toBe(true);
     expect(problems(report)).toEqual([]);
+  });
+});
+
+describe('a fight with reduced motion', () => {
+  const enemy = ENEMIES[0];
+  if (!enemy) throw new Error('combat.json has no enemy');
+  afterEach(() => setReducedMotion(null));
+
+  const at = (screen: Screen, ms: number): FitReport => {
+    clock += ms;
+    const time = clock;
+    return checkFit((ctx) => screen.draw(ctx, time));
+  };
+  const damage = (report: FitReport) =>
+    report.texts.filter((drawn) => /^-\d+( WEAK)?$/.test(drawn.text)).map((drawn) => `${drawn.x},${drawn.y}`);
+  // The number of the damage is drawn 100 ms and 500 ms after the hit.
+  const hitTwice = (): [string[], string[]] => {
+    const screen = createBattleScreen({ announcer: silent, deck: [cardById('booter-service')], enemy });
+    draw(screen);
+    screen.key?.('Enter');
+    screen.key?.('Enter');
+    endTurnNow(screen);
+    return [damage(at(screen, 100)), damage(at(screen, 400))];
+  };
+
+  it('lifts the number of the damage as it goes, and keeps it in place with reduced motion', () => {
+    setReducedMotion(false);
+    const [early, late] = hitTwice();
+    expect(early.length).toBeGreaterThan(0);
+    expect(late).not.toEqual(early);
+    setReducedMotion(true);
+    const [calmEarly, calmLate] = hitTwice();
+    expect(calmEarly.length).toBeGreaterThan(0);
+    expect(calmLate).toEqual(calmEarly);
+  });
+
+  it('holds the backdrop still, and follows the setting when it changes in the fight', () => {
+    const times: number[] = [];
+    const screen = createBattleScreen({
+      announcer: silent,
+      deck: [cardById('booter-service')],
+      enemy,
+      backdrop: (_ctx, _area, timeMs) => times.push(timeMs),
+    });
+    setReducedMotion(false);
+    draw(screen);
+    draw(screen);
+    expect(times.at(-1)).toBeGreaterThan(0);
+    setReducedMotion(true);
+    draw(screen);
+    expect(times.at(-1)).toBe(0);
+    setReducedMotion(false);
+    draw(screen);
+    expect(times.at(-1)).toBeGreaterThan(0);
   });
 });
