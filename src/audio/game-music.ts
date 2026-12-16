@@ -15,6 +15,7 @@ let lowered = false;
 let musicLevel = 0.8;
 let effectsLevel = 1;
 let gameOverTimer: ReturnType<typeof setTimeout> | undefined;
+let lostSong: { song: Song; battle: string | undefined } | undefined;
 
 const HONEY_DONE_MS = 5000;
 
@@ -27,13 +28,18 @@ function applyVolume(): void {
   if (CAN_PLAY) player.setVolume(muted || ducked ? 0 : VOLUME * musicLevel * (lowered ? LOWERED : 1));
 }
 
-// The music steps back while a win plays, until the next song or the next round.
+// The music steps back while a win plays, until the next song or the next round. A new round after a loss brings back the song the game over sound stopped.
 export function lowerMusic(on: boolean): void {
   lowered = on;
   applyVolume();
+  if (on || !lostSong) return;
+  const { song, battle } = lostSong;
+  lostSong = undefined;
+  play(song, battle);
 }
 
 function play(song: Song, battle?: string): void {
+  lostSong = undefined;
   if (!CAN_PLAY || (player.playing === song && player.battle === battle)) return;
   cancelGameOver();
   if (lowered) lowerMusic(false);
@@ -71,11 +77,13 @@ export function duckMusic(on: boolean): void {
 
 export function stopMusic(): void {
   cancelGameOver();
+  lostSong = undefined;
   if (CAN_PLAY) player.stop();
 }
 
 export function playGameOverSound(): void {
   if (!CAN_PLAY) return;
+  if (player.playing) lostSong = { song: player.playing, battle: player.battle };
   player.stop();
   playGameOver();
 }
