@@ -295,6 +295,7 @@ const BACKDROPS: Record<string, Backdrop> = {
   'level-3-battle-2': pictureBackdrop('marsh-battle-2-568x360', plain),
   'level-3-battle-3': pictureBackdrop('marsh-battle-3-568x360', plain),
   'level-3-battle-4': pictureBackdrop('marsh-battle-4-568x360', plain),
+  'level-3-mini-boss': pictureBackdrop('marsh-mini-boss-568x360', plain),
 };
 
 export function backdropOf(stop: Stop): Backdrop | undefined {
