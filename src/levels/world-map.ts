@@ -56,7 +56,7 @@ const BANNER_MS = tokens.timing['intro-max'] / 2;
 const HIDDEN_NAME = 'UNIDENTIFIED';
 const GLITCH = '#%&$@?!<>/=+*';
 const GLITCH_SHARE = 45;
-const BOSS_NAME_AT = { x: 512, y: 130 };
+const BOSS_NAME_AT = { x: 512, y: 85 };
 // A stop that is still locked is partly transparent. A won stop is solid, so the way behind the player shows (D-76).
 const LOCKED_STOP = 0.5;
 const BOSS_SPRITE = 'world-stop-boss';
