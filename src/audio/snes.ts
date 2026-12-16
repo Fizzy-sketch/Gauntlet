@@ -54,6 +54,7 @@ export const snesKit: KitMaker = (ctx, out, song, stepSec) => {
   const room = reverb(ctx, dull, 1.8, 0.22);
   const delay = echo(ctx, dull, stepSec * 3, 0.32 + (song.echo ?? 0), 0.35 + (song.echo ?? 0));
   const buffer = noise(ctx);
+  const kickPitch = song.kickPitch ?? 1;
 
   function channel(pan: number, sends: number): AudioNode {
     const panner = ctx.createStereoPanner();
@@ -151,7 +152,7 @@ export const snesKit: KitMaker = (ctx, out, song, stepSec) => {
 
   function drum(event: DrumEvent, at: number): void {
     if (event.drum === 'k') {
-      tone(at, 170, 45, 0.22, 0.8, kit);
+      tone(at, 170 * kickPitch, 45 * kickPitch, 0.22 / kickPitch, 0.8, kit);
       hit(at, 0.015, 0.25, 'lowpass', 3000, kit);
     } else if (event.drum === 's') {
       tone(at, 200, 150, 0.09, 0.3, snare);

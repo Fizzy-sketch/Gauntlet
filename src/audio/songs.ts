@@ -8,6 +8,7 @@ export type Song = {
   bpm: number;
   level?: string;
   echo?: number;
+  kickPitch?: number;
   intro?: Section;
   battleIntros?: Record<string, Section>;
   loop: Section;
@@ -876,12 +877,129 @@ export const SUBNET_SPRAWL_BATTLE: Song = {
   },
 };
 
+const SCREAM = 'C4+Db4+F#4+G4';
+const FS_DIM = 'F#3+A3+C4';
+const CREEP = 'Db4+E4+G4';
+const CRAWL = 'k . . . . . . . s . . . . . k .';
+const ATTACK = 'k h s h h h s h k h s h h h s s';
+const TICK = 'k . . k . . . . . . . . h . . .';
+
+export const FINAL_BOSS: Song = {
+  id: 'final-boss',
+  kind: 'boss',
+  title: 'Root Access',
+  bpm: 192,
+  echo: 0.3,
+  kickPitch: 1.8,
+  intro: {
+    lead: [
+      '. . . . . . . . . . . . . . . .',
+      'F#6 - - - - - - - - - - - G6 - F#6 -',
+      '. . . . . . . . C5 - Db5 - C5 - Db5 -',
+      'C5 Db5 C5 Db5 C5 Db5 C5 Db5 C6 - - - - - - -',
+    ],
+    harmony: [
+      '. . . . . . . . . . . . . . . .',
+      hum(DREAD_CLUSTER),
+      toll(DREAD_TRITONE),
+      `. . . . . . . . ${SCREAM} - - - - - - -`,
+    ],
+    bass: [
+      hum('C1'),
+      hum('C1'),
+      'C2 - . . Db2 - . . C2 - . Db2 - . C2 Db2',
+      'C1 C2 C1 C2 C1 C2 C1 C2 C1 - - - - - - -',
+    ],
+    drums: [
+      'k . . k . . . . . . . . . . . .',
+      'k . . k . . . . h . . h . . . .',
+      'k . . h . . . k . . h . . k . h',
+      's s s s s s s s k . . . . . . .',
+    ],
+  },
+  loop: {
+    lead: [
+      'C6 - - - - - - - - - - - Db6 - - -',
+      'C6 - - - - - - - B5 - - - - - - -',
+      'F#5 - - - - - - - G5 - - - F#5 - - -',
+      'Eb6 - - - D6 - - - Db6 - - - C6 - - -',
+      'C6 . . Eb6 . . F#6 . . Eb6 . . C6 . . .',
+      'B5 . . D6 . . F6 . . D6 . . B5 . . .',
+      'C6 . . Eb6 . . F#6 . . G6 . . Ab6 . . .',
+      'G6 . . . F#6 . . . F6 . . . E6 - - -',
+      '. . . . . . . . . . . . . . . .',
+      'F#6 - - - - - - - - - - - - - - -',
+      'G6 - - - F#6 - - - G6 - - - F#6 - - -',
+      'G6 F#6 G6 F#6 G6 F#6 G6 F#6 G6 F#6 G6 F#6 G6 - - -',
+      'C6 - - - Db6 - - - C6 - - - G5 - F#5 -',
+      'C6 - - - Db6 - - - F#6 - - - - - - -',
+      'Eb6 - D6 - Db6 - C6 - B5 - Bb5 - A5 - Ab5 -',
+      'G5 - - - - - - - . . . . . . . .',
+    ],
+    harmony: [
+      hum(DREAD_CLUSTER),
+      hum(BDIM),
+      hum(FS_DIM),
+      toll(SCREAM),
+      '. . . . . . . . . . . . . . . .',
+      toll(DREAD_TRITONE),
+      '. . . . . . . . . . . . . . . .',
+      toll(FS_DIM),
+      `${CM} - - - - - - - ${CREEP} - - - - - - -`,
+      `${CM} - - - ${CREEP} - - - ${CM} - - - ${CREEP} - - -`,
+      `${CM} - ${CREEP} - ${CM} - ${CREEP} - ${CM} - ${CREEP} - ${CM} - ${CREEP} -`,
+      stab(SCREAM),
+      stab(DREAD_CLUSTER),
+      stab(DREAD_CLUSTER),
+      stab(FS_DIM),
+      `${SCREAM} - - - - - - - . . . . . . . .`,
+    ],
+    bass: [
+      drive('C1', 'C2'),
+      drive('C1', 'C2'),
+      drive('F#1', 'F#2'),
+      drive('C1', 'C2'),
+      hum('C1'),
+      hum('C1'),
+      hum('F#1'),
+      hum('G1'),
+      'C2 - - - - - - - Db2 - - - - - - -',
+      'C2 - - - Db2 - - - C2 - - - Db2 - - -',
+      'C2 - Db2 - C2 - Db2 - C2 - Db2 - C2 - Db2 -',
+      'C2 Db2 C2 Db2 C2 Db2 C2 Db2 C2 Db2 C2 Db2 C2 Db2 C2 Db2',
+      drive('C1', 'C2'),
+      drive('Db1', 'Db2'),
+      drive('F#1', 'F#2'),
+      'G1 G2 G1 G2 G1 G2 G1 G2 . . . . . . . .',
+    ],
+    drums: [
+      CRAWL,
+      CRAWL,
+      CRAWL,
+      'k . . . . . . . s . . . s s s s',
+      TICK,
+      TICK,
+      TICK,
+      'k . . h . . . . k . . h . s s s',
+      'k . . . . . . . k . . . . . . .',
+      'k . . . h . . . k . . . h . . .',
+      'k . h . k . h . k . h . k . h .',
+      'k h k h k h k h s s s s s s s s',
+      ATTACK,
+      ATTACK,
+      ATTACK,
+      's s s s s s s s . . . . . . . .',
+    ],
+  },
+};
+
 export const SONGS: readonly Song[] = [
   NULL_ROUTE_WASTES,
   FIREWALL_RIDGE,
   PROXY_MARSH,
   SUBNET_SPRAWL,
   FINAL_APPROACH,
+  FINAL_BOSS,
   NULL_ROUTE_BATTLE,
   FIREWALL_RIDGE_BATTLE,
   PROXY_MARSH_BATTLE,

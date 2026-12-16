@@ -2,7 +2,7 @@
 import { playGameOver, setCrateSoundsMuted, setCrateSoundsVolume } from './crate-sfx';
 import { createMusicPlayer } from './player';
 import { type FightSfxEvent, playFightSfx, playSfx, setSfxMuted, setSfxVolume } from './sfx';
-import { CRATES, FINAL_APPROACH, SHOP, SONGS, type Song, type SongKind, WIN } from './songs';
+import { CRATES, FINAL_APPROACH, FINAL_BOSS, SHOP, SONGS, type Song, type SongKind, WIN } from './songs';
 
 const VOLUME = 0.4;
 const LOWERED = 0.25;
@@ -57,6 +57,10 @@ export function playMapMusic(level: number | null): void {
 }
 
 export function playFightMusic(stop: { id: string; kind: string; level: number | null }): void {
+  if (stop.kind === 'boss') {
+    play(FINAL_BOSS);
+    return;
+  }
   const song = stop.kind === 'battle' || stop.kind === 'mini-boss' ? songOf(stop.kind, stop.level) : undefined;
   if (song) play(song, stop.kind === 'battle' ? stop.id : undefined);
   else stopMusic();

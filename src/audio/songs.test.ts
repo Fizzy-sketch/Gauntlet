@@ -56,8 +56,15 @@ describe('songs', () => {
     }
   });
 
+  it('has one final boss song, faster than every other song', () => {
+    const bosses = SONGS.filter((s) => s.kind === 'boss');
+    expect(bosses.length).toBe(1);
+    const others = Math.max(...SONGS.filter((s) => s.kind !== 'boss').map((s) => s.bpm));
+    expect(bosses[0]?.bpm ?? 0).toBeGreaterThan(others);
+  });
+
   it('plays every mini boss faster than every map, battle, shop and crate song', () => {
-    const calm = Math.max(...SONGS.filter((s) => s.kind !== 'mini-boss').map((s) => s.bpm));
+    const calm = Math.max(...SONGS.filter((s) => s.kind !== 'mini-boss' && s.kind !== 'boss').map((s) => s.bpm));
     for (const song of SONGS.filter((s) => s.kind === 'mini-boss')) expect(song.bpm, song.id).toBeGreaterThan(calm);
   });
 
