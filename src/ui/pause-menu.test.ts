@@ -8,8 +8,9 @@ const silent = { say: () => undefined, remove: () => undefined };
 
 afterEach(() => setReducedMotion(null));
 
-function menuWith(inFight: boolean, glow = true, strength = 0.5) {
+function menuWith(inFight: boolean, glow = true, strength = 0.5, withSound = false) {
   const fired: string[] = [];
+  const level = { music: 0.5, effects: 1 };
   const menu = createPauseMenu({
     announcer: silent,
     inFight: () => inFight,
@@ -17,6 +18,22 @@ function menuWith(inFight: boolean, glow = true, strength = 0.5) {
     onMap: () => fired.push('map'),
     onStartOver: () => fired.push('over'),
     glow: strength,
+    ...(withSound
+      ? {
+          sound: {
+            music: () => level.music,
+            effects: () => level.effects,
+            setMusic: (v) => {
+              level.music = v;
+              fired.push(`music ${v}`);
+            },
+            setEffects: (v) => {
+              level.effects = v;
+              fired.push(`effects ${v}`);
+            },
+          },
+        }
+      : {}),
     ...(glow ? { setGlow: (strength: number) => fired.push(`glow ${strength}`) } : {}),
     dev: true,
   });
@@ -31,13 +48,43 @@ function texts(menu: ReturnType<typeof menuWith>['menu']): string[] {
 }
 
 describe('the pause menu', () => {
+  it('has a music and a sound effects slider that the arrow keys move in steps of ten percent', () => {
+    const { menu, fired } = menuWith(false, true, 0.5, true);
+    expect(texts(menu)).toEqual(expect.arrayContaining(['MUSIC', 'SFX']));
+    menu.key('ArrowDown');
+    menu.key('ArrowLeft');
+    menu.key('ArrowLeft');
+    menu.key('ArrowRight');
+    menu.key('ArrowDown');
+    menu.key('ArrowRight');
+    menu.key('ArrowLeft');
+    menu.key('Enter');
+    expect(fired).toEqual(['music 0.4', 'music 0.3', 'music 0.4', 'effects 0.9']);
+  });
+
+  it('sets a volume from a press and a drag on the bar, and stops at the ends', () => {
+    const { menu, fired } = menuWith(false, true, 0.5, true);
+    const label = checkFit((ctx) => menu.draw(ctx)).texts.find((drawn) => drawn.text === 'MUSIC');
+    if (!label) throw new Error('no MUSIC label');
+    const y = label.y + 3;
+    menu.pointer({ kind: 'down', x: 216 + 12 + 62 + 80, y });
+    menu.pointer({ kind: 'move', x: 1000, y });
+    menu.pointer({ kind: 'up', x: 1000, y });
+    expect(fired.at(-1)).toBe('music 1');
+    menu.pointer({ kind: 'down', x: 216 + 12 + 62 + 80, y });
+    menu.pointer({ kind: 'move', x: 0, y });
+    menu.pointer({ kind: 'up', x: 0, y });
+    expect(fired.at(-1)).toBe('music 0');
+    expect(fired).not.toContain('resume');
+  });
+
   it('has Back to map only in a fight', () => {
     expect(texts(menuWith(false).menu)).not.toContain('BACK TO MAP');
     expect(texts(menuWith(true).menu)).toEqual(
       expect.arrayContaining([
         'PAUSED',
         'RESUME',
-        'SCREEN GLOW',
+        'CRT SHADER',
         'REDUCED MOTION',
         'BACK TO MAP',
         'RESET DATA',
@@ -47,7 +94,7 @@ describe('the pause menu', () => {
   });
 
   it('has no row for the glow when nothing can change it', () => {
-    expect(texts(menuWith(true, false).menu)).not.toContain('SCREEN GLOW');
+    expect(texts(menuWith(true, false).menu)).not.toContain('CRT SHADER');
   });
 
   it('resumes with Enter on the first row, with Escape and with P', () => {

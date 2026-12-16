@@ -140,6 +140,30 @@ function saveSettings(): void {
   }
 }
 
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+
+export function musicVolume(): number {
+  return musicLevel;
+}
+
+export function effectsVolume(): number {
+  return effectsLevel;
+}
+
+// The sliders of the pause menu and of the dev Menu set the same two levels, and the choice is kept in the browser.
+export function setMusicVolume(level: number): void {
+  musicLevel = clamp01(level);
+  applyVolume();
+  saveSettings();
+}
+
+export function setEffectsVolume(level: number): void {
+  effectsLevel = clamp01(level);
+  setCrateSoundsVolume(effectsLevel);
+  setSfxVolume(effectsLevel);
+  saveSettings();
+}
+
 function slider(parent: HTMLElement, id: string, text: string, value: number, change: (v: number) => void): void {
   const label = document.createElement('label');
   label.htmlFor = id;
@@ -157,8 +181,6 @@ function slider(parent: HTMLElement, id: string, text: string, value: number, ch
 
 function addSoundMenu(): void {
   const saved = loadSettings();
-  if (typeof saved.music === 'number') musicLevel = saved.music;
-  if (typeof saved.effects === 'number') effectsLevel = saved.effects;
   const style = document.createElement('style');
   style.textContent = `
     #menu .sound-sliders { display: grid; grid-template-columns: max-content 160px; align-items: center; gap: 4px 12px; }
@@ -169,17 +191,8 @@ function addSoundMenu(): void {
   title.textContent = 'Sound';
   const sliders = document.createElement('div');
   sliders.className = 'sound-sliders';
-  slider(sliders, 'sound-music', 'Music', musicLevel, (v) => {
-    musicLevel = v;
-    applyVolume();
-    saveSettings();
-  });
-  slider(sliders, 'sound-effects', 'Sound effects', effectsLevel, (v) => {
-    effectsLevel = v;
-    setCrateSoundsVolume(v);
-    setSfxVolume(v);
-    saveSettings();
-  });
+  slider(sliders, 'sound-music', 'Music', musicLevel, setMusicVolume);
+  slider(sliders, 'sound-effects', 'Sound effects', effectsLevel, setEffectsVolume);
   const row = document.createElement('div');
   row.className = 'row';
   row.style.marginTop = '6px';
@@ -218,8 +231,19 @@ function unlock(): void {
   if (song) player.play(song, player.battle);
 }
 
+{
+  const saved = loadSettings();
+  if (typeof saved.music === 'number') musicLevel = clamp01(saved.music);
+  if (typeof saved.effects === 'number') effectsLevel = clamp01(saved.effects);
+  setCrateSoundsVolume(effectsLevel);
+  setSfxVolume(effectsLevel);
+  muted = saved.muted === true;
+  setCrateSoundsMuted(muted);
+  setSfxMuted(muted);
+}
+
 if (CAN_PLAY) {
-  player.setVolume(VOLUME * musicLevel);
+  player.setVolume(muted ? 0 : VOLUME * musicLevel);
   window.addEventListener('pointerdown', unlock, { once: true, capture: true });
   window.addEventListener('keydown', unlock, { once: true, capture: true });
   if (document.querySelector('#menu')) addSoundMenu();

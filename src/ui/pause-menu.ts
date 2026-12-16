@@ -1,4 +1,4 @@
-// The pause menu, on the map and over a fight: Resume, the screen glow switch, the reduced motion switch, Back to map in a fight, and Reset Data, which asks in a popup over the menu (DESIGN.md, D-80). Owner: Cameron (lead).
+// The pause menu, on the map and over a fight: Resume, the music and sound effects sliders, the CRT shader switch, the reduced motion switch, Back to map in a fight, and Reset Data, which asks in a popup over the menu (DESIGN.md, D-80). Owner: Cameron (lead).
 import type { Announcer } from './announcer';
 import { dimRect, drawFocusRing, fillPanel, fillRect } from './components';
 import { F } from './fight-theme';
@@ -20,6 +20,13 @@ export interface PauseMenuOptions {
   // The screen glow, 0 is off and anything above is on. With no setGlow the menu has no row for it.
   readonly glow?: number;
   readonly setGlow?: (strength: 0 | 1) => void;
+  // The volume of the music and of the sound effects, 0 to 1. With no sound the menu has no sliders.
+  readonly sound?: {
+    readonly music: () => number;
+    readonly effects: () => number;
+    readonly setMusic: (level: number) => void;
+    readonly setEffects: (level: number) => void;
+  };
   readonly dev?: boolean;
 }
 
@@ -31,7 +38,7 @@ export interface PauseMenu {
   key(key: string): boolean;
 }
 
-type RowId = 'resume' | 'glow' | 'motion' | 'map' | 'over';
+type RowId = 'resume' | 'music' | 'effects' | 'glow' | 'motion' | 'map' | 'over';
 type Target = RowId | 'close' | 'yes' | 'no';
 
 const W = 208;
@@ -43,7 +50,16 @@ const BODY = lineHeight('body');
 const LABEL = lineHeight('label');
 const WARNING = 'This erases your saved run, your Cookies and your deck. It is permanent and cannot be undone.';
 const WARNING_LINES = wrapText(WARNING, 'body', W - 2 * PAD);
-const ROW_LABEL = { resume: 'Resume', map: 'Back to map', over: 'Reset Data' } as const;
+const VOLUME_STEP = 0.1;
+const SLIDER_LABEL_W = 62;
+const SLIDER_LABEL = { music: 'MUSIC', effects: 'SFX' } as const;
+const ROW_LABEL = {
+  resume: 'Resume',
+  music: 'Music',
+  effects: 'SFX',
+  map: 'Back to map',
+  over: 'Reset Data',
+} as const;
 
 export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   let row = 0;
@@ -52,9 +68,11 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
   let glow = (options.glow ?? 1) > 0;
   let mouse = { x: -1, y: -1 };
   let pressed: Target | null = null;
+  let dragging: 'music' | 'effects' | null = null;
 
   function rows(): RowId[] {
     const list: RowId[] = ['resume'];
+    if (options.sound) list.push('music', 'effects');
     if (options.setGlow) list.push('glow');
     list.push('motion');
     if (options.inFight()) list.push('map');
@@ -90,10 +108,33 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     return contains(rectOf(target), mouse.x, mouse.y) ? 'hover' : 'idle';
   }
 
+  function levelOf(id: 'music' | 'effects'): number {
+    const sound = options.sound;
+    return sound ? (id === 'music' ? sound.music() : sound.effects()) : 0;
+  }
+
+  function track(id: 'music' | 'effects'): Rect {
+    const r = rowRect(rows().indexOf(id));
+    return { x: r.x + SLIDER_LABEL_W, y: r.y + Math.round((r.h - 8) / 2), w: r.w - SLIDER_LABEL_W - 8, h: 8 };
+  }
+
+  function setLevel(id: 'music' | 'effects', level: number, say = true): void {
+    const next = Math.round(Math.min(1, Math.max(0, level)) * 20) / 20;
+    if (next === levelOf(id)) return;
+    if (id === 'music') options.sound?.setMusic(next);
+    else options.sound?.setEffects(next);
+    if (say) options.announcer.say(`${ROW_LABEL[id]} ${Math.round(next * 100)} percent.`);
+  }
+
+  function dragTo(id: 'music' | 'effects', x: number): void {
+    const t = track(id);
+    setLevel(id, (x - t.x) / t.w, false);
+  }
+
   function setGlow(next: boolean): void {
     glow = next;
     options.setGlow?.(next ? 1 : 0);
-    options.announcer.say(`Screen glow ${next ? 'on' : 'off'}.`);
+    options.announcer.say(`CRT shader ${next ? 'on' : 'off'}.`);
   }
 
   function setCalm(next: boolean): void {
@@ -106,6 +147,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     else if (id === 'glow') setGlow(!glow);
     else if (id === 'motion') setCalm(!reducedMotion());
     else if (id === 'map') options.onMap();
+    else if (id === 'music' || id === 'effects') return;
     else {
       asking = true;
       askRow = 1;
@@ -141,7 +183,9 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
 
   function say(): void {
     const id = rows()[row];
-    if (id === 'glow') options.announcer.say(`Screen glow ${glow ? 'on' : 'off'}. Enter switches it.`);
+    if (id === 'music' || id === 'effects')
+      options.announcer.say(`${ROW_LABEL[id]} ${Math.round(levelOf(id) * 100)} percent. Left and right change it.`);
+    else if (id === 'glow') options.announcer.say(`CRT shader ${glow ? 'on' : 'off'}. Enter switches it.`);
     else if (id === 'motion')
       options.announcer.say(`Reduced motion ${reducedMotion() ? 'on' : 'off'}. Enter switches it.`);
     else if (id) options.announcer.say(ROW_LABEL[id]);
@@ -152,6 +196,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       row = 0;
       asking = false;
       pressed = null;
+      dragging = null;
       options.announcer.say('Paused. Resume.');
     },
 
@@ -161,11 +206,21 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       drawPopoutFrame(ctx, pop, 'PAUSED', 'menu', stateOf('close'));
       rows().forEach((id, index) => {
         const r = rowRect(index);
-        if (id === 'glow' || id === 'motion') {
+        if (id === 'music' || id === 'effects') {
+          const top = r.y + Math.round((r.h - BODY) / 2);
+          const t = track(id);
+          fillRect(ctx, r, F.ink);
+          drawText(ctx, SLIDER_LABEL[id], r.x + 6, top, 'body', F.text);
+          fillRect(ctx, t, F.surface);
+          const level = levelOf(id);
+          if (level > 0) fillRect(ctx, { ...t, w: Math.max(2, Math.round(t.w * level)) }, F.bandwidth.base);
+          const knob = t.x + Math.round(t.w * level);
+          fillRect(ctx, { x: Math.min(knob, t.x + t.w - 2) - 1, y: t.y - 3, w: 4, h: t.h + 6 }, F.text);
+        } else if (id === 'glow' || id === 'motion') {
           const on = id === 'glow' ? glow : reducedMotion();
           const top = r.y + Math.round((r.h - BODY) / 2);
           fillRect(ctx, r, F.ink);
-          drawText(ctx, id === 'glow' ? 'SCREEN GLOW' : 'REDUCED MOTION', r.x + 6, top, 'body', F.text);
+          drawText(ctx, id === 'glow' ? 'CRT SHADER' : 'REDUCED MOTION', r.x + 6, top, 'body', F.text);
           drawText(ctx, on ? 'ON' : 'OFF', r.x + r.w - 6, top, 'body', on ? F.bandwidth.base : F.muted, 'right');
         } else {
           const face = drawKey(ctx, r, stateOf(id));
@@ -199,10 +254,25 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       if (input.kind === 'leave') {
         mouse = { x: -1, y: -1 };
         pressed = null;
+        dragging = null;
         return;
       }
       mouse = { x: input.x, y: input.y };
+      if (dragging) {
+        dragTo(dragging, input.x);
+        if (input.kind === 'up') {
+          dragging = null;
+          pressed = null;
+        }
+        return;
+      }
       const target = targetAt(input.x, input.y);
+      if (input.kind === 'down' && !asking && (target === 'music' || target === 'effects')) {
+        row = rows().indexOf(target);
+        dragging = target;
+        dragTo(target, input.x);
+        return;
+      }
       if (input.kind === 'down') {
         pressed = target;
         if (asking) {
@@ -234,9 +304,11 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       if (key === 'Escape' || key.toLowerCase() === 'p') options.onResume();
       else if (key === 'ArrowDown') row = (row + 1) % list.length;
       else if (key === 'ArrowUp') row = (row + list.length - 1) % list.length;
+      else if ((id === 'music' || id === 'effects') && (key === 'ArrowLeft' || key === 'ArrowRight'))
+        setLevel(id, levelOf(id) + (key === 'ArrowRight' ? VOLUME_STEP : -VOLUME_STEP));
       else if (id === 'glow' && (key === 'ArrowLeft' || key === 'ArrowRight')) setGlow(key === 'ArrowRight');
       else if (id === 'motion' && (key === 'ArrowLeft' || key === 'ArrowRight')) setCalm(key === 'ArrowRight');
-      else if ((key === 'Enter' || key === ' ') && id) use(id);
+      else if ((key === 'Enter' || key === ' ') && id && id !== 'music' && id !== 'effects') use(id);
       else return false;
       if (row !== before) say();
       return true;

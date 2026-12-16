@@ -11,13 +11,17 @@ export {
 } from './crate-sfx';
 export {
   duckMusic,
+  effectsVolume,
   lowerMusic,
+  musicVolume,
   playFightMusic,
   playFightSounds,
   playGameOverSound,
   playMapMusic,
   playShopMusic,
   playWinMusic,
+  setEffectsVolume,
+  setMusicVolume,
   stopMusic,
 } from './game-music';
 export type { MusicPlayer, SoundStyle } from './player';

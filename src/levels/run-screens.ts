@@ -1,5 +1,5 @@
 // The run as one screen: the world map, the fight screen of src/ui for each stop, and over them the deck and the pause menu (DESIGN.md, D-80). It keeps where the player is on the path. Owner: Tony.
-import { playFightMusic, playMapMusic } from '../audio';
+import { effectsVolume, musicVolume, playFightMusic, playMapMusic, setEffectsVolume, setMusicVolume } from '../audio';
 import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
@@ -165,6 +165,7 @@ export function createRunScreens(options: RunOptions): Screen {
     inFight: () => fighting !== null,
     ...(options.glow === undefined ? {} : { glow: options.glow }),
     ...(options.setGlow ? { setGlow: options.setGlow } : {}),
+    sound: { music: musicVolume, effects: effectsVolume, setMusic: setMusicVolume, setEffects: setEffectsVolume },
     dev: import.meta.env.DEV,
     onResume() {
       paused = false;
