@@ -1,7 +1,7 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "owner": "Cameron (lead)",
-  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The two stand-in enemies come first and have no stop. Every other enemy is a proposal of docs/VENDORS.md, with the id of its picture (src/ui/enemy-art/manifest.json) and the stop of the run where it fights; the enemies of one stop are the pool that a fight draws from. An entry with placeholder true has moves that VENDORS.md does not give yet: they are stand-ins inside its ranges, for Tony to replace. Since 2026-12-15 the detect moves are tuned for the waves and the balanced cards, with the last enemy of a battle at its HP of VENDORS.md: the regular enemies of level 3 detect 1.4 times what VENDORS.md has and those of level 4 1.1 times, and the mini bosses 1.2, 0.82, 0.62 and 0.47 times by level.",
+  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The two stand-in enemies come first and have no stop. Every other enemy is a proposal of docs/VENDORS.md, with the id of its picture (src/ui/enemy-art/manifest.json) and the stop of the run where it fights; the enemies of one stop are the pool that a fight draws from. Since 2026-12-16 an enemy has seven kinds of move (moveKinds; docs/COMBAT.md, Enemy moves), and the types and moves of the run's enemies are those Cameron (lead) proposed that day from the review of the enemies (docs/VENDORS.md). An entry with placeholder true has moves that Tony has not confirmed yet. The moves of the two enemies of a pool were chosen so that both are won about as often, so the draw does not decide the battle. The detect moves are tuned for the waves, the deck of twenty cards and a player who answers the moves, with the last enemy of a battle at its HP of VENDORS.md: the regular enemies of level 3 detect 1.6 times what VENDORS.md has and those of level 4 1.5 times, and the mini bosses 1.2, 1.3, 0.85 and 0.45 times by level. A move of the kind decoy or lock has no amount.",
   "player": {
     "cover": 45,
     "bandwidthStart": 3,
@@ -46,7 +46,12 @@
   },
   "moveKinds": [
     "detect",
-    "shield"
+    "shield",
+    "throttle",
+    "decoy",
+    "lock",
+    "heal",
+    "trace"
   ],
   "enemies": [
     {
@@ -160,19 +165,19 @@
       "resist": [],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 4,
-          "name": "Lock the port"
-        },
-        {
           "kind": "detect",
           "amount": 3,
           "name": "Log the login"
         },
         {
+          "kind": "shield",
+          "amount": 4,
+          "name": "Port security"
+        },
+        {
           "kind": "detect",
           "amount": 5,
-          "name": "Raise an alarm"
+          "name": "Trap to the console"
         }
       ]
     },
@@ -191,19 +196,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 4,
-          "name": "Dig in"
-        },
-        {
           "kind": "detect",
           "amount": 3,
-          "name": "Squeal"
+          "name": "Trip an alarm"
         },
         {
           "kind": "detect",
           "amount": 5,
           "name": "Call the pack"
+        },
+        {
+          "kind": "shield",
+          "amount": 4,
+          "name": "Dig in"
         }
       ]
     },
@@ -246,7 +251,7 @@
       "hp": 24,
       "tags": [],
       "weak": [
-        "exploit"
+        "phish"
       ],
       "resist": [
         "flood"
@@ -280,13 +285,13 @@
         "injection"
       ],
       "resist": [
-        "exploit"
+        "phish"
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 5,
-          "name": "Lock on"
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Jam the band"
         },
         {
           "kind": "detect",
@@ -315,8 +320,8 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 4,
+          "kind": "decoy",
+          "amount": 0,
           "name": "Burrow"
         },
         {
@@ -346,8 +351,8 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 5,
+          "kind": "throttle",
+          "amount": 1,
           "name": "Drop the session"
         },
         {
@@ -388,8 +393,8 @@
           "name": "Coil the cables"
         },
         {
-          "kind": "detect",
-          "amount": 6,
+          "kind": "trace",
+          "amount": 2,
           "name": "Trace the route"
         },
         {
@@ -416,19 +421,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 5,
-          "name": "Harden"
+          "kind": "lock",
+          "amount": 0,
+          "name": "Deny rule"
         },
         {
           "kind": "detect",
           "amount": 4,
-          "name": "Scan"
+          "name": "IPS signature"
         },
         {
           "kind": "detect",
           "amount": 6,
-          "name": "Alert"
+          "name": "Alert the admin"
         }
       ]
     },
@@ -447,19 +452,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 5,
-          "name": "Harden"
-        },
-        {
           "kind": "detect",
           "amount": 4,
-          "name": "Scan"
+          "name": "Echolocate"
+        },
+        {
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Screech"
         },
         {
           "kind": "detect",
           "amount": 6,
-          "name": "Alert"
+          "name": "Dive"
         }
       ]
     },
@@ -480,19 +485,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 6,
-          "name": "Harden"
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Rate limit"
         },
         {
-          "kind": "detect",
-          "amount": 5,
-          "name": "Scan"
+          "kind": "lock",
+          "amount": 0,
+          "name": "Block rule"
         },
         {
           "kind": "detect",
           "amount": 7,
-          "name": "Alert"
+          "name": "Flag the request"
         }
       ]
     },
@@ -507,23 +512,23 @@
         "injection"
       ],
       "resist": [
-        "exploit"
+        "credential"
       ],
       "moves": [
         {
           "kind": "shield",
-          "amount": 6,
-          "name": "Harden"
+          "amount": 8,
+          "name": "Harden the shell"
         },
         {
           "kind": "detect",
           "amount": 5,
-          "name": "Scan"
+          "name": "Rear up"
         },
         {
           "kind": "detect",
           "amount": 7,
-          "name": "Alert"
+          "name": "Stampede"
         }
       ]
     },
@@ -542,19 +547,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 7,
-          "name": "Harden"
+          "kind": "decoy",
+          "amount": 0,
+          "name": "Detonate the sample"
         },
         {
           "kind": "detect",
           "amount": 5,
-          "name": "Scan"
+          "name": "Verdict"
         },
         {
           "kind": "detect",
           "amount": 8,
-          "name": "Alert"
+          "name": "Share the hash"
         }
       ]
     },
@@ -575,17 +580,17 @@
         {
           "kind": "shield",
           "amount": 7,
-          "name": "Harden"
+          "name": "Basalt shell"
         },
         {
           "kind": "detect",
           "amount": 5,
-          "name": "Scan"
+          "name": "Snap"
         },
         {
           "kind": "detect",
           "amount": 8,
-          "name": "Alert"
+          "name": "Crush"
         }
       ]
     },
@@ -600,23 +605,23 @@
         "flood"
       ],
       "resist": [
-        "stealth"
+        "credential"
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 8,
-          "name": "Harden"
-        },
-        {
           "kind": "detect",
           "amount": 6,
-          "name": "Scan"
+          "name": "Read the logs"
+        },
+        {
+          "kind": "lock",
+          "amount": 0,
+          "name": "Push a block list"
         },
         {
           "kind": "detect",
           "amount": 8,
-          "name": "Alert"
+          "name": "Send the alert"
         }
       ]
     },
@@ -635,19 +640,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 8,
-          "name": "Harden"
+          "kind": "heal",
+          "amount": 6,
+          "name": "Regrow"
         },
         {
           "kind": "detect",
           "amount": 6,
-          "name": "Scan"
+          "name": "Bite"
         },
         {
           "kind": "detect",
           "amount": 8,
-          "name": "Alert"
+          "name": "Constrict"
         }
       ]
     },
@@ -665,7 +670,7 @@
       ],
       "resist": [
         "flood",
-        "exploit"
+        "injection"
       ],
       "moves": [
         {
@@ -675,17 +680,17 @@
         },
         {
           "kind": "detect",
-          "amount": 6,
+          "amount": 9,
           "name": "Deep inspection"
         },
         {
-          "kind": "detect",
-          "amount": 7,
+          "kind": "lock",
+          "amount": 0,
           "name": "Geo-block"
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 16,
           "name": "Firestorm"
         }
       ]
@@ -705,19 +710,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 7,
-          "name": "Harden"
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Isolate the host"
         },
         {
           "kind": "detect",
-          "amount": 7,
-          "name": "Scan"
+          "amount": 10,
+          "name": "Behavior alert"
         },
         {
           "kind": "detect",
-          "amount": 11,
-          "name": "Alert"
+          "amount": 13,
+          "name": "Kill the process"
         }
       ]
     },
@@ -736,19 +741,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 7,
-          "name": "Harden"
+          "kind": "detect",
+          "amount": 8,
+          "name": "Ripple"
+        },
+        {
+          "kind": "decoy",
+          "amount": 0,
+          "name": "Leap"
         },
         {
           "kind": "detect",
-          "amount": 7,
-          "name": "Scan"
-        },
-        {
-          "kind": "detect",
-          "amount": 11,
-          "name": "Alert"
+          "amount": 13,
+          "name": "Chorus"
         }
       ]
     },
@@ -767,19 +772,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 8,
-          "name": "Harden"
+          "kind": "trace",
+          "amount": 2,
+          "name": "Sweep the subnet"
         },
         {
           "kind": "detect",
-          "amount": 8,
-          "name": "Scan"
+          "amount": 10,
+          "name": "Fingerprint"
         },
         {
           "kind": "detect",
-          "amount": 13,
-          "name": "Alert"
+          "amount": 14,
+          "name": "Rogue alert"
         }
       ]
     },
@@ -800,17 +805,17 @@
         {
           "kind": "shield",
           "amount": 8,
-          "name": "Harden"
+          "name": "Wade"
         },
         {
           "kind": "detect",
-          "amount": 8,
-          "name": "Scan"
+          "amount": 10,
+          "name": "Stalk"
         },
         {
           "kind": "detect",
-          "amount": 13,
-          "name": "Alert"
+          "amount": 14,
+          "name": "Spear"
         }
       ]
     },
@@ -825,23 +830,23 @@
         "flood"
       ],
       "resist": [
-        "stealth"
+        "exploit"
       ],
       "moves": [
         {
+          "kind": "trace",
+          "amount": 2,
+          "name": "Link the events"
+        },
+        {
           "kind": "shield",
           "amount": 9,
-          "name": "Harden"
+          "name": "Rebuild the story"
         },
         {
           "kind": "detect",
-          "amount": 10,
-          "name": "Scan"
-        },
-        {
-          "kind": "detect",
-          "amount": 14,
-          "name": "Alert"
+          "amount": 16,
+          "name": "Raise the incident"
         }
       ]
     },
@@ -860,19 +865,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 9,
-          "name": "Harden"
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Shock"
         },
         {
           "kind": "detect",
-          "amount": 10,
-          "name": "Scan"
+          "amount": 11,
+          "name": "Coil"
         },
         {
           "kind": "detect",
-          "amount": 14,
-          "name": "Alert"
+          "amount": 16,
+          "name": "Lunge"
         }
       ]
     },
@@ -891,19 +896,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 10,
-          "name": "Harden"
+          "kind": "lock",
+          "amount": 0,
+          "name": "Learn the pattern"
         },
         {
           "kind": "detect",
-          "amount": 11,
-          "name": "Scan"
+          "amount": 13,
+          "name": "Auto-triage"
         },
         {
           "kind": "detect",
-          "amount": 15,
-          "name": "Alert"
+          "amount": 18,
+          "name": "Raise the priority"
         }
       ]
     },
@@ -918,23 +923,23 @@
         "phish"
       ],
       "resist": [
-        "exploit"
+        "stealth"
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 10,
-          "name": "Harden"
+          "kind": "heal",
+          "amount": 8,
+          "name": "Bask"
         },
         {
           "kind": "detect",
-          "amount": 11,
-          "name": "Scan"
+          "amount": 13,
+          "name": "Snap"
         },
         {
           "kind": "detect",
-          "amount": 15,
-          "name": "Alert"
+          "amount": 18,
+          "name": "Death roll"
         }
       ]
     },
@@ -954,23 +959,23 @@
       ],
       "moves": [
         {
-          "kind": "shield",
+          "kind": "heal",
           "amount": 12,
           "name": "Rollback"
         },
         {
           "kind": "detect",
-          "amount": 5,
+          "amount": 7,
           "name": "Reverse engineer"
         },
         {
-          "kind": "detect",
-          "amount": 7,
+          "kind": "trace",
+          "amount": 3,
           "name": "Hunt query"
         },
         {
           "kind": "detect",
-          "amount": 9,
+          "amount": 12,
           "name": "Publish the report"
         }
       ]
@@ -986,23 +991,23 @@
         "credential"
       ],
       "resist": [
-        "exploit"
+        "stealth"
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 9,
-          "name": "Harden"
+          "kind": "trace",
+          "amount": 3,
+          "name": "Stitch the telemetry"
+        },
+        {
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Isolate the endpoint"
         },
         {
           "kind": "detect",
-          "amount": 8,
-          "name": "Scan"
-        },
-        {
-          "kind": "detect",
-          "amount": 11,
-          "name": "Alert"
+          "amount": 15,
+          "name": "Open an incident"
         }
       ]
     },
@@ -1023,17 +1028,17 @@
         {
           "kind": "shield",
           "amount": 9,
-          "name": "Harden"
+          "name": "Raise the shield"
+        },
+        {
+          "kind": "heal",
+          "amount": 9,
+          "name": "Auto-remediate"
         },
         {
           "kind": "detect",
-          "amount": 8,
-          "name": "Scan"
-        },
-        {
-          "kind": "detect",
-          "amount": 11,
-          "name": "Alert"
+          "amount": 15,
+          "name": "Posture scan"
         }
       ]
     },
@@ -1052,19 +1057,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 10,
-          "name": "Harden"
+          "kind": "detect",
+          "amount": 14,
+          "name": "Radar sweep"
+        },
+        {
+          "kind": "lock",
+          "amount": 0,
+          "name": "Offense rule"
         },
         {
           "kind": "detect",
-          "amount": 9,
-          "name": "Scan"
-        },
-        {
-          "kind": "detect",
-          "amount": 12,
-          "name": "Alert"
+          "amount": 17,
+          "name": "Escalate"
         }
       ]
     },
@@ -1083,19 +1088,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 10,
-          "name": "Harden"
+          "kind": "decoy",
+          "amount": 0,
+          "name": "Mask the data"
         },
         {
           "kind": "detect",
-          "amount": 9,
-          "name": "Scan"
+          "amount": 14,
+          "name": "Audit trail"
         },
         {
           "kind": "detect",
-          "amount": 12,
-          "name": "Alert"
+          "amount": 17,
+          "name": "Audit alert"
         }
       ]
     },
@@ -1114,19 +1119,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 11,
-          "name": "Harden"
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Contain"
         },
         {
           "kind": "detect",
-          "amount": 10,
-          "name": "Scan"
+          "amount": 15,
+          "name": "Escalate the case"
         },
         {
-          "kind": "detect",
-          "amount": 13,
-          "name": "Alert"
+          "kind": "lock",
+          "amount": 0,
+          "name": "Write a detection"
         }
       ]
     },
@@ -1138,26 +1143,26 @@
       "hp": 54,
       "tags": [],
       "weak": [
-        "stealth"
+        "exploit"
       ],
       "resist": [
-        "exploit"
+        "phish"
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 11,
-          "name": "Harden"
+          "kind": "decoy",
+          "amount": 0,
+          "name": "Upload the sample"
+        },
+        {
+          "kind": "trace",
+          "amount": 3,
+          "name": "Retrohunt"
         },
         {
           "kind": "detect",
-          "amount": 10,
-          "name": "Scan"
-        },
-        {
-          "kind": "detect",
-          "amount": 13,
-          "name": "Alert"
+          "amount": 14,
+          "name": "Community verdict"
         }
       ]
     },
@@ -1176,19 +1181,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 12,
-          "name": "Harden"
+          "kind": "detect",
+          "amount": 17,
+          "name": "Scope the breach"
         },
         {
-          "kind": "detect",
-          "amount": 11,
-          "name": "Scan"
+          "kind": "throttle",
+          "amount": 1,
+          "name": "Contain the host"
         },
         {
-          "kind": "detect",
-          "amount": 14,
-          "name": "Alert"
+          "kind": "heal",
+          "amount": 10,
+          "name": "Remediate"
         }
       ]
     },
@@ -1207,19 +1212,19 @@
       ],
       "moves": [
         {
-          "kind": "shield",
-          "amount": 12,
-          "name": "Harden"
+          "kind": "lock",
+          "amount": 0,
+          "name": "Indicator push"
         },
         {
           "kind": "detect",
-          "amount": 11,
-          "name": "Scan"
+          "amount": 17,
+          "name": "Intel brief"
         },
         {
           "kind": "detect",
-          "amount": 14,
-          "name": "Alert"
+          "amount": 20,
+          "name": "Attribute"
         }
       ]
     },
@@ -1244,8 +1249,8 @@
           "name": "Wings up"
         },
         {
-          "kind": "detect",
-          "amount": 5,
+          "kind": "trace",
+          "amount": 3,
           "name": "Hunt from above"
         },
         {
@@ -1255,7 +1260,7 @@
         },
         {
           "kind": "detect",
-          "amount": 8,
+          "amount": 7,
           "name": "Stoop"
         }
       ]

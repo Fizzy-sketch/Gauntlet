@@ -46,7 +46,7 @@ Answered on 2026-12-15 by Tony: question 2 — the battles go Unit 42, X-Force, 
 
 ## How a battle picks its enemy
 
-Since 2026-12-15 a battle has waves, to try out ([COMBAT.md](COMBAT.md), Waves): the enemy below is its last wave, at the HP below, and an enemy of each earlier battle of the level comes before it. The detect amounts in `src/combat/combat.json` are scaled against this file as COMBAT.md says. Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from the pool of that battle**, so each run is different. A mini boss and the boss are always the same enemy. This replaces the three waves of D-53, and it fits combat as it is today, which shows one enemy at a time.
+Since 2026-12-16 the types and the moves of the enemies are those of [Types and moves](#types-and-moves-proposal-of-2026-12-16), below; the tables before it keep the first proposal. Since 2026-12-15 a battle has waves, to try out ([COMBAT.md](COMBAT.md), Waves): the enemy below is its last wave, at the HP below, and an enemy of each earlier battle of the level comes before it. The detect amounts in `src/combat/combat.json` are scaled against this file as COMBAT.md says. Decided by the team on 2026-12-14: **a battle is one enemy, drawn at random from the pool of that battle**, so each run is different. A mini boss and the boss are always the same enemy. This replaces the three waves of D-53, and it fits combat as it is today, which shows one enemy at a time.
 
 | Level 1 | Pool | HP |
 |---|---|---|
@@ -205,6 +205,90 @@ Colors: Unit 42 is charcoal with orange, X-Force is blue with white, Google is w
 | Sprite | 192 pixels, drawn at scale 1 |
 
 The enemies of levels 1 to 3 were redrawn the same way on 2026-12-15, each from its own concept image, with the same design, name and numbers. The mechs are 144 pixels and the mini boss 192, drawn at scale 1. Like OverWatch, each mech started as a detailed concept image made with Codex's image generator (in `docs/design/enemy-sketch/concepts/`), and its shapes were then redrawn as flat beveled plates in the colors of the game palette (`pixel-art.ts`): layered armor, exposed cables and pistons, glowing cores and optics. The designs are our own.
+
+## Types and moves (proposal of 2026-12-16)
+
+Proposed and built by Cameron (lead) on 2026-12-16, from the review of the enemies, **for Tony to confirm or change**: the enemies belong to Tony. It is in `src/combat/combat.json` and in the game, so that it can be playtested. Where a table above differs, this part is what the game has. The names, the HP, the pools and the pictures did not change. The seven kinds of move are in [COMBAT.md](COMBAT.md), Enemy moves.
+
+The detect amounts below are before scaling: `combat.json` has them times 1.6 for the regular enemies of level 3 and 1.5 for those of level 4, and times 1.2, 1.3, 0.85 and 0.45 for the mini bosses, by level. The amounts of the other kinds are not scaled.
+
+**Level 1, Null Route Wastes (Juniper)**
+
+| Battle | Enemy | Weak to | Resists | Moves, in order |
+|---|---|---|---|---|
+| 1 | MX Router | Exploit | Flood | Null-route the source: shield 4. Log the session: detect 3. Raise an alarm: detect 5 |
+| 1 | EX Switch | Credential | None | Log the login: detect 3. Port security: shield 4. Trap to the console: detect 5 |
+| 1 | Junos Rat | Flood | Phish | Trip an alarm: detect 3. Call the pack: detect 5. Dig in: shield 4 |
+| 2 | Mist AP | Phish | Stealth | Scan the air: detect 3. Kick a client: shield 4. Rogue alert: detect 5 |
+| 2 | Mist Moth | Phish | Flood | Flutter: shield 3. Swarm the signal: detect 4. White noise: detect 5 |
+| 3 | PTX Dish | Injection | Phish | Jam the band: throttle 1. Beam the logs: detect 4. Wide sweep: detect 5 |
+| 3 | QFX Crawler | Stealth | Flood | Burrow: decoy. Lash out: detect 4. Coil and strike: detect 6 |
+| 4 | Session Smart | Stealth | Credential | Drop the session: throttle 1. Check the token: detect 4. Revoke access: detect 6 |
+| Mini boss | Threat Labs | Injection | Flood and Exploit | Wail on every port: detect 8. Coil the cables: shield 8. Trace the route: trace 2. Scream through the Wastes: detect 10 |
+
+**Level 2, Firewall Ridge (Fortinet)**
+
+| Battle | Enemy | Weak to | Resists | Moves, in order |
+|---|---|---|---|---|
+| 1 | FortiGate | Credential | Exploit | Deny rule: lock. IPS signature: detect 4. Alert the admin: detect 6 |
+| 1 | FortiBat | Stealth | Flood | Echolocate: detect 4. Screech: throttle 1. Dive: detect 6 |
+| 2 | FortiWeb | Phish | Injection | Rate limit: throttle 1. Block rule: lock. Flag the request: detect 7 |
+| 2 | FortiBeetle | Injection | Credential | Harden the shell: shield 8. Rear up: detect 5. Stampede: detect 7 |
+| 3 | FortiSandbox | Stealth | Exploit | Detonate the sample: decoy. Verdict: detect 5. Share the hash: detect 8 |
+| 3 | FortiCrab | Flood | Phish | Basalt shell: shield 7. Snap: detect 5. Crush: detect 8 |
+| 4 | FortiAnalyzer | Flood | Credential | Read the logs: detect 6. Push a block list: lock. Send the alert: detect 8 |
+| 4 | FortiWorm | Exploit | Credential | Regrow: heal 6. Bite: detect 6. Constrict: detect 8 |
+| Mini boss | FortiGuard Labs | Phish | Flood and Injection | Seal the gate: shield 10. Deep inspection: detect 7. Geo-block: lock. Firestorm: detect 12 |
+
+**Level 3, Proxy Marsh (SentinelOne)**
+
+| Battle | Enemy | Weak to | Resists | Moves, in order |
+|---|---|---|---|---|
+| 1 | Sentinel Agent | Credential | Exploit | Isolate the host: throttle 1. Behavior alert: detect 6. Kill the process: detect 8 |
+| 1 | Sentinel Frog | Flood | Stealth | Ripple: detect 5. Leap: decoy. Chorus: detect 8 |
+| 2 | Ranger | Stealth | Credential | Sweep the subnet: trace 2. Fingerprint: detect 6. Rogue alert: detect 9 |
+| 2 | Ranger Heron | Injection | Flood | Wade: shield 8. Stalk: detect 6. Spear: detect 9 |
+| 3 | Storyline | Flood | Exploit | Link the events: trace 2. Rebuild the story: shield 9. Raise the incident: detect 10 |
+| 3 | Storyline Eel | Exploit | Injection | Shock: throttle 1. Coil: detect 7. Lunge: detect 10 |
+| 4 | Purple AI | Injection | Phish | Learn the pattern: lock. Auto-triage: detect 8. Raise the priority: detect 11 |
+| 4 | Purple Gator | Phish | Stealth | Bask: heal 8. Snap: detect 8. Death roll: detect 11 |
+| Mini boss | SentinelLabs | Stealth | Exploit and Injection | Rollback: heal 12. Reverse engineer: detect 8. Hunt query: trace 3. Publish the report: detect 14 |
+
+**Level 4, Subnet Sprawl (five teams)**
+
+| Battle | Enemy | Weak to | Resists | Moves, in order |
+|---|---|---|---|---|
+| 1 | Cortex XDR | Credential | Stealth | Stitch the telemetry: trace 3. Isolate the endpoint: throttle 1. Open an incident: detect 10 |
+| 1 | Prisma Cloud | Stealth | Injection | Raise the shield: shield 9. Auto-remediate: heal 9. Posture scan: detect 10 |
+| 2 | QRadar | Flood | Stealth | Radar sweep: detect 9. Offense rule: lock. Escalate: detect 11 |
+| 2 | Guardium | Phish | Injection | Mask the data: decoy. Audit trail: detect 9. Audit alert: detect 11 |
+| 3 | SecOps | Injection | Flood | Contain: throttle 1. Escalate the case: detect 10. Write a detection: lock |
+| 3 | VirusTotal | Exploit | Phish | Upload the sample: decoy. Retrohunt: trace 3. Community verdict: detect 9 |
+| 4 | Managed Defense | Flood | Credential | Scope the breach: detect 11. Contain the host: throttle 1. Remediate: heal 10 |
+| 4 | Advantage | Credential | Phish | Indicator push: lock. Intel brief: detect 11. Attribute: detect 13 |
+| Mini boss | OverWatch | Credential | Stealth and Exploit | Wings up: shield 14. Hunt from above: trace 3. Talon strike: detect 13. Stoop: detect 16 |
+
+**Nine enemies have a new type.** Before, Exploit had the most cards (15) and was resisted by 12 of the 36 enemies and by every mini boss, no enemy of level 4 was weak to it, and ten profiles of weak spot and resistance were shared, one of them by four enemies. Now each type has 4 to 7 weak spots and 6 to 8 resistances, every level has an enemy weak to each type, and no profile is shared by more than two enemies or by two enemies of one level. A type that the note of an enemy explains was not changed.
+
+| Enemy | Change | Why it fits |
+|---|---|---|
+| Mist Moth | Weak to Phish, not Exploit | A moth is drawn to a light. Battle 2 teaches Phish, and it no longer has the profile of the MX Router |
+| PTX Dish | Resists Phish, not Exploit | A dish has no user to trick |
+| FortiBeetle | Resists Credential, not Exploit | A creature has no account to steal, like the FortiWorm |
+| FortiAnalyzer | Resists Credential, not Stealth | It reads every log, and a login from a strange place is in the logs |
+| FortiGuard Labs | Resists Flood and Injection, not Flood and Exploit | It stands at the break in the wall, a vulnerability (D-64), and its deep inspection reads every request |
+| Storyline | Resists Exploit, not Stealth | An exploit leaves a chain of events, which is what it links |
+| Purple Gator | Resists Stealth, not Exploit | It is the one that hides under the boardwalk |
+| Cortex XDR | Resists Stealth, not Exploit | It sees every endpoint |
+| VirusTotal | Weak to Exploit, not Stealth; resists Phish, not Exploit | New tricks slip by it, and a new exploit is a new trick. A phishing file is a file it has seen |
+
+**How the moves were chosen.**
+
+- The first move is what a player sees of an enemy: in levels 1 and 2 a regular enemy makes its third move in fewer than half of its fights. So the move that makes an enemy different is first or second.
+- Each move is something the enemy or the product does. Level 1 has routers, which drop and limit traffic: throttle. Level 2 is the firewall, which answers with rules: lock. Level 3 is SentinelOne, whose Rollback and Storyline are heal and trace. Level 4 has no new kind, and each mech has two.
+- A trace punishes a player who places many cards, and a Flood deck places many cards. So an enemy that is weak to Flood has no trace, with one exception: Storyline, because linking events is what it is.
+- The two enemies of a pool are won about as often as each other ([COMBAT.md](COMBAT.md), Waves, the measurement of 2026-12-16).
+- To check at the source before any of this goes into text the player reads: the product functions the names lean on (Rollback, Retrohunt, data masking, offenses in QRadar, network isolation).
 
 ## Animations (proposal)
 

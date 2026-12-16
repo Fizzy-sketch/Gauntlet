@@ -69,9 +69,31 @@ Each enemy is weak to some damage types (double damage) and resists some (half d
 - The Bandwidth cost of a card is never hidden.
 - Intel does not carry over. Every fight starts with all matchups hidden, also against an enemy the player has met before. Decided by Cameron (lead) on 2026-12-13: keeping it would undo the point of hiding it.
 
+## Enemy moves
+
+Built on 2026-12-16 by Cameron (lead), from the review of the enemies ([DESIGN.md](../DESIGN.md), D-90). Before, an enemy had two kinds of move, detect and shield, and 34 of the 36 enemies opened with a shield.
+
+An enemy makes one move after the player's cards land, and goes through its list in order. The kinds are `moveKinds` in `src/combat/combat.json`.
+
+| Kind | What the enemy does | What it costs the player | How a player answers |
+|---|---|---|---|
+| Detect n | Finds the player | n seconds off every later turn of the battle | Win fast, or play a card that makes a detection find less |
+| Shield n | Puts up a block | The next n damage is blocked | A card that goes through shields, or one that destroys the shield |
+| Throttle n | Cuts the connection | n less Bandwidth at the start of the next turn | Spend the Bandwidth first; keep a cheap card |
+| Decoy | Puts up a false target | The next attack card that lands deals no damage and is used. What the card does besides its hit still happens. A card that goes through shields goes through the decoy and leaves it up | Place the weakest attack card first |
+| Lock | Writes a rule against what hurt it | The damage type that dealt the most damage this turn cannot be played next turn. Status cards are not locked. With no hit this turn, nothing is locked | Keep cards of two types |
+| Heal n | Repairs itself | The enemy gets n HP back, never above the HP it started with | Finish it in one turn, or hold the cards until after the heal |
+| Trace n | Watches each action | n seconds for each card placed this turn, status cards too. It is a detection: a card that makes a detection find less works on it | Place one or two strong cards that turn |
+
+- **A detect or a trace takes time, a shield, a decoy or a heal takes cards, and a lock takes neither.** Battles 3 and 4 of levels 1 and 2 are lost by cards, and levels 3 and 4 are lost by time, so the kind of a move decides where it is hard.
+- **What a move leaves behind ends with its enemy.** When the next enemy of a battle steps in, no decoy, lock or throttle is left.
+- **What the screen shows.** The chip of a move has its own icon and colour (D-84, D-90). A decoy that waits is an icon on the plate of the enemy. A locked card is dark and has a lock on it. The faint dots of the Bandwidth pips, which are the Bandwidth of the next turn, are fewer after a throttle. The blinking end of the time bar grows with each card placed before a trace. Intel lists each move the enemy has made, with what it does.
+- **Three kinds were looked at and not built.** A move that uses up the dearest card of the hand won battle 4 of level 2 in 8% of the tries. A move that ends all damage over time did nothing in most fights, because 9 cards deal damage over time. A move that takes the weak spot away asks the same question as a lock, and it changes a matchup the player has just found.
+- **The types and moves of each enemy** are in [VENDORS.md](VENDORS.md), Types and moves.
+
 ## Not built yet
 
-- Enemies have two kinds of move: detect (each later turn is shorter) and shield. The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. VENDORS.md gives no moves for the regular enemies of levels 2 to 4, nor for the EX Switch and the Junos Rat: those entries have `placeholder: true` and stand-in moves inside its ranges ("Harden", "Scan", "Alert"), for Tony to replace (Tony agreed on 2026-12-15 to replace them). The world boss is Hsiawen Hull, the entry `hsiawen-hull`, in the game since 2026-12-15 with the numbers of VENDORS.md.
+- The enemies of the run are the ones proposed in [VENDORS.md](VENDORS.md), in `src/combat/combat.json` since 2026-12-15, and a fight draws one from the pool of its stop. Since 2026-12-16 every enemy has moves with names of its own (see Enemy moves). An entry with `placeholder: true` has moves that Tony has not confirmed yet. The world boss is Hsiawen Hull, the entry `hsiawen-hull`, in the game since 2026-12-15 with the numbers of VENDORS.md.
 - BEAR combo: each BEAR after the first in a battle gets +4. PANDA: after the first PANDA of a battle, the damage over time of a PANDA lasts 1 more turn. CHOLLIMA: with two or more played in a battle, each enemy that falls pays 25 Cookies. These three count the cards played in the whole battle since 2026-12-15, because a turn rarely has the Bandwidth for two of them.
 - JACKAL combo: each JACKAL after the first in a turn gets +2, in the same way.
 - SPIDER combo: +1 for each SPIDER that has already landed this turn, and no more than +3.
@@ -103,7 +125,7 @@ Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 poi
 
 ### How to measure
 
-`clearRate(deck, enemy, fights, rng)` in `src/combat/simulate.ts` plays fights with an auto-player and returns the win rate. The auto-player plays its best card for the Bandwidth and uses only the matchups it has found. It does not recycle, because a recycled card is lost. A person finds combos that it does not, and also makes mistakes that it does not, so treat its rate as a guide and check with real players. The auto-player also takes no time to think, and a person does.
+`clearRate(deck, enemy, fights, rng)` in `src/combat/simulate.ts` plays fights with an auto-player and returns the win rate. The auto-player plays its best card for the Bandwidth and uses only the matchups it has found. Since 2026-12-16 it answers two enemy moves: its weakest attack card goes first into a decoy, and before a trace it places only a card that deals at least three times the seconds the trace takes for it. It does not recycle, because a recycled card is lost. A person finds combos that it does not, and also makes mistakes that it does not, so treat its rate as a guide and check with real players. The auto-player also takes no time to think, and a person does.
 
 `src/combat/simulate.test.ts` fails if the starter deck clears an enemy of the first battle less than 90% of the time.
 
@@ -127,7 +149,7 @@ Measured on 2026-12-15 with card conservation, the twenty-card starter deck and 
 
 - `share`: the part of its HP a returning enemy fights with, by level, for battles 2, 3 and 4. Level 1: 1, 0.9, 0.65. Level 2: 1, 1, 0.85. Level 3: 1, 1, 0.75. Level 4: 1, 0.7, 0.45.
 - `coverBack`: 10 seconds for each enemy that falls, never above a full turn.
-- Detect moves are scaled in `combat.json` against VENDORS.md: regular enemies 1.4 in level 3 and 1.1 in level 4; mini bosses 1.2, 0.82, 0.62 and 0.47 by level.
+- Detect moves are scaled in `combat.json` against VENDORS.md. Since 2026-12-16, with the enemy moves and the deck of twenty cards: regular enemies 1.6 in level 3 and 1.5 in level 4; mini bosses 1.2, 1.3, 0.85 and 0.45 by level. Before: 1.4 and 1.1; 1.2, 0.82, 0.62 and 0.47.
 
 The rules as built:
 
@@ -138,7 +160,23 @@ The rules as built:
 - A loss starts the battle again at wave 1, with every matchup hidden again. The panel of a loss names what ran out: CAUGHT for the time of a turn, OUT OF CARDS with the deck at 0 beside the Cover that was left.
 - The fight screen shows one mark for each wave above the plate of the enemy.
 
-**Measured in the game's code** (`wholeRun` of `src/economy/whole-run.ts`, 300 runs, first try at each stop, 72 cards). The auto-player of `src/combat/simulate.ts` plays every card it can each turn and never saves or recycles, so it reads lower than a player who does in levels 3 and 4.
+**Measured on 2026-12-16 with the enemy moves above**, the deck of twenty cards and the mixed shop habit, 3,000 runs, first try at each stop. Three auto-players: one plays its best card for the Bandwidth every turn; one also answers a decoy and a trace, as `src/combat/simulate.ts` now does; one also plans (it holds its hand when a heal would give the damage back, saves Bandwidth for its best card and holds back cards of a resisted type).
+
+| Player | 1-1 | 1-2 | 1-3 | 1-4 | 1-MB | 2-1 | 2-2 | 2-3 | 2-4 | 2-MB | 3-1 | 3-2 | 3-3 | 3-4 | 3-MB | 4-1 | 4-2 | 4-3 | 4-4 | 4-MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Target | 100 | 95 | 90 | 85 | 80 | 90 | 85 | 80 | 75 | 70 | 80 | 75 | 70 | 65 | 60 | 70 | 65 | 60 | 55 | 50 |
+| Plays its best card | 100 | 100 | 94 | 89 | 82 | 100 | 100 | 87 | 71 | 75 | 100 | 95 | 68 | 65 | 31 | 100 | 46 | 61 | 47 | 40 |
+| Answers the moves | 100 | 100 | 94 | 90 | 85 | 100 | 100 | 90 | 73 | 75 | 100 | 96 | 72 | 67 | 59 | 100 | 63 | 74 | 52 | 52 |
+| Plans | 100 | 100 | 94 | 87 | 85 | 100 | 100 | 91 | 74 | 81 | 100 | 97 | 79 | 71 | 85 | 100 | 78 | 85 | 61 | 67 |
+
+- The detect moves are tuned so that the player who answers the moves is near the targets. Which player the targets are for is open (Tony, Cameron (lead)).
+- With the enemies of before, the three players were within 14 points of each other at every stop. A plan is now worth 54 points at the mini boss of level 3 and 27 at the mini boss of level 4.
+- In levels 1 and 2 the three players still win as often as each other: those battles are lost by cards, and no move rewards a player who saves cards.
+- Battles 1 and 2 of each level stay above their targets. No move brings them down: an enemy of battle 1 comes back as the first wave of every later battle of its level, so a harder battle 1 is a harder level. With the detect moves of the regular enemies of level 4 at 2.7 times VENDORS.md, battle 1 was won in 62% of the tries and battle 2 in 25%.
+- Battle 3 of level 4 is still easy for a player who answers the moves (74% for a target of 60%). The regular enemies of a level have one scale for all four battles.
+- The two enemies of a pool are won about as often as each other: within 7 points for the player who answers the moves, at every pool. Two differences are left, and both are about how a player plays. The Purple Gator pays a plan about 5 to 10 points more than the Purple AI, because holding the hand through its heal is a clear plan. VirusTotal costs the player who does not look 13 points more than SecOps, because it has a decoy and a trace.
+
+**Measured on 2026-12-15, before the enemy moves and the deck of twenty cards** (`wholeRun` of `src/economy/whole-run.ts`, 300 runs, first try at each stop, 72 cards). The auto-player of `src/combat/simulate.ts` plays every card it can each turn and never saves or recycles, so it reads lower than a player who does in levels 3 and 4.
 
 | Habit | 1-1 | 1-2 | 1-3 | 1-4 | 1-MB | 2-1 | 2-2 | 2-3 | 2-4 | 2-MB | 3-1 | 3-2 | 3-3 | 3-4 | 3-MB | 4-1 | 4-2 | 4-3 | 4-4 | 4-MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -149,11 +187,11 @@ The rules as built:
 | Nightmare Eclipse | 100 | 100 | 39 | 33 | 51 | 100 | 98 | 41 | 4 | 38 | 100 | 84 | 23 | 10 | 40 | 100 | 62 | 41 | 23 | 38 |
 | No shop | 100 | 100 | 40 | 7 | 27 | 100 | 67 | 0 | 0 | 0 | 100 | 4 | 0 | 0 | 0 | 99 | 0 | 0 | 0 | 0 |
 
-- Battles 1 and 2 of each level are above target and only the moves of their enemies can bring them down, because their HP is fixed by the goal.
+- Battles 1 and 2 of each level are above target. Their HP is fixed by the goal, and the measurement of 2026-12-16 above shows that the moves do not bring them down either.
 - A player who saves for big crates holds few cards and runs out in battles 3 and 4 of levels 1 and 2. This is open for the team.
 - The world boss is not won in any run. Its numbers are not tuned ([VENDORS.md](VENDORS.md), Final boss).
 
-Not built: new kinds of enemy move.
+The new kinds of enemy move are built since 2026-12-16 (see Enemy moves).
 
 ### The proposal of 2026-12-15
 
