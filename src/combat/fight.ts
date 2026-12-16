@@ -48,6 +48,11 @@ export type FightEvent =
   | { readonly kind: 'combo'; readonly name: string }
   | { readonly kind: 'cover'; readonly amount: number; readonly source: string }
   | { readonly kind: 'shield'; readonly amount: number; readonly source: string }
+  | { readonly kind: 'throttle'; readonly amount: number; readonly source: string }
+  | { readonly kind: 'lock'; readonly damageType: string | null; readonly source: string }
+  | { readonly kind: 'heal'; readonly amount: number; readonly source: string }
+  | { readonly kind: 'decoy'; readonly source: string }
+  | { readonly kind: 'decoyed'; readonly card: Card }
   | { readonly kind: 'cookies'; readonly amount: number; readonly source: string }
   | { readonly kind: 'note'; readonly text: string }
   | { readonly kind: 'turn'; readonly turn: number; readonly gained: number; readonly drew: number }
@@ -88,6 +93,12 @@ export interface Fight {
   spill: number;
   scouted: boolean;
   dodge: number;
+  // What an enemy move left behind (docs/COMBAT.md, Enemy moves): Bandwidth held back from the next turn, a decoy that
+  // waits for the next attack card, and the damage type that cannot be played this turn.
+  throttle: number;
+  decoy: boolean;
+  locked: string | null;
+  dealt: Record<string, number>;
   readonly known: Set<string>;
   readonly rng: Rng;
   hp: number;
@@ -235,6 +246,10 @@ export function createFight(options: FightOptions): Fight {
     spill: 0,
     scouted: false,
     dodge: 0,
+    throttle: 0,
+    decoy: false,
+    locked: null,
+    dealt: {},
     known: options.intel ?? new Set(),
     rng,
     hp: options.enemy.hp,
@@ -306,12 +321,20 @@ export function canPlay(fight: Fight, index: number): boolean {
   if (fight.outcome !== 'playing' || fight.striking || fight.fallen || card === undefined) return false;
   const status = isStatus(card);
   const room = status ? PLAYER.stageStatus : PLAYER.stageAttacks;
+  if (!status && fight.locked === card.damageType) return false;
   return costOf(fight, card) <= fight.bandwidth && staged(fight, status) < room;
 }
 
 export function nextMove(fight: Fight): EnemyMove | null {
   if (fight.skips > 0 || fight.fallen) return null;
   return fight.enemy.moves[fight.moveIndex % fight.enemy.moves.length] ?? null;
+}
+
+// The seconds the enemy's next move would take with the cards that are on the stage now. A trace counts every card placed.
+export function comingDetection(fight: Fight): number {
+  const move = nextMove(fight);
+  const found = move?.kind === 'detect' ? move.amount : move?.kind === 'trace' ? move.amount * fight.stage.length : 0;
+  return Math.max(0, found - fight.dodge);
 }
 
 export function fightResult(fight: Fight): FightResult {
@@ -387,6 +410,7 @@ function strike(fight: Fight, card: Card, hit: Strike, events: FightEvent[]): nu
   const blocked = hit.bypass || fight.shieldsOff ? 0 : Math.min(fight.shield, total);
   fight.shield -= blocked;
   fight.hp = Math.max(0, fight.hp - (total - blocked));
+  fight.dealt[card.damageType] = (fight.dealt[card.damageType] ?? 0) + total - blocked;
   events.push({ kind: 'hit', card, bonuses: hit.bonuses, doubled: hit.doubled, matchup, blocked, total });
   if (!ignored) reveal(fight, card.damageType, events);
   return total;
@@ -422,6 +446,9 @@ function nextWave(fight: Fight, events: FightEvent[]): void {
   fight.moveIndex = 0;
   fight.skips = 0;
   fight.resists = [...enemy.resist];
+  fight.throttle = 0;
+  fight.decoy = false;
+  fight.locked = null;
   fight.dots = [];
   fight.known.clear();
   fight.cover = Math.min(PLAYER.cover, fight.cover + WAVES.coverBack);
@@ -470,8 +497,14 @@ function resolve(fight: Fight, card: Card, setup: readonly Pending[], events: Fi
     bypass: ability.bypass === true,
     ignoreResist: ability.ignoreResist === 'always' || fight.enemy.tags.includes(ability.ignoreResist ?? ''),
   };
-  const dealt = strike(fight, card, hit, events);
-  if (ability.spill) fight.spill += Math.ceil(hit.amount * ability.spill);
+  // A decoy takes the next attack card that lands: the hit is lost, and what the card does besides still happens.
+  const taken = fight.decoy && !hit.bypass;
+  if (taken) {
+    fight.decoy = false;
+    events.push({ kind: 'decoyed', card });
+  }
+  const dealt = taken ? 0 : strike(fight, card, hit, events);
+  if (ability.spill && !taken) fight.spill += Math.ceil(hit.amount * ability.spill);
   earn(fight, (ability.cookies ?? 0) + (ability.cookiesPerTick ?? 0), card.ability.name, events);
   earn(fight, Math.floor(dealt * (ability.cookieShare ?? 0)), card.ability.name, events);
 
@@ -649,22 +682,40 @@ export function recycleCard(fight: Fight, index: number): FightEvent[] {
   return [{ kind: 'note', text: `You recycle ${card.name} and draw a new card.` }];
 }
 
-function enemyActs(fight: Fight, events: FightEvent[]): void {
+function enemyActs(fight: Fight, placed: number, events: FightEvent[]): void {
   const move = nextMove(fight);
+  // A lock holds for one turn of the player.
+  fight.locked = null;
   if (!move) {
     fight.skips -= 1;
     events.push({ kind: 'note', text: `${fight.enemy.name} skips its move.` });
     return;
   }
   fight.moveIndex += 1;
-  if (move.kind === 'detect') {
-    const missed = Math.min(fight.dodge, move.amount);
+  if (move.kind === 'detect' || move.kind === 'trace') {
+    const found = move.kind === 'trace' ? move.amount * placed : move.amount;
+    const missed = Math.min(fight.dodge, found);
     fight.dodge = 0;
     if (missed > 0) events.push({ kind: 'note', text: `${move.name} finds ${missed} seconds less.` });
-    if (move.amount > missed) loseCover(fight, move.amount - missed, move.name, events);
+    if (found > missed) loseCover(fight, found - missed, move.name, events);
+    else if (found === 0) events.push({ kind: 'note', text: `${move.name} finds nothing: you placed no card.` });
   } else if (move.kind === 'shield') {
     fight.shield += move.amount;
     events.push({ kind: 'shield', amount: move.amount, source: move.name });
+  } else if (move.kind === 'throttle') {
+    fight.throttle += move.amount;
+    events.push({ kind: 'throttle', amount: move.amount, source: move.name });
+  } else if (move.kind === 'decoy') {
+    fight.decoy = true;
+    events.push({ kind: 'decoy', source: move.name });
+  } else if (move.kind === 'lock') {
+    const [hardest] = Object.entries(fight.dealt).sort((a, b) => b[1] - a[1]);
+    fight.locked = hardest && hardest[1] > 0 ? hardest[0] : null;
+    events.push({ kind: 'lock', damageType: fight.locked, source: move.name });
+  } else if (move.kind === 'heal') {
+    const amount = Math.min(move.amount, fight.enemy.hp - fight.hp);
+    fight.hp += amount;
+    events.push({ kind: 'heal', amount, source: move.name });
   } else {
     throw new Error(`Unknown enemy move kind ${move.kind}`);
   }
@@ -684,6 +735,7 @@ function tickDots(fight: Fight, events: FightEvent[]): void {
 export function endTurn(fight: Fight): FightEvent[] {
   if (fight.outcome !== 'playing') return [];
   const events: FightEvent[] = [];
+  const placed = fight.stage.length;
   while (hasQueued(fight)) events.push(...strikeNext(fight));
   if (fight.outcome !== 'playing') return events;
   if (fight.fallen) {
@@ -696,7 +748,7 @@ export function endTurn(fight: Fight): FightEvent[] {
     clearStage(fight);
     loseIfSpent(fight, events);
     if (fight.outcome !== 'playing') return events;
-    enemyActs(fight, events);
+    enemyActs(fight, placed, events);
     if (fight.outcome !== 'playing') return events;
   }
 
@@ -704,8 +756,11 @@ export function endTurn(fight: Fight): FightEvent[] {
   fight.pending = [];
   fight.shieldsOff = false;
   const before = fight.bandwidth;
-  fight.bandwidth = Math.min(PLAYER.bandwidthMax, before + PLAYER.bandwidthPerTurn + fight.bonusBandwidth);
+  const gain = Math.max(0, PLAYER.bandwidthPerTurn + fight.bonusBandwidth - fight.throttle);
+  fight.bandwidth = Math.min(PLAYER.bandwidthMax, before + gain);
   fight.bonusBandwidth = 0;
+  fight.throttle = 0;
+  fight.dealt = {};
   const drew = draw(fight, PLAYER.drawPerTurn);
   events.push({ kind: 'turn', turn: fight.turn, gained: fight.bandwidth - before, drew });
   tickDots(fight, events);

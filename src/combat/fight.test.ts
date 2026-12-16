@@ -9,9 +9,11 @@ import {
   canRecycle,
   canTakeBack,
   cardById,
+  comingDetection,
   costOf,
   createFight,
   ENEMIES,
+  type EnemyDef,
   endTurn,
   enemiesAt,
   enemyById,
@@ -518,6 +520,124 @@ suite('the enemy', () => {
     expect(fight.outcome).toBe('lost');
     expect(events.at(-1)).toEqual({ kind: 'lost', outOfCards: false });
     expect(endTurn(fight)).toEqual([]);
+  });
+});
+
+suite('enemy moves', () => {
+  const foe = (...moves: [string, number][]) => ({
+    ...FILTER,
+    weak: [],
+    resist: [],
+    moves: moves.map(([kind, amount]) => ({ kind, amount, name: kind })),
+  });
+
+  it('a throttle takes Bandwidth from the next turn only', () => {
+    const fight = fightWith([], foe(['throttle', 1], ['shield', 0]));
+    fight.bandwidth = 0;
+    const events = endTurn(fight);
+    expect(events).toContainEqual({ kind: 'throttle', amount: 1, source: 'throttle' });
+    expect(fight.bandwidth).toBe(PLAYER.bandwidthPerTurn - 1);
+    endTurn(fight);
+    expect(fight.bandwidth).toBe(2 * PLAYER.bandwidthPerTurn - 1);
+  });
+
+  it('a decoy takes the next attack card that lands, and the card after it hits', () => {
+    const fight = fightWith(['exploit-kit', 'mirai-botnet'], foe(['decoy', 0], ['shield', 0]));
+    expect(endTurn(fight)).toContainEqual({ kind: 'decoy', source: 'decoy' });
+    expect(fight.decoy).toBe(true);
+    fight.hand = cards('exploit-kit', 'mirai-botnet');
+    playCard(fight, 0);
+    playCard(fight, 0);
+    expect(strikeNext(fight)).toContainEqual({ kind: 'decoyed', card: cardById('exploit-kit') });
+    expect(fight.hp).toBe(FILTER.hp);
+    expect(fight.decoy).toBe(false);
+    strikeNext(fight);
+    expect(fight.hp).toBe(FILTER.hp - cardById('mirai-botnet').damage);
+    expect(fight.discard).toContain(cardById('exploit-kit'));
+  });
+
+  it('a card that bypasses shields goes through a decoy and leaves it up', () => {
+    const fight = fightWith(['lunar-spider'], foe(['shield', 0]));
+    fight.decoy = true;
+    land(fight);
+    expect(fight.hp).toBe(FILTER.hp - cardById('lunar-spider').damage);
+    expect(fight.decoy).toBe(true);
+  });
+
+  it('a lock stops the damage type that hit hardest, for one turn', () => {
+    const fight = fightWith(['mirai-botnet', 'exploit-kit'], foe(['lock', 0], ['shield', 0]));
+    playCard(fight, 0);
+    playCard(fight, 0);
+    const events = endTurn(fight);
+    expect(events).toContainEqual({ kind: 'lock', damageType: 'flood', source: 'lock' });
+    fight.hand = cards('mirai-botnet', 'exploit-kit', 'port-scanner');
+    fight.bandwidth = PLAYER.bandwidthMax;
+    expect(canPlay(fight, 0)).toBe(false);
+    expect(canPlay(fight, 1)).toBe(true);
+    expect(canPlay(fight, 2)).toBe(true);
+    endTurn(fight);
+    expect(fight.locked).toBeNull();
+    expect(canPlay(fight, 0)).toBe(true);
+  });
+
+  it('a lock after a turn with no hit locks nothing', () => {
+    const fight = fightWith(['mirai-botnet'], foe(['lock', 0]));
+    expect(endTurn(fight)).toContainEqual({ kind: 'lock', damageType: null, source: 'lock' });
+    expect(canPlay(fight, 0)).toBe(true);
+  });
+
+  it('a heal gives HP back, never above the HP the enemy started with', () => {
+    const fight = fightWith(['mirai-botnet'], foe(['heal', 3], ['heal', 30]));
+    fight.hp = FILTER.hp - 10;
+    expect(endTurn(fight)).toContainEqual({ kind: 'heal', amount: 3, source: 'heal' });
+    expect(fight.hp).toBe(FILTER.hp - 7);
+    expect(endTurn(fight)).toContainEqual({ kind: 'heal', amount: 7, source: 'heal' });
+    expect(fight.hp).toBe(FILTER.hp);
+  });
+
+  it('a trace takes its seconds for each card placed this turn, status cards too', () => {
+    const fight = fightWith(['exploit-kit', 'exploit-kit', 'port-scanner'], foe(['trace', 3], ['trace', 3]));
+    playCard(fight, 0);
+    expect(comingDetection(fight)).toBe(3);
+    playCard(fight, 0);
+    playCard(fight, 0);
+    expect(comingDetection(fight)).toBe(9);
+    endTurn(fight);
+    expect(fight.cover).toBe(PLAYER.cover - 9);
+    fight.hand = [];
+    expect(comingDetection(fight)).toBe(0);
+    endTurn(fight);
+    expect(fight.cover).toBe(PLAYER.cover - 9);
+  });
+
+  it('what a move left behind is gone when the next enemy steps in', () => {
+    const fight = createFight({
+      deck: STARTER,
+      enemy: { ...foe(['decoy', 0]), hp: 1 },
+      next: [FILTER],
+      rng: seeded(1),
+    });
+    fight.decoy = true;
+    fight.locked = 'flood';
+    fight.throttle = 1;
+    fight.hand = cards('lunar-spider');
+    fight.bandwidth = PLAYER.bandwidthMax;
+    playCard(fight, 0);
+    endTurn(fight);
+    expect(fight.enemy).toBe(FILTER);
+    expect([fight.decoy, fight.locked, fight.throttle]).toEqual([false, null, 0]);
+  });
+});
+
+suite('the moves of the run', () => {
+  const detects = (enemy: EnemyDef) =>
+    enemy.moves
+      .filter((move) => move.kind === 'detect')
+      .map((move) => move.amount)
+      .sort((x, y) => x - y);
+
+  it('has a detect move on every enemy, so every fight is on the clock', () => {
+    for (const enemy of ENEMIES) expect(detects(enemy).length, enemy.id).toBeGreaterThan(0);
   });
 });
 

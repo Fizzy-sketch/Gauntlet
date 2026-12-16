@@ -9,6 +9,7 @@ import {
   type Fight,
   isStatus,
   knownMatchup,
+  nextMove,
   playCard,
   type Rng,
 } from './fight';
@@ -33,20 +34,43 @@ function worth(fight: Fight, card: Card): number {
   return (card.damage * card.turns * FACTOR[matchup]) / (costOf(fight, card) + 0.5);
 }
 
-function bestPlayable(fight: Fight): number {
+// A trace takes its seconds for each card placed, so against one the auto-player places only a card that is worth them.
+const TRACE_WORTH = 3;
+
+function damageOf(fight: Fight, card: Card): number {
+  return card.damage * card.turns * FACTOR[knownMatchup(fight, card.damageType) ?? 'normal'];
+}
+
+function pick(fight: Fight, allowed: (card: Card) => boolean, better: (card: Card, top: Card) => boolean): number {
   let best = -1;
   fight.hand.forEach((card, i) => {
     const top = fight.hand[best];
-    if (canPlay(fight, i) && (!top || worth(fight, card) > worth(fight, top))) best = i;
+    if (canPlay(fight, i) && allowed(card) && (!top || better(card, top))) best = i;
   });
   return best;
 }
 
+// It answers the two moves that punish a player who does not look: its weakest attack card goes first into a decoy, and
+// small cards stay in the hand when the enemy's next move is a trace.
+function playTurn(fight: Fight): void {
+  const move = nextMove(fight);
+  const traced = move?.kind === 'trace' ? TRACE_WORTH * move.amount : 0;
+  const worthIt = (card: Card) => traced === 0 || (!isStatus(card) && damageOf(fight, card) >= traced);
+  if (fight.decoy) {
+    const bait = pick(
+      fight,
+      (card) => !isStatus(card),
+      (card, top) => damageOf(fight, card) < damageOf(fight, top),
+    );
+    if (bait >= 0) playCard(fight, bait);
+  }
+  const best = () => pick(fight, worthIt, (card, top) => worth(fight, card) > worth(fight, top));
+  for (let at = best(); at >= 0 && fight.outcome === 'playing'; at = best()) playCard(fight, at);
+}
+
 function playOut(fight: Fight): void {
   while (fight.outcome === 'playing' && fight.turn < MAX_TURNS) {
-    for (let pick = bestPlayable(fight); pick >= 0 && fight.outcome === 'playing'; pick = bestPlayable(fight)) {
-      playCard(fight, pick);
-    }
+    playTurn(fight);
     endTurn(fight);
   }
 }

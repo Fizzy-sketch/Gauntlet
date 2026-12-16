@@ -16,6 +16,7 @@ export {
   canRecycle,
   canTakeBack,
   cardById,
+  comingDetection,
   costOf,
   createFight,
   DAMAGE_TYPES,

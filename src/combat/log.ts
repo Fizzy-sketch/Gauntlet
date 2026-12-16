@@ -35,6 +35,18 @@ export function describe(event: FightEvent): string {
       return `${event.source}: ${event.amount} seconds less each turn.`;
     case 'shield':
       return `${event.source}: the enemy gains ${event.amount} shield.`;
+    case 'throttle':
+      return `${event.source}: ${event.amount} less Bandwidth next turn.`;
+    case 'lock':
+      return event.damageType
+        ? `${event.source}: you cannot play ${event.damageType} cards next turn.`
+        : `${event.source}: nothing hit it this turn, so no type is locked.`;
+    case 'heal':
+      return `${event.source}: the enemy gets ${event.amount} HP back.`;
+    case 'decoy':
+      return `${event.source}: a decoy takes your next attack card.`;
+    case 'decoyed':
+      return `The decoy takes ${event.card.name}. It deals no damage.`;
     case 'cookies':
       return `${event.source}: +${event.amount} Cookies.`;
     case 'note':
@@ -69,6 +81,18 @@ export function brief(event: FightEvent): string {
       return `${event.source} -${event.amount}s`;
     case 'shield':
       return `${event.source} +${event.amount} shield`;
+    case 'throttle':
+      return `${event.source} -${event.amount} Bandwidth`;
+    case 'lock':
+      return event.damageType
+        ? `${event.source} locks ${event.damageType.toUpperCase()}`
+        : `${event.source} locks nothing`;
+    case 'heal':
+      return `${event.source} +${event.amount} HP`;
+    case 'decoy':
+      return `${event.source}: decoy up`;
+    case 'decoyed':
+      return `Decoy takes ${event.card.name}`;
     case 'cookies':
       return `${event.source} +${event.amount} Cookies`;
     case 'note':
