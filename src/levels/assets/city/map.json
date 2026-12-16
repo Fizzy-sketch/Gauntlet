@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "owner": "Tony",
+  "notes": "How Subnet Sprawl is drawn on the world map (DESIGN.md, Levels). Every point is on the 640x360 grid. The fields are the same as in the map.json of the marsh, and docs/LEVEL_ART.md explains them. The picture is a stand-in: the outline that the draft is drawn on. words are the plan words of the outline.",
+  "at": [328, 22],
+  "terrain": "city-map-terrain",
+  "areas": {"asset": "city-map-areas", "ground": "#45293f", "shallow": "#4d65b4", "deep": "#323353", "deck": "#ab947a"},
+  "label": {"at": [410, 284], "box": [366, 281, 88, 30]},
+  "plants": [],
+  "words": [
+    {"text": "UNIT 42", "at": [392, 82]},
+    {"text": "X-FORCE", "at": [500, 28]},
+    {"text": "GOOGLE", "at": [572, 76]},
+    {"text": "MANDIANT", "at": [592, 288]},
+    {"text": "OUTLINE", "at": [600, 26]}
+  ],
+  "things": []
+}

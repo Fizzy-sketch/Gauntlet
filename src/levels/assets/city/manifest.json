@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "owner": "Tony",
+  "notes": "The art of Subnet Sprawl, level 4 (DESIGN.md, Levels). One entry for each sprite sheet in this folder. The fields are explained in docs/LEVEL_ART.md. The map picture is a stand-in: an outline.",
+  "assets": [
+    {"id": "city-map-terrain", "file": "city-map-terrain-312x290.png", "kind": "terrain", "frameW": 312, "frameH": 290, "frames": 1, "fps": 8, "anchor": [0, 0], "notes": "STAND-IN. The outline of Subnet Sprawl as the mainland city: the land, the districts of the five vendors, the expressways, avenues and streets, the canals, the plaza with its ring of towers, and the route on its roads. Flat tones, not final art. Clear pixels let the map sketch and the marsh show through."},
+    {"id": "city-map-areas", "file": "city-map-areas-312x290.png", "kind": "areas", "frameW": 312, "frameH": 290, "frames": 1, "fps": 8, "anchor": [0, 0], "notes": "Where the ground, the canals, the sea and the ferry deck of the drawn map are. One color for each. The game does not show this picture. map.json says what each color means."}
+  ]
+}

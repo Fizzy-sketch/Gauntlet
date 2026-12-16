@@ -33,7 +33,6 @@ import { buildTrack } from './track';
 import mapFile from './world-map.json';
 
 const C = tokens.colors;
-const S = tokens.spacing;
 const AREA: Rect = mapFile.area;
 const STOPS = runPath();
 const TRACK = buildTrack(
@@ -57,7 +56,7 @@ const BANNER_MS = tokens.timing['intro-max'] / 2;
 const HIDDEN_NAME = 'UNIDENTIFIED';
 const GLITCH = '#%&$@?!<>/=+*';
 const GLITCH_SHARE = 45;
-const BOSS_NAME_AT = { x: 590, y: 134 };
+const BOSS_NAME_AT = { x: 512, y: 130 };
 // A stop that is still locked is partly transparent. A won stop is solid, so the way behind the player shows (D-76).
 const LOCKED_STOP = 0.5;
 const BOSS_SPRITE = 'world-stop-boss';
@@ -230,7 +229,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   function drawBossName(ctx: CanvasRenderingContext2D, timeMs: number): void {
     if (options.position() >= last) {
       const name = bossFile.boss.name.toUpperCase();
-      drawOutlinedText(ctx, name, GRID_W - S.md, BOSS_NAME_AT.y, 'body', C['text-strong'], 'right');
+      drawOutlinedText(ctx, name, BOSS_NAME_AT.x, BOSS_NAME_AT.y, 'body', C['text-strong'], 'center');
       return;
     }
     const step = textWidth('0', 'body');
