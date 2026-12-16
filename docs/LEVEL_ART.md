@@ -448,7 +448,55 @@ What is left in this district:
 2. The offices and the port town have too few lit windows for their lights
    to show a change.
 
-The other districts, the plaza and the towers are not in this list.
+The city centre is drawn as a city plaza. It is the ground inside a circle of
+68 pixels round the middle of the plaza. The scripts are `plaza.py` (the
+picture) and `plaza_life.py` (the motion) in the same folder.
+
+- **On the paved floor.** Two market stalls on the west walk and an advert
+  pillar by the north skywalk. The stage, the pylons, the raised gallery, the
+  two skywalks and the south stalls are as before.
+- **Two footbridges.** A low bridge goes across the ring canal in the west,
+  and one in the east-south-east, below the Google tower.
+- **The far bank.** A promenade with a balustrade, a lamp each 12 degrees,
+  and trees. Behind it is a crescent of low terraces, with alleys between
+  them. North of the canal you see the front of a terrace: pale piers and
+  lit bays. South of the canal you see its roof, its back wall and a neon
+  line. Each terrace has the colours of the district behind it.
+- **The forecourts.** In the east and in the west the Boulevard is against
+  the ring. There the paving goes from the canal to the road, and holo
+  totems stand at the bridges. A data sculpture stands on the forecourt at
+  the gate. A landing pad is on the north-west terrace.
+
+The centre moves as eight overlay sheets (`city-plaza-…`), made the same way
+as the sheets of the docks. The game starts each sheet at its own moment, so
+no motion goes from one sheet into the next. No sheet changes a pixel of the
+cover picture, because the game draws the cover picture above the sheets.
+
+- **The stage.** The lens flashes each two seconds. The pylons flash one
+  after the other. Parts of the light strip and of the floor grid light up.
+- **People.** They walk on the gallery, on the north skywalk, on the two
+  footbridges and along the promenade. A person is two pixels.
+- **The aerodyne** (`city-plaza-north-west`). It lifts off the pad, flies
+  one round above the canal and lands. A water taxi goes up the canal and
+  comes back.
+- **Screens and signs.** The advert pillar shows three pictures. The bars of
+  the Unit 42 screen go up and down. The totems change colour. A light runs
+  along each neon line. The data sculpture turns.
+- **Lights.** Some rooms of the terraces go dark for a time. The light of
+  the hologram on the canal breaks and closes.
+
+What is left in the centre:
+
+1. Nothing moves near the path: the south-east of the stage, the gate, and
+   the east side of the plaza where the path goes to the boss.
+2. Nothing moves on the Google tower, the Mandiant tower, the CrowdStrike
+   tower or the south part of the gallery, because they are in the cover
+   picture.
+3. A terrace is 4 or 5 pixels deep. For larger buildings round the plaza,
+   the ground between the circle and the Boulevard must be given to the
+   centre.
+
+The other districts and the towers are not in this list.
 
 ## The picture behind a fight
 
