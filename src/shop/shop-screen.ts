@@ -8,6 +8,7 @@ import {
   CARD_W,
   type Card,
   type CardLook,
+  HOLO_STEP_MS,
   isStatusCard,
   MINI_H,
   MINI_W,
@@ -17,7 +18,7 @@ import { drawCardAt, drawMiniCardAt, drawSpriteAt } from '../cards/card-cache';
 import rules from '../cards/card-rules.json';
 import { HOLO, P } from '../cards/palette';
 import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font';
-import { COOKIE, drawSprite, type Sprite } from '../cards/sprites';
+import { COOKIE, type Sprite } from '../cards/sprites';
 import economy from '../economy/economy.json';
 import type { Screen } from '../ui';
 import { CRATE_SPRITES } from './crate-art';
@@ -141,10 +142,29 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   const width = (s: string) => textWidth(s, BIG);
   const over = (x: number, y: number, w: number, h: number) =>
     mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
-  const bigCard = (card: Card, x: number, y: number, look: CardLook) =>
+  // What the last frame drew that moves by itself. `needsFrame` reads it to tell a still picture from a moving one (D-88).
+  let moving = { foil: false, holo: false, toast: false };
+  let drawnPose = '';
+  const note = (card: Card, look: CardLook) => {
+    if (look.foil) moving.foil = true;
+    if ('holo' in rarityOf(card)) moving.holo = true;
+  };
+  const bigCard = (card: Card, x: number, y: number, look: CardLook) => {
+    note(card, look);
     drawCardAt(ctx, card, x, y, BIG, BIG * scale, look);
-  const bigMini = (card: Card, x: number, y: number, look: CardLook) =>
+  };
+  const bigMini = (card: Card, x: number, y: number, look: CardLook) => {
+    note(card, look);
     drawMiniCardAt(ctx, card, x, y, BIG, BIG * scale, look);
+  };
+  const merchantBob = (t: number) => (calm ? 0 : Math.round(Math.sin(t / 500)));
+  const crateBob = (t: number, i: number) => (calm ? 0 : Math.sin(t / 400 + i));
+  // The pose of all that moves by the clock alone. Two moments with the same pose give the same picture.
+  // A crate moves by less than a screen pixel between most frames, so its bob counts in screen pixels.
+  function poseAt(t: number): string {
+    const crates = tab === 'crates' ? shop.crates.map((_, i) => Math.round(crateBob(t, i) * scale)).join() : '';
+    return `${merchantBob(t)}|${moving.holo ? Math.floor(t / HOLO_STEP_MS) : 0}|${crates}`;
+  }
   const bigSprite = (sprite: Sprite, x: number, y: number) => drawSpriteAt(ctx, sprite, x, y, BIG, BIG * scale);
   const say = (s: string) => {
     toast = { text: s, until: now + 1800 };
@@ -173,7 +193,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const s = `${label} ${price}`;
       const left = Math.round(x + (w - width(s) - 20) / 2);
       drawText(ctx, s, left, y + 3, ink, BIG);
-      drawSprite(ctx, COOKIE, left + width(s) + 4, y + 2, BIG);
+      bigSprite(COOKIE, left + width(s) + 4, y + 2);
     }
     const short = price === undefined ? 0 : price - state.cookies;
     const refuse = () => say(short > 0 ? `YOU NEED ${short} MORE COOKIES` : 'NOT ENOUGH COOKIES');
@@ -220,10 +240,10 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
 
   function drawMerchant(from: number, to: number): void {
     const greeting = TABS.find((t) => t.id === tab)?.greeting ?? '';
-    const bob = calm ? 0 : Math.round(Math.sin(now / 500));
+    const bob = merchantBob(now);
     const portraitW = Math.ceil(MERCHANT_PORTRAIT.w / 2);
     if (to - from < portraitW + 8 + width(greeting)) return;
-    drawSprite(ctx, MERCHANT_PORTRAIT, from, 1 + bob);
+    drawSpriteAt(ctx, MERCHANT_PORTRAIT, from, 1 + bob, 1, scale);
     text(greeting, from + portraitW + 8, 6, P.lilac);
   }
 
@@ -237,7 +257,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     const left = W - 10 - width(amount);
     drawMerchant(MENU_GAP + 60 + width(title) + 14, left - 30);
     text(amount, left, 6, P.gold);
-    drawSprite(ctx, COOKIE, left - 22, 5, BIG);
+    bigSprite(COOKIE, left - 22, 5);
   }
 
   function drawTabs(): void {
@@ -337,7 +357,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       panel(x, y, 150, 192);
       if (selected) rect(x, y, 150, 2, P.pink);
       const sprite = CRATE_SPRITES[crate.id];
-      const bob = calm ? 0 : Math.sin(now / 400 + i);
+      const bob = crateBob(now, i);
       if (sprite) bigSprite(sprite, x + 27, y + 4 + bob);
       wrap(crate.name.toUpperCase(), 146, BIG).forEach((line, n) => {
         centered(line, x + 75, y + 104 + n * LINE, P.mist);
@@ -447,6 +467,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
 
   function drawToast(): void {
     if (now > toast.until) return;
+    moving.toast = true;
     const w = width(toast.text) + 24;
     rect(W / 2 - w / 2 - 1, 163, w + 2, 28, P.void);
     rect(W / 2 - w / 2, 164, w, 26, P.magenta);
@@ -723,6 +744,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       const frozen = options.demo?.at;
       if (frozen !== undefined && reveal) now = reveal.start + frozen;
       zones = [];
+      moving = { foil: false, holo: false, toast: false };
       const step = Math.max(1, Math.ceil(Math.abs(state.cookies - shown) / 8));
       shown += Math.sign(state.cookies - shown) * Math.min(step, Math.abs(state.cookies - shown));
 
@@ -740,6 +762,13 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
 
       const pointed = [...zones].reverse().find((z) => z.crate && over(z.x, z.y, z.w, z.h));
       if (pointed?.crate) selectedCrate = pointed.crate;
+      drawnPose = poseAt(now);
+    },
+    // The shop is still between the steps of the merchant's bob, of the crates and of a holo card (D-88).
+    // A crate reveal, a foil card, a toast and a Cookie count that still runs need every frame.
+    needsFrame(timeMs) {
+      if (pending || reveal || moving.foil || moving.toast || shown !== state.cookies) return true;
+      return poseAt(timeMs) !== drawnPose;
     },
     pointer(input) {
       mouse = input.kind === 'leave' ? { x: -1, y: -1 } : { x: input.x, y: input.y };

@@ -32,12 +32,33 @@ const G: Record<string, readonly number[]> = {
 };
 
 const GLYPH_W = 5;
+const GLYPH_H = 7;
 const ADVANCE = 6; // glyph width + 1 pixel gap
+// A string is painted once to a bitmap and copied after that. Counters make new strings all the time, so the store is emptied when it is full.
+const BITMAPS_MAX = 800;
+const bitmaps = new Map<string, HTMLCanvasElement>();
 
 /** Width in pixels of `text` at `scale`. */
 export function textWidth(text: string, scale = 1): number {
   const n = [...text].length;
   return n ? (n * ADVANCE - 1) * scale : 0;
+}
+
+function bitmapOf(text: string, color: string, scale: number, shadow?: string): HTMLCanvasElement {
+  const key = `${scale}|${color}|${shadow ?? ''}|${text}`;
+  const found = bitmaps.get(key);
+  if (found) return found;
+  const made = document.createElement('canvas');
+  const drop = shadow ? scale : 0;
+  made.width = textWidth(text, scale) + drop;
+  made.height = GLYPH_H * scale + drop;
+  const ctx = made.getContext('2d');
+  if (!ctx) throw new Error('2D canvas unavailable');
+  if (shadow) paint(ctx, text, scale, scale, shadow, scale);
+  paint(ctx, text, 0, 0, color, scale);
+  if (bitmaps.size >= BITMAPS_MAX) bitmaps.clear();
+  bitmaps.set(key, made);
+  return made;
 }
 
 /** Draws `text` with its top-left at (x, y). Lower case letters are drawn as capitals. Use "×" for times. */
@@ -50,7 +71,22 @@ export function drawText(
   scale = 1,
   shadow?: string,
 ): void {
-  if (shadow) drawText(ctx, text, x + scale, y + scale, shadow, scale);
+  if (!text) return;
+  // A bitmap holds whole pixels only, so a size that is not whole is painted pixel by pixel as before.
+  // So is all text where there is no page to make a canvas: the tests and the scripts.
+  if (!Number.isInteger(scale) || typeof document === 'undefined') {
+    if (shadow) paint(ctx, text, x + scale, y + scale, shadow, scale);
+    paint(ctx, text, x, y, color, scale);
+    return;
+  }
+  const image = bitmapOf(text, color, scale, shadow);
+  const smooth = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(image, Math.round(x), Math.round(y));
+  ctx.imageSmoothingEnabled = smooth;
+}
+
+function paint(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, scale: number): void {
   ctx.fillStyle = color;
   let cx = Math.round(x);
   const top = Math.round(y);

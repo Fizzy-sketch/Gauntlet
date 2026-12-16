@@ -1371,6 +1371,11 @@ separate sprites look like one picture.
   the frame to the window, keeps the pixels sharp when it stretches the
   frame, and adds the CRT. The game uses no rendering library. If WebGL is
   not available, the frame is shown without the CRT.
+- **What a frame may cost** (D-87, D-88, D-91). The shell draws 30 frames a
+  second at most, and keeps the last frame up while a screen says that its
+  picture is still. Text, icons, sprites and cards are painted once to a
+  bitmap and copied after that. The rules for new drawing code are in
+  `docs/CODING_STANDARDS.md`, Drawing and frame cost.
 - The player can turn its strength from 0 to 100%. At 0 the game must still
   look finished.
 - Flicker is off by default.
@@ -1508,6 +1513,7 @@ wait for them.
 | D-87 | The shell draws 30 frames a second at most, on every display, and draws nothing while the tab is hidden (`FRAME_MS` and `frameDue` in `src/ui/shell.ts`). Before, each screen did its full work at the rate of the monitor: 60, 120 or 144 times a second. The art moves at 8 and 12 frames a second, so only the drag of a card and a card in flight move less smoothly. The screens did not change: the fight still advances inside its draw, by the time that passed | Cameron (lead) | Built on 2026-12-16. Checked in tests only; whether a card drag feels slow at 30 is to check in a browser |
 | D-88 | A screen can say that its picture is still: `needsFrame` of `Screen` returns false, and the shell keeps the last frame up. The shell draws a still screen after each input, a new size or a new screen, and once a second, so an image or a font that loads late still shows. A screen without `needsFrame` is drawn every frame, as before. Only two pictures are still today: a paused fight, and the prompt to turn the phone. The world map and the shop are never still (backdrop loop, merchant ship, pulse of the stops, bob of the pin and of the cards), so they are drawn 30 times a second as in D-87 | Cameron (lead) | Built on 2026-12-16. Checked in tests only, not in a browser |
 | D-89 | A fight loads only the pictures of its deck: the scene and the fight-size portrait of each card, 40 requests for a deck of 20 and not the 288 of every card (`preloadCards` in `src/cards/card-scenes.ts`). Each picture is decoded as it loads, off the draw path. The fight shows its backdrop alone, takes no input and keeps its turn clock stopped until the pictures of the first hand are ready, for 3 seconds at most (`ART_WAIT_MS`), so no card is drawn with stand-in art. The shop and the deck view load a picture when they first draw it, as before. `preloadScenes` is no longer called | Cameron (lead) | Built on 2026-12-16. `card-scenes.ts` is a file of Cameron (aqua), who agreed to the addition. Checked in tests only, not in a browser |
+| D-91 | What is drawn pixel by pixel is painted once to a bitmap and copied after that: a pixel-font string (`src/cards/pixel-font.ts`, by text, colour, size and shadow), an icon in a colour (`drawIcon`), outlined text with its 12 outline copies (`drawOutlinedText`), the marker of the player, and the merchant's ship, figure and portrait (`drawSpriteAt`). The trail and the stops of the world map are on a layer of their own, drawn again only on a step of the walk, a hover, a selection, a win and the pulse of the ring. The shop gives `needsFrame` (D-88): it is still between the steps of the merchant's bob, of the crates and of a holo card, and needs every frame during a crate reveal, a toast, a Cookie count and while a foil card shows. Canvas calls for one frame, counted with a stand-in canvas: the ship 1,539 to 29, the map overlay and HUD 1,929 to 153, the Market 4,451 to 47 and drawn about 1 frame in 20. D-88 said the shop is never still; that part is replaced. The world map still draws every frame | Cameron (lead) | Built on 2026-12-16. Tony and Cameron (aqua) agreed to the changes in their files. Checked in tests only, not in a browser |
 
 ## Open Decisions
 

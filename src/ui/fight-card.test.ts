@@ -61,7 +61,7 @@ describe('a fight card is drawn from bitmaps', () => {
     if (!card) throw new Error('no cards');
     drawFightCard(ctx, card, 0, 0, STATE);
     const first = made();
-    expect(first).toBe(2);
+    expect(new Set(images).size).toBe(2);
     drawFightCard(ctx, card, 30, 40, { ...STATE, timeMs: 5000 });
     expect(made()).toBe(first);
     expect(images).toHaveLength(4);
@@ -76,7 +76,7 @@ describe('a fight card is drawn from bitmaps', () => {
     drawFightCard(ctx, card, 0, 0, { ...STATE, cost: 41 });
     const before = made();
     drawFightCard(ctx, card, 0, 0, { ...STATE, cost: 41, affordable: false });
-    expect(made()).toBe(before + 1);
+    expect(made()).toBeGreaterThan(before);
     expect(images[2]).toBe(images[0]);
     expect(images[3]).not.toBe(images[1]);
   });

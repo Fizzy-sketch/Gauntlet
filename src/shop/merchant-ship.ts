@@ -2,8 +2,9 @@
 // The run draws it over the map and opens the shop when the player clicks it.
 // It is a cargo freighter in the colors of the map (design/tokens.json), so it sits in Tony's picture.
 import tokens from '../../design/tokens.json';
+import { drawSpriteAt } from '../cards/card-cache';
 import { drawText, textWidth } from '../cards/pixel-font';
-import { COOKIE, drawSprite, flat, Pen, type Sprite, tone } from '../cards/sprites';
+import { COOKIE, flat, Pen, type Sprite, tone } from '../cards/sprites';
 import { MERCHANT_FIGURE } from './merchant-sprites';
 
 const C = tokens.colors;
@@ -100,14 +101,16 @@ export function drawMerchantShip(ctx: CanvasRenderingContext2D, timeMs: number, 
     ctx.fillStyle = i % 2 ? C.shield.deep : C.field['indigo-light'];
     ctx.fillRect(x - 4 + i * 13 + drift, y + h - 3 + (i % 2), 9, 1);
   }
+  // The sprites are bitmaps made once for the size of the frame; the rock and the hop only move them.
+  const pixel = Math.abs(ctx.getTransform().a);
   ctx.save();
   if (ship.left) {
     ctx.translate(2 * x + w, 0);
     ctx.scale(-1, 1);
   }
-  drawSprite(ctx, SHIP, x, top, 1);
+  drawSpriteAt(ctx, SHIP, x, top, 1, pixel);
   const hop = hovered && Math.floor(timeMs / HOP_MS) % 2 ? 1 : 0;
-  drawSprite(ctx, MERCHANT_FIGURE, x + DECK.x, top + DECK.y - MERCHANT_FIGURE.h - hop, 1);
+  drawSpriteAt(ctx, MERCHANT_FIGURE, x + DECK.x, top + DECK.y - MERCHANT_FIGURE.h - hop, 1, pixel);
   const lit = Math.floor(timeMs / 400);
   WINDOWS.forEach(([wx, wy], i) => {
     ctx.fillStyle = (lit + i * 3) % 7 === 0 ? C.line : C.warning.light;
@@ -122,7 +125,7 @@ export function drawMerchantShip(ctx: CanvasRenderingContext2D, timeMs: number, 
   ctx.fillRect(x + SIGN.x + 10, top + SIGN.y, 1, 11);
   ctx.restore();
   const signX = ship.left ? x + w - SIGN.x - 11 : x + SIGN.x;
-  drawSprite(ctx, COOKIE, signX + 1, top + SIGN.y + 1, 1);
+  drawSpriteAt(ctx, COOKIE, signX + 1, top + SIGN.y + 1, 1, pixel);
   if (!hovered) return;
   const wide = textWidth(LABEL) + 8;
   const left = ship.left ? x - wide - 3 : x + w + 3;

@@ -32,11 +32,13 @@ const DISPLAY_ADVANCE = new Map(
   Object.entries(DISPLAY_WIDTHS).flatMap(([width, chars]) => [...chars].map((char) => [char, Number(width)] as const)),
 );
 const cache = new Map<string, HTMLCanvasElement>();
+const outlined = new Map<string, HTMLCanvasElement>();
 
 export async function loadFonts(): Promise<void> {
   const faces = await Promise.all(FONT_FILES.map((f) => new FontFace(f.family, `url(${f.url})`).load()));
   for (const face of faces) document.fonts.add(face);
   cache.clear();
+  outlined.clear();
 }
 
 function fontOf(style: TextStyle): string {
@@ -127,12 +129,28 @@ export function drawOutlinedText(
   color: string,
   align: 'left' | 'center' | 'right' = 'left',
 ): void {
-  for (let dy = -1; dy <= OUTLINE_DROP; dy += 1) {
-    for (let dx = -1; dx <= 1; dx += 1) {
-      if (dx !== 0 || dy !== 0) drawText(ctx, text, x + dx, y + dy, style, tokens.colors.ink, align);
+  const key = `${style}|${color}|${text}`;
+  let image = outlined.get(key);
+  if (!image) {
+    // The 12 copies of the outline and the text are put together once. The bitmap is 1 dp wider on each side and above.
+    const face = bitmap(text, style, color);
+    const ink = bitmap(text, style, tokens.colors.ink);
+    image = document.createElement('canvas');
+    image.width = face.width + 2;
+    image.height = face.height + 1 + OUTLINE_DROP;
+    const own = image.getContext('2d');
+    if (!own) throw new Error('2D canvas unavailable for text');
+    for (let dy = -1; dy <= OUTLINE_DROP; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        if (dx !== 0 || dy !== 0) own.drawImage(ink, 1 + dx, 1 + dy);
+      }
     }
+    own.drawImage(face, 1, 1);
+    outlined.set(key, image);
   }
-  drawText(ctx, text, x, y, style, color, align);
+  const width = image.width - 2;
+  const shift = align === 'center' ? width / 2 : align === 'right' ? width : 0;
+  ctx.drawImage(image, Math.round(x - shift) - 1, Math.round(y) - 1);
 }
 
 export function wrapText(text: string, style: TextStyle, maxWidth: number): string[] {

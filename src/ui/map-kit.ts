@@ -123,7 +123,24 @@ export function drawHereRing(ctx: CanvasRenderingContext2D, around: Rect, gap: n
   });
 }
 
-// The marker of the player. Its tip is at (x, y).
+let marker: HTMLCanvasElement | null = null;
+
+// The marker of the player. Its tip is at (x, y). It is painted once to a bitmap and copied after that.
 export function drawHereMarker(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  drawRows(ctx, MARKER, Math.round(x) - MARKER_TIP.x, Math.round(y) - MARKER_TIP.y, (char) => MARKER_COLORS[char]);
+  const left = Math.round(x) - MARKER_TIP.x;
+  const top = Math.round(y) - MARKER_TIP.y;
+  // Without a page to make a canvas (the tests), the marker is painted pixel by pixel.
+  if (typeof document === 'undefined') {
+    drawRows(ctx, MARKER, left, top, (char) => MARKER_COLORS[char]);
+    return;
+  }
+  if (!marker) {
+    marker = document.createElement('canvas');
+    marker.width = MARKER[0]?.length ?? 0;
+    marker.height = MARKER.length;
+    const own = marker.getContext('2d');
+    if (!own) throw new Error('2D canvas unavailable');
+    drawRows(own, MARKER, 0, 0, (char) => MARKER_COLORS[char]);
+  }
+  ctx.drawImage(marker, left, top);
 }

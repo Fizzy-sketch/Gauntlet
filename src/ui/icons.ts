@@ -279,13 +279,33 @@ export const ICONS: Readonly<Record<IconName, readonly string[]>> = {
   ],
 };
 
-export function drawIcon(ctx: CanvasRenderingContext2D, name: IconName, x: number, y: number, color: string): void {
+// An icon in a color is painted once to a bitmap and copied after that.
+const bitmaps = new Map<string, HTMLCanvasElement>();
+
+function bitmapOf(name: IconName, color: string): HTMLCanvasElement {
+  const key = `${name}|${color}`;
+  const found = bitmaps.get(key);
+  if (found) return found;
+  const made = document.createElement('canvas');
+  made.width = ICON_SIZE;
+  made.height = ICON_SIZE;
+  const ctx = made.getContext('2d');
+  if (!ctx) throw new Error('2D canvas unavailable');
   ctx.fillStyle = color;
   ICONS[name].forEach((row, dy) => {
     for (let dx = 0; dx < row.length; dx += 1) {
-      if (row[dx] === '#') ctx.fillRect(x + dx, y + dy, 1, 1);
+      if (row[dx] === '#') ctx.fillRect(dx, dy, 1, 1);
     }
   });
+  bitmaps.set(key, made);
+  return made;
+}
+
+export function drawIcon(ctx: CanvasRenderingContext2D, name: IconName, x: number, y: number, color: string): void {
+  const smooth = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bitmapOf(name, color), x, y);
+  ctx.imageSmoothingEnabled = smooth;
 }
 
 // Cover is a timer. The sand is drawn over the hourglass in its own color: all on top at full Cover, all at the bottom at `last` or less.

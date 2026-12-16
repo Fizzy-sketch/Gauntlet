@@ -224,6 +224,42 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     });
   }
 
+  // The trail and the stops change only on a step of the walk, a hover, a selection, a win and the pulse of the ring.
+  // They are drawn to a layer of their own when one of these changes, and the layer is copied each frame.
+  let layer: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; drawn: string } | null = null;
+
+  function drawOverlay(ctx: CanvasRenderingContext2D, timeMs: number, walked: number): void {
+    const scale = Math.abs(ctx.getTransform().a) || 1;
+    if (!layer) {
+      const canvas = document.createElement('canvas');
+      const own = canvas.getContext('2d');
+      if (!own) throw new Error('2D canvas unavailable');
+      layer = { canvas, ctx: own, drawn: '' };
+    }
+    const pulse = still ? 0 : Math.floor(timeMs / PULSE_MS) % 2;
+    const state = [
+      scale,
+      options.position(),
+      hovered,
+      selected,
+      keyboard,
+      travel !== null,
+      pulse,
+      Math.floor(walked / DOT_STEP),
+      sprites.has(BOSS_SPRITE),
+    ].join();
+    if (state !== layer.drawn) {
+      layer.drawn = state;
+      layer.canvas.width = GRID_W * scale;
+      layer.canvas.height = GRID_H * scale;
+      layer.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      layer.ctx.imageSmoothingEnabled = false;
+      drawTrail(layer.ctx, walked);
+      drawStops(layer.ctx, timeMs);
+    }
+    ctx.drawImage(layer.canvas, 0, 0, GRID_W, GRID_H);
+  }
+
   function drawBossName(ctx: CanvasRenderingContext2D, timeMs: number): void {
     if (options.position() >= last) {
       const name = bossFile.boss.name.toUpperCase();
@@ -332,8 +368,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
         if (t >= 1) travel = null;
       }
 
-      drawTrail(ctx, walked);
-      drawStops(ctx, timeMs);
+      drawOverlay(ctx, timeMs, walked);
       drawBossName(ctx, timeMs);
       drawPin(ctx, timeMs, at, at.y - lift);
       hud.draw(ctx, hudView());
