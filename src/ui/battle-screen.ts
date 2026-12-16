@@ -105,6 +105,9 @@ const PLACE_MS = tokens.motion.base.duration;
 const STRIKE_MS = tokens.motion.base.duration;
 const HIT_MS = tokens.motion.settle.duration;
 const ACT_MS = 2 * tokens.motion.base.duration;
+// The move of the enemy is shown beside it from the wind-up until this long after, and it fades at the end.
+const MOVE_SHOWN_MS = ACT_MS + 1600;
+const MOVE_FADE_MS = tokens.motion.base.duration;
 const ZAP_MS = tokens.motion.dramatic.duration;
 const TOAST_MS = 4500;
 const TOASTS_SHOWN = 2;
@@ -430,6 +433,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let arrivals = new WeakMap<Staged, { from: Box; at: number }>();
   let actAt = Number.NEGATIVE_INFINITY;
   let stoopAt = Number.NEGATIVE_INFINITY;
+  let acted: { move: EnemyMove; at: number } | null = null;
   let pop: { text: string; color: string; at: number } | null = null;
   let hurtAt = -HURT_MS;
   let endLockedUntil = 0;
@@ -544,8 +548,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
       return;
     }
     if (!entry || !hasQueued(fight)) {
+      const move = nextMove(fight);
       actAt = at;
-      stoopAt = dives && nextMove(fight)?.kind === 'detect' ? at : Number.NEGATIVE_INFINITY;
+      acted = move ? { move, at } : null;
+      stoopAt = dives && move?.kind === 'detect' ? at : Number.NEGATIVE_INFINITY;
       steps.push({ at: at + (stoopAt === at ? STOOP_STRIKE_MS : ACT_MS), run: enemyActs });
       return;
     }
@@ -596,6 +602,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     steps = [];
     arrivals = new WeakMap();
     flight = null;
+    acted = null;
     busy = false;
     open = null;
     scroll = 0;
@@ -853,8 +860,18 @@ export function createBattleScreen(options: BattleOptions): Screen {
     if (ringOn('end')) drawFocusRing(ctx, face);
   }
 
-  function drawIntent(ctx: CanvasRenderingContext2D, right: number, y: number): void {
-    const move = nextMove(fight);
+  // The chip of a move is beside the enemy only while the enemy makes that move: it is what happens now, not a state of the fight.
+  function drawActed(ctx: CanvasRenderingContext2D, right: number, y: number): void {
+    if (!acted || fight.outcome === 'won' || fight.fallen) return;
+    const age = now - acted.at;
+    if (age < 0 || age >= MOVE_SHOWN_MS) return;
+    const leaving = MOVE_SHOWN_MS - age;
+    ctx.globalAlpha = calm || leaving >= MOVE_FADE_MS ? 1 : leaving / MOVE_FADE_MS;
+    drawMove(ctx, acted.move, right, y);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawMove(ctx: CanvasRenderingContext2D, move: EnemyMove | null, right: number, y: number): void {
     if (!move) return;
     const detect = move.kind === 'detect';
     const text = moveText(move);
@@ -975,7 +992,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const frame = plateFrame;
     const plate = grown(frame, -PLATE_PAD);
     const right = plate.x + plate.w;
-    drawIntent(ctx, foe.x - SHADOW_REACH - S.sm, foe.y + S.md);
+    drawActed(ctx, foe.x - SHADOW_REACH - S.sm, foe.y + S.md);
     ctx.globalAlpha = TOAST_ALPHA;
     fillPanel(ctx, frame, F.ink);
     ctx.globalAlpha = 1;
@@ -1260,7 +1277,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     drawText(ctx, title, x + 24 + S.md, y, 'label', F.strong);
     const shield = fight.shield > 0 ? `  +${fight.shield} SHIELD` : '';
     drawText(ctx, `${fight.hp} / ${enemy.hp} HP${shield}`, x + 24 + S.md, y + BODY, 'body', F.damage.light);
-    drawIntent(ctx, x + w, y + Math.round(BODY / 2));
+    drawMove(ctx, nextMove(fight), x + w, y + Math.round(BODY / 2));
     y += 2 * BODY + S.md;
     for (const type of DAMAGE_TYPES) {
       const row = { x, y, w, h: BODY };

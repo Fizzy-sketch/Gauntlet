@@ -206,6 +206,20 @@ describe('a turn on the stage', () => {
     expect(shows(report, 'TURN 2')).toBe(true);
   });
 
+  it('shows the move of the enemy beside it only while the enemy makes it', () => {
+    const move = enemy.moves[0];
+    if (!move) throw new Error('The enemy has no move');
+    const chip = move.kind === 'detect' ? `-${move.amount}s` : `+${move.amount}`;
+    // The toast of the move has the same words, and it stays longer than the chip.
+    const count = (report: FitReport) => report.texts.filter((drawn) => drawn.text === chip).length;
+    const screen = make(['booter-service', 'port-scanner']);
+    expect(count(draw(screen))).toBe(0);
+    endTurnNow(screen);
+    expect(count(draw(screen))).toBe(2);
+    draw(screen);
+    expect(count(draw(screen))).toBe(1);
+  });
+
   it('opens the terminal and the intel popouts and fits their text', () => {
     const screen = make(['booter-service', 'port-scanner']);
     draw(screen);

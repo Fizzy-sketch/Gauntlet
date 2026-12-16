@@ -670,8 +670,8 @@ of the hourglass follows the time left in this turn, out of the full 45
 seconds: it moves down one step for each third of the 45, and it is all at
 the bottom for the last 5 seconds. A turn that the enemy has cut short starts
 with part of its sand already down (D-69). The bar is
-all green at the start of a fight. The orange is the orange of the intent
-chip above the enemy. The number and the bar turn red at 10 seconds.
+all green at the start of a fight. The orange is the orange of the move
+chip beside the enemy. The number and the bar turn red at 10 seconds.
 
 **Toasts, the terminal and intel** (D-67). The column right of the hand shows
 the last two events as toasts: a few words on a dark band that is partly
@@ -729,8 +729,9 @@ stage. Its slot is 128 dp, the size of a boss, and a smaller picture is in
 the middle of the slot. A taller picture starts at the top of the slot and
 its foot is under the stage (D-74). The plate with the enemy's name, shield and health is
 in the top left corner of the play area, so the enemy has the whole height
-above the stage (D-72). The intent chip is left of the enemy, and it moves
-under the plate where the two would meet. The stage, the plate, the
+above the stage (D-72). The chip of the enemy's move is left of the enemy
+only while the enemy makes that move (D-84), and it moves under the plate
+where the two would meet. The stage, the plate, the
 popouts and the rail each have a 2 dp grey bevel: light on the top and
 left, dark on the bottom and right, and dimmer than the edge of the details
 popup. The bevel keeps them apart from the picture behind them (D-65).
@@ -1019,8 +1020,12 @@ a CRT screen in the middle. Inside it:
 Owner: Cameron (lead). These rules are about what combat must show, not how
 it works.
 
-- **Intent is always visible.** Whatever an enemy will do next is shown
-  before it happens, as a `warning` icon and a number above the enemy.
+- **A move is shown when it happens** (D-84). The chip of a move, a
+  `warning` icon and a number, is beside the enemy from its wind-up until
+  about a second and a half after, and then it fades. It is not on the
+  screen for the rest of the turn. What the enemy will do next is still in
+  the intel popout, and the blinking end of the time bar is what the next
+  detection takes.
 - **Weak and resisted types** sit under each enemy as type badges with an
   up or down chevron. Every badge starts as `?` (D-30). A badge turns over
   the first time that damage type hits the enemy, or when a card reveals it.
@@ -1496,6 +1501,7 @@ wait for them.
 | D-80 | The things of the player on the world map are in the top bar, and the map says less in words. Top left: the name of the level the player is in. Top right: the Cookies in a dark well, then the deck (card icon and count) and the menu, as two flat keys in the colors of a raised key; a key in the bar is 16 dp tall and its touch target is the 22 dp of the bar. Under the map: a plate with the name of the selected battle above a track of 21 pips in the colors of the levels (won is filled, the next fight is gold, locked is hollow, a mini boss and the boss are larger, the selected stop is underlined), and the Enter key. The track replaces the count of fights won and the words NEXT FIGHT, WON and LOCKED; the STAND-IN UI and ROUGH SKETCH labels go, and the dev server says DEV BUILD in the pause menu. The deck key and D open the deck. The menu key, Escape and P open the pause menu, on the map and in a fight: Resume, the strength of the screen glow, Back to map in a fight, and Start over, which asks a second time. A paused fight stops its clock and does not draw its cards, toasts and popouts; the backdrop, the enemy, the stage and the rail stay (`paused` in `BattleOptions`). The pieces are in `src/ui` (`map-hud.ts`, `deck-view.ts`, `pause-menu.ts`); the map of `src/levels` draws the HUD and the run hosts the deck and the menu. In a fight the menu key is left of the intel key, and Escape opens the menu where it left the fight before; a fight that is over still goes back to the map with Escape. A battle with no name in `levels.json` shows BATTLE and its number, or MINI BOSS; the boss shows WORLD BOSS until the player reaches it. The strength of the glow is not saved. The shop is a place on the map and belongs to Cameron (aqua) | Cameron (lead) | Built. Tony agreed to the layout on 2026-12-15. The names of the battles are still to write |
 | D-81 | The card face is a game cartridge: a bevelled navy casing in a rarity trim, an engraved name plate, a CRT screen with a scene of its own behind every character (made with Higgsfield, cut to the card palette), a label strip, an ability display and a hatched rarity stripe. The card stays 100×124 and keeps the labels of D-16; the family tag is left off when the name or the rarity already says it | Cameron (aqua) | Set. Cameron (aqua) chose it from four concepts on 2026-12-15 |
 | D-82 | The compact card of the fight shows the scene of the cartridge (D-81) in its art window, cut to the window with no scaling and with the character outlined on it; a card whose scene has not loaded shows the neon grid. The orb quiz of the map is drawn in the frame of the pause menu (title bar, close key, dark scrim), and the P key opens the pause menu over it | Cameron (lead) | Set. The look was checked in tests and the build only, not in a browser |
+| D-84 | The chip of the enemy's move (icon and number, orange for a detection, blue for a shield) is beside the enemy only while the enemy makes that move: from the wind-up until 1.6 s after, with a short fade. Before, the chip of the next move stayed there for the whole fight, and it was hard to tell what it was for during the player's turn. The next move stays in the intel popout and in the blinking end of the time bar | Cameron (lead) | Built on 2026-12-16. Checked in tests only, not in a browser |
 
 ## Open Decisions
 
