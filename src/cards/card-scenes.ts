@@ -40,6 +40,32 @@ export function preloadScenes(): void {
   for (const path of Object.keys(URLS)) loadPath(path);
 }
 
+export type CardPicture = 'scene' | 'big' | 'small' | 'mini';
+
+const pathOf = (id: string, picture: CardPicture): string =>
+  picture === 'scene'
+    ? `./scenes/${id}.png`
+    : picture === 'big'
+      ? `./portraits/${id}.png`
+      : `./portraits/${picture}/${id}.png`;
+
+/** Loads these pictures of these cards only. The check it returns is true once each is decoded or has failed (D-89). */
+export function preloadCards(ids: Iterable<string>, pictures: readonly CardPicture[]): () => boolean {
+  let waiting = 0;
+  for (const id of new Set(ids)) {
+    for (const picture of pictures) {
+      const image = loadPath(pathOf(id, picture));
+      if (!image) continue;
+      waiting += 1;
+      const done = () => {
+        waiting -= 1;
+      };
+      image.decode().then(done, done);
+    }
+  }
+  return () => waiting === 0;
+}
+
 /** The cut-out Higgsfield picture of a card's character at 2x detail once loaded, else null: big, fight or reel size. */
 export function portraitFor(id: string, size: 'big' | 'small' | 'mini' = 'big'): HTMLImageElement | null {
   return ready(loadPath(size === 'big' ? `./portraits/${id}.png` : `./portraits/${size}/${id}.png`));

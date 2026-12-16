@@ -4,7 +4,7 @@ import tokens from '../../design/tokens.json';
 import { lowerMusic, playCoverWarning, playFightSounds } from '../audio';
 import { createFinalBossView, drawGameOver, FINAL_BOSS_ID, FINAL_BOSS_SIZE, gameOverDone } from '../boss';
 import rules from '../cards/card-rules.json';
-import { preloadScenes } from '../cards/card-scenes';
+import { type CardPicture, preloadCards } from '../cards/card-scenes';
 import { TYPE_COLORS } from '../cards/palette';
 import { drawText as pixelText, textWidth as pixelWidth, wrap } from '../cards/pixel-font';
 import {
@@ -333,8 +333,12 @@ const FLOOR_SPANS: readonly Rect[] = (() => {
   return spans;
 })();
 
+// The two pictures of a card that a fight draws: its scene and its portrait at fight size.
+const FIGHT_PICTURES: readonly CardPicture[] = ['scene', 'small'];
+// The longest the fight waits for the pictures of its first hand. After that it starts with what has loaded.
+const ART_WAIT_MS = 3000;
+
 export function createBattleScreen(options: BattleOptions): Screen {
-  preloadScenes();
   const intel = options.intel ?? new Set<string>();
   const { announcer } = options;
   const waves = 1 + (options.next?.length ?? 0);
@@ -427,6 +431,24 @@ export function createBattleScreen(options: BattleOptions): Screen {
   let lastDrawn: number | null = null;
   let pausedMs = 0;
   let wasPaused = false;
+  // Only the pictures of this deck are loaded, not those of every card (D-89). The fight shows its backdrop alone
+  // until the pictures of the first hand are ready, so no card is drawn with its stand-in art.
+  preloadCards(
+    options.deck.map((card) => card.id),
+    FIGHT_PICTURES,
+  );
+  const handReady = preloadCards(
+    fight.hand.map((card) => card.id),
+    FIGHT_PICTURES,
+  );
+  let waitingSince: number | null = null;
+  let artReady = handReady();
+  function waitsForArt(timeMs: number): boolean {
+    if (artReady) return false;
+    waitingSince ??= timeMs;
+    artReady = handReady() || timeMs - waitingSince >= ART_WAIT_MS;
+    return !artReady;
+  }
   let left = fight.cover;
   let busy = false;
   let steps: Step[] = [];
@@ -1813,11 +1835,17 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   return {
     draw(ctx, timeMs) {
+      const loading = waitsForArt(timeMs);
       const paused = options.paused?.() ?? false;
       // The time since a paused frame is paused time too: the shell does not draw each frame of a pause (D-88).
-      if ((paused || wasPaused) && lastDrawn !== null) pausedMs += timeMs - lastDrawn;
+      // The wait for the pictures of the first hand counts as a pause: the turn clock has not started.
+      if ((paused || loading || wasPaused) && lastDrawn !== null) pausedMs += timeMs - lastDrawn;
       lastDrawn = timeMs;
-      wasPaused = paused;
+      wasPaused = paused || loading;
+      if (loading) {
+        drawBackdrop(ctx);
+        return;
+      }
       if (paused) {
         drawBackdrop(ctx);
         drawEnemy(ctx);
@@ -1855,8 +1883,9 @@ export function createBattleScreen(options: BattleOptions): Screen {
       } else if (fight.outcome !== 'playing' && !falling()) drawOutcome(ctx);
     },
     // A paused fight is a still picture: its clock and its art do not move.
-    needsFrame: () => !(options.paused?.() ?? false),
+    needsFrame: () => !artReady || !(options.paused?.() ?? false),
     pointer(input) {
+      if (!artReady) return;
       if (gameOver()) {
         if (input.kind === 'up') leaveGameOver();
       } else if (falling()) {
@@ -1865,6 +1894,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       else outcomePointer(input);
     },
     key(key) {
+      if (!artReady) return false;
       if (gameOver()) {
         if (key === 'Enter' || key === ' ' || key === 'Escape') leaveGameOver();
         return true;
@@ -1879,7 +1909,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       return true;
     },
     scroll(input) {
-      if (fight.outcome !== 'playing') return false;
+      if (!artReady || fight.outcome !== 'playing') return false;
       if (!open) return contains(regions.hand, input.x, input.y) && strip.scrollBy(input.delta);
       if (open === 'intel') return false;
       scroll = clampScroll(scroll - input.delta * WHEEL_STEP, listTotal, termView.h);
