@@ -21,6 +21,8 @@ export interface FightCardState {
   // What earlier cards set up for this card: a lower cost, and damage on top of its own. Each shows in gold with an arrow.
   readonly cut?: boolean;
   readonly boost?: number;
+  // The enemy locked the damage type of this card for the turn.
+  readonly locked?: boolean;
 }
 
 const { w: W, h: H } = FIGHT_CARD;
@@ -122,6 +124,7 @@ interface Overlay {
   readonly boosted: boolean;
   readonly matchup: Matchup | null;
   readonly order: number | undefined;
+  readonly locked: boolean;
 }
 
 function drawStats(ctx: CanvasRenderingContext2D, shown: Overlay): void {
@@ -150,12 +153,22 @@ function drawOverlay(ctx: CanvasRenderingContext2D, shown: Overlay): void {
     rect(ctx, left, top + screenH - ORDER_BOX, ORDER_BOX, ORDER_BOX, F.damage.base);
     pixelText(ctx, `${shown.order}`, left + 4, top + screenH - ORDER_BOX + 3, P.void);
   }
-  if (!shown.affordable) {
+  if (!shown.affordable || shown.locked) {
     ctx.globalAlpha = LOCKED_DIM;
     rect(ctx, 0, 0, W, H, P.void);
     ctx.globalAlpha = 1;
   }
   drawStats(ctx, shown);
+  // A lock of the enemy is on the damage type: the card cannot be played this turn, whatever the Bandwidth.
+  if (shown.locked) {
+    outlinedIcon(
+      ctx,
+      'lock',
+      left + Math.round((screenW - ICON_SIZE) / 2),
+      top + Math.round((screenH - ICON_SIZE) / 2),
+      F.warning.light,
+    );
+  }
 }
 
 // A bitmap drawn once and kept under its key. The one used longest ago goes first when the cache is full.
@@ -203,6 +216,7 @@ function overlayBitmap(shown: Overlay): HTMLCanvasElement {
     shown.boosted,
     shown.matchup,
     shown.order,
+    shown.locked,
   ].join('|');
   return bitmap(overlays, OVERLAY_CAP, key, 1, (ctx) => drawOverlay(ctx, shown));
 }
@@ -228,6 +242,7 @@ export function drawFightCard(
     boosted: !status && boost > 0,
     matchup: status ? null : state.matchup,
     order: state.order,
+    locked: state.locked === true,
   };
   ctx.drawImage(bodyBitmap(card, state.timeMs), x, y, W, H);
   ctx.drawImage(overlayBitmap(shown), x, y, W, H);

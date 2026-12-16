@@ -146,6 +146,47 @@ describe('text in the battle screen stays inside its panel, button and well', ()
   }
 });
 
+describe('the moves of an enemy on the screen', () => {
+  const base = ENEMIES[0];
+  if (!base) throw new Error('No enemy to fight');
+  const foe = (kind: string, amount: number) => ({
+    ...base,
+    weak: [],
+    resist: [],
+    moves: [{ kind, amount, name: 'Move' }],
+  });
+  const cards = (...ids: string[]) => ids.map(cardById);
+  const make = (enemy: typeof base, deck: ReturnType<typeof cards>) =>
+    createBattleScreen({ announcer: silent, deck, enemy, onWin: () => undefined, onBack: () => undefined });
+
+  for (const [kind, amount, chip] of [
+    ['throttle', 1, '-1'],
+    ['heal', 6, '+6'],
+    ['trace', 3, '-3s'],
+  ] as const) {
+    it(`shows the chip of a ${kind} while the enemy makes it, inside its panel`, () => {
+      const screen = make(foe(kind, amount), cards('booter-service', 'port-scanner'));
+      expect(problems(draw(screen))).toEqual([]);
+      endTurnNow(screen);
+      const report = draw(screen);
+      expect(shows(report, chip)).toBe(true);
+      expect(problems(report)).toEqual([]);
+    });
+  }
+
+  for (const kind of ['decoy', 'lock']) {
+    it(`draws a turn after a ${kind} with no text out of place, and lists the move in intel`, () => {
+      const screen = make(foe(kind, 0), cards('booter-service', 'mirai-botnet', 'exploit-kit'));
+      endTurnNow(screen);
+      for (let frame = 0; frame < 12; frame += 1) expect(problems(draw(screen))).toEqual([]);
+      screen.key?.('i');
+      const report = draw(screen);
+      expect(shows(report, kind === 'decoy' ? 'takes a card' : 'locks a type')).toBe(true);
+      expect(problems(report)).toEqual([]);
+    });
+  }
+});
+
 describe('the End turn button', () => {
   const enemy = ENEMIES[0];
   if (!enemy) throw new Error('combat.json has no enemy');

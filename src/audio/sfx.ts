@@ -865,6 +865,9 @@ export function playFightSfx(event: FightSfxEvent, boss = false): void {
   else if (event.kind === 'hit')
     playSfx(event.matchup === 'weak' ? 'hit-weak' : event.matchup === 'resist' ? 'hit-resist' : 'hit');
   else if (event.kind === 'shield') playSfx('shield-up');
+  // The enemy moves of D-90 borrow the sounds that were there, until each has its own (DESIGN.md, O-21). Hooked up by Cameron (lead) on 2026-12-16 with Emma's OK.
+  else if (event.kind === 'decoy' || event.kind === 'lock' || event.kind === 'heal') playSfx('shield-up');
+  else if (event.kind === 'throttle' || event.kind === 'decoyed') playSfx('hit-resist');
   else if (event.kind === 'cover') playSfx('detect', { amount: event.amount });
   else if (event.kind === 'won') {
     playSfx('enemy-defeated');

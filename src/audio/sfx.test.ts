@@ -93,6 +93,16 @@ describe('playSfx without an AudioContext', () => {
 });
 
 describe('playSfx with a fake AudioContext', () => {
+  it('plays a sound for every move of an enemy', async () => {
+    vi.stubGlobal('AudioContext', FakeContext);
+    const sfx = await freshSfx();
+    for (const kind of ['shield', 'cover', 'throttle', 'decoy', 'decoyed', 'lock', 'heal']) {
+      made.length = 0;
+      sfx.playFightSfx({ kind, amount: 3 });
+      expect(made, kind).toContain('oscillator');
+    }
+  });
+
   it('schedules sound for every id', async () => {
     vi.stubGlobal('AudioContext', FakeContext);
     const sfx = await freshSfx();

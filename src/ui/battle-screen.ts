@@ -13,6 +13,7 @@ import {
   canPlay,
   canRecycle,
   canTakeBack,
+  comingDetection,
   costOf,
   createFight,
   DAMAGE_TYPES,
@@ -227,7 +228,10 @@ interface OutcomeButton {
 
 function eventColor(event: FightEvent): string {
   if (event.kind === 'cover' || event.kind === 'lost') return F.warning.light;
-  if (event.kind === 'shield') return F.shield.light;
+  if (event.kind === 'shield' || event.kind === 'decoy' || event.kind === 'decoyed') return F.shield.light;
+  if (event.kind === 'lock') return F.warning.light;
+  if (event.kind === 'throttle') return F.bandwidth.light;
+  if (event.kind === 'heal') return F.damage.light;
   if (event.kind === 'intel' || event.kind === 'combo' || event.kind === 'won') return F.cookies.light;
   if (event.kind === 'cookies') return F.cookies.base;
   return event.kind === 'hit' ? F.strong : F.text;
@@ -300,8 +304,51 @@ function outline(ctx: CanvasRenderingContext2D, r: Rect, color: string, dash = 0
   }
 }
 
-function moveText(move: EnemyMove): string {
-  return move.kind === 'detect' ? `-${move.amount}s` : `+${move.amount}`;
+interface MoveLook {
+  readonly icon: IconName;
+  readonly text: string;
+  // A trace takes its seconds for each card placed: the card icon after the number says so.
+  readonly each: boolean;
+  readonly chip: string;
+  readonly light: string;
+  readonly effect: string;
+}
+
+// How a move of the enemy is drawn: its icon, its number, and a few words for the list of moves in intel.
+function moveLook(move: EnemyMove): MoveLook {
+  const n = move.amount;
+  const warm = { chip: F.warning.base, light: F.warning.base, each: false };
+  const cool = { chip: F.shield.base, light: F.shield.light, each: false };
+  switch (move.kind) {
+    case 'detect':
+      return { ...warm, icon: 'detect', text: `-${n}s`, effect: `-${n}s each turn` };
+    case 'trace':
+      return { ...warm, each: true, icon: 'detect', text: `-${n}s`, effect: `-${n}s a card` };
+    case 'lock':
+      return { ...warm, icon: 'lock', text: '', effect: 'locks a type' };
+    case 'throttle':
+      return {
+        each: false,
+        chip: F.bandwidth.base,
+        light: F.bandwidth.light,
+        icon: 'bandwidth',
+        text: `-${n}`,
+        effect: `-${n} next turn`,
+      };
+    case 'heal':
+      return {
+        each: false,
+        chip: F.damage.base,
+        light: F.damage.light,
+        icon: 'heal',
+        text: `+${n}`,
+        effect: `+${n} HP`,
+      };
+    case 'decoy':
+      return { ...cool, icon: 'decoy', text: '', effect: 'takes a card' };
+    default:
+      return { ...cool, icon: 'shield', text: `+${n}`, effect: `+${n} shield` };
+  }
 }
 
 interface Details {
@@ -574,7 +621,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       const move = nextMove(fight);
       actAt = at;
       acted = move ? { move, at } : null;
-      stoopAt = dives && move?.kind === 'detect' ? at : Number.NEGATIVE_INFINITY;
+      stoopAt = dives && comingDetection(fight) > 0 ? at : Number.NEGATIVE_INFINITY;
       steps.push({ at: at + (stoopAt === at ? STOOP_STRIKE_MS : ACT_MS), run: enemyActs });
       return;
     }
@@ -779,8 +826,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   // Bright is the time left in this turn, dark is the rest of the turn, the blinking end is what the next detection takes, and the hatched end is gone for good.
   function drawTimeBar(ctx: CanvasRenderingContext2D, bar: Rect): void {
-    const move = nextMove(fight);
-    const incoming = move?.kind === 'detect' ? Math.min(move.amount, fight.cover) : 0;
+    const incoming = Math.min(comingDetection(fight), fight.cover);
     const px = (value: number) => Math.round((bar.w * value) / PLAYER.cover);
     const blink = Math.floor(now / BLINK_MS) % 2 === 0;
     const low = shownSeconds() <= LOW_SECONDS;
@@ -796,6 +842,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function drawPips(ctx: CanvasRenderingContext2D, x: number, y: number): void {
     const card = fight.hand[selected];
     const spending = card && canPlay(fight, selected) ? costOf(fight, card) : 0;
+    // The faint dots are the Bandwidth of the next turn: a throttle of the enemy takes some of them away.
+    const coming = Math.max(0, PLAYER.bandwidthPerTurn - fight.throttle);
     for (let i = 0; i < PLAYER.bandwidthMax; i += 1) {
       const step = PIP + S.sm;
       const pip = { x: x + (i % PIPS_PER_ROW) * step, y: y + Math.floor(i / PIPS_PER_ROW) * step, w: PIP, h: PIP };
@@ -805,7 +853,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
       fillRect(ctx, pip, held ? F.bandwidth.base : F.bandwidth.deep);
       if (held && i >= fight.bandwidth - spending) fillRect(ctx, well, F.strong);
       if (!held) fillRect(ctx, well, F.ink);
-      if (!held && i < fight.bandwidth + PLAYER.bandwidthPerTurn) fillRect(ctx, dot, F.bandwidth.deep);
+      if (!held && i < fight.bandwidth + coming) fillRect(ctx, dot, F.bandwidth.deep);
     }
   }
 
@@ -846,8 +894,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function drawRail(ctx: CanvasRenderingContext2D, rail: Rect): void {
     const numberX = railX + ICON_SIZE + S.sm + 3;
-    const move = nextMove(fight);
-    const doomed = move?.kind === 'detect' && move.amount >= fight.cover;
+    const doomed = comingDetection(fight) >= fight.cover;
     const hurt = now - hurtAt < HURT_MS;
     const timeColor = doomed || shownSeconds() <= LOW_SECONDS ? F.damage.light : F.cover.light;
     let y = rail.y + S.sm + 2;
@@ -896,17 +943,18 @@ export function createBattleScreen(options: BattleOptions): Screen {
 
   function drawMove(ctx: CanvasRenderingContext2D, move: EnemyMove | null, right: number, y: number): void {
     if (!move) return;
-    const detect = move.kind === 'detect';
-    const text = moveText(move);
-    const w = 3 + ICON_SIZE + 3 + textWidth(text, 'body') + 4;
+    const look = moveLook(move);
+    const textW = look.text ? 3 + textWidth(look.text, 'body') : 0;
+    const w = 3 + ICON_SIZE + textW + (look.each ? 2 + ICON_SIZE : 0) + (look.text ? 4 : 3);
     const beside = { x: right - w, y, w, h: BODY };
     const clear = grown(plateFrame, 1 + S.sm);
     const hit = beside.x < clear.x + clear.w && beside.y < clear.y + clear.h;
     const chip = hit ? { ...beside, y: clear.y + clear.h } : beside;
     fillRect(ctx, grown(chip, 1), F.ink);
-    fillPanel(ctx, chip, detect ? F.warning.base : F.shield.base);
-    drawIcon(ctx, detect ? 'detect' : 'shield', chip.x + 3, chip.y + 1, F.ink);
-    drawText(ctx, text, chip.x + 3 + ICON_SIZE + 3, chip.y, 'body', F.ink);
+    fillPanel(ctx, chip, look.chip);
+    drawIcon(ctx, look.icon, chip.x + 3, chip.y + 1, F.ink);
+    if (look.text) drawText(ctx, look.text, chip.x + 3 + ICON_SIZE + 3, chip.y, 'body', F.ink);
+    if (look.each) drawIcon(ctx, 'card', chip.x + 3 + ICON_SIZE + textW + 2, chip.y + 1, F.ink);
   }
 
   function drawBent(ctx: CanvasRenderingContext2D, image: CanvasImageSource, body: Rect, reach: number): void {
@@ -1026,6 +1074,11 @@ export function createBattleScreen(options: BattleOptions): Screen {
       const amount = `${fight.shield}`;
       drawText(ctx, amount, right, plate.y - 1, 'body', F.shield.light, 'right');
       drawIcon(ctx, 'shield', right - textWidth(amount, 'body') - 2 - ICON_SIZE, plate.y, F.shield.light);
+    }
+    // A decoy waits for the next attack card, so it stays beside the name until a card lands on it.
+    if (fight.decoy) {
+      const shieldW = fight.shield > 0 ? textWidth(`${fight.shield}`, 'body') + 2 + ICON_SIZE + S.sm : 0;
+      drawIcon(ctx, 'decoy', right - shieldW - ICON_SIZE, plate.y, F.shield.light);
     }
     const bar = { x: plate.x, y: plate.y + ICON_SIZE + 3, w: plate.w - PLATE_HP_W, h: 6 };
     const shieldW = Math.min(bar.w, Math.round((bar.w * fight.shield) / enemy.hp));
@@ -1319,19 +1372,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     y += LABEL + S.xs;
     if (moves.length === 0) drawText(ctx, 'None yet', x, y, 'body', F.offText);
     for (const move of moves) {
-      const detect = move.kind === 'detect';
-      const color = detect ? F.warning.base : F.shield.light;
-      drawIcon(ctx, detect ? 'detect' : 'shield', x, y + 1, color);
+      const look = moveLook(move);
+      drawIcon(ctx, look.icon, x, y + 1, look.light);
       drawText(ctx, move.name, x + ICON_SIZE + S.sm, y, 'body', F.text);
-      drawText(
-        ctx,
-        detect ? `${moveText(move)} each turn` : `${moveText(move)} shield`,
-        x + w,
-        y,
-        'body',
-        color,
-        'right',
-      );
+      drawText(ctx, look.effect, x + w, y, 'body', look.light, 'right');
       y += BODY;
     }
   }
@@ -1341,7 +1385,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const status = isStatus(card);
     const matchup = status ? null : knownMatchup(fight, card.damageType);
     const setup = setupFor(fight, card);
-    const state = { cost, affordable: cost <= fight.bandwidth, matchup, timeMs: now, status };
+    const locked = !status && fight.locked === card.damageType;
+    const state = { cost, affordable: cost <= fight.bandwidth, matchup, timeMs: now, status, locked };
     return { ...state, cut: setup.discount > 0, boost: setup.bonus };
   }
 
