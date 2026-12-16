@@ -64,6 +64,7 @@ export interface MapFile {
   readonly words?: readonly { readonly text: string; readonly at: readonly number[] }[];
   readonly things: readonly Placed[];
   readonly roamer?: RoamerFile;
+  readonly cover?: string;
 }
 
 interface ManifestFile {

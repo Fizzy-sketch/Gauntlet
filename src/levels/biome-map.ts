@@ -1,4 +1,4 @@
-// Draws a biome that is drawn on the world map: its picture, then the sprites placed on it, the flat things first and the standing things back to front, then its roamer. Owner: Tony.
+// Draws a biome that is drawn on the world map: its picture, then the sprites placed on it, the flat things first and the standing things back to front, then its roamer, then the cover that the roamer walks behind. Owner: Tony.
 // The data is assets/<biome>/map.json. docs/LEVEL_ART.md explains it.
 import {
   assetsOf,
@@ -46,7 +46,12 @@ const backToFront = (a: Placed, b: Placed): number =>
 
 export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
   const clips = file.roamer ? clipsOf(file.roamer) : [];
-  const wanted = new Set([file.terrain, ...file.things.map((thing) => thing.asset), ...clips]);
+  const wanted = new Set([
+    file.terrain,
+    ...file.things.map((thing) => thing.asset),
+    ...clips,
+    file.cover ?? file.terrain,
+  ]);
   const assets = assetsOf(biome);
   const known = new Set(assets.map((asset) => asset.id));
   for (const id of wanted) {
@@ -91,6 +96,8 @@ export function createBiomeMap(biome: string, file: MapFile): BiomeMap {
       const shown = round ? shownAt(round, timeMs) : undefined;
       const clip = shown ? loaded.get(shown.clip) : undefined;
       if (shown && clip) drawSprite(ctx, clip, shown.clipMs, shown.x, shown.y, shown.west);
+      const cover = file.cover === undefined ? undefined : loaded.get(file.cover);
+      if (cover) drawFrame(ctx, cover, frameAt(cover.asset, timeMs), left, top);
     },
   };
 }

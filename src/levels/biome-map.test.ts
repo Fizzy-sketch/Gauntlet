@@ -77,6 +77,11 @@ describe.each(drawn)('the drawn map of $biome', ({ biome, file }) => {
   it('names pictures and sprites of its own manifest, each of the right kind', () => {
     expect(byId.get(file.terrain)?.kind).toBe('terrain');
     expect(byId.get(file.areas.asset)?.kind).toBe('areas');
+    if (file.cover !== undefined) {
+      const cover = byId.get(file.cover);
+      const terrain = byId.get(file.terrain);
+      expect([cover?.kind, cover?.frameW, cover?.frameH]).toEqual(['terrain', terrain?.frameW, terrain?.frameH]);
+    }
     for (const thing of file.things) {
       const kind = byId.get(thing.asset)?.kind;
       const on = byId.get(thing.asset)?.on;

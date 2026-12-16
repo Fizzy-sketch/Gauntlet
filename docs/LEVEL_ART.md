@@ -129,6 +129,7 @@ A biome that is drawn on the world map also has a file `map.json` in its folder:
 | `plants` | The ids of the sprites that grow together. Two of them can overlap |
 | `words` | Not needed. Words that the game writes on the picture, each with `text` and `at` (the center of its top). They are for a stand-in picture: they say what will be drawn where |
 | `things` | Each sprite on the picture: `asset`, `at` (the point where its anchor goes), and `flip` set to `true` to mirror it |
+| `cover` | Not needed. The id of a picture of kind `terrain`, of the same size as the picture, that is clear but for the parts that stand nearer to the viewer than the roamer. The game draws it over the roamer, so the roamer walks behind those parts |
 | `roamer` | Not needed. One figure that walks between spots on the picture, above every sprite. It can cross the path and the stops. `walk`, `idle` and `turn` are the ids of its clips of kind `actor`: `walk` and `idle` loop, and `turn` takes it from facing east to facing west. `pace` is its speed in pixels a second. `spots` are the places where it stands, each with `at` and `acts`, the clips it can play there. `seed` sets where it goes next, how long it stays and what it does, and `visits` is how many spots it visits before the round starts again. Every clip starts and ends in the same pose |
 
 `npm run check` fails when:

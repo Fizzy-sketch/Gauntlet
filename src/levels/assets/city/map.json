@@ -5,6 +5,7 @@
   "at": [328, 22],
   "terrain": "city-map-terrain",
   "areas": {"asset": "city-map-areas", "ground": "#45293f", "shallow": "#4d65b4", "deep": "#323353", "deck": "#ab947a"},
+  "cover": "city-map-cover",
   "label": {"at": [410, 284], "box": [366, 281, 88, 30]},
   "plants": [],
   "words": [
@@ -23,12 +24,12 @@
     "seed": 1414,
     "visits": 36,
     "spots": [
-      {"at": [518, 149], "acts": ["city-cerberus-howl", "city-cerberus-look"]},
-      {"at": [524, 173], "acts": ["city-cerberus-scent", "city-cerberus-sit"]},
+      {"at": [518, 152], "acts": ["city-cerberus-howl", "city-cerberus-look"]},
+      {"at": [518, 174], "acts": ["city-cerberus-scent", "city-cerberus-sit"]},
       {"at": [493, 156], "acts": ["city-cerberus-look", "city-cerberus-scent", "city-cerberus-howl"]},
-      {"at": [533, 168], "acts": ["city-cerberus-sit", "city-cerberus-look"]},
-      {"at": [500, 173], "acts": ["city-cerberus-point"]},
-      {"at": [531, 157], "acts": ["city-cerberus-bow", "city-cerberus-look"]},
+      {"at": [531, 167], "acts": ["city-cerberus-sit", "city-cerberus-look"]},
+      {"at": [502, 168], "acts": ["city-cerberus-point"]},
+      {"at": [527, 158], "acts": ["city-cerberus-bow", "city-cerberus-look"]},
       {"at": [512, 165], "acts": ["city-cerberus-sit", "city-cerberus-howl", "city-cerberus-scent"]}
     ]
   }
