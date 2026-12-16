@@ -1097,7 +1097,8 @@ it with `npm run dev` at `/src/shop/preview.html`. The numbers are in
   those of the world map (D-80). The top bar says SHOP in `pink` and
   nothing else.
 - **Cookies** are gold with the Cookie icon in a dark well, top right, and
-  always count up or down, never swapped in one frame.
+  always count up or down, never swapped in one frame. Right of the well
+  are the deck key and the menu key of the map, in the same places (D-98).
 - **The store.** The goods are in a framed panel on the left. Its top is the
   cabin of the merchant's ship, seen from the front: a steel bulkhead, two
   portholes on the night sea, each in the middle of a wall panel, cargo and
@@ -1564,6 +1565,7 @@ wait for them.
 | D-95 | Reduced motion acts on the whole fight, and the fight reads the setting in each frame, so the switch of the pause menu acts on the fight that runs. With it on: the enemy has no idle motion, no moving part, no lunge, no shake, no stoop and no fall (D-73); a card fades in on its slot and does not slide there, and at the end of the turn it fades out on its slot and does not fly to the enemy; a status card has its flash and no ring that grows; the number of the damage stays in place and fades; the foil of a card and the backdrop stand still; the lasers and the mascot of the final boss are not drawn, and the game over screen of the final boss fades in whole. What stays: the white flash of a hit, the blink of the time bar and of a charged card, the toasts and the sounds, so nothing is told by the motion alone (Motion, rule 5). The glitch, the blink and the idle loop of the final boss himself still play: they are drawn in `src/boss/final-boss.ts` | Cameron (lead) | Built. The final boss himself is still to follow the setting |
 | D-96 | The shop shows the full card (100×124) and not the compact card of the fight that D-94 put there: the rarity of a card counts most in the shop, and the full card shows it in its frame and its rarity band. The shelf and the pane show it at 1×, with the foil shine and the stars of a card the player owns. My Cards shows it at half size, 16 to a page, with no foil shine so that the grid stays a grid of bitmaps. The pane still gives the details in words, because the letters of a card at 1× are smaller than body text | Cameron (aqua), Cameron (lead) | Set |
 | D-97 | The full card shows its cost and its damage as the compact card of the fight does (D-50): the Bandwidth icon over the cost at the top left and the damage icon over the damage at the top right, each in a dark well. They replace the cyan and pink gems, so a number means the same thing on the shelf of the shop as in the hand of a fight | Cameron (aqua), Cameron (lead) | Set |
+| D-98 | The top bar of the shop has the deck key and the menu key of the map (D-80), in the same places, with the Cookies well left of them. The deck key and D open the deck of the run over the shop, so a card that was just bought can go into the deck there; the menu key, Escape and P open the pause menu. A crate reveal covers the keys: they come back when it ends. The keys are one piece for the two screens (`src/ui/bar-keys.ts`); the run gives the shop what they open (`onDeck` and `onMenu` of `ShopOptions`), and a shop with no run has no keys and keeps its well at the right end. One frame of the shop costs 12 canvas calls more | Cameron (lead) | Built on 2026-12-16. Checked in tests only, not in a browser. Cameron (aqua) to confirm |
 
 ## Open Decisions
 

@@ -22,6 +22,7 @@ import { drawText, drawTextCentered, textWidth, wrap } from '../cards/pixel-font
 import type { Sprite } from '../cards/sprites';
 import economy from '../economy/economy.json';
 import type { Screen } from '../ui';
+import { BAR_H, BAR_WELL, createBarKeys } from '../ui/bar-keys';
 import { BUTTON_H, drawButton, drawFocusRing } from '../ui/components';
 import { F, FIGHT_BUTTONS } from '../ui/fight-theme';
 import { drawIcon, ICON_SIZE, type IconName } from '../ui/icons';
@@ -71,8 +72,8 @@ const BIG_SHAKE_MS = 400;
 const REEL_STEP = (MINI_W + 4) * BIG;
 
 // The top bar and the belt are those of the world map (D-80). The goods are between them, the pane is on the right.
-const BAR_H = 20;
-const WELL: Rect = { x: W - 4 - 60, y: 1, w: 60, h: BAR_H - 4 };
+// With no deck and menu keys in the bar, the well of the Cookies is at its right end.
+const END_WELL: Rect = { ...BAR_WELL, x: W - 4 - BAR_WELL.w };
 const BELT_Y = 312;
 const TAB = { x: 8, y: 323, w: 108, h: 24, step: 112 } as const;
 const LEAVE: Rect = { x: 480, y: 323, w: 152, h: 24 };
@@ -126,6 +127,9 @@ export interface ShopOptions {
   title?: string;
   // Called by the "BACK TO MAP" key. Without it the shop shows its dev key.
   onLeave?: () => void;
+  // The deck key and the menu key of the map's top bar (D-80). The run opens the deck and the pause menu over the shop. Without both the bar has no keys.
+  onDeck?: () => void;
+  onMenu?: () => void;
   // Put new cards on the shelf when the shop opens. The run sets it after a battle is won (shop.json, market.restock).
   restock?: boolean;
   tab?: string;
@@ -156,6 +160,10 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   const state = options.state ?? newState(rng);
   if (options.state && options.restock) restock(state, rng);
   if (options.cookies !== undefined) state.cookies = options.cookies;
+
+  const { onDeck, onMenu } = options;
+  const barKeys = onDeck && onMenu ? createBarKeys({ onDeck, onMenu }) : null;
+  const WELL = barKeys ? BAR_WELL : END_WELL;
 
   let tab: Tab = TABS.find((t) => t.id === options.tab)?.id ?? 'market';
   let shown = state.cookies;
@@ -320,6 +328,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     drawIcon(ctx, 'cookie', WELL.x + 4, WELL.y + Math.round((WELL.h - ICON_SIZE) / 2), F.cookies.base);
     const color = shown === state.cookies ? F.cookies.base : F.cookies.light;
     drawText(ctx, `${shown}`, WELL.x + 4 + ICON_SIZE + 4, WELL.y + Math.round((WELL.h - 7) / 2), color);
+    barKeys?.draw(ctx);
   }
 
   function drawBelt(): void {
@@ -932,9 +941,17 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     },
     pointer(input) {
       mouse = input.kind === 'leave' ? { x: -1, y: -1 } : { x: input.x, y: input.y };
+      if (reveal === null && barKeys?.pointer(input)) return;
       if (input.kind === 'down') click();
     },
     key(key) {
+      if (reveal === null && barKeys) {
+        const letter = key.toLowerCase();
+        if (letter === 'd') onDeck?.();
+        else if (key === 'Escape' || letter === 'p') onMenu?.();
+        else return false;
+        return true;
+      }
       if (reveal === null || !['Enter', ' ', 'Escape'].includes(key)) return false;
       mouse = { x: 0, y: 0 };
       click();

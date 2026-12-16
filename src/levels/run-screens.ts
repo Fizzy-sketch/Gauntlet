@@ -161,6 +161,22 @@ export function createRunScreens(options: RunOptions): Screen {
     menu.open();
   }
 
+  // The deck of the run, over the map or the shop. A card bought in the shop is in its inventory at once.
+  function openDeck(): void {
+    deckView = createDeckView({
+      announcer: options.announcer,
+      deck: deckNow().map(cardById),
+      inventory: inventoryOf(cardsOwned(), deckNow()).map(cardById),
+      onChange(deck) {
+        chosen = deck.map((card) => card.id);
+        save();
+      },
+      onClose() {
+        deckView = null;
+      },
+    });
+  }
+
   const menu = createPauseMenu({
     announcer: options.announcer,
     inFight: () => fighting !== null,
@@ -193,20 +209,7 @@ export function createRunScreens(options: RunOptions): Screen {
     position: () => position,
     unlocked: options.unlockAll ?? import.meta.env.DEV,
     cookies: () => wallet.cookies,
-    onDeck() {
-      deckView = createDeckView({
-        announcer: options.announcer,
-        deck: deckNow().map(cardById),
-        inventory: inventoryOf(cardsOwned(), deckNow()).map(cardById),
-        onChange(deck) {
-          chosen = deck.map((card) => card.id);
-          save();
-        },
-        onClose() {
-          deckView = null;
-        },
-      });
-    },
+    onDeck: openDeck,
     onMenu: pause,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
@@ -294,7 +297,7 @@ export function createRunScreens(options: RunOptions): Screen {
       look: wipeLook('shop'),
       from: merchantShipSpot(),
       change() {
-        shown = createShopScreen({ state: wallet, onLeave: closeShop });
+        shown = createShopScreen({ state: wallet, onLeave: closeShop, onDeck: openDeck, onMenu: pause });
       },
     });
   }

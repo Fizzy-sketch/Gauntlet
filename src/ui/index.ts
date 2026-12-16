@@ -1,5 +1,7 @@
 // Public parts of the UI area. Owner: Cameron (lead).
 export type { Announcer } from './announcer';
+export type { BarKeys, BarKeysOptions } from './bar-keys';
+export { BAR_H, BAR_WELL, createBarKeys } from './bar-keys';
 export type { BattleOptions, Payout } from './battle-screen';
 export { createBattleScreen } from './battle-screen';
 export type { ButtonSet, ButtonSpec } from './buttons';

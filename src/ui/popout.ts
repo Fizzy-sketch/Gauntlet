@@ -10,29 +10,13 @@ export const POPOUT_HEAD = 30;
 export const POPOUT_EDGE = 2;
 const PAD = 8;
 const CLOSE = { w: 28, h: 22 };
-// biome-ignore format: pixel rows are laid out by hand
-const MENU_ICON = [
-  '............',
-  '.##########.',
-  '.##########.',
-  '............',
-  '............',
-  '.##########.',
-  '.##########.',
-  '............',
-  '............',
-  '.##########.',
-  '.##########.',
-  '............',
-];
+// The menu icon: three bars of 10 by 2 in the 12 dp box of an icon.
+const MENU_BARS = [1, 5, 9];
 
 export function drawMenuIcon(ctx: CanvasRenderingContext2D, face: Rect, color: string = F.strong): void {
   const x = face.x + Math.round((face.w - ICON_SIZE) / 2);
   const y = face.y + Math.round((face.h - ICON_SIZE) / 2);
-  ctx.fillStyle = color;
-  MENU_ICON.forEach((row, dy) => {
-    for (let dx = 0; dx < row.length; dx += 1) if (row[dx] === '#') ctx.fillRect(x + dx, y + dy, 1, 1);
-  });
+  for (const top of MENU_BARS) fillRect(ctx, { x: x + 1, y: y + top, w: 10, h: 2 }, color);
 }
 
 export function popoutClose(pop: Rect): Rect {
