@@ -241,16 +241,56 @@ const battleLost: Voice = (c, out, at) => {
   blip(c, out, start + 0.8, 'triangle', hz(43), hz(31), 0.7, 0.14);
 };
 
-const bossGlitch: Voice = (c, out, at) => {
-  const steps = Math.floor(GLITCH_SEC / 0.045);
-  for (let i = 0; i < steps; i++) {
-    const t = at + i * 0.045;
-    const duty = [0.125, 0.25, 0.5][i % 3] ?? 0.5;
-    const midi = 48 + Math.floor(Math.random() * 48);
-    blip(c, out, t, duty, hz(midi), hz(midi + (i % 2 === 0 ? 12 : -12)), 0.04, 0.05);
-    if (Math.random() < 0.5) hiss(c, out, t, 0.03, 0.07, [1000 + Math.random() * 7000, 400]);
+const servo = (
+  c: AudioContext,
+  out: AudioNode,
+  at: number,
+  from: number,
+  peak: number,
+  length: number,
+  gain: number,
+) => {
+  const half = length / 2;
+  for (let t = 0; t < length; t += 0.03) {
+    const f = t < half ? from + (peak - from) * (t / half) : peak - (peak - from) * 0.6 * ((t - half) / half);
+    blip(c, out, at + t, 0.25, f, f * 1.03, 0.032, gain);
   }
-  thump(c, out, at + GLITCH_SEC, 0.16, 60);
+};
+
+const clank = (c: AudioContext, out: AudioNode, at: number, gain: number) => {
+  thump(c, out, at, gain, 70);
+  blip(c, out, at, 0.125, 1180, 1150, 0.09, gain * 0.35);
+  blip(c, out, at, 0.125, 1180 * 2.76, 1180 * 2.7, 0.06, gain * 0.2);
+};
+
+// The man turns into a machine: his picture glitches, servos whine, armor plates clank shut, hydraulics hiss, and the machine powers up and boots.
+const bossGlitch: Voice = (c, out, at) => {
+  for (let i = 0; i < 10; i++) {
+    const t = at + i * 0.045;
+    const midi = 60 + Math.floor(Math.random() * 36);
+    blip(c, out, t, [0.125, 0.25, 0.5][i % 3] ?? 0.5, hz(midi), hz(midi + (i % 2 === 0 ? 12 : -12)), 0.04, 0.05);
+    if (i % 2 === 0) hiss(c, out, t, 0.03, 0.06, [1000 + Math.random() * 7000, 400]);
+  }
+  servo(c, out, at + 0.15, 180, 620, 0.55, 0.05);
+  servo(c, out, at + 0.3, 260, 900, 0.45, 0.035);
+  for (const [t, gain] of [
+    [0.35, 0.14],
+    [0.52, 0.16],
+    [0.66, 0.16],
+    [0.8, 0.2],
+  ] as const) {
+    clank(c, out, at + t, gain);
+  }
+  hiss(c, out, at + 0.85, 0.35, 0.16, [3000, 500]);
+  blip(c, out, at + 0.2, 0.5, 60, 420, 0.9, 0.07);
+  const boot = at + GLITCH_SEC;
+  thump(c, out, boot, 0.22, 45);
+  for (const midi of [36, 48, 54]) blip(c, out, boot, 0.5, hz(midi), hz(midi), 0.5, 0.06);
+  blip(c, out, boot, 'triangle', hz(24), hz(24), 0.6, 0.14);
+  blip(c, out, boot + 0.3, 0.25, hz(81), hz(81), 0.06, 0.07);
+  blip(c, out, boot + 0.4, 0.25, hz(88), hz(88), 0.1, 0.07);
+  for (let t = 0; t < 0.4; t += 0.04)
+    blip(c, out, boot + 0.55 + t, 0.5, 110 - t * 40, 110 - t * 40, 0.025, 0.06 * (1 - t / 0.5));
 };
 
 const laserCharge: Voice = (c, out, at) => {
