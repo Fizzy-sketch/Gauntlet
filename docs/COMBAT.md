@@ -34,7 +34,7 @@ Decided by Cameron (lead) on 2026-12-15, to playtest ([DESIGN.md](../DESIGN.md),
 - **A used card is gone until the next fight.** A played card and a recycled card go to the used pile, and the used pile never comes back. The next fight starts with the whole deck again.
 - **The deck is what a player can do in a fight.** The pile in the rail counts the cards left to draw, and the deck popout shows which cards are used (D-78).
 - **Recycling has no limit in a turn.** Its price is the card. It stops when the draw pile is empty.
-- **Out of cards is a loss.** When no card is in the hand or the draw pile, no card waits on the stage and no card still does damage over time, the fight is lost. The panel says "OUT OF CARDS", not "CAUGHT", and the enemy does not move first.
+- **Out of cards is a loss.** When no attack card is in the hand or the draw pile, no card waits on the stage and no card still does damage over time, the fight is lost. Status cards do not count: they deal no damage, so a hand of status cards alone is out of cards (since 2026-12-16; before, that hand kept the fight going until the Cover ran out and the panel said "CAUGHT"). The panel says "OUT OF CARDS", not "CAUGHT", and the enemy does not move first.
 - **There is no way to buy the used pile back.** A player who runs out starts the fight again, as after any loss (D-54).
 - **The starter deck is twenty cards**, not ten ([CARDS.md](CARDS.md)). Ten cards hold about 30 damage, less than the HP of one enemy of battle 3 of level 1.
 

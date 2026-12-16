@@ -360,10 +360,11 @@ function loseCover(fight: Fight, amount: number, source: string, events: FightEv
   }
 }
 
-// With no card in the hand, in the draw pile or still doing damage, nothing can hurt the enemy any more.
+// With no attack card in the hand or the draw pile and none still doing damage, nothing can hurt the enemy any more.
+// A status card deals no damage and brings no used card back, so a hand of status cards alone is spent too.
 function loseIfSpent(fight: Fight, events: FightEvent[]): void {
-  const left = fight.hand.length + fight.drawPile.length + fight.dots.length;
-  if (fight.outcome !== 'playing' || left > 0 || hasQueued(fight)) return;
+  const attacks = [...fight.hand, ...fight.drawPile].some((card) => !isStatus(card));
+  if (fight.outcome !== 'playing' || attacks || fight.dots.length > 0 || hasQueued(fight)) return;
   fight.outcome = 'lost';
   fight.outOfCards = true;
   events.push({ kind: 'lost', outOfCards: true });

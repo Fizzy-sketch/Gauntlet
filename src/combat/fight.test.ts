@@ -259,6 +259,22 @@ suite('card conservation', () => {
     expect(fight.drawPile).toEqual([]);
   });
 
+  it('loses the fight by cards, not by time, when only status cards are left', () => {
+    const fight = fightWith(['exploit-kit', 'port-scanner']);
+    fight.drawPile = [];
+    playCard(fight, 0);
+    const events = endTurn(fight);
+    expect(fight.hand.map((card) => card.id)).toEqual(['port-scanner']);
+    expect(events.at(-1)).toEqual({ kind: 'lost', outOfCards: true });
+  });
+
+  it('fights on while an attack card waits in the draw pile behind a hand of status cards', () => {
+    const fight = fightWith(['port-scanner']);
+    fight.drawPile = [cardById('exploit-kit')];
+    endTurn(fight);
+    expect(fight.outcome).toBe('playing');
+  });
+
   it('loses the fight when the last card has landed and the enemy still stands', () => {
     const fight = fightWith(['exploit-kit']);
     fight.drawPile = [];
