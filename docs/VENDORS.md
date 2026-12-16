@@ -309,14 +309,14 @@ All four are in the fight screen. The defeat is there since 2026-12-15 (`src/ui/
 
 ## Final boss: Hsiawen Hull (agreed 2026-12-15)
 
-The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC commander. He starts as a man and turns into a machine as he loses health. He is in the game since 2026-12-15: Cameron (lead) applied the handover patch of Cameron (aqua). His three stages, the glitch between them, the blink, the lasers, the Claude Code mascot and the honey GAME OVER are in `src/boss/final-boss.ts`, the win screen in `src/boss/ending.ts`, and his pictures in `src/boss/boss-art.ts`. His numbers are the entry `hsiawen-hull` of `src/combat/combat.json`, `src/ui/battle-screen.ts` draws him, and the last stop of `src/levels/run-screens.ts` fights him and shows the win screen. The target is that 20% to 30% of the players who reach him win; with the numbers below nobody does yet ([COMBAT.md](COMBAT.md), How to measure). The sketch is page 13 (`?page=13`), and it plays the whole fight in a loop.
+The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC commander. He starts as a man and turns into a machine as he loses health. He is in the game since 2026-12-15: Cameron (lead) applied the handover patch of Cameron (aqua). His three stages, the glitch between them, the blink, the lasers, the Claude Code mascot and the honey GAME OVER are in `src/boss/final-boss.ts`, the win screen in `src/boss/ending.ts`, and his pictures in `src/boss/boss-art.ts`. His numbers are the entry `hsiawen-hull` of `src/combat/combat.json`, `src/ui/battle-screen.ts` draws him, and the last stop of `src/levels/run-screens.ts` fights him and shows the win screen. The target is that 33% to 40% of the players who come with a plan win (set by Cameron (lead) on 2026-12-16; it was 20% to 30%). The numbers below were tuned for it on that day, for Tony to confirm ([COMBAT.md](COMBAT.md), The world boss). The sketch is page 13 (`?page=13`), and it plays the whole fight in a loop.
 
 | | |
 |---|---|
 | HP | 200 |
 | Weak to | Stealth. He sees everything that makes noise |
 | Resists | Flood and Phish. The SOC is staffed and trained |
-| Moves | All-hands call: shield 16. Pull the logs: detect 10. Lock every account: detect 13. Escalate to P1: detect 16. Containment: detect 20 |
+| Moves | All-hands call: shield 26. Pull the logs: detect 4. Lock every account: detect 5. Escalate to P1: detect 6. Containment: detect 7 |
 | Sprite | 192 pixels, three pictures in `boss-art.ts`, in a photo-like retro look: reduced to the 64 colors of the game palette with an ordered dither, like the digitized actors of old arcade games |
 
 | Stage | Health | What the player sees |
@@ -329,7 +329,7 @@ The world boss at the CCC Security Center is our own boss, Hsiawen Hull, the SOC
 - The Claude Code mascot shows up every eight seconds: it slides in from an edge of the screen, looks on, and leaves. It is drawn as it appears in the terminal, which is Anthropic's mark, in the nearest orange of the game palette.
 - When the player loses, honey runs slowly down the screen from the top and covers the game, with GAME OVER, like the death screen of an old arcade game.
 
-Open points, answered by Tony on 2026-12-15. The boss may be a person who turns into a machine, and his pictures made from the published press photo of Hsiawen with Cameron (aqua)'s say-so are agreed. The Claude Code mascot is allowed as an Anthropic mark (D-44). The numbers are still first guesses, to tune.
+Open points, answered by Tony on 2026-12-15. The boss may be a person who turns into a machine, and his pictures made from the published press photo of Hsiawen with Cameron (aqua)'s say-so are agreed. The Claude Code mascot is allowed as an Anthropic mark (D-44). The numbers were first guesses then (shield 16; detect 10, 13, 16 and 20); they are tuned since 2026-12-16.
 
 ## Win screen (proposal)
 

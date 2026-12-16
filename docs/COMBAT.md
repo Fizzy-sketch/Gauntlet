@@ -11,6 +11,9 @@ How a fight works, where its numbers are, and how hard each fight should be. Wha
 | `src/combat/abilities.ts` | What each card ability does, by the ability id in `cards.json` |
 | `src/combat/log.ts` | One sentence for each event, for the log and for screen readers |
 | `src/combat/simulate.ts` | An auto-player that measures how often a deck beats an enemy |
+| `src/combat/planner.ts` | The auto-player with a plan: it knows the enemy and tries every order of its hand |
+| `src/combat/deck-build.ts` | The twenty cards a simulated player takes to a fight, with or without knowing the enemy |
+| `src/combat/run-rates.ts` | Whole runs with the shop and the fights, for the win rate of each stop |
 | `src/ui/battle-screen.ts` | The fight screen. See it at `/src/ui/preview.html` |
 
 All numbers are starting values for playtesting.
@@ -48,7 +51,7 @@ Decided by Cameron (lead) on 2026-12-16, to playtest ([DESIGN.md](../DESIGN.md),
 - **A sold card leaves the deck.** When a card of the deck is no longer owned, its place is filled from the inventory, cards of the starter deck first.
 - The rule is `fitDeck` and `inventoryOf` in `src/combat/loadout.ts`. The run keeps the chosen deck and saves it (`deck` in the saved progress); a save from before starts with the starter deck.
 
-Measured before it was built, 1,000 whole runs for each way of spending, first try at each stop, of 20 stops won: 15.5 with the growing deck and Market only; with twenty cards 14.6 when the deck holds the cards with the most damage for a Bandwidth, 10.7 with the cards of the most damage, and 8.8 with the rarest cards. Battles 3 and 4 of a level are lost more often, by cards; the mini bosses of levels 3 and 4 are won more often. `wholeRun` of `src/economy/whole-run.ts` still plays the growing deck.
+Measured before it was built, 1,000 whole runs for each way of spending, first try at each stop, of 20 stops won: 15.5 with the growing deck and Market only; with twenty cards 14.6 when the deck holds the cards with the most damage for a Bandwidth, 10.7 with the cards of the most damage, and 8.8 with the rarest cards. Battles 3 and 4 of a level are lost more often, by cards; the mini bosses of levels 3 and 4 are won more often. `wholeRun` of `src/economy/whole-run.ts` still plays the growing deck; `runRates` of `src/combat/run-rates.ts` plays the deck of twenty (How to measure).
 
 A discount or bonus for "your next attack card" is given when its card is placed and used when the next attack card is placed. A status card does not use it or clear it, so what several cards give adds up on that attack card: two PROPHET SPIDERs make it cost 2 less. A cost is never below 0, and what is not used is gone at the end of the turn. A bonus that counts cards "played this turn" counts the cards placed before that card. A card that plays other cards for free does so when it lands.
 
@@ -114,9 +117,9 @@ A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), 
 | Level 2 | 90% | 85% | 80% | 75% | 70% |
 | Level 3 | 80% | 75% | 70% | 65% | 60% |
 | Level 4 | 70% | 65% | 60% | 55% | 50% |
-| World boss | 20% to 30% | | | | |
+| World boss | 33% to 40% | | | | |
 
-Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 points and starts 10 below the level before (100 to 80, 90 to 70, 80 to 60, 70 to 50). The first and the last rate of a level are his; the steps between are even. The curve before was 95 to 80, 90 to 72, 85 to 65 and 80 to 58. On the same day he gave the world boss a rate of its own, 20% to 30% in place of 50%: the last fight should ask for the best planning and play a player has, and some luck with the cards.
+Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 points and starts 10 below the level before (100 to 80, 90 to 70, 80 to 60, 70 to 50). The first and the last rate of a level are his; the steps between are even. The curve before was 95 to 80, 90 to 72, 85 to 65 and 80 to 58. On the same day he gave the world boss a rate of its own, 20% to 30% in place of 50%: the last fight should ask for the best planning and play a player has, and some luck with the cards. On 2026-12-16 he set it to 33% to 40%, for a player who comes with a plan: one who knows the weak spot, the resistances and the moves of the boss, and has built the deck of twenty for him.
 
 - The first fight of the game is 100%. A new player should win it and learn the rules.
 - Battle 1 of a level is easier than the mini boss before it, so a win at a mini boss is followed by a breath.
@@ -125,9 +128,40 @@ Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 poi
 
 ### How to measure
 
-`clearRate(deck, enemy, fights, rng)` in `src/combat/simulate.ts` plays fights with an auto-player and returns the win rate. The auto-player plays its best card for the Bandwidth and uses only the matchups it has found. Since 2026-12-16 it answers two enemy moves: its weakest attack card goes first into a decoy, and before a trace it places only a card that deals at least three times the seconds the trace takes for it. It does not recycle, because a recycled card is lost. A person finds combos that it does not, and also makes mistakes that it does not, so treat its rate as a guide and check with real players. The auto-player also takes no time to think, and a person does.
+The tools are in `src/combat/`. They are for balance and are not part of the game. A measurement has three choices: who plays, which twenty cards, and how the run was spent in the shop.
 
-`src/combat/simulate.test.ts` fails if the starter deck clears an enemy of the first battle less than 90% of the time.
+**Who plays.** `clearRate(deck, enemy, fights, rng, next, player)` in `simulate.ts` plays fights and returns the win rate. `player` is one of two auto-players:
+
+| Player | What it does |
+|---|---|
+| `answers` (the default) | It plays its best card for the Bandwidth and uses only the matchups it has found. It answers two enemy moves: its weakest attack card goes first into a decoy, and before a trace it places only a card that deals at least three times the seconds the trace takes for it. It stands for a player who meets the enemy for the first time |
+| `plans` | It knows the enemy: every matchup and every move. Each turn it tries every order of the cards in its hand that it can pay for (`planner.ts`), plays each to the end of the turn on a copy of the fight, and keeps the best. A turn is rated by the damage dealt and still to come, the Bandwidth saved for a later card, the Cover kept and the enemy move skipped. It stands for a player who comes back with a plan |
+
+Neither recycles, because a recycled card is lost. A person finds combos that they do not, and also makes mistakes that they do not, so treat a rate as a guide and check with real players. An auto-player also takes no time to think, and a person does: late in a fight a turn is a few seconds long.
+
+**Which twenty cards.** `deck-build.ts` picks the deck from all the cards a player owns:
+
+| Deck | What it is |
+|---|---|
+| `strongestDeck(owned)` | The twenty cards with the most damage for a Bandwidth, as printed on the card. The deck of a player who does not know the enemy |
+| `deckAgainst(owned, enemy)` | The twenty cards worth the most against this enemy that the Bandwidth of the fight can pay: a weak spot counts double, a resisted type half, and a skipped move, a dodge, a draw and a Bandwidth count as a little damage (`cardValue`). The Bandwidth of the fight is what the turns give until the detect moves have taken all the Cover, and 9 more, which is where the world boss was won most often |
+
+In a battle of several waves `deckAgainst` builds for the last enemy only, so it can be the worse deck there: at battle 4 of level 3 the player with a plan won 55% with it and 99% with the strongest deck.
+
+**How the run was spent.** The cards a player owns at a stop come from the shop. `visitShop` of `src/economy/simulate.ts` (Cameron (aqua)) spends the Cookies after each stop by one habit; what each habit buys in a run is in [CARDS.md](CARDS.md), What a run buys.
+
+| Habit | What the player buys after each stop |
+|---|---|
+| `market` | The dearest card of the Market shelf it can pay, until the Cookies are gone |
+| `mixed` | One thing: half the time the dearest crate it can pay, or else the dearest card of the shelf. The typical player, and the habit of the targets |
+| `stocking-stuffer`, `holiday-haul`, `krampus-crate`, `nightmare-eclipse` | Only crates of that kind, as many as it can pay. It saves for the dear ones |
+| `none` | Nothing: the starter deck to the end |
+
+**Whole runs.** `runRates({ habit, player, deck }, runs, firstSeed)` in `run-rates.ts` plays runs from the first battle to the world boss and returns, for each stop, the win rate, the turns and the cards owned. Each stop has the waves of the run and is fought once, so a rate is the rate of a first try. After a loss the run goes on as if the stop was won on a later try: it pays the win and the drops, and no turn bonus. `deck: 'against'` builds for the last enemy of the stop. The same seeds give the same answer.
+
+To measure, call `runRates` or `clearRate` from a test file of your own, read the numbers and delete the file. 1,000 runs take about 2 seconds for the player who answers and about 75 seconds for the player with a plan. `run-rates.ts` is not in the `index.ts` of combat, because the economy area imports that file.
+
+`src/combat/simulate.test.ts` fails if the starter deck clears an enemy of the first battle less than 90% of the time. `src/combat/run-rates.test.ts` fails if the player with a plan wins the world boss less than 20% or more than 55% of the time in 60 runs, or if the player without one wins 20%.
 
 Measured on 2026-12-15 with card conservation, the twenty-card starter deck and the enemies of VENDORS.md as they are in the game, 1500 runs. A run buys one card or crate after each win in the "Shop" column; the game does not open the shop from the run yet, so "No shop" is what a player meets today.
 
@@ -139,8 +173,34 @@ Measured on 2026-12-15 with card conservation, the twenty-card starter deck and 
 | Level 4 | 35%, 39%, 1%, 2% | 49%, 66%, 0%, 0% | 0%: caught on turn 6 |
 
 - No mini boss can be beaten as VENDORS.md has it. Its detect moves empty the 45 seconds of Cover on a set turn, and no deck deals its HP in that time. This was so before card conservation.
-- The world boss, Hsiawen Hull, cannot be beaten either: 0% with the starter deck and with the deck of a whole run of shop visits (100 runs each of market buys and of crates, 20 fights each). His detect moves (10, 13, 16, 20) catch the player on turn 5, and those decks deal about 5 damage a turn to his 200 HP. With the auto-player and the cards of today, the target of 20% to 30% is met near 100 HP and detect moves of 2, 3, 3 and 4 (20% to 24%, a fight of about 19 turns); 120 HP with 2, 2, 3, 3 gives 16%. His numbers are not changed: they wait for the review of the cards and the mini bosses; Tony agreed on 2026-12-15 that they wait for that review.
+- The world boss, Hsiawen Hull, cannot be beaten either: 0% with the starter deck and with the deck of a whole run of shop visits (100 runs each of market buys and of crates, 20 fights each). His detect moves (10, 13, 16, 20) catch the player on turn 5, and those decks deal about 5 damage a turn to his 200 HP. With the auto-player and the cards of today, the target of 20% to 30% is met near 100 HP and detect moves of 2, 3, 3 and 4 (20% to 24%, a fight of about 19 turns); 120 HP with 2, 2, 3, 3 gives 16%. His numbers are not changed: they wait for the review of the cards and the mini bosses; Tony agreed on 2026-12-15 that they wait for that review. Tuned on 2026-12-16, see The world boss below.
 - Levels 1 and 2 have no curve: every regular battle is won.
+
+### The world boss
+
+Tuned by Cameron (lead) on 2026-12-16, for Tony to confirm. Hsiawen Hull keeps his 200 HP, his types and his five moves. His shield is 26 (was 16) and his detect moves are 4, 5, 6 and 7 seconds (were 10, 13, 16 and 20). The target is 33% to 40% for a player with a plan.
+
+Measured with `runRates`, 1,000 runs of the mixed habit (500 for the other habits). A fight is about 12 turns.
+
+| Player | Deck | Habit | Wins the world boss |
+|---|---|---|---|
+| `answers` | `strongest` | Mixed | 0% |
+| `answers` | `against` | Mixed | 6% |
+| `plans` | `strongest` | Mixed | 17% |
+| `plans` | `against` | Mixed | 35% |
+| `plans` | `against` | Market only | 9% |
+| `plans` | `against` | Stocking Stuffers only | 41% |
+| `plans` | `against` | Holiday Hauls only | 39% |
+| `plans` | `against` | Krampus Crates only | 49% |
+| `plans` | `against` | Nightmare Eclipses only | 41% |
+| `plans` | `against` | No shop | 0% |
+
+- A plan has two halves, and each is worth about as much: the deck built for him and the turns planned. Without either he is not won.
+- The cards of the run decide a lot. A run of Market buys only has no crate-only card and wins 9%.
+- His four detect moves take 22 seconds in a round of five moves, so two rounds leave 1 second and the player is caught on turn 12. With 23 seconds in a round the player is caught on turn 10. Nothing lies between the two, so the shield does the fine tuning.
+- What moves the rate, for the player with a plan and the mixed habit: a shield of 20 gives 47%, 24 gives 40%, 28 gives 32%; 210 HP with a shield of 20 gives 38%; detect moves of 4, 5, 6 and 8 with a shield of 12 give 43%.
+- On turn 10 a turn of the player is 7 seconds long. The auto-player takes no time to think, so a person will win less often than it does. A playtest has to check this.
+
 - In levels 3 and 4 the losses are by time, not by cards. Bandwidth is 2 a turn, and the cards a deck gains from the shop cost more Bandwidth for their damage (Commodity 4.7 damage for a Bandwidth, Targeted 2.9, Advanced 2.7), so a grown deck is slower.
 
 ## Waves
@@ -189,7 +249,7 @@ The rules as built:
 
 - Battles 1 and 2 of each level are above target. Their HP is fixed by the goal, and the measurement of 2026-12-16 above shows that the moves do not bring them down either.
 - A player who saves for big crates holds few cards and runs out in battles 3 and 4 of levels 1 and 2. This is open for the team.
-- The world boss is not won in any run. Its numbers are not tuned ([VENDORS.md](VENDORS.md), Final boss).
+- The world boss is not won in any run. Its numbers were not tuned then; they are since 2026-12-16 (The world boss, above).
 
 The new kinds of enemy move are built since 2026-12-16 (see Enemy moves).
 

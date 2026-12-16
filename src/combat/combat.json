@@ -1281,27 +1281,27 @@
       "moves": [
         {
           "kind": "shield",
-          "amount": 16,
+          "amount": 26,
           "name": "All-hands call"
         },
         {
           "kind": "detect",
-          "amount": 10,
+          "amount": 4,
           "name": "Pull the logs"
         },
         {
           "kind": "detect",
-          "amount": 13,
+          "amount": 5,
           "name": "Lock every account"
         },
         {
           "kind": "detect",
-          "amount": 16,
+          "amount": 6,
           "name": "Escalate to P1"
         },
         {
           "kind": "detect",
-          "amount": 20,
+          "amount": 7,
           "name": "Containment"
         }
       ]

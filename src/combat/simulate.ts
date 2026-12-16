@@ -13,6 +13,11 @@ import {
   playCard,
   type Rng,
 } from './fight';
+import { planTurn } from './planner';
+
+// Who plays the fight. 'answers' finds the matchups as it plays and answers a decoy and a trace. 'plans' knows the enemy
+// and plans each turn (planner.ts).
+export type Player = 'answers' | 'plans';
 
 export interface ClearRate {
   readonly fights: number;
@@ -68,9 +73,10 @@ function playTurn(fight: Fight): void {
   for (let at = best(); at >= 0 && fight.outcome === 'playing'; at = best()) playCard(fight, at);
 }
 
-function playOut(fight: Fight): void {
+function playOut(fight: Fight, player: Player): void {
   while (fight.outcome === 'playing' && fight.turn < MAX_TURNS) {
-    playTurn(fight);
+    if (player === 'plans') planTurn(fight);
+    else playTurn(fight);
     endTurn(fight);
   }
 }
@@ -82,11 +88,12 @@ export function clearRate(
   fights: number,
   rng: Rng,
   next: readonly EnemyDef[] = [],
+  player: Player = 'answers',
 ): ClearRate {
   const sum = { wins: 0, turns: 0, cover: 0, hand: 0 };
   for (let i = 0; i < fights; i += 1) {
     const fight = createFight({ deck, enemy, next, rng });
-    playOut(fight);
+    playOut(fight, player);
     sum.turns += fight.turn;
     if (fight.outcome !== 'won') continue;
     sum.wins += 1;

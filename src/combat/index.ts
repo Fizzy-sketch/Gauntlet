@@ -1,4 +1,6 @@
 // Public parts of the combat area. Owner: Cameron (lead).
+
+export { cardValue, deckAgainst, strongestDeck } from './deck-build';
 export type {
   Card,
   EnemyDef,
@@ -42,5 +44,5 @@ export {
 } from './fight';
 export { DECK_SIZE, fitDeck, inventoryOf } from './loadout';
 export { brief, describe } from './log';
-export type { ClearRate } from './simulate';
+export type { ClearRate, Player } from './simulate';
 export { clearRate } from './simulate';
