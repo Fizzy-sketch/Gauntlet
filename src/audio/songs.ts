@@ -731,14 +731,161 @@ export const WIN: Song = {
   },
 };
 
+const shimmer = (chord: string) => `${chord} - - - - - - - - - - - - - - -`;
+
+const SPRAWL_FM7 = 'F3+Ab3+C4+Eb4';
+const SPRAWL_DBM7 = 'Db4+F4+Ab4+C5';
+const SPRAWL_AB = 'Ab3+C4+Eb4';
+const SPRAWL_EB = 'G3+Bb3+Eb4';
+const SPRAWL_BBM = 'Bb3+Db4+F4';
+const SPRAWL_C7 = 'C4+E4+G4+Bb4';
+const synth = (low: string, high: string) => Array.from({ length: 4 }, () => `${low} ${low} ${high} ${low}`).join(' ');
+const NIGHT = 'k . h . h . h . s . h . h . h .';
+const NIGHT_FILL = 'k . h . h . h . s . h . s s s s';
+
+// The megacorp city at night: a slow synth pulse under neon pads, a lonely lead, the hologram of the plaza in fast arpeggios, and the howl of Cerberus at the end of each half.
+export const SUBNET_SPRAWL: Song = {
+  id: 'subnet-sprawl',
+  kind: 'map',
+  title: 'Neon Subnet',
+  bpm: 100,
+  level: 'level-4',
+  echo: 0.35,
+  loop: {
+    lead: [
+      'C5 - - - - - - - Ab4 - - - C5 - Eb5 -',
+      'F5 - - - - - - - - - - - Eb5 - C5 -',
+      'Eb5 - - - - - - - C5 - - - Ab4 - - -',
+      'Bb4 - - - - - - - G4 - - - - - - -',
+      'C5 - - - - - - - Ab4 - - - C5 - Eb5 -',
+      'F5 - - - Ab5 - - - G5 - - - F5 - - -',
+      'Db5 - - - F5 - - - Bb5 - - - Ab5 - F5 -',
+      'C5 - - - G5 - - - - - - - F5 - E5 -',
+      'F5 Ab5 C6 F6 C6 Ab5 F5 Ab5 C6 F6 C6 Ab5 F5 . . .',
+      'Db6 - - - C6 - - - Ab5 - - - F5 - - -',
+      'Eb5 G5 Bb5 Eb6 Bb5 G5 Eb5 G5 Bb5 Eb6 Bb5 G5 Eb5 . . .',
+      'C6 - - - Bb5 - - - G5 - - - Eb5 - - -',
+      'Db5 F5 Ab5 Db6 Ab5 F5 Db5 F5 Ab5 Db6 Ab5 F5 Db5 . . .',
+      'Bb5 - - - Ab5 - - - F5 - - - Db5 - - -',
+      'C5 - - - E5 - - - G5 - - - Bb5 - - -',
+      'C5 - - - G5 - - - C6 - - - - - - -',
+    ],
+    harmony: [
+      SPRAWL_FM7,
+      SPRAWL_DBM7,
+      SPRAWL_AB,
+      SPRAWL_EB,
+      SPRAWL_FM7,
+      SPRAWL_DBM7,
+      SPRAWL_BBM,
+      SPRAWL_C7,
+      SPRAWL_FM7,
+      SPRAWL_DBM7,
+      SPRAWL_EB,
+      CM,
+      SPRAWL_DBM7,
+      SPRAWL_BBM,
+      SPRAWL_C7,
+      SPRAWL_C7,
+    ].map(shimmer),
+    bass: [
+      synth('F1', 'F2'),
+      synth('Db2', 'Db3'),
+      synth('Ab1', 'Ab2'),
+      synth('Eb2', 'Eb3'),
+      synth('F1', 'F2'),
+      synth('Db2', 'Db3'),
+      synth('Bb1', 'Bb2'),
+      synth('C2', 'C3'),
+      synth('F1', 'F2'),
+      synth('Db2', 'Db3'),
+      synth('Eb2', 'Eb3'),
+      synth('C2', 'C3'),
+      synth('Db2', 'Db3'),
+      synth('Bb1', 'Bb2'),
+      synth('C2', 'C3'),
+      synth('C2', 'C3'),
+    ],
+    drums: [...bars(NIGHT).slice(0, 7), NIGHT_FILL, ...bars(NIGHT).slice(0, 7), NIGHT_FILL],
+  },
+};
+
+// Each battle of the city is in a district of its own (D-82): the docks, the mainframe works, the campus on the hill and the red-light quarter.
+const SUBNET_SPRAWL_BATTLE_INTROS: Record<string, Section> = {
+  'level-4-battle-1': {
+    lead: ['C6 . . . . . . . . . . . . . . .', '. . . . G5 . . . . . . . C6 . C6 .'],
+    harmony: ['. . . . . . . . . . . . . . . .', `${SPRAWL_C7} - - - - - - - . . . . . . . .`],
+    bass: ['F1 - - - - - - - - - - - . . . .', 'C2 - - - - - - - - - - - C2 - C2 -'],
+    drums: ['h . . h . . h . . h . . h . . .', 'k . . . . . . . k . k . s s s s'],
+  },
+  'level-4-battle-2': {
+    lead: ['F6 . C6 . F6 . C6 . Ab6 . F6 . C6 . F6 .', 'G6 . E6 . C6 . E6 . G6 . Bb6 . C7 - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `. . . . . . . . ${SPRAWL_C7} - - - - - - -`],
+    bass: ['F1 . . F1 . . F1 . F1 . . F1 . . F1 .', 'C2 . . C2 . . C2 . C2 - - - C2 - - -'],
+    drums: ['k . s k . s k . k . s k . s k .', 'k . s k . s k . s s s s s s s s'],
+  },
+  'level-4-battle-3': {
+    lead: ['C5 . F5 . Ab5 . C6 . F6 - - - Eb6 - - -', 'Db6 - - - C6 - - - Bb5 - - - E5 - - -'],
+    harmony: [
+      `${SPRAWL_FM7} - - - - - - - ${SPRAWL_DBM7} - - - - - - -`,
+      `${SPRAWL_BBM} - - - - - - - ${SPRAWL_C7} - - - - - - -`,
+    ],
+    bass: ['F2 - - - - - - - Db2 - - - - - - -', 'Bb1 - - - - - - - C2 - - - C2 - C2 -'],
+    drums: ['h . h . h . h . h . h . h . h .', 'k . h . s . h . s . s . s s s s'],
+  },
+  'level-4-battle-4': {
+    lead: ['Ab5 . Ab5 . . . Ab5 . G5 . G5 . . . G5 .', 'Gb5 - - - F5 - - - E5 - - - - - - -'],
+    harmony: ['. . . . . . . . . . . . . . . .', `${SPRAWL_C7} - . . ${SPRAWL_C7} - . . ${SPRAWL_C7} - - - - - - -`],
+    bass: ['F1 - - F#1 G1 - - G#1 A1 - - Bb1 B1 - C2 -', 'C2 - . C2 - . C2 - . C2 - . C2 - C2 -'],
+    drums: ['k . . h . . s . . h . . k . h .', 'k . . h . . s . . h . . s s s s'],
+  },
+};
+
+// The fight in the city: the chords of the night song, now hard and fast, with an octave drive and an industrial beat.
+export const SUBNET_SPRAWL_BATTLE: Song = {
+  id: 'subnet-sprawl-battle',
+  kind: 'battle',
+  title: 'Mech Grid',
+  bpm: 158,
+  level: 'level-4',
+  echo: 0.15,
+  battleIntros: SUBNET_SPRAWL_BATTLE_INTROS,
+  loop: {
+    lead: [
+      'F5 - . F5 - . Ab5 - C6 - . C6 - . Eb6 -',
+      'Db6 - - - C6 - Ab5 - F5 - - - Ab5 - C6 -',
+      'Eb6 - . Eb6 - . Db6 - C6 - . Bb5 - . G5 -',
+      'C6 - - - - - - - G5 - Bb5 - C6 - E6 -',
+      'F6 - . F6 - . Eb6 - Db6 - . C6 - . Ab5 -',
+      'Bb5 - - - Db6 - - - F6 - - - Eb6 - Db6 -',
+      'C6 - Db6 - C6 - Bb5 - Ab5 - G5 - F5 - E5 -',
+      'F5 - E5 - F5 - G5 - Ab5 - Bb5 - B5 - C6 -',
+    ],
+    harmony: [SPRAWL_FM7, SPRAWL_DBM7, SPRAWL_EB, SPRAWL_C7, SPRAWL_FM7, SPRAWL_BBM, SPRAWL_DBM7, SPRAWL_C7].map(stab),
+    bass: [
+      drive('F1', 'F2'),
+      drive('Db2', 'Db3'),
+      drive('Eb2', 'Eb3'),
+      drive('C2', 'C3'),
+      drive('F1', 'F2'),
+      drive('Bb1', 'Bb2'),
+      drive('Db2', 'Db3'),
+      drive('C2', 'C3'),
+    ],
+    drums: bars('k . h k s . h k k . h k s . s h'),
+  },
+};
+
 export const SONGS: readonly Song[] = [
   NULL_ROUTE_WASTES,
   FIREWALL_RIDGE,
   PROXY_MARSH,
+  SUBNET_SPRAWL,
   FINAL_APPROACH,
   NULL_ROUTE_BATTLE,
   FIREWALL_RIDGE_BATTLE,
   PROXY_MARSH_BATTLE,
+  SUBNET_SPRAWL_BATTLE,
   SHOP,
   CRATES,
   NULL_ROUTE_MINI_BOSS,
