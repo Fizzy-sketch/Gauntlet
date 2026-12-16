@@ -25,7 +25,15 @@
     {"asset": "city-docks-expressway", "at": [453, 34]},
     {"asset": "city-docks-old-shore", "at": [358, 82]},
     {"asset": "city-docks-lot-lights", "at": [408, 42]},
-    {"asset": "city-docks-drive", "at": [377, 42]}
+    {"asset": "city-docks-drive", "at": [377, 42]},
+    {"asset": "city-plaza-north-west", "at": [474, 134]},
+    {"asset": "city-plaza-north", "at": [493, 132]},
+    {"asset": "city-plaza-west", "at": [468, 168]},
+    {"asset": "city-plaza-south-west", "at": [474, 180]},
+    {"asset": "city-plaza-north-east", "at": [568, 132]},
+    {"asset": "city-plaza-east", "at": [571, 172]},
+    {"asset": "city-plaza-south-east", "at": [528, 202]},
+    {"asset": "city-plaza-south", "at": [528, 226]}
   ],
   "roamer": {
     "walk": "city-cerberus-walk",
