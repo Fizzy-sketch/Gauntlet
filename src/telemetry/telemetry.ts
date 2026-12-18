@@ -89,7 +89,7 @@ function send(events: readonly GameEvent[]): void {
   try {
     const beacon = globalThis.navigator?.sendBeacon;
     if (beacon) {
-      beacon.call(globalThis.navigator, ENDPOINT, new Blob([body], { type: 'application/json' }));
+      beacon.call(globalThis.navigator, ENDPOINT, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
       return;
     }
   } catch {
