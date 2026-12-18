@@ -17,6 +17,8 @@ export interface PauseMenuOptions {
   readonly onResume: () => void;
   readonly onMap: () => void;
   readonly onStartOver: () => void;
+  // With this the menu has a Credits row above Reset Data (D-105).
+  readonly onCredits?: () => void;
   // The screen glow, 0 is off and anything above is on. With no setGlow the menu has no row for it.
   readonly glow?: number;
   readonly setGlow?: (strength: 0 | 1) => void;
@@ -38,7 +40,7 @@ export interface PauseMenu {
   key(key: string): boolean;
 }
 
-type RowId = 'resume' | 'music' | 'effects' | 'glow' | 'motion' | 'map' | 'over';
+type RowId = 'resume' | 'music' | 'effects' | 'glow' | 'motion' | 'map' | 'credits' | 'over';
 type Target = RowId | 'close' | 'yes' | 'no';
 
 const W = 208;
@@ -74,6 +76,7 @@ const ROW_LABEL = {
   music: 'Music',
   effects: 'SFX',
   map: 'Back to map',
+  credits: 'Credits',
   over: 'Reset Data',
 } as const;
 
@@ -92,6 +95,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     if (options.setGlow) list.push('glow');
     list.push('motion');
     if (options.inFight()) list.push('map');
+    if (options.onCredits) list.push('credits');
     return [...list, 'over'];
   }
 
@@ -162,6 +166,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     else if (id === 'glow') setGlow(!glowOn());
     else if (id === 'motion') setCalm(!reducedMotion());
     else if (id === 'music' || id === 'effects') return;
+    else if (id === 'credits') options.onCredits?.();
     else {
       asking = id;
       askRow = 1;

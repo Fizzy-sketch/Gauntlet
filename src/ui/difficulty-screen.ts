@@ -15,6 +15,7 @@ export interface DifficultyOptions {
   readonly announcer: Announcer;
   readonly onPick: (difficulty: DifficultyId) => void;
   readonly onHowToPlay: () => void;
+  readonly onCredits?: () => void;
 }
 
 const COLOR: Record<DifficultyId, string> = { easy: F.cover.base, medium: F.cookies.base, hard: F.damage.base };
@@ -47,6 +48,9 @@ export function createDifficultyScreen(options: DifficultyOptions): Screen {
       };
     }),
     { rect: { x: 8, y: 8, w: 110, h: 20 }, label: 'How to play', kind: 'neutral' as const, act: options.onHowToPlay },
+    ...(options.onCredits
+      ? [{ rect: { x: 522, y: 8, w: 110, h: 20 }, label: 'Credits', kind: 'neutral' as const, act: options.onCredits }]
+      : []),
   ]);
   buttons.focus(start);
   options.announcer.say(

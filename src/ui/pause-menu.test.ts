@@ -226,3 +226,26 @@ describe('the pause menu', () => {
     expect(fired).toEqual(['resume']);
   });
 });
+
+describe('the Credits row of the pause menu (D-105)', () => {
+  it('is there only when the run gives it, sits above Reset Data and opens the credits', () => {
+    expect(texts(menuWith(false).menu)).not.toContain('CREDITS');
+    const opened: string[] = [];
+    const menu = createPauseMenu({
+      announcer: silent,
+      inFight: () => false,
+      onResume: () => undefined,
+      onMap: () => undefined,
+      onStartOver: () => undefined,
+      onCredits: () => opened.push('credits'),
+    });
+    menu.open();
+    const shown = texts(menu);
+    expect(shown.indexOf('CREDITS')).toBeGreaterThan(-1);
+    expect(shown.indexOf('CREDITS')).toBeLessThan(shown.indexOf('RESET DATA'));
+    menu.key('ArrowDown');
+    menu.key('ArrowDown');
+    menu.key('Enter');
+    expect(opened).toEqual(['credits']);
+  });
+});

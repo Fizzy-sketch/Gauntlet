@@ -8,6 +8,8 @@ export type { ButtonSet, ButtonSpec } from './buttons';
 export { createButtonSet } from './buttons';
 export type { ButtonKind } from './components';
 export { BUTTON_H, drawBanner, drawButton, drawFocusRing, drawPanel, drawWell, fillRect } from './components';
+export type { CreditsOptions } from './credits-screen';
+export { createCreditsScreen } from './credits-screen';
 export type { DeckView, DeckViewOptions } from './deck-view';
 export { createDeckView } from './deck-view';
 export type { DevMenu, DevMenuOptions, MenuLink, MenuScreen } from './dev-menu';

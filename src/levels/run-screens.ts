@@ -21,6 +21,7 @@ import {
 import {
   type Announcer,
   createBattleScreen,
+  createCreditsScreen,
   createDeckView,
   createDifficultyScreen,
   createNotice,
@@ -216,6 +217,14 @@ export function createRunScreens(options: RunOptions): Screen {
     onMap() {
       if (fighting !== null) leave(fighting, 'left');
     },
+    onCredits() {
+      setup = createCreditsScreen({
+        announcer: options.announcer,
+        onClose() {
+          setup = null;
+        },
+      });
+    },
     onStartOver() {
       paused = false;
       fighting = null;
@@ -297,7 +306,14 @@ export function createRunScreens(options: RunOptions): Screen {
   }
 
   function chooseDifficulty(): void {
-    setup = createDifficultyScreen({ announcer: options.announcer, onPick: begin, onHowToPlay: howToPlay });
+    setup = createDifficultyScreen({
+      announcer: options.announcer,
+      onPick: begin,
+      onHowToPlay: howToPlay,
+      onCredits() {
+        setup = createCreditsScreen({ announcer: options.announcer, onClose: chooseDifficulty });
+      },
+    });
   }
 
   function howToPlay(): void {
