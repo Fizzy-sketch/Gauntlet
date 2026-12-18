@@ -3,7 +3,8 @@ import { effectsVolume, musicVolume, playFightMusic, playMapMusic, setEffectsVol
 import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
-import { cardById, type EnemyDef, enemyById, fitDeck, inventoryOf, wavesAt } from '../combat';
+import { cardById, type EnemyDef, enemyById, fitDeck, inventoryOf, tuneEnemy, wavesAt } from '../combat';
+import { type DifficultyId, difficultyOf } from '../economy/difficulty';
 import { createQuizPopup, isTier, overOrb, type Tier } from '../quiz';
 import {
   createShopScreen,
@@ -21,10 +22,12 @@ import {
   type Announcer,
   createBattleScreen,
   createDeckView,
+  createDifficultyScreen,
   createNotice,
   createPauseMenu,
   createSaveStore,
   createScreenWipe,
+  createTutorialScreen,
   type DeckView,
   drawFocusRing,
   GRID_W,
@@ -60,19 +63,31 @@ const CARDS = new Map(cardsFile.cards.map((card) => [card.id, card]));
 
 // The waves of a fight: enemies drawn from the pools of the level (docs/COMBAT.md, Waves); the world boss fights Hsiawen Hull.
 // A stop with no enemy yet borrows the numbers of a stand-in enemy and keeps its own name.
-function wavesOf(stop: Stop, random: () => number): readonly [EnemyDef, ...EnemyDef[]] {
+function wavesOf(stop: Stop, random: () => number, difficulty?: DifficultyId): readonly [EnemyDef, ...EnemyDef[]] {
   const [first, ...next] = stop.kind === 'boss' ? [enemyById(FINAL_BOSS_ID)] : wavesAt(stop.id, random);
+  const tuned = (enemy: EnemyDef) => tuneEnemy(enemy, difficulty);
   return [
-    first ?? { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true },
-    ...next,
+    tuned(first ?? { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true }),
+    ...next.map(tuned),
   ];
 }
+
+// The screen before the map while the save loads: the background of the screens that may follow it.
+const WAITING: Screen = {
+  draw(ctx) {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, GRID_W, 360);
+  },
+  needsFrame: () => false,
+};
 
 export function createRunScreens(options: RunOptions): Screen {
   const stops = runPath();
   let position = Math.max(0, Math.min(stops.length, Math.floor(options.startAt ?? 0)));
   // The Cookies and the cards of the run. The merchant ship on the map opens the shop on this state.
   const rng = mulberry32(Date.now());
+  // The difficulty of the run (D-102). None, on a developer's jump or an older save, plays the numbers of the data files.
+  let difficulty: DifficultyId | undefined;
   let wallet = newState(rng);
   let chosen: readonly string[] = [];
   const cardsOwned = () => deckOf(wallet, STARTER_DECK);
@@ -105,12 +120,15 @@ export function createRunScreens(options: RunOptions): Screen {
       paid: [...paid],
       orb: { claimed: [...claimed], asked: [...asked], tried: [...tried] },
       deck: deckNow(),
+      ...(difficulty ? { difficulty } : {}),
     };
   }
 
   function restore(saved: Progress): void {
     position = saved.position;
+    difficulty = saved.difficulty;
     wallet = {
+      ...(difficulty ? { difficulty } : {}),
       cookies: saved.cookies,
       pity: saved.pity,
       owned: structuredClone(saved.owned) as ShopState['owned'],
@@ -196,16 +214,10 @@ export function createRunScreens(options: RunOptions): Screen {
       if (fighting !== null) leave(fighting, 'left');
     },
     onStartOver() {
-      position = 0;
-      wallet = newState(rng);
-      chosen = [];
-      paid.clear();
-      asked.clear();
-      claimed.clear();
-      tried.clear();
-      save();
-      toMap(0);
-      tell('The run starts over.');
+      paused = false;
+      fighting = null;
+      shown = map;
+      chooseDifficulty();
     },
   });
 
@@ -226,7 +238,7 @@ export function createRunScreens(options: RunOptions): Screen {
         change() {
           fighting = index;
           const level = stop.level ?? LEVELS.length;
-          const [enemy, ...next] = wavesOf(stop, rng);
+          const [enemy, ...next] = wavesOf(stop, rng, difficulty);
           shown = createBattleScreen({
             announcer: options.announcer,
             deck: deckNow().map(cardById),
@@ -260,20 +272,33 @@ export function createRunScreens(options: RunOptions): Screen {
         },
       });
     },
-    onNewRun() {
-      position = 0;
-      wallet = newState(rng);
-      chosen = [];
-      paid.clear();
-      asked.clear();
-      claimed.clear();
-      tried.clear();
-      save();
-      map.arrive(0);
-      mapMusic();
-    },
+    onNewRun: chooseDifficulty,
   });
   let shown: Screen = map;
+  // The tutorial or the difficulty screen, over everything until the player picks (D-102).
+  let setup: Screen | null = store ? WAITING : null;
+
+  function begin(picked: DifficultyId): void {
+    difficulty = picked;
+    position = 0;
+    wallet = newState(rng, picked);
+    chosen = [...(difficultyOf(picked)?.bonusCards ?? [])];
+    paid.clear();
+    asked.clear();
+    claimed.clear();
+    tried.clear();
+    setup = null;
+    save();
+    toMap(0);
+  }
+
+  function chooseDifficulty(): void {
+    setup = createDifficultyScreen({ announcer: options.announcer, onPick: begin, onHowToPlay: howToPlay });
+  }
+
+  function howToPlay(): void {
+    setup = createTutorialScreen({ announcer: options.announcer, onDone: chooseDifficulty });
+  }
   let quiz: Screen | null = null;
   let overShip = false;
   map.arrive(position);
@@ -336,7 +361,11 @@ export function createRunScreens(options: RunOptions): Screen {
       canSave = false;
       tell(NOT_SAVED);
     }
-    if (saved.state !== 'saved') return;
+    if (saved.state !== 'saved') {
+      howToPlay();
+      return;
+    }
+    setup = null;
     restore(saved.progress);
     if (shown === map) {
       map.arrive(position);
@@ -346,6 +375,10 @@ export function createRunScreens(options: RunOptions): Screen {
 
   return {
     draw(ctx, timeMs) {
+      if (setup) {
+        setup.draw(ctx, timeMs);
+        return;
+      }
       shown.draw(ctx, timeMs);
       if (shown === map) drawShip(ctx, timeMs);
       quiz?.draw(ctx, timeMs);
@@ -356,10 +389,12 @@ export function createRunScreens(options: RunOptions): Screen {
     },
     // A paused fight is still, and the shop between the steps of its few moving things. The map always moves, and a notice has to go away at its time.
     needsFrame(timeMs) {
+      if (setup) return setup.needsFrame?.(timeMs) ?? true;
       if (wipe.active() || quiz || deckView || notice.current(timeMs) !== null) return true;
       return shown.needsFrame?.(timeMs) ?? true;
     },
     pointer(input) {
+      if (setup) return setup.pointer?.(input);
       if (wipe.active()) {
         if (input.kind === 'down') wipe.skip();
         return;
@@ -376,6 +411,7 @@ export function createRunScreens(options: RunOptions): Screen {
       shown.pointer?.(input);
     },
     key(key) {
+      if (setup) return setup.key?.(key) ?? false;
       if (wipe.active()) {
         wipe.skip();
         return true;
@@ -390,7 +426,7 @@ export function createRunScreens(options: RunOptions): Screen {
       return shown.key?.(key) ?? false;
     },
     scroll(input) {
-      if (paused || wipe.active()) return false;
+      if (setup || paused || wipe.active()) return false;
       if (deckView) return deckView.scroll(input.delta);
       if (quiz) return false;
       return shown.scroll?.(input) ?? false;

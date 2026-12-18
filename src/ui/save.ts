@@ -1,4 +1,5 @@
 // The saved progress of a run: one sealed entry in the storage of the browser (DESIGN.md, D-77). Owner: Cameron (lead).
+import { type DifficultyId, isDifficultyId } from '../economy/difficulty';
 // The seal is AES-GCM with a key that ships in the page, so SEAL_KEY is not a secret. It keeps a player from reading
 // or editing the entry by hand. A player who reads the code can still forge one; a page with no server cannot stop that.
 
@@ -25,6 +26,8 @@ export interface Progress {
   readonly orb?: OrbProgress;
   // The cards the player chose for the deck. An older save has none, and the run then builds the deck itself.
   readonly deck?: readonly string[];
+  // The difficulty picked for the run (D-102). A save made before it has none and plays with the numbers of the data files.
+  readonly difficulty?: DifficultyId;
 }
 
 export interface ProgressLimits {
@@ -106,7 +109,19 @@ export function readProgress(value: unknown, limits: ProgressLimits): Progress |
   if (orb === null) return null;
   const { deck } = value;
   if (deck !== undefined && !isDeck(deck, limits)) return null;
-  return { position, cookies, pity, owned, shelf, paid, ...(orb ? { orb } : {}), ...(deck ? { deck } : {}) };
+  const { difficulty } = value;
+  if (difficulty !== undefined && !isDifficultyId(difficulty)) return null;
+  return {
+    position,
+    cookies,
+    pity,
+    owned,
+    shelf,
+    paid,
+    ...(orb ? { orb } : {}),
+    ...(deck ? { deck } : {}),
+    ...(difficulty ? { difficulty } : {}),
+  };
 }
 
 function sealKey(subtle: SubtleCrypto): Promise<CryptoKey> {
