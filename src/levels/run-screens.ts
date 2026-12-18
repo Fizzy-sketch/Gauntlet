@@ -18,6 +18,7 @@ import {
   payWin,
   type ShopState,
 } from '../shop';
+import { newRunId, track } from '../telemetry';
 import {
   type Announcer,
   createBattleScreen,
@@ -85,6 +86,7 @@ const WAITING: Screen = {
 export function createRunScreens(options: RunOptions): Screen {
   const stops = runPath();
   let position = Math.max(0, Math.min(stops.length, Math.floor(options.startAt ?? 0)));
+  let runId = newRunId();
   // The Cookies and the cards of the run. The merchant ship on the map opens the shop on this state.
   const rng = mulberry32(Date.now());
   // The difficulty of the run (D-102). None, on a developer's jump or an older save, plays the numbers of the data files.
@@ -226,6 +228,7 @@ export function createRunScreens(options: RunOptions): Screen {
       });
     },
     onStartOver() {
+      if (difficulty) track({ ev: 'run_end', run_id: runId, reason: 'quit', position, difficulty });
       paused = false;
       fighting = null;
       shown = map;
@@ -272,13 +275,41 @@ export function createRunScreens(options: RunOptions): Screen {
               if (index === position) position = index + 1;
               tried.clear();
               save();
-              if (stop.kind === 'boss') shown = createWinScreen({ onDone: () => toMap(index) });
-              else leave(index, 'won');
+              track({
+                ev: 'battle_end',
+                run_id: runId,
+                battle: stop.id,
+                result: 'win',
+                position: index,
+                level: stop.level,
+                no: stop.battle,
+                kind: stop.kind,
+              });
+              if (stop.kind === 'boss') {
+                track({
+                  ev: 'run_end',
+                  run_id: runId,
+                  reason: 'won',
+                  position: index + 1,
+                  ...(difficulty ? { difficulty } : {}),
+                });
+                shown = createWinScreen({ onDone: () => toMap(index) });
+              } else leave(index, 'won');
             },
             // Only a lost fight comes back this way. Leaving by the pause menu is not a battle played.
             onBack() {
               tried.clear();
               save();
+              track({
+                ev: 'battle_end',
+                run_id: runId,
+                battle: stop.id,
+                result: 'loss',
+                position: index,
+                level: stop.level,
+                no: stop.battle,
+                kind: stop.kind,
+              });
               leave(index, 'lost');
             },
           });
@@ -302,6 +333,8 @@ export function createRunScreens(options: RunOptions): Screen {
     tried.clear();
     setup = null;
     save();
+    runId = newRunId();
+    track({ ev: 'run_start', run_id: runId, difficulty: picked });
     toMap(0);
   }
 
@@ -352,6 +385,7 @@ export function createRunScreens(options: RunOptions): Screen {
 
   function openShop(): void {
     options.announcer.say('The merchant ship: the shop.');
+    track({ ev: 'shop_visit', run_id: runId, cookies: wallet.cookies, position });
     overShip = false;
     wipe.start({
       look: wipeLook('shop'),
