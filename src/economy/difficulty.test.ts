@@ -80,3 +80,18 @@ describe('difficulties', () => {
     ]);
   });
 });
+
+describe('a won battle', () => {
+  it('puts three new cards on the market shelf, every time, a replay too', () => {
+    const state = newState(mulberry32(4), 'medium');
+    state.shelf = [null, null, null];
+    payWin(state, 'battle', 1, FIGHT, mulberry32(21));
+    expect(state.shelf.filter((card) => card !== null)).toHaveLength(3);
+    const first = state.shelf.map((card) => card?.id);
+    state.shelf = [null, null, null];
+    payWin(state, 'battle', 1, FIGHT, mulberry32(22), true);
+    expect(state.shelf.filter((card) => card !== null)).toHaveLength(3);
+    expect(state.shelf.map((card) => card?.id)).not.toEqual([undefined, undefined, undefined]);
+    expect(first).toHaveLength(3);
+  });
+});

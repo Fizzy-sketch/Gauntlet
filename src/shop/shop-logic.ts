@@ -279,6 +279,8 @@ export function payWin(
   const full = win + drop + speed + cards;
   const total = repeat ? repeatPay(full, state.difficulty) : full;
   state.cookies += total;
+  // Every win, a replay too, puts three new cards on the market shelf (shop.json, market.restock).
+  restock(state, rng);
   return { win, drop, speed, cards, share: repeat ? repeatShare(state.difficulty) : 1, total, bank: state.cookies };
 }
 
