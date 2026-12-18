@@ -13,6 +13,8 @@ import {
   canPlay,
   canRecycle,
   canTakeBack,
+  comboHints,
+  comboOf,
   comingDetection,
   costOf,
   createFight,
@@ -188,6 +190,8 @@ export interface BattleOptions {
   readonly level?: number;
   readonly backdrop?: Backdrop;
   readonly intel?: Set<string>;
+  // The Bandwidth of the first turn, set by the difficulty of the run (D-102).
+  readonly bandwidthStart?: number;
   // Called once when the fight is won. It pays the player and returns what was paid, for the panel to show.
   readonly pay?: (result: FightResult) => Payout;
   readonly onWin?: (result: FightResult) => void;
@@ -357,7 +361,27 @@ interface Details {
   readonly tags: readonly string[];
   readonly aka: string | null;
   readonly ability: readonly string[];
+  // The family combo of the card: a heading and the rule, or nothing for a family with none.
+  readonly combo: readonly string[];
   readonly flavor: readonly string[];
+}
+
+const COMBO_BADGE_H = 9;
+
+function comboLines(card: Card, width: number): string[] {
+  const combo = comboOf(card.family);
+  return combo ? [`${card.family} COMBO: ${combo.name.toUpperCase()}`, ...wrap(combo.text, width)] : [];
+}
+
+// A gold tag above a card in the hand that would get a combo if it were placed now.
+function drawComboBadge(ctx: CanvasRenderingContext2D, card: Rect, hints: ReturnType<typeof comboHints>): void {
+  const all = hints.map((hint) => `${hint.effect} ${hint.name.toUpperCase()}`).join(' ');
+  const label = pixelWidth(all) + 6 <= card.w + 16 ? all : `${hints[0]?.effect ?? ''} COMBO`;
+  const w = pixelWidth(label) + 6;
+  const badge = { x: Math.round(card.x + (card.w - w) / 2), y: card.y - COMBO_BADGE_H - 1, w, h: COMBO_BADGE_H };
+  fillRect(ctx, grown(badge, 1), F.ink);
+  fillRect(ctx, badge, F.cookies.base);
+  pixelText(ctx, label, badge.x + 3, badge.y + 1, F.ink);
 }
 
 interface PopupLayout extends Details {
@@ -464,7 +488,14 @@ export function createBattleScreen(options: BattleOptions): Screen {
   const loadout = [...options.deck].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
   const deckTotal = Math.ceil(loadout.length / DECK_COLUMNS) * DECK_STEP.y - DECK_GAP + 2 * S.sm;
 
-  const newFight = () => createFight({ deck: options.deck, enemy: options.enemy, next: options.next ?? [], intel });
+  const newFight = () =>
+    createFight({
+      deck: options.deck,
+      enemy: options.enemy,
+      next: options.next ?? [],
+      intel,
+      ...(options.bandwidthStart ? { bandwidthStart: options.bandwidthStart } : {}),
+    });
   let fight = newFight();
   let log: LogRow[] = [];
   let toasts: Toast[] = [];
@@ -786,6 +817,8 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const width = POPUP_W - 2 * POPUP_PAD;
     const aka = card.aka.length > 0 ? (wrap(`AKA ${card.aka.join(', ')}`, width)[0] ?? null) : null;
     const ability = wrap(card.ability.text, width);
+    const combo = comboLines(card, width);
+    const comboH = combo.length > 0 ? combo.length * PIXEL_LINE + S.sm : 0;
     const tags = tagLines(card, width);
     const fixed =
       7 +
@@ -799,13 +832,13 @@ export function createBattleScreen(options: BattleOptions): Screen {
       PIXEL_LINE +
       2;
     const buttons = S.sm + BUTTON_H + LIP + POPUP_PAD;
-    const room = slot.y - 3 * S.sm - fixed - (1 + ability.length) * PIXEL_LINE - S.sm - buttons;
+    const room = slot.y - 3 * S.sm - fixed - (1 + ability.length) * PIXEL_LINE - comboH - S.sm - buttons;
     const flavor = wrap(card.flavor, width).slice(0, Math.max(0, Math.floor(room / PIXEL_LINE)));
-    const h = fixed + (1 + ability.length + flavor.length) * PIXEL_LINE + S.sm + buttons;
+    const h = fixed + (1 + ability.length + flavor.length) * PIXEL_LINE + comboH + S.sm + buttons;
     const rect = popupRect(slot, h);
     const playButton = { x: rect.x + POPUP_PAD, y: rect.y + h - POPUP_PAD - LIP - BUTTON_H, w: PLAY_W, h: BUTTON_H };
     const recycleButton = { ...playButton, x: playButton.x + PLAY_W + POPUP_PAD, w: width - PLAY_W - POPUP_PAD };
-    return { rect, tags, aka, ability, flavor, play: playButton, recycle: recycleButton };
+    return { rect, tags, aka, ability, combo, flavor, play: playButton, recycle: recycleButton };
   }
 
   function drawBackdrop(ctx: CanvasRenderingContext2D): void {
@@ -1418,6 +1451,13 @@ export function createBattleScreen(options: BattleOptions): Screen {
         if (i === focused && ringOn('hand')) drawFocusRing(ctx, rect);
       }
     });
+    if (!busy) {
+      fight.hand.forEach((card, i) => {
+        const rect = slotOf(i);
+        const hints = rect && !(grab?.held && grab.index === i) ? comboHints(fight, card) : [];
+        if (rect && hints.length > 0) drawComboBadge(ctx, rect, hints);
+      });
+    }
     const more = strip.more();
     drawMoreTabs(ctx, hand, more.left, more.right);
     if (busy) dimRect(ctx, hand);
@@ -1477,6 +1517,10 @@ export function createBattleScreen(options: BattleOptions): Screen {
     y += PIXEL_LINE + 2 + S.sm;
     line(card.ability.name, F.accent);
     for (const text of parts.ability) line(text, F.text);
+    if (parts.combo.length > 0) {
+      y += S.sm;
+      for (const [i, text] of parts.combo.entries()) line(text, i === 0 ? F.cookies.light : F.text);
+    }
     y += S.sm;
     for (const text of parts.flavor) line(text, F.muted);
   }
@@ -1527,16 +1571,18 @@ export function createBattleScreen(options: BattleOptions): Screen {
     const tags = tagLines(card, width);
     const aka = card.aka.length > 0 ? (wrap(`AKA ${card.aka.join(', ')}`, width)[0] ?? null) : null;
     const ability = wrap(card.ability.text, width);
+    const combo = comboLines(card, width);
     const used =
       7 +
-      (1 + tags.length + 1 + 1 + ability.length) * PIXEL_LINE +
+      (1 + tags.length + 1 + 1 + ability.length + combo.length) * PIXEL_LINE +
+      (combo.length > 0 ? S.sm : 0) +
       6 +
       (aka ? PIXEL_LINE + 2 : 0) +
       STAT_H +
       3 * S.sm +
       POPUP_PAD;
     const room = Math.max(0, Math.floor((detailPane.h - used) / PIXEL_LINE));
-    return { tags, aka, ability, flavor: wrap(card.flavor, width).slice(0, room) };
+    return { tags, aka, ability, combo, flavor: wrap(card.flavor, width).slice(0, room) };
   }
 
   // The whole deck, small. A card that is no longer in the draw pile is dark. The card under the pointer or the focus is described on the left.
