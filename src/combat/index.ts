@@ -1,6 +1,7 @@
 // Public parts of the combat area. Owner: Cameron (lead).
 
-export { cardValue, deckAgainst, strongestDeck } from './deck-build';
+export type { DeckRule } from './deck-build';
+export { cardValue, deckAgainst, deckOfRun, strongestDeck } from './deck-build';
 export { tuneEnemy } from './difficulty';
 export type {
   Card,

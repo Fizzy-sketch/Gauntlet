@@ -3,18 +3,32 @@ import file from './difficulty.json';
 
 export type DifficultyId = 'easy' | 'medium' | 'hard';
 
+// A share of an enemy's number: one for every level, or one for each level of the run.
+export type Scale = number | readonly number[];
+
+export interface StopTuning {
+  readonly health?: Scale;
+  readonly moves?: Scale;
+}
+
 export interface Difficulty {
   readonly id: DifficultyId;
   readonly name: string;
   readonly tagline: string;
   readonly lines: readonly string[];
-  readonly enemyHealth: number;
-  readonly enemyMoves: number;
+  // The enemies of the regular battles.
+  readonly enemyHealth: Scale;
+  readonly enemyMoves: Scale;
+  // The mini bosses and the world boss, where they differ from the regular battles.
+  readonly miniBoss?: StopTuning;
+  readonly boss?: StopTuning;
   readonly startingCookies: number;
   readonly rewards: number;
   readonly repeatShare: number;
   readonly bandwidthStart: number;
   readonly wholeCollection: boolean;
+  // The deck of twenty is the player's strongest cards until the player chooses one.
+  readonly autoDeck: boolean;
   readonly bonusCards: readonly string[];
   readonly market: {
     readonly priceScale: number;

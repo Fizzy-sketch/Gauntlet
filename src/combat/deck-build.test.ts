@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
-import { cardValue, deckAgainst, strongestDeck, turnsUntilCaught } from './deck-build';
+import { difficultyOf } from '../economy/difficulty';
+import { cardValue, deckAgainst, deckOfRun, strongestDeck, turnsUntilCaught } from './deck-build';
 import { cardById, enemyById } from './fight';
 import { DECK_SIZE } from './loadout';
 
@@ -35,5 +37,39 @@ describe('the decks of the simulations', () => {
 
   it('counts the turns until the detect moves of the world boss have taken all the Cover', () => {
     expect(turnsUntilCaught(BOSS)).toBe(12);
+  });
+});
+
+describe('the deck of a run, from a save', () => {
+  const starter = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
+  const bought = ['fancy-bear', 'log4shell', 'cozy-bear', 'agent-swarm', 'claude-code'];
+  const owned = [...starter, ...bought];
+  const sorted = (ids: readonly string[]) => [...ids].sort();
+
+  it('gives a save of Medium from before 2026-12-18, which holds no deck, the strongest twenty of its cards', () => {
+    const deck = deckOfRun(owned, [], difficultyOf('medium'), cardById);
+    expect(deck).toHaveLength(DECK_SIZE);
+    expect(sorted(deck)).toEqual(sorted(strongestDeck(owned.map(cardById)).map((card) => card.id)));
+    for (const id of deck) expect(owned).toContain(id);
+  });
+
+  it('keeps the deck a player of Medium chose, and fills the place of a card that was sold', () => {
+    const chosen = [...starter.slice(0, DECK_SIZE - 1), 'fancy-bear'];
+    expect(deckOfRun(owned, chosen, difficultyOf('medium'), cardById)).toEqual(chosen);
+    const sold = owned.filter((id) => id !== 'fancy-bear');
+    const deck = deckOfRun(sold, chosen, difficultyOf('medium'), cardById);
+    expect(deck).toHaveLength(DECK_SIZE);
+    expect(deck).not.toContain('fancy-bear');
+  });
+
+  it('puts every owned card in the fight on Easy, whatever the save holds as the deck', () => {
+    expect(deckOfRun(owned, bought, difficultyOf('easy'), cardById)).toEqual(owned);
+  });
+
+  it('leaves a save of Hard, and a save with no difficulty, with the deck it holds', () => {
+    const chosen = [...bought, ...starter.slice(0, DECK_SIZE - bought.length)];
+    expect(deckOfRun(owned, chosen, difficultyOf('hard'), cardById)).toEqual(chosen);
+    expect(deckOfRun(owned, chosen, null, cardById)).toEqual(chosen);
+    expect(deckOfRun(owned, [], null, cardById)).toEqual(starter.slice(0, DECK_SIZE));
   });
 });

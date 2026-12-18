@@ -2,7 +2,7 @@
 import { ABILITIES } from './abilities';
 import combat from './combat.json';
 import { type Card, type EnemyDef, PLAYER } from './fight';
-import { DECK_SIZE } from './loadout';
+import { DECK_SIZE, fitDeck } from './loadout';
 
 // What a card is worth besides its damage, in damage. Rough values, set by hand.
 const WORTH = {
@@ -101,4 +101,21 @@ export function deckAgainst(owned: readonly Card[], enemy: EnemyDef, bandwidth =
     }
   }
   return top ? [...top] : deckAgainst(owned, enemy, bandwidth + PLAYER.bandwidthPerTurn);
+}
+
+export interface DeckRule {
+  readonly wholeCollection?: boolean;
+  readonly autoDeck?: boolean;
+}
+
+// The cards of a fight, as ids, from the owned cards and the deck the save holds (docs/COMBAT.md, The three difficulties).
+export function deckOfRun(
+  owned: readonly string[],
+  chosen: readonly string[],
+  rule: DeckRule | null,
+  cardOf: (id: string) => Card,
+): string[] {
+  if (rule?.wholeCollection === true) return [...owned];
+  if (rule?.autoDeck === true && chosen.length === 0) return strongestDeck(owned.map(cardOf)).map((card) => card.id);
+  return fitDeck(owned, chosen);
 }

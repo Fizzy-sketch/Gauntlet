@@ -14,6 +14,7 @@ How a fight works, where its numbers are, and how hard each fight should be. Wha
 | `src/combat/planner.ts` | The auto-player with a plan: it knows the enemy and tries every order of its hand |
 | `src/combat/deck-build.ts` | The twenty cards a simulated player takes to a fight, with or without knowing the enemy |
 | `src/combat/run-rates.ts` | Whole runs with the shop and the fights, for the win rate of each stop |
+| `src/combat/difficulty.ts` | `tuneEnemy`: an enemy at the difficulty of the run. The numbers of the three difficulties are in `src/economy/difficulty.json` |
 | `src/ui/battle-screen.ts` | The fight screen. See it at `/src/ui/preview.html` |
 
 All numbers are starting values for playtesting.
@@ -45,11 +46,12 @@ Decided by Cameron (lead) on 2026-12-15, to playtest ([DESIGN.md](../DESIGN.md),
 
 Decided by Cameron (lead) on 2026-12-16, to playtest ([DESIGN.md](../DESIGN.md), D-85). Before, every card a player got was added to the deck, so the deck grew through the run.
 
-- **The deck is twenty cards**, always (`player.deckSize` in `src/combat/combat.json`). A run starts with the starter deck as the deck.
+- **The deck is twenty cards** (`player.deckSize` in `src/combat/combat.json`). A run starts with the starter deck as the deck.
+- **The difficulty changes who fills it** (The three difficulties). On Hard the player does. On Medium the game fills it with the strongest twenty cards (`strongestDeck`) until the player's first swap, and from then on the player does. On Easy there is no deck of twenty: every owned card fights, and the deck view shows them all, read but not swapped.
 - **A new card goes to the inventory**, from the shop, a crate or the orb. It is in no fight until the player puts it in the deck.
 - **The player swaps one card for one card**, in the deck popout of the world map: a press on a card of the deck and a press on a card of the inventory, in any order. Enter or Space does the same for the card in focus. The deck cannot be changed during a fight.
 - **A sold card leaves the deck.** When a card of the deck is no longer owned, its place is filled from the inventory, cards of the starter deck first.
-- The rule is `fitDeck` and `inventoryOf` in `src/combat/loadout.ts`. The run keeps the chosen deck and saves it (`deck` in the saved progress); a save from before starts with the starter deck.
+- The rule is `fitDeck` and `inventoryOf` in `src/combat/loadout.ts`, and `deckOfRun` in `src/combat/deck-build.ts` for the difficulty. The run keeps the chosen deck and saves it (`deck` in the saved progress); a save from before starts with the starter deck.
 
 Measured before it was built, 1,000 whole runs for each way of spending, first try at each stop, of 20 stops won: 15.5 with the growing deck and Market only; with twenty cards 14.6 when the deck holds the cards with the most damage for a Bandwidth, 10.7 with the cards of the most damage, and 8.8 with the rarest cards. Battles 3 and 4 of a level are lost more often, by cards; the mini bosses of levels 3 and 4 are won more often. `wholeRun` of `src/economy/whole-run.ts` still plays the growing deck; `runRates` of `src/combat/run-rates.ts` plays the deck of twenty (How to measure).
 
@@ -109,7 +111,7 @@ An enemy makes one move after the player's cards land, and goes through its list
 
 This part is a proposal from Cameron (lead). Levels belong to Tony, so Tony decides it. Tony agreed on 2026-12-15.
 
-A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), D-34). Each fight gets a target clear rate: how often a player who plays sensibly wins it. The rate falls inside a level, and each level starts lower than the level before.
+A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), D-34). Since 2026-12-18 a run has a difficulty, and the table below is the curve of Hard, for a player with a plan; Easy and Medium have targets of their own (The three difficulties). Each fight gets a target clear rate: how often a player who plays sensibly wins it. The rate falls inside a level, and each level starts lower than the level before.
 
 | | Battle 1 | Battle 2 | Battle 3 | Battle 4 | Mini boss |
 |---|---|---|---|---|---|
@@ -117,7 +119,7 @@ A run is four levels of five battles, then the boss ([DESIGN.md](../DESIGN.md), 
 | Level 2 | 90% | 85% | 80% | 75% | 70% |
 | Level 3 | 80% | 75% | 70% | 65% | 60% |
 | Level 4 | 70% | 65% | 60% | 55% | 50% |
-| World boss | 33% to 40% | | | | |
+| World boss | About 33% | | | | |
 
 Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 points and starts 10 below the level before (100 to 80, 90 to 70, 80 to 60, 70 to 50). The first and the last rate of a level are his; the steps between are even. The curve before was 95 to 80, 90 to 72, 85 to 65 and 80 to 58. On the same day he gave the world boss a rate of its own, 20% to 30% in place of 50%: the last fight should ask for the best planning and play a player has, and some luck with the cards. On 2026-12-16 he set it to 33% to 40%, for a player who comes with a plan: one who knows the weak spot, the resistances and the moves of the boss, and has built the deck of twenty for him.
 
@@ -125,6 +127,58 @@ Cameron (lead) made the curve harsher on 2026-12-15: each level now falls 20 poi
 - Battle 1 of a level is easier than the mini boss before it, so a win at a mini boss is followed by a breath.
 - A fight is tuned with the enemy's HP, its moves and the player's Cover. The simulations showed that drawing fewer cards does not make a fight harder in a fair way: the player runs out of cards before the enemy runs out of HP.
 - The rates assume the deck a player is likely to have at that point. The shop decides that, so Cameron (aqua) and Tony set these numbers together.
+
+### The three difficulties
+
+Tuned by Cameron (lead) on 2026-12-18, for Cameron (aqua) and Tony to confirm ([DESIGN.md](../DESIGN.md), D-106). The table above is the curve of Hard. Each difficulty is measured with the player it is made for, the mixed shop habit and a first try at each stop (How to measure).
+
+| | Made for | Deck | Target |
+|---|---|---|---|
+| Easy | `answers`: a player who does not plan | Every owned card | About 90% at most stops, never a sure win after level 1. The fights get longer, not harder to win: the mini bosses and the world boss are the longest. World boss about 60%, and about 80% with planned turns |
+| Medium | `answers`, with the strongest twenty | Twenty, filled by the game until the player chooses | A curve like Hard's, toned down: each level starts near 100% and ends lower, about 90%, 75%, 70% and 70%. World boss about 15%, and about two in three with planned turns |
+| Hard | `plans`, with the deck built for the enemy | Twenty, chosen by the player | The curve of the table above, for a player with a plan. A mini boss is won less often than the battle before it. World boss about one in three |
+
+Measured from the data files: 2,000 runs for `answers`, 600 for `plans`. Win rate of battles 1 to 4 and the mini boss, then the turns of the mini boss.
+
+| | Level 1 | Level 2 | Level 3 | Level 4 | World boss |
+|---|---|---|---|---|---|
+| Easy, `answers` | 100, 100, 100, 100, 94% (9 turns) | 100, 100, 100, 99, 94% (11) | 100, 100, 95, 88, 95% (12) | 100, 94, 88, 98, 90% (13) | 56% (23 turns) |
+| Easy, `plans` | 100% each | 100, 100, 100, 100, 100% | 100, 100, 100, 100, 99% | 100, 100, 98, 100, 97% | 91% |
+| Medium, `answers` | 100, 100, 98, 97, 93% | 100, 100, 98, 93, 74% | 100, 96, 87, 86, 72% | 100, 71, 63, 74, 73% | 15% |
+| Medium, `plans`, strongest deck | 100, 100, 100, 100, 98% | 100, 100, 100, 100, 94% | 100, 100, 99, 99, 97% | 100, 99, 97, 99, 92% | 68% |
+| Medium, `plans`, deck against | 100, 100, 100, 100, 99% | 100, 100, 100, 100, 99% | 100, 100, 94, 90, 100% | 100, 97, 99, 97, 99% | 90% |
+| Hard, `answers` | 100, 100, 92, 82, 65% | 100, 100, 75, 38, 36% | 100, 91, 62, 67, 18% | 100, 60, 31, 42, 31% | 1% |
+| Hard, `plans`, strongest deck | 100, 100, 100, 99, 88% | 100, 100, 94, 72, 63% | 100, 98, 95, 94, 63% | 100, 87, 84, 87, 47% | 14% |
+| Hard, `plans`, deck against | 100, 100, 100, 100, 93% | 100, 100, 97, 88, 86% | 100, 99, 88, 79, 73% | 100, 89, 78, 72, 62% | 32% |
+
+What was changed, and why:
+
+- **Hard.** Before, battle 4 was harder than the mini boss after it for a player with a plan: 42% then 92% in level 3, 58% then 75% in level 4. The returning enemies of battle 4 have less HP (`share`, Waves) and the mini bosses have more: 74, 100, 126 and 145 HP (were 70, 90, 110 and 130). Battle 2 of level 4 was 71% and battle 3 96%; their shares changed places.
+- **Medium is a softer Hard, with the deck of twenty.** With every owned card in the fight Medium was harder, not easier: the weak cards of the start thin out the hand, and the world boss was won 74% of the time with all 40 cards and 92% with the best twenty. The deck of twenty is also what a plan is made of, so Medium keeps it. Until the player chooses a deck, the game fills it with the strongest twenty (`autoDeck`, `strongestDeck`), so a card that was bought fights without a visit to the deck view. The better pay, the full market and the 4 Bandwidth of the first turn do most of the softening: the regular enemies are those of Hard, level 4 has 85% of the health, and the mini bosses of levels 2 and 3 are a little weaker.
+- **Easy is long, not weak.** At 40% health every fight was a sure win in one to seven turns, and the world boss fell in four. Now the regular enemies have 1.2 times the health of Hard, the mini bosses 2 and 1.5 times and the world boss 1.8 times, and they detect slowly: no move is larger than on Hard. Battle 1 of each level and level 1 stay at 100%; to lose there an enemy would have to detect faster than on Hard.
+- **One plan does not fit two players.** The player with a plan and a deck built for the world boss wins him far more often than the player without: on Medium 90% against 15%. A world boss at 30% without a plan is won nearly always with one, and at 60% with a full plan nearly never without. Medium is set between the two.
+- **A run without the shop.** On Easy a player who never buys wins the mini bosses of levels 3 and 4 about one time in three and cannot win the world boss: 25 cards run out against his 360 HP. On Medium and Hard such a run ends in level 2. Easy starts with 400 Cookies and a cheap market, so one visit is enough.
+- **The world boss has 180 HP, and Hard is his baseline.** He had 200. With 200 HP a player with a plan won him 16% of the time on Hard, because Hard pays less and its market sells only the two weakest rarities; Cameron (lead) asked for about one in three. The 180 HP are in `combat.json`, so Hard plays the data files unchanged and Easy and Medium scale him down from there (`boss` in `difficulty.json`). Measured on Hard with a plan and the deck built for him: 190 HP gives 23%, 180 gives 32%, 170 gives 40%, 160 gives 53%. Smaller moves at 200 HP were tried and dropped (75% of the moves gives 31%), because his moves on Hard were then smaller than on Medium. Medium has his 180 HP and 90% of his moves, which is won as often as before the change; Easy has twice his health, 360 HP as before.
+
+For review, by Tony and Cameron (aqua). Cameron (lead) made these changes in files of your areas on 2026-12-18:
+
+- **Tony.** `src/combat/combat.json`: the 180 HP of the world boss (was 200), the HP of the four mini bosses and the `share` of levels 3 and 4, which are the numbers of the levels on every difficulty. `src/levels/run-screens.ts`: the run tells `tuneEnemy` the kind and the level of the stop, and on Medium the deck is the strongest twenty until the player chooses one. The HP of the mini bosses in [VENDORS.md](VENDORS.md) is not changed and is now below the game's.
+- **Cameron (aqua).** `src/economy/difficulty.json`: the enemy numbers of Easy and Medium, `miniBoss` and `boss` for each mode, `wholeCollection` off and `autoDeck` on for Medium, the lines of Easy and Medium on the difficulty screen. `src/economy/difficulty.ts` and its test: the new fields. The pay, the market, the starting Cookies, the bonus cards and the Bandwidth of each mode are as you set them. `src/ui/tutorial-screen.ts`: the shop page says twenty cards fight on Medium and Hard.
+- **Both, to decide.** Whether Medium keeps the deck of twenty (it changes D-104, which you both agreed). Whether Easy may be lost at all, since D-102 said a casual player wins every stop. Whether a run of Easy with no shop visit should be able to win the world boss.
+- **Release.** The next release is at least a minor one (`npm run release -- minor`), because a run of Medium in progress changes its deck. The three releases so far, v0.1.0 to v0.1.2, all have the difficulties, so players can hold such a save.
+
+What the change does to a saved run, checked by Cameron (lead) on 2026-12-18 before the push. No save is lost and no migration is needed: the save has the same fields and the same version (`VERSION` 1 in `src/ui/save.ts`), and a higher version would throw every save away.
+
+| Save | What it holds as the deck | What it fights with now |
+|---|---|---|
+| Medium, from v0.1.0 to v0.1.2 | Nothing, because every card fought and none could be chosen | The strongest twenty of the owned cards (`autoDeck`), until the player's first swap in the deck view. The cards, the Cookies, the market shelf and the place on the path are kept; the other cards are in the inventory |
+| Easy | The five bonus cards | Every owned card, as before |
+| Hard, and a save with no difficulty | The twenty chosen cards | The same twenty |
+
+- The rule is `deckOfRun` in `src/combat/deck-build.ts`, and `src/combat/deck-build.test.ts` holds the four cases of the table.
+- A save made by this version loads in v0.1.2 too, if a release is ever taken back: Medium there fights with every card and ignores the chosen deck.
+- **What a player in the middle of a run meets.** The enemies of every stop still to come have the new numbers. On Medium that is the larger change: the regular enemies had 65% of the health and 75% of the moves and now have those of Hard, so the levels are no longer a sure win, and the world boss is won less often without a plan (15%, was 74% with every card). On Easy the fights are longer and can be lost. On Hard the mini bosses are a little harder and the world boss easier.
+- **Not built:** the game does not tell a returning player of Medium that the deck is now twenty cards. The save cannot tell an old run of Medium from a new one, so a notice would need a new field in the save. The deck key on the map shows the deck and the inventory.
 
 ### How to measure
 
@@ -157,11 +211,11 @@ In a battle of several waves `deckAgainst` builds for the last enemy only, so it
 | `stocking-stuffer`, `holiday-haul`, `krampus-crate`, `nightmare-eclipse` | Only crates of that kind, as many as it can pay. It saves for the dear ones |
 | `none` | Nothing: the starter deck to the end |
 
-**Whole runs.** `runRates({ habit, player, deck }, runs, firstSeed)` in `run-rates.ts` plays runs from the first battle to the world boss and returns, for each stop, the win rate, the turns and the cards owned. Each stop has the waves of the run and is fought once, so a rate is the rate of a first try. After a loss the run goes on as if the stop was won on a later try: it pays the win and the drops, and no turn bonus. `deck: 'against'` builds for the last enemy of the stop. The same seeds give the same answer.
+**Whole runs.** `runRates({ habit, player, deck, difficulty }, runs, firstSeed)` in `run-rates.ts` plays runs from the first battle to the world boss and returns, for each stop, the win rate, the turns and the cards owned. Each stop has the waves of the run and is fought once, so a rate is the rate of a first try. After a loss the run goes on as if the stop was won on a later try: it pays the win and the drops, and no turn bonus. `deck: 'against'` builds for the last enemy of the stop. `difficulty` is `'easy'`, `'medium'` or `'hard'`: the run then has the enemies, the pay, the market, the first Bandwidth and the deck rule of that mode. Without it the run has the numbers of the data files, as before 2026-12-18, and no game a player starts today plays that way. The same seeds give the same answer.
 
 To measure, call `runRates` or `clearRate` from a test file of your own, read the numbers and delete the file. 1,000 runs take about 2 seconds for the player who answers and about 75 seconds for the player with a plan. `run-rates.ts` is not in the `index.ts` of combat, because the economy area imports that file.
 
-`src/combat/simulate.test.ts` fails if the starter deck clears an enemy of the first battle less than 90% of the time. `src/combat/run-rates.test.ts` fails if the player with a plan wins the world boss less than 20% or more than 55% of the time in 60 runs, or if the player without one wins 20%.
+`src/combat/simulate.test.ts` fails if the starter deck clears an enemy of the first battle less than 90% of the time. `src/combat/run-rates.test.ts` fails if the player with a plan wins the world boss of Hard less than 17% or more than 50% of the time in 60 runs, or if the player without one wins 17%. No test holds the other rates of the three difficulties yet.
 
 Measured on 2026-12-15 with card conservation, the twenty-card starter deck and the enemies of VENDORS.md as they are in the game, 1500 runs. A run buys one card or crate after each win in the "Shop" column; the game does not open the shop from the run yet, so "No shop" is what a player meets today.
 
@@ -179,6 +233,16 @@ Measured on 2026-12-15 with card conservation, the twenty-card starter deck and 
 ### The world boss
 
 Tuned by Cameron (lead) on 2026-12-16, for Tony to confirm. Hsiawen Hull keeps his 200 HP, his types and his five moves. His shield is 26 (was 16) and his detect moves are 4, 5, 6 and 7 seconds (were 10, 13, 16 and 20). The target is 33% to 40% for a player with a plan.
+
+Since 2026-12-18 he has 180 HP, and a run has a difficulty. Hard plays him as `combat.json` has him and is the baseline; Easy and Medium scale him from there (`boss` in `difficulty.json`; why, and the rates of every stop, in The three difficulties):
+
+| | HP | Shield | Detect moves | Won without a plan | Won with planned turns | Won with a plan and a deck for him |
+|---|---|---|---|---|---|---|
+| Easy | 360 | 12 | 2, 2, 3, 3 | 56% | 91% | Every card fights, so no deck is built |
+| Medium | 180 | 23 | 4, 5, 5, 6 | 15% | 68% | 90% |
+| Hard | 180 | 26 | 4, 5, 6, 7 | 1% | 14% | 32% |
+
+The measurements below are of 2026-12-16: 200 HP and a run with no difficulty, which has the normal pay and market. They are kept as the record of how the shield and the detect moves were chosen. `src/combat/run-rates.test.ts` now holds the rate of Hard.
 
 Measured with `runRates`, 1,000 runs of the mixed habit (500 for the other habits). A fight is about 12 turns.
 
@@ -207,7 +271,7 @@ Measured with `runRates`, 1,000 runs of the mixed habit (500 for the other habit
 
 **Built on 2026-12-15 by Cameron (lead), to try out; the team agreed to try it.** `src/combat/fight.ts` plays a battle as waves, and `wavesAt(stop)` builds them. What is built differs from the proposal below in one thing: the goal of Cameron (lead) is that **the last enemy of every battle has its HP of [VENDORS.md](VENDORS.md)**, so no HP of an enemy was changed. The levers are in `waves` of `src/combat/combat.json`:
 
-- `share`: the part of its HP a returning enemy fights with, by level, for battles 2, 3 and 4. Level 1: 1, 0.9, 0.65. Level 2: 1, 1, 0.85. Level 3: 1, 1, 0.75. Level 4: 1, 0.7, 0.45.
+- `share`: the part of its HP a returning enemy fights with, by level, for battles 2, 3 and 4. Level 1: 1, 0.9, 0.65. Level 2: 1, 1, 0.85. Level 3: 1, 0.93, 0.6. Level 4: 0.75, 0.92, 0.4. Until 2026-12-18 level 3 was 1, 1, 0.75 and level 4 was 1, 0.7, 0.45 (Difficulty targets, The three difficulties).
 - `coverBack`: 10 seconds for each enemy that falls, never above a full turn.
 - Detect moves are scaled in `combat.json` against VENDORS.md. Since 2026-12-16, with the enemy moves and the deck of twenty cards: regular enemies 1.6 in level 3 and 1.5 in level 4; mini bosses 1.2, 1.3, 0.85 and 0.45 by level. Before: 1.4 and 1.1; 1.2, 0.82, 0.62 and 0.47.
 

@@ -3,7 +3,7 @@ import { effectsVolume, musicVolume, playFightMusic, playMapMusic, setEffectsVol
 import { createWinScreen, FINAL_BOSS_ID } from '../boss';
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
-import { cardById, type EnemyDef, enemyById, fitDeck, inventoryOf, tuneEnemy, wavesAt } from '../combat';
+import { cardById, deckOfRun, type EnemyDef, enemyById, inventoryOf, tuneEnemy, wavesAt } from '../combat';
 import { type DifficultyId, difficultyOf } from '../economy/difficulty';
 import { createQuizPopup, isTier, overOrb, type Tier } from '../quiz';
 import {
@@ -67,7 +67,8 @@ const CARDS = new Map(cardsFile.cards.map((card) => [card.id, card]));
 // A stop with no enemy yet borrows the numbers of a stand-in enemy and keeps its own name.
 function wavesOf(stop: Stop, random: () => number, difficulty?: DifficultyId): readonly [EnemyDef, ...EnemyDef[]] {
   const [first, ...next] = stop.kind === 'boss' ? [enemyById(FINAL_BOSS_ID)] : wavesAt(stop.id, random);
-  const tuned = (enemy: EnemyDef) => tuneEnemy(enemy, difficulty);
+  const tuned = (enemy: EnemyDef) =>
+    tuneEnemy(enemy, difficulty, { kind: stop.kind, level: stop.level ?? LEVELS.length });
   return [
     tuned(first ?? { ...enemyById('stand-in-packet-filter'), id: stop.id, name: stop.name, placeholder: true }),
     ...next.map(tuned),
@@ -96,7 +97,9 @@ export function createRunScreens(options: RunOptions): Screen {
   const cardsOwned = () => deckOf(wallet, STARTER_DECK);
   // On easy and medium every card the player owns fights (D-104); on hard the player chooses a deck of twenty.
   const wholeCollection = () => difficultyOf(difficulty)?.wholeCollection === true;
-  const deckNow = () => (wholeCollection() ? cardsOwned() : fitDeck(cardsOwned(), chosen));
+  // On medium the deck is the player's strongest twenty cards until the player chooses one (D-106).
+  const autoDeck = () => difficultyOf(difficulty)?.autoDeck === true && chosen.length === 0;
+  const deckNow = () => deckOfRun(cardsOwned(), chosen, difficultyOf(difficulty), cardById);
   const paid = new Set<string>();
   const asked = new Set<string>();
   const claimed = new Set<Tier>();
@@ -124,7 +127,7 @@ export function createRunScreens(options: RunOptions): Screen {
       shelf: wallet.shelf.map((card) => card?.id ?? null),
       paid: [...paid],
       orb: { claimed: [...claimed], asked: [...asked], tried: [...tried] },
-      deck: wholeCollection() ? [...chosen] : deckNow(),
+      deck: wholeCollection() || autoDeck() ? [...chosen] : deckNow(),
       ...(difficulty ? { difficulty } : {}),
     };
   }

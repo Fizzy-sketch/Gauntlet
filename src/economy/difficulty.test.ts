@@ -19,12 +19,22 @@ describe('difficulties', () => {
     expect(isDifficultyId('nightmare')).toBe(false);
   });
 
-  it('makes each mode harder than the one before', () => {
+  it('pays less and starts a fight with less Bandwidth on each harder mode', () => {
     const [easy, medium, hard] = DIFFICULTIES;
     if (!easy || !medium || !hard) throw new Error('missing mode');
-    expect(easy.enemyHealth).toBeLessThan(medium.enemyHealth);
-    expect(medium.enemyHealth).toBeLessThan(hard.enemyHealth);
-    expect(easy.rewards).toBeGreaterThan(hard.rewards);
+    expect(easy.rewards).toBeGreaterThan(medium.rewards);
+    expect(medium.rewards).toBeGreaterThan(hard.rewards);
+    expect(easy.bandwidthStart).toBeGreaterThan(medium.bandwidthStart);
+    expect(medium.bandwidthStart).toBeGreaterThan(hard.bandwidthStart);
+  });
+
+  it('never gives an enemy a larger move than on hard', () => {
+    const most = (scale: number | readonly number[] | undefined) => Math.max(...[scale ?? 0].flat());
+    for (const mode of DIFFICULTIES) {
+      for (const moves of [mode.enemyMoves, mode.miniBoss?.moves, mode.boss?.moves]) {
+        expect(most(moves)).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   it('gives easy its bonus cards, which are real cards', () => {
@@ -72,11 +82,11 @@ describe('difficulties', () => {
     expect(paid('hard', true) / paid('hard')).toBeGreaterThan(paid(undefined, true) / paid());
   });
 
-  it('puts every owned card in the fight on easy and medium, and keeps the deck of twenty on hard', () => {
-    expect(DIFFICULTIES.map((mode) => [mode.id, mode.wholeCollection])).toEqual([
-      ['easy', true],
-      ['medium', true],
-      ['hard', false],
+  it('puts every owned card in the fight on easy only, and fills the deck of twenty by itself on medium', () => {
+    expect(DIFFICULTIES.map((mode) => [mode.id, mode.wholeCollection, mode.autoDeck])).toEqual([
+      ['easy', true, false],
+      ['medium', false, true],
+      ['hard', false, false],
     ]);
   });
 });

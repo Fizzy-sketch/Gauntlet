@@ -1,7 +1,7 @@
 {
   "version": "0.3.0",
   "owner": "Cameron (lead)",
-  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The two stand-in enemies come first and have no stop. Every other enemy is a proposal of docs/VENDORS.md, with the id of its picture (src/ui/enemy-art/manifest.json) and the stop of the run where it fights; the enemies of one stop are the pool that a fight draws from. Since 2026-12-16 an enemy has seven kinds of move (moveKinds; docs/COMBAT.md, Enemy moves), and the types and moves of the run's enemies are those Cameron (lead) proposed that day from the review of the enemies (docs/VENDORS.md). An entry with placeholder true has moves that Tony has not confirmed yet. The moves of the two enemies of a pool were chosen so that both are won about as often, so the draw does not decide the battle. The detect moves are tuned for the waves, the deck of twenty cards and a player who answers the moves, with the last enemy of a battle at its HP of VENDORS.md: the regular enemies of level 3 detect 1.6 times what VENDORS.md has and those of level 4 1.5 times, and the mini bosses 1.2, 1.3, 0.85 and 0.45 times by level. A move of the kind decoy or lock has no amount.",
+  "notes": "The numbers of a fight. Cover is the seconds the player has for each turn; a detect move takes that many seconds off every later turn. All values are starting values for playtesting. The two stand-in enemies come first and have no stop. Every other enemy is a proposal of docs/VENDORS.md, with the id of its picture (src/ui/enemy-art/manifest.json) and the stop of the run where it fights; the enemies of one stop are the pool that a fight draws from. Since 2026-12-16 an enemy has seven kinds of move (moveKinds; docs/COMBAT.md, Enemy moves), and the types and moves of the run's enemies are those Cameron (lead) proposed that day from the review of the enemies (docs/VENDORS.md). An entry with placeholder true has moves that Tony has not confirmed yet. The moves of the two enemies of a pool were chosen so that both are won about as often, so the draw does not decide the battle. The detect moves are tuned for the waves, the deck of twenty cards and a player who answers the moves, with the last enemy of a battle at its HP of VENDORS.md: the regular enemies of level 3 detect 1.6 times what VENDORS.md has and those of level 4 1.5 times, and the mini bosses 1.2, 1.3, 0.85 and 0.45 times by level. Since 2026-12-18 the numbers of this file are the Hard difficulty, tuned for a player with a plan (docs/COMBAT.md, Difficulty targets): the mini bosses have 74, 100, 126 and 145 HP, above the 70, 90, 110 and 130 of VENDORS.md, and the shares of battles 3 and 4 of levels 3 and 4 changed, so that a mini boss is won less often than the battle before it. The world boss has 180 HP since 2026-12-18 (was 200): a player with a plan wins him about one time in three on Hard. A move of the kind decoy or lock has no amount.",
   "player": {
     "cover": 45,
     "bandwidthStart": 3,
@@ -34,13 +34,13 @@
       ],
       [
         1,
-        1,
-        0.75
+        0.93,
+        0.6
       ],
       [
-        1,
-        0.7,
-        0.45
+        0.75,
+        0.92,
+        0.4
       ]
     ]
   },
@@ -372,7 +372,7 @@
       "placeholder": false,
       "name": "Threat Labs",
       "stop": "level-1-mini-boss",
-      "hp": 70,
+      "hp": 74,
       "tags": [],
       "weak": [
         "injection"
@@ -661,7 +661,7 @@
       "placeholder": false,
       "name": "FortiGuard Labs",
       "stop": "level-2-mini-boss",
-      "hp": 90,
+      "hp": 100,
       "tags": [
         "firewall"
       ],
@@ -948,7 +948,7 @@
       "placeholder": false,
       "name": "SentinelLabs",
       "stop": "level-3-mini-boss",
-      "hp": 110,
+      "hp": 126,
       "tags": [],
       "weak": [
         "stealth"
@@ -1233,7 +1233,7 @@
       "placeholder": false,
       "name": "OverWatch",
       "stop": "level-4-mini-boss",
-      "hp": 130,
+      "hp": 145,
       "tags": [],
       "weak": [
         "credential"
@@ -1269,7 +1269,7 @@
       "id": "hsiawen-hull",
       "placeholder": false,
       "name": "Hsiawen Hull",
-      "hp": 200,
+      "hp": 180,
       "tags": [],
       "weak": [
         "stealth"

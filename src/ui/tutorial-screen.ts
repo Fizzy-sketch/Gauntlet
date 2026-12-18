@@ -119,7 +119,7 @@ const PAGES: readonly Page[] = [
   },
   {
     title: 'Cookies and the shop',
-    body: 'Wins pay Cookies. Click the merchant ship on the map to buy cards at the market or open crates. On Easy and Medium every card you own fights. On Hard, open your DECK and choose the twenty you fight with.',
+    body: 'Wins pay Cookies. Click the merchant ship on the map to buy cards at the market or open crates. On Easy every card you own fights. On Medium and Hard twenty fight: open your DECK to choose them.',
     art(ctx, { x, y }) {
       drawIcon(ctx, 'cookie', x + 20, y + 40, F.cookies.base);
       drawText(ctx, '+60 COOKIES', x + 38, y + 40, 'label', F.cookies.light);

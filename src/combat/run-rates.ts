@@ -60,7 +60,7 @@ export function runRates(plan: RunPlan, runs: number, firstSeed = 1): StopRate[]
     const tally = newTally();
     stops.forEach((stop, at) => {
       const waves = (stop.kind === 'boss' ? [enemyById(FINAL_BOSS)] : wavesAt(stop.id, rng)).map((enemy) =>
-        tuneEnemy(enemy, plan.difficulty),
+        tuneEnemy(enemy, plan.difficulty, stop),
       );
       const [enemy, ...next] = waves;
       const last = waves.at(-1);

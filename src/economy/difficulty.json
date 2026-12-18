@@ -1,19 +1,42 @@
 {
   "owner": "Cameron (aqua)",
-  "notes": "The three difficulties the player picks at the start of a run (DESIGN.md, D-102). A run with no difficulty, as in the simulations and in a save made before 2026-12-18, keeps the numbers of economy.json, shop.json and combat.json unchanged. enemyHealth and enemyMoves scale the health and the move amounts of every enemy (src/combat/difficulty.ts). rewards scales what a win pays. repeatShare is what a stop already paid pays again. market.priceScale scales the market prices; market.shelfOdds, when given, replaces the odds of the market shelf; market.extraPrices prices the rarities the normal market does not sell. bonusCards are cards the player owns from the start of the run. bandwidthStart is the Bandwidth of the first turn of a fight: the most a turn can hold on easy, half of it on medium, the fight's normal start on hard. wholeCollection puts every card the player owns in every fight, with no deck of twenty to choose.",
+  "notes": "The three difficulties the player picks at the start of a run (DESIGN.md, D-102, D-106). A run with no difficulty, as in the simulations and in a save made before 2026-12-18, keeps the numbers of economy.json, shop.json and combat.json unchanged. enemyHealth and enemyMoves scale the health and the move amounts of the enemies of the regular battles (src/combat/difficulty.ts); miniBoss and boss give the mini bosses and the world boss numbers of their own. Each is one number, or one number for each level. Easy is a long, forgiving fight: enemies have more health than on Hard, so the player sees them for longer, and detect slowly; no move is larger than on Hard. Medium has the enemies of Hard in the levels and pays and sells more. Hard is the enemies of combat.json unchanged, the world boss too: he is the baseline, and Easy and Medium scale him from there. rewards scales what a win pays. repeatShare is what a stop already paid pays again. market.priceScale scales the market prices; market.shelfOdds, when given, replaces the odds of the market shelf; market.extraPrices prices the rarities the normal market does not sell. bonusCards are cards the player owns from the start of the run. bandwidthStart is the Bandwidth of the first turn of a fight: the most a turn can hold on easy, half of it on medium, the fight's normal start on hard. wholeCollection puts every card the player owns in every fight, with no deck of twenty to choose. autoDeck fills the deck of twenty with the player's strongest cards until the player chooses a deck. The numbers of 2026-12-18 were measured by Cameron (lead) with runRates (docs/COMBAT.md, Difficulty targets).",
   "default": "medium",
   "modes": [
     {
       "id": "easy",
       "name": "Easy",
-      "tagline": "Just here for the art",
+      "tagline": "Sit back and watch",
       "lines": [
-        "Weak enemies, full Bandwidth",
+        "Long fights, slow detection",
         "All your cards fight",
         "Cheap market"
       ],
-      "enemyHealth": 0.4,
-      "enemyMoves": 0.5,
+      "enemyHealth": 1.2,
+      "enemyMoves": [
+        1,
+        1,
+        0.75,
+        0.5
+      ],
+      "miniBoss": {
+        "health": [
+          2,
+          2,
+          1.5,
+          1.5
+        ],
+        "moves": [
+          0.65,
+          0.58,
+          0.6,
+          0.75
+        ]
+      },
+      "boss": {
+        "health": 2,
+        "moves": 0.45
+      },
       "startingCookies": 400,
       "rewards": 1.5,
       "repeatShare": 0.5,
@@ -40,19 +63,43 @@
         "claude-code"
       ],
       "bandwidthStart": 8,
-      "wholeCollection": true
+      "wholeCollection": true,
+      "autoDeck": false
     },
     {
       "id": "medium",
       "name": "Medium",
       "tagline": "A fair fight",
       "lines": [
-        "Enemies a bit softer",
-        "All your cards fight",
+        "Softer bosses, better pay",
+        "Your best 20 cards fight",
         "Buy cards at the market to keep up"
       ],
-      "enemyHealth": 0.65,
-      "enemyMoves": 0.75,
+      "enemyHealth": [
+        1,
+        1,
+        1,
+        0.85
+      ],
+      "enemyMoves": 1,
+      "miniBoss": {
+        "health": [
+          1,
+          1,
+          0.9,
+          1
+        ],
+        "moves": [
+          1,
+          0.95,
+          1,
+          1
+        ]
+      },
+      "boss": {
+        "health": 1,
+        "moves": 0.9
+      },
       "startingCookies": 150,
       "rewards": 1.25,
       "repeatShare": 0.25,
@@ -61,7 +108,8 @@
       },
       "bonusCards": [],
       "bandwidthStart": 4,
-      "wholeCollection": true
+      "wholeCollection": false,
+      "autoDeck": true
     },
     {
       "id": "hard",
@@ -90,7 +138,8 @@
       },
       "bonusCards": [],
       "bandwidthStart": 3,
-      "wholeCollection": false
+      "wholeCollection": false,
+      "autoDeck": false
     }
   ]
 }
