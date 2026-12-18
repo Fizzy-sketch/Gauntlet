@@ -81,7 +81,8 @@ design/        tokens, palette, fonts and reference sheet for DESIGN.md
 The game is at <https://fizzy-sketch.github.io/Gauntlet/>.
 
 The site changes only when a release is made. A release is a tag `vX.Y.Z` on
-a commit of `main`. A push to `main` alone publishes nothing.
+a commit of `main`. A push to `main` alone publishes nothing. What each release
+changes for players is in the [release notes](docs/releases/README.md).
 
 ```bash
 npm run release -- patch              # v0.1.0 becomes v0.1.1

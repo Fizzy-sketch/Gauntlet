@@ -165,7 +165,7 @@ For review, by Tony and Cameron (aqua). Cameron (lead) made these changes in fil
 - **Tony.** `src/combat/combat.json`: the 180 HP of the world boss (was 200), the HP of the four mini bosses and the `share` of levels 3 and 4, which are the numbers of the levels on every difficulty. `src/levels/run-screens.ts`: the run tells `tuneEnemy` the kind and the level of the stop, and on Medium the deck is the strongest twenty until the player chooses one. The HP of the mini bosses in [VENDORS.md](VENDORS.md) is not changed and is now below the game's.
 - **Cameron (aqua).** `src/economy/difficulty.json`: the enemy numbers of Easy and Medium, `miniBoss` and `boss` for each mode, `wholeCollection` off and `autoDeck` on for Medium, the lines of Easy and Medium on the difficulty screen. `src/economy/difficulty.ts` and its test: the new fields. The pay, the market, the starting Cookies, the bonus cards and the Bandwidth of each mode are as you set them. `src/ui/tutorial-screen.ts`: the shop page says twenty cards fight on Medium and Hard.
 - **Both, to decide.** Whether Medium keeps the deck of twenty (it changes D-104, which you both agreed). Whether Easy may be lost at all, since D-102 said a casual player wins every stop. Whether a run of Easy with no shop visit should be able to win the world boss.
-- **Release.** The next release is at least a minor one (`npm run release -- minor`), because a run of Medium in progress changes its deck. The three releases so far, v0.1.0 to v0.1.2, all have the difficulties, so players can hold such a save.
+- **Release.** The next release is at least a minor one (`npm run release -- minor`), because a run of Medium in progress changes its deck. What changes for players is in the [release notes](releases/README.md). The three releases so far, v0.1.0 to v0.1.2, all have the difficulties, so players can hold such a save.
 
 What the change does to a saved run, checked by Cameron (lead) on 2026-12-18 before the push. No save is lost and no migration is needed: the save has the same fields and the same version (`VERSION` 1 in `src/ui/save.ts`), and a higher version would throw every save away.
 
@@ -178,7 +178,7 @@ What the change does to a saved run, checked by Cameron (lead) on 2026-12-18 bef
 - The rule is `deckOfRun` in `src/combat/deck-build.ts`, and `src/combat/deck-build.test.ts` holds the four cases of the table.
 - A save made by this version loads in v0.1.2 too, if a release is ever taken back: Medium there fights with every card and ignores the chosen deck.
 - **What a player in the middle of a run meets.** The enemies of every stop still to come have the new numbers. On Medium that is the larger change: the regular enemies had 65% of the health and 75% of the moves and now have those of Hard, so the levels are no longer a sure win, and the world boss is won less often without a plan (15%, was 74% with every card). On Easy the fights are longer and can be lost. On Hard the mini bosses are a little harder and the world boss easier.
-- **Not built:** the game does not tell a returning player of Medium that the deck is now twenty cards. The save cannot tell an old run of Medium from a new one, so a notice would need a new field in the save. The deck key on the map shows the deck and the inventory.
+- **No notice in the game.** Cameron (lead) decided on 2026-12-18 that the change is told in the [release notes](releases/README.md) of the repository, not in the game. The deck key on the map shows the deck and the inventory.
 
 ### How to measure
 
