@@ -14,11 +14,11 @@ export interface CreditsOptions {
 
 export const TEAM: readonly (readonly [string, string])[] = [
   ['Cameron Wichman', 'UI'],
-  ['Tony', 'Level design'],
+  ['Tony Veliz', 'Level design'],
   ['Cameron Acquaviva', 'Character design'],
   ['Emma Franco', 'Music'],
-  ['Jaqualine', 'Level design'],
-  ['Jake', 'Executive director and quality control'],
+  ['Jacqueline Ponce', 'Level design'],
+  ['Jake Mancilla', 'Executive director and quality control'],
 ];
 
 export const NOTES: readonly (readonly [string, string])[] = [

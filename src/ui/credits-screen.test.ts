@@ -12,11 +12,11 @@ describe('the credits', () => {
     for (const [name] of TEAM) expect(texts).toContain(name);
     expect(TEAM.map(([name]) => name)).toEqual([
       'Cameron Wichman',
-      'Tony',
+      'Tony Veliz',
       'Cameron Acquaviva',
       'Emma Franco',
-      'Jaqualine',
-      'Jake',
+      'Jacqueline Ponce',
+      'Jake Mancilla',
     ]);
   });
 
