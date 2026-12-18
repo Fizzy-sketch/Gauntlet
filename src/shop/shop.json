@@ -30,7 +30,7 @@
     }
   },
   "sell": {
-    "text": "Sell one copy of a card you own back to the ship, from MY CARDS. Starter cards cannot be sold. A card sells for about a third of what it costs, so buying to sell never pays.",
+    "text": "Sell one copy of a card you own back to the ship, from INVENTORY. Starter cards cannot be sold. A card sells for about a third of what it costs, so buying to sell never pays.",
     "prices": {
       "commodity": 10,
       "opportunistic": 20,

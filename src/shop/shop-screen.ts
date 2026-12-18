@@ -23,11 +23,13 @@ import type { Sprite } from '../cards/sprites';
 import economy from '../economy/economy.json';
 import type { Screen } from '../ui';
 import { BAR_H, BAR_WELL, createBarKeys } from '../ui/bar-keys';
-import { BUTTON_H, drawButton, drawFocusRing } from '../ui/components';
+import { BUTTON_H, drawButton, drawFocusRing, washHeld } from '../ui/components';
 import { F, FIGHT_BUTTONS } from '../ui/fight-theme';
 import { drawIcon, ICON_SIZE, type IconName } from '../ui/icons';
 import { drawKey, drawTextKey, type KeyState } from '../ui/key-button';
+import { keyRepeats, watchKeyRepeat } from '../ui/keys';
 import type { Rect } from '../ui/layout';
+import { createPressLock } from '../ui/press-lock';
 import { drawText as drawType, lineHeight, textWidth as typeWidth } from '../ui/text';
 import { CABIN, type CabinRoom, cabinPose, drawCabin } from './cabin-art';
 import { CRATE_SPRITES } from './crate-art';
@@ -96,8 +98,8 @@ const COUNT: Rect = { x: AREA.x + AREA.w - 96, y: AREA.y + 10, w: 86, h: 18 };
 // A line of the merchant must end before the key or the well at the right of the cabin.
 const SAY_MAX = REROLL.x - 6 - BUBBLE.x - 2 * BUBBLE.pad;
 const FULL = { w: CARD_W, h: CARD_H } as const;
-const SHELF_Y = COUNTER.y + 17;
-const SHELF_GAP = 28;
+// A card of the market and its price are one tile, as a crate is. The card has room to rise in it when it is selected.
+const STALL = { y: COUNTER.y + 6, w: FULL.w + 16, h: 174, step: FULL.w + 28, card: 18, price: 146 } as const;
 const SELECT_LIFT = 12;
 const HOVER_LIFT = 2;
 const TILE = { y: COUNTER.y + 18, w: 96, h: 150, step: 101 } as const;
@@ -105,6 +107,7 @@ const HALF = { w: CARD_W / 2, h: CARD_H / 2 } as const;
 const GRID = { x: AREA.x + 7, y: COUNTER.y + 13, columns: 8, rows: 2, stepX: 51, stepY: 76 } as const;
 const TRACK: Rect = { x: AREA.x + AREA.w - 11, y: GRID.y, w: 4, h: (GRID.rows - 1) * GRID.stepY + HALF.h + 4 };
 const PIXEL_LINE = 9;
+const ACT_KEYS: ReadonlySet<string> = new Set(['Enter', ' ', 'Escape']);
 
 type Tab = 'market' | 'crates' | 'cards';
 type Crate = (typeof shop.crates)[number];
@@ -146,7 +149,7 @@ const LINES = shop.merchant;
 const TABS: readonly { id: Tab; label: string; icon: IconName }[] = [
   { id: 'market', label: 'MARKET', icon: 'cookie' },
   { id: 'crates', label: 'CRATES', icon: 'crate' },
-  { id: 'cards', label: 'MY CARDS', icon: 'card' },
+  { id: 'cards', label: 'INVENTORY', icon: 'card' },
 ];
 
 export function createShopScreen(options: ShopOptions = {}): Screen {
@@ -171,6 +174,9 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let shown = state.cookies;
   let zones: Zone[] = [];
   let mouse = { x: -1, y: -1 };
+  let mouseDown = false;
+  const lock = createPressLock();
+  let drawnLock = false;
   let slot = 0;
   let selectedCrate = shop.crates[0]?.id ?? '';
   // The card in the pane of My Cards: undefined until the tab is first drawn, null after its last copy is sold.
@@ -185,6 +191,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   let stagedOnce = false;
   let now = 0;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  watchKeyRepeat();
 
   const rect = (x: number, y: number, w: number, h: number, c: string) => {
     ctx.fillStyle = c;
@@ -258,7 +265,20 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   }
   const refuse = (short: number) => say(LINES.short, 'no', { n: short });
 
-  const keyState = (r: Rect): KeyState => (over(r) ? 'hover' : 'idle');
+  const keyState = (r: Rect): KeyState => (over(r) ? (mouseDown ? 'pressed' : 'hover') : 'idle');
+  // A key that buys or sells stays down and grey while its lock lasts.
+  function actState(r: Rect, id: string, able: boolean): 'idle' | 'pressed' | 'held' | 'disabled' {
+    if (!able) return 'disabled';
+    if (lock.held(id)) return 'held';
+    return mouseDown && over(r) ? 'pressed' : 'idle';
+  }
+  function drawActKey(r: Rect, id: string, able: boolean, kind: 'confirm' | 'neutral', word: string, amount: string) {
+    const look = FIGHT_BUTTONS[kind];
+    const keyLook = actState(r, id, able);
+    const face = drawButton(ctx, r, '', kind, keyLook === 'held' ? 'pressed' : keyLook, look);
+    amountOn(face, word, amount, able ? look.text : look.offText);
+    if (keyLook === 'held') washHeld(ctx, face);
+  }
 
   function amountOn(r: Rect, word: string, amount: string, ink: string): void {
     const wordW = word ? typeWidth(word, 'label') + 6 : 0;
@@ -270,15 +290,18 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   }
 
   // A key that spends Cookies is the gold button of the fight. One the player cannot afford is off, and a press on it makes the merchant say how many Cookies are missing.
-  function spend(r: Rect, price: number, click: () => void, word = ''): void {
-    const able = state.cookies >= price;
-    const look = FIGHT_BUTTONS.confirm;
-    drawButton(ctx, r, '', 'confirm', able ? 'idle' : 'disabled', look);
-    amountOn(r, word, `${price}`, able ? look.text : look.offText);
-    zones.push({ ...r, click: () => pay(price, click) });
+  function spend(r: Rect, id: string, price: number, click: () => void, word: string): void {
+    drawActKey(r, id, state.cookies >= price, 'confirm', word, `${price}`);
+    zones.push({ ...r, click: () => pay(price, click, id) });
   }
 
-  function pay(price: number, act: () => void): void {
+  // A price under a card or a crate on the counter. The key that buys it is in the pane.
+  function priceTag(r: Rect, price: number): void {
+    amountOn(r, '', `${price}`, state.cookies >= price ? F.cookies.base : F.offText);
+  }
+
+  function pay(price: number, act: () => void, id: string): void {
+    if (!lock.press(id)) return;
     if (state.cookies >= price) act();
     else refuse(price - state.cookies);
   }
@@ -365,18 +388,20 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
 
   function use(): void {
     if (row === 'bar') (column === 0 ? onDeck : onMenu)?.();
-    else if (row === 'reroll') pay(shop.market.reroll.cost, () => reroll(state, rng));
+    else if (row === 'reroll') pay(shop.market.reroll.cost, () => reroll(state, rng), 'reroll');
     else if (row === 'belt') {
       const to = TABS[column];
       if (to) setTab(to.id);
       else leaveShop();
-    } else if (tab === 'crates') open(selectedCrate);
-    else if (tab === 'cards') {
+    } else if (tab === 'crates') {
+      const price = shop.crates.find((c) => c.id === selectedCrate)?.price ?? 0;
+      pay(price, () => open(selectedCrate), 'pane');
+    } else if (tab === 'cards') {
       const card = ownedCards().find((c) => c.id === picked);
       if (card) sell(card);
     } else {
       const card = state.shelf[slot];
-      if (card) pay(marketPrice(card, state.difficulty) ?? 0, () => buy(slot));
+      if (card) pay(marketPrice(card, state.difficulty) ?? 0, () => buy(slot), 'pane');
     }
   }
 
@@ -431,6 +456,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
   }
 
   function sell(card: Card): void {
+    if (!lock.press('pane')) return;
     const price = sellCard(state, card);
     // No card takes its place in the pane, so a second press on the key cannot sell a different card.
     if (!state.owned[card.id]) picked = null;
@@ -562,16 +588,19 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     });
   }
 
-  function shelfX(at: number): number {
+  function stallX(at: number): number {
     const count = state.shelf.length;
-    const used = count * FULL.w + (count - 1) * SHELF_GAP;
-    return Math.round(AREA.x + (AREA.w - used) / 2) + at * (FULL.w + SHELF_GAP);
+    const used = (count - 1) * STALL.step + STALL.w;
+    return Math.round(AREA.x + (AREA.w - used) / 2) + at * STALL.step;
   }
 
   function drawMarket(): void {
     if (!state.shelf[slot]) slot = Math.max(0, state.shelf.findIndex(Boolean));
     state.shelf.forEach((card, i) => {
-      const home = { x: shelfX(i), y: SHELF_Y, ...FULL };
+      const tile = { x: stallX(i), y: STALL.y, w: STALL.w, h: STALL.h };
+      const home = { x: tile.x + (tile.w - FULL.w) / 2, y: tile.y + STALL.card, ...FULL };
+      rect(tile.x - 1, tile.y - 1, tile.w + 2, tile.h + 2, F.ink);
+      fill(tile, F.surface);
       if (!card) {
         rect(home.x, home.y, home.w, home.h, F.line);
         rect(home.x + 1, home.y + 1, home.w - 2, home.h - 2, F.raised);
@@ -584,21 +613,21 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
         );
         return;
       }
-      const lift = i === slot ? SELECT_LIFT : over(home) ? HOVER_LIFT : 0;
+      if (i === slot && itemsRing()) drawFocusRing(ctx, tile);
+      const lift = i === slot ? SELECT_LIFT : over(tile) ? HOVER_LIFT : 0;
       fullCard(card, home.x, home.y - lift, { t: now });
-      if (i === slot && itemsRing()) drawFocusRing(ctx, { ...home, y: home.y - lift });
       zones.push({
-        ...home,
-        y: home.y - SELECT_LIFT,
-        h: home.h + SELECT_LIFT,
+        ...tile,
         click: () => {
           slot = i;
         },
       });
-      const key = { x: home.x, y: home.y + home.h + 6, w: home.w, h: BUTTON_H };
-      spend(key, marketPrice(card, state.difficulty) ?? 0, () => buy(i));
+      priceTag(
+        { x: tile.x, y: tile.y + STALL.price, w: tile.w, h: BUTTON_H },
+        marketPrice(card, state.difficulty) ?? 0,
+      );
     });
-    spend(REROLL, shop.market.reroll.cost, () => reroll(state, rng), 'REROLL');
+    spend(REROLL, 'reroll', shop.market.reroll.cost, () => reroll(state, rng), 'REROLL');
     if (keyboard && row === 'reroll') drawFocusRing(ctx, REROLL);
     const card = state.shelf[slot];
     if (!card) {
@@ -606,7 +635,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       return;
     }
     drawCardPane(card, { t: now });
-    spend(PANE_KEY, marketPrice(card, state.difficulty) ?? 0, () => buy(slot), 'BUY');
+    spend(PANE_KEY, 'pane', marketPrice(card, state.difficulty) ?? 0, () => buy(slot), 'BUY');
   }
 
   function drawOddsBar(crate: Crate, x: number, y: number, w: number): void {
@@ -661,7 +690,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
     }
     rect(PANE.x + PANE_PAD, y + 2, PANE.w - 2 * PANE_PAD, 1, F.line);
     drawPity(x, y + 10);
-    spend(PANE_KEY, crate.price, () => open(crate.id), 'OPEN');
+    spend(PANE_KEY, 'pane', crate.price, () => open(crate.id), 'OPEN');
   }
 
   function drawCrates(): void {
@@ -684,11 +713,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
           selectedCrate = crate.id;
         },
       });
-      const key = { x: tile.x + 6, y: tile.y + tile.h - 8 - BUTTON_H, w: tile.w - 12, h: BUTTON_H };
-      spend(key, crate.price, () => {
-        selectedCrate = crate.id;
-        open(crate.id);
-      });
+      priceTag({ x: tile.x + 6, y: tile.y + tile.h - 8 - BUTTON_H, w: tile.w - 12, h: BUTTON_H }, crate.price);
     });
     const crate = shop.crates.find((c) => c.id === selectedCrate);
     if (crate) drawCratePane(crate);
@@ -739,9 +764,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       return;
     }
     drawCardPane(card, ownedLook(card));
-    const look = FIGHT_BUTTONS.neutral;
-    drawButton(ctx, PANE_KEY, '', 'neutral', 'idle', look);
-    amountOn(PANE_KEY, 'SELL', `+${sellPrice(card)}`, look.text);
+    drawActKey(PANE_KEY, 'pane', true, 'neutral', 'SELL', `+${sellPrice(card)}`);
     zones.push({ ...PANE_KEY, click: () => sell(card) });
   }
 
@@ -968,7 +991,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
         w: W,
         h: H,
         click: () => {
-          if (!reveal) return;
+          if (!reveal || lock.active()) return;
           const at = now - reveal.start;
           if (at >= resultAt) {
             reveal = null;
@@ -1032,15 +1055,17 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       else drawMyCards();
       drawReveal();
       drawnPose = poseAt(now);
+      drawnLock = lock.active();
     },
     // The shop is still between the steps of the merchant's bob, of the crates and of a holo card, and until a line of the merchant ends (D-88).
     // A crate reveal, a foil card and a Cookie count that still runs need every frame.
     needsFrame(timeMs) {
-      if (pending || reveal || moving.foil || shown !== state.cookies) return true;
+      if (pending || reveal || moving.foil || shown !== state.cookies || lock.active() !== drawnLock) return true;
       return poseAt(timeMs) !== drawnPose;
     },
     pointer(input) {
       mouse = input.kind === 'leave' ? { x: -1, y: -1 } : { x: input.x, y: input.y };
+      if (input.kind !== 'move') mouseDown = input.kind === 'down';
       if (input.kind === 'down') {
         keyboard = false;
         row = 'items';
@@ -1049,6 +1074,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       if (input.kind === 'down') click();
     },
     key(key) {
+      if (ACT_KEYS.has(key) && keyRepeats()) return true;
       if (reveal !== null) {
         if (!['Enter', ' ', 'Escape'].includes(key)) return false;
         mouse = { x: 0, y: 0 };

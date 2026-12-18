@@ -109,16 +109,26 @@ export function drawWell(ctx: CanvasRenderingContext2D, r: Rect, value: string, 
   drawText(ctx, value, r.x + r.w - tokens.spacing.sm, top, 'heading', color, 'right');
 }
 
+// A held button is still down and greyed out: a second press on it does nothing yet.
+const HELD_WASH = 0.55;
+
+export function washHeld(ctx: CanvasRenderingContext2D, face: Rect): void {
+  ctx.globalAlpha = HELD_WASH;
+  slab(ctx, face, C['text-muted']);
+  ctx.globalAlpha = 1;
+}
+
+// Returns the face, which moves down by the lip while the button is pressed or held.
 export function drawButton(
   ctx: CanvasRenderingContext2D,
   r: Rect,
   label: string,
   kind: ButtonKind,
-  state: 'idle' | 'pressed' | 'disabled' = 'idle',
+  state: 'idle' | 'pressed' | 'held' | 'disabled' = 'idle',
   custom?: ButtonLook,
-): void {
+): Rect {
   const look = custom ?? BUTTON_LOOK[kind];
-  const down = state === 'pressed' ? LIP : 0;
+  const down = state === 'pressed' || state === 'held' ? LIP : 0;
   const face = { x: r.x, y: r.y + down, w: r.w, h: r.h };
   const disabled = state === 'disabled';
   slab(ctx, { ...grow(face, 1), h: face.h + 2 + (down || disabled ? 0 : LIP) }, C.ink);
@@ -135,6 +145,8 @@ export function drawButton(
     disabled ? (look.offText ?? C.line) : look.text,
     'center',
   );
+  if (state === 'held') washHeld(ctx, face);
+  return face;
 }
 
 export function drawFocusRing(ctx: CanvasRenderingContext2D, r: Rect): void {

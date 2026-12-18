@@ -1,20 +1,22 @@
 // The raised key: the button of the fight screen. Its colored bevel and its lip set it apart from the grey bevel of a panel (DESIGN.md, D-67). Owner: Cameron (lead).
 import tokens from '../../design/tokens.json';
-import { fillPanel, fillRect } from './components';
+import { fillPanel, fillRect, washHeld } from './components';
 import { F } from './fight-theme';
 import type { Rect } from './layout';
 import { drawText, lineHeight } from './text';
 
-export type KeyState = 'idle' | 'hover' | 'pressed' | 'disabled';
+// A held key is a pressed key that is greyed out until a second press on it would act again.
+export type KeyState = 'idle' | 'hover' | 'pressed' | 'held' | 'disabled';
 
 const LIP = tokens.shadow.lip;
 const BEVEL = 2;
 
-// Draws the key and returns its face, which moves down by the lip while the key is pressed.
+// Draws the key and returns its face, which moves down by the lip while the key is pressed or held.
+// A key that draws its own label greys out a held key with `washHeld` after the label.
 export function drawKey(ctx: CanvasRenderingContext2D, r: Rect, state: KeyState): Rect {
-  const down = state === 'pressed' ? LIP : 0;
+  const down = state === 'pressed' || state === 'held' ? LIP : 0;
   const face = { x: r.x, y: r.y + down, w: r.w, h: r.h };
-  const hover = state === 'hover' || state === 'pressed';
+  const hover = state === 'hover' || state === 'pressed' || state === 'held';
   const off = state === 'disabled';
   const lit = off ? F.frame.edge : hover ? F.key.hoverLit : F.key.lit;
   const edge = off ? F.frame.edge : hover ? F.key.hoverEdge : F.key.edge;
@@ -32,5 +34,6 @@ export function drawTextKey(ctx: CanvasRenderingContext2D, r: Rect, label: strin
   const top = face.y + Math.round((face.h - lineHeight('body')) / 2);
   const color = state === 'disabled' ? F.key.offText : F.key.text;
   drawText(ctx, label.toUpperCase(), face.x + face.w / 2, top, 'body', color, 'center');
+  if (state === 'held') washHeld(ctx, face);
   return face;
 }
