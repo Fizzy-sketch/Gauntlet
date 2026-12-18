@@ -19,6 +19,8 @@ export interface DeckViewOptions {
   // Called with the new deck after each swap.
   readonly onChange?: (deck: readonly Card[]) => void;
   readonly onClose: () => void;
+  // Every card the player owns fights, as on easy and medium (D-104): one grid of all the cards, read but not swapped.
+  readonly collection?: boolean;
 }
 
 export interface DeckView {
@@ -72,10 +74,14 @@ function ring(ctx: CanvasRenderingContext2D, r: Rect, color: string): void {
 
 // A card has one number: the cards of the deck come first, then the cards of the inventory.
 export function createDeckView(options: DeckViewOptions): DeckView {
-  const deck = [...options.deck].sort(byCost);
-  const spare = [...(options.inventory ?? [])].sort(byCost);
+  const all = options.collection === true;
+  const owned = [...options.deck, ...(options.inventory ?? [])].sort(byCost);
+  const deck = all ? [] : [...options.deck].sort(byCost);
+  const spare = all ? owned : [...(options.inventory ?? [])].sort(byCost);
+  const rows = all ? DECK_ROWS + ROWS : ROWS;
+  const grid: Rect = all ? { ...DECK, h: rows * STEP.y } : GRID;
   const count = () => deck.length + spare.length;
-  const lastRow = () => Math.max(0, Math.ceil(spare.length / COLUMNS) - ROWS);
+  const lastRow = () => Math.max(0, Math.ceil(spare.length / COLUMNS) - rows);
   const cardOf = (index: number) => (index < deck.length ? deck[index] : spare[index - deck.length]);
   const inDeck = (index: number) => index < deck.length;
   let picked = 0;
@@ -88,14 +94,14 @@ export function createDeckView(options: DeckViewOptions): DeckView {
 
   function cell(index: number): Rect {
     const at = inDeck(index) ? index : index - deck.length;
-    const area = inDeck(index) ? DECK : GRID;
+    const area = inDeck(index) ? DECK : grid;
     const row = Math.floor(at / COLUMNS) - (inDeck(index) ? 0 : top);
     return { x: area.x + 2 + (at % COLUMNS) * STEP.x, y: area.y + 2 + row * STEP.y, ...MINI };
   }
 
   function cardAt(x: number, y: number): number {
     for (let index = 0; index < count(); index += 1) {
-      if (contains(inDeck(index) ? DECK : GRID, x, y) && contains(cell(index), x, y)) return index;
+      if (contains(inDeck(index) ? DECK : grid, x, y) && contains(cell(index), x, y)) return index;
     }
     return -1;
   }
@@ -104,10 +110,10 @@ export function createDeckView(options: DeckViewOptions): DeckView {
     picked = Math.max(0, Math.min(count() - 1, index));
     if (!inDeck(picked)) {
       const row = Math.floor((picked - deck.length) / COLUMNS);
-      top = Math.max(row - ROWS + 1, Math.min(top, row));
+      top = Math.max(row - rows + 1, Math.min(top, row));
     }
     const card = cardOf(picked);
-    const place = inDeck(picked) ? 'In the deck' : 'In the inventory';
+    const place = all ? 'It fights' : inDeck(picked) ? 'In the deck' : 'In the inventory';
     if (card && spoken)
       options.announcer.say(`${card.name}. ${place}. Costs ${card.cost} Bandwidth. ${card.ability.text}`);
   }
@@ -130,7 +136,7 @@ export function createDeckView(options: DeckViewOptions): DeckView {
   // The first press holds a card. A press on a card of the other group swaps the two.
   function press(index: number): void {
     const card = cardOf(index);
-    if (!card) return;
+    if (!card || all) return;
     if (held === index) {
       held = null;
       options.announcer.say(`${card.name} put back.`);
@@ -184,12 +190,22 @@ export function createDeckView(options: DeckViewOptions): DeckView {
     }
   }
 
-  options.announcer.say(`Your deck: ${deck.length} cards. Inventory: ${spare.length} cards.`);
+  options.announcer.say(
+    all
+      ? `Your cards: ${spare.length}. Every card you own fights.`
+      : `Your deck: ${deck.length} cards. Inventory: ${spare.length} cards.`,
+  );
 
   return {
     draw(ctx, timeMs) {
       dimRect(ctx, { x: 0, y: 0, w: GRID_W, h: GRID_H }, SCRIM);
-      drawPopoutFrame(ctx, POP, `DECK  ${deck.length}`, 'card', closeState());
+      drawPopoutFrame(
+        ctx,
+        POP,
+        all ? `ALL CARDS FIGHT  ${spare.length}` : `DECK  ${deck.length}`,
+        'card',
+        closeState(),
+      );
       const blink = Math.floor(timeMs / BLINK_MS) % 2 === 0;
       const drawCard = (index: number): void => {
         const card = cardOf(index);
@@ -207,17 +223,19 @@ export function createDeckView(options: DeckViewOptions): DeckView {
         if (index === picked) drawFocusRing(ctx, lifted);
       };
       for (let index = 0; index < deck.length; index += 1) drawCard(index);
-      pixelText(ctx, `INVENTORY  ${spare.length}`, GRID.x + 2, GRID.y - LABEL_H + 5, F.muted);
-      fillRect(ctx, { x: GRID.x + 2, y: GRID.y - 2, w: GRID.w - GAP, h: 1 }, F.line);
-      clipTo(ctx, GRID, () => {
+      if (!all) {
+        pixelText(ctx, `INVENTORY  ${spare.length}`, GRID.x + 2, GRID.y - LABEL_H + 5, F.muted);
+        fillRect(ctx, { x: GRID.x + 2, y: GRID.y - 2, w: GRID.w - GAP, h: 1 }, F.line);
+      }
+      clipTo(ctx, grid, () => {
         for (let index = deck.length; index < count(); index += 1) {
           const at = cell(index);
-          if (at.y + at.h > GRID.y && at.y < GRID.y + GRID.h) drawCard(index);
+          if (at.y + at.h > grid.y && at.y < grid.y + grid.h) drawCard(index);
         }
       });
       if (lastRow() > 0) {
-        const track = { x: GRID.x + GRID.w + 2, y: GRID.y, w: BAR_W, h: GRID.h };
-        const h = Math.round((track.h * ROWS) / (ROWS + lastRow()));
+        const track = { x: grid.x + grid.w + 2, y: grid.y, w: BAR_W, h: grid.h };
+        const h = Math.round((track.h * rows) / (rows + lastRow()));
         fillRect(ctx, track, F.ink);
         fillRect(ctx, { ...track, y: track.y + Math.round(((track.h - h) * top) / lastRow()), h }, F.line);
       }
@@ -243,7 +261,7 @@ export function createDeckView(options: DeckViewOptions): DeckView {
       if (over >= 0 && over !== picked) pick(over, input.kind === 'down');
       if (input.kind === 'down') {
         closing = onClose;
-        const pans = lastRow() > 0 && contains(GRID, input.x, input.y);
+        const pans = lastRow() > 0 && contains(grid, input.x, input.y);
         touch = over >= 0 || pans ? { card: over, y: input.y, top, pans, moved: false } : null;
       }
       if (input.kind === 'up') {

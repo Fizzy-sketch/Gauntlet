@@ -146,3 +146,25 @@ describe('a drag in the inventory of the deck view', () => {
     expect(said.at(-1)).toContain('held');
   });
 });
+
+describe('the deck view of a run where every card fights (D-104)', () => {
+  it('shows every owned card and never swaps one', () => {
+    const said: string[] = [];
+    const decks: string[][] = [];
+    const view = createDeckView({
+      announcer: { say: (text: string) => said.push(text), remove: () => undefined },
+      deck: ALL_CARDS.slice(0, 20),
+      inventory: ALL_CARDS.slice(20, 30),
+      collection: true,
+      onChange: (deck) => decks.push(deck.map((card) => card.id)),
+      onClose: () => undefined,
+    });
+    expect(said[0]).toBe('Your cards: 30. Every card you own fights.');
+    for (const at of [FIRST_OF_DECK, FIRST_OF_INVENTORY]) {
+      view.pointer({ kind: 'down', ...at });
+      view.pointer({ kind: 'up', ...at });
+    }
+    view.key('Enter');
+    expect(decks).toEqual([]);
+  });
+});

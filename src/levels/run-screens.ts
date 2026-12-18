@@ -91,7 +91,9 @@ export function createRunScreens(options: RunOptions): Screen {
   let wallet = newState(rng);
   let chosen: readonly string[] = [];
   const cardsOwned = () => deckOf(wallet, STARTER_DECK);
-  const deckNow = () => fitDeck(cardsOwned(), chosen);
+  // On easy and medium every card the player owns fights (D-104); on hard the player chooses a deck of twenty.
+  const wholeCollection = () => difficultyOf(difficulty)?.wholeCollection === true;
+  const deckNow = () => (wholeCollection() ? cardsOwned() : fitDeck(cardsOwned(), chosen));
   const paid = new Set<string>();
   const asked = new Set<string>();
   const claimed = new Set<Tier>();
@@ -119,7 +121,7 @@ export function createRunScreens(options: RunOptions): Screen {
       shelf: wallet.shelf.map((card) => card?.id ?? null),
       paid: [...paid],
       orb: { claimed: [...claimed], asked: [...asked], tried: [...tried] },
-      deck: deckNow(),
+      deck: wholeCollection() ? [...chosen] : deckNow(),
       ...(difficulty ? { difficulty } : {}),
     };
   }
@@ -186,6 +188,7 @@ export function createRunScreens(options: RunOptions): Screen {
   function openDeck(): void {
     deckView = createDeckView({
       announcer: options.announcer,
+      collection: wholeCollection(),
       deck: deckNow().map(cardById),
       inventory: inventoryOf(cardsOwned(), deckNow()).map(cardById),
       onChange(deck) {

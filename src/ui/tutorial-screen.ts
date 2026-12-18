@@ -1,6 +1,7 @@
 // How to play: five pages before a first run, each with a real piece of the game beside a few lines (DESIGN.md, D-102). Owner: Cameron (lead).
 import { drawCardAt } from '../cards/card-cache';
 import { preloadCards } from '../cards/card-scenes';
+import { drawText as pixelText } from '../cards/pixel-font';
 import { cardById, type Matchup } from '../combat';
 import type { Announcer } from './announcer';
 import { createButtonSet } from './buttons';
@@ -32,6 +33,17 @@ const BUTTON_Y = 316;
 const BODY = lineHeight('body');
 const SAMPLE = { attack: 'fancy-bear', status: 'slippy-spider', other: 'sqlmap' };
 const MARKS: readonly (Matchup | null)[] = ['weak', 'normal', 'resist', null];
+// The family combos in a few words each; the card details in a fight give the full rule.
+const COMBOS: readonly (readonly [string, string])[] = [
+  ['SPIDER WEB', 'LATER CARDS +1 PER SPIDER, MAX +3'],
+  ['JACKAL MOB', 'EACH JACKAL AFTER THE FIRST +2'],
+  ['BEAR PACK HUNT', 'EACH BEAR AFTER THE FIRST +4'],
+  ['AI AUTOMATION', 'NEXT AI CARDS COST 1 LESS'],
+  ['TOOL TOOLKIT', '2ND TOOL IN A TURN DRAWS 1'],
+  ['KITTEN LURE', 'THEN PHISH CARDS COST 1 LESS'],
+  ['PANDA PATIENCE', 'LATER PANDAS LAST 1 TURN MORE'],
+  ['CHOLLIMA REVENUE', '2 PLAYED: +25 COOKIES A KILL'],
+];
 
 function bar(
   ctx: CanvasRenderingContext2D,
@@ -95,8 +107,19 @@ const PAGES: readonly Page[] = [
     },
   },
   {
+    title: 'Combos',
+    body: 'Cards of the same family help each other. The family is on the stripe at the bottom of a card. Play them in the same turn or the same fight for a bonus. In a fight, a gold tag over a card in your hand shows the combo it gets if you play it now.',
+    art(ctx, { x, y }) {
+      COMBOS.forEach(([name, effect], i) => {
+        const top = y + 4 + i * 27;
+        pixelText(ctx, name, x + 6, top, F.cookies.light);
+        pixelText(ctx, effect, x + 6, top + 10, F.text);
+      });
+    },
+  },
+  {
     title: 'Cookies and the shop',
-    body: 'Wins pay Cookies. Click the merchant ship on the map to buy cards at the market or open crates. Open your DECK to choose the twenty cards you fight with.',
+    body: 'Wins pay Cookies. Click the merchant ship on the map to buy cards at the market or open crates. On Easy and Medium every card you own fights. On Hard, open your DECK and choose the twenty you fight with.',
     art(ctx, { x, y }) {
       drawIcon(ctx, 'cookie', x + 20, y + 40, F.cookies.base);
       drawText(ctx, '+60 COOKIES', x + 38, y + 40, 'label', F.cookies.light);
