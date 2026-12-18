@@ -13,6 +13,7 @@ export interface Difficulty {
   readonly startingCookies: number;
   readonly rewards: number;
   readonly repeatShare: number;
+  readonly bandwidthStart: number;
   readonly bonusCards: readonly string[];
   readonly market: {
     readonly priceScale: number;

@@ -117,9 +117,10 @@ export function deckOf(state: ShopState, starter: readonly string[]): string[] {
 }
 
 export function marketPrice(card: Card, difficulty?: DifficultyId): number | undefined {
+  const prices: Readonly<Record<string, number>> = shop.market.prices;
+  if (difficulty === undefined) return prices[card.rarity];
   const market = difficultyOf(difficulty)?.market;
-  const prices: Readonly<Record<string, number>> = { ...shop.market.prices, ...market?.extraPrices };
-  const price = prices[card.rarity];
+  const price = prices[card.rarity] ?? market?.extraPrices?.[card.rarity];
   return price === undefined ? undefined : Math.round(price * (market?.priceScale ?? 1));
 }
 

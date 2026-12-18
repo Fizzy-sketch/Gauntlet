@@ -247,6 +247,7 @@ export function createRunScreens(options: RunOptions): Screen {
             field: stop.field,
             backdrop: backdropOf(stop),
             level,
+            ...(difficulty ? { bandwidthStart: difficultyOf(difficulty)?.bandwidthStart } : {}),
             pay(result) {
               const receipt = payWin(wallet, stop.kind, level, result, rng, paid.has(stop.id));
               paid.add(stop.id);

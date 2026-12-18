@@ -135,6 +135,8 @@ export interface FightOptions {
   readonly next?: readonly EnemyDef[];
   readonly rng?: Rng;
   readonly intel?: Set<string>;
+  // The Bandwidth of the first turn, which the difficulty of the run sets (D-102). The default is PLAYER.bandwidthStart.
+  readonly bandwidthStart?: number;
 }
 
 export interface FightResult {
@@ -258,7 +260,7 @@ export function createFight(options: FightOptions): Fight {
     skips: 0,
     resists: [...options.enemy.resist],
     cover: PLAYER.cover,
-    bandwidth: PLAYER.bandwidthStart,
+    bandwidth: Math.min(PLAYER.bandwidthMax, options.bandwidthStart ?? PLAYER.bandwidthStart),
     turn: 1,
     drawPile: shuffled(options.deck, rng),
     hand: [],
@@ -314,6 +316,40 @@ export function costOf(fight: Fight, card: Card): number {
   const lure = card.damageType === 'phish' && placed('KITTEN') ? 1 : 0;
   const automation = card.family === 'AI' && placed('AI') ? 1 : 0;
   return Math.max(0, card.cost - cuts - lure - automation);
+}
+
+// The rule of a card's family combo, as docs/CARDS.md words it, or null for a family with none.
+export function comboOf(family: string): { readonly name: string; readonly text: string } | null {
+  return rules.families.find((entry) => entry.id === family)?.combo ?? null;
+}
+
+export interface ComboHint {
+  readonly name: string;
+  readonly effect: string;
+}
+
+// The combos a card in the hand would get if it were placed now, worked out as `resolve` and `costOf` will: from the
+// cards placed before it this turn and the cards played earlier in the fight.
+export function comboHints(fight: Fight, card: Card): ComboHint[] {
+  const before = [...fight.stage.map((entry) => entry.card), ...fight.freePlayed];
+  const waiting = fight.stage.filter((entry) => !entry.done).map((entry) => entry.card);
+  const turn = (family: string) => before.filter((other) => other.family === family).length;
+  const fightLong = (family: string) =>
+    playedOf(fight, family) + waiting.filter((other) => other.family === family).length;
+  const placed = (family: string) => fight.stage.some((entry) => entry.card.family === family);
+  const hints: ComboHint[] = [];
+  const hint = (family: string, effect: string) => hints.push({ name: comboNames.get(family) ?? family, effect });
+  const status = isStatus(card);
+  const web = Math.min(WEB_MOST, turn('SPIDER'));
+  if (!status && web > 0) hint('SPIDER', `+${web}`);
+  if (!status && card.family === 'JACKAL' && turn('JACKAL') >= 1) hint('JACKAL', `+${JACKAL_BONUS}`);
+  if (!status && card.family === 'BEAR' && fightLong('BEAR') >= 1) hint('BEAR', `+${BEAR_BONUS}`);
+  if (card.family === 'AI' && placed('AI') && card.cost > 0) hint('AI', '-1 COST');
+  if (card.damageType === 'phish' && placed('KITTEN') && card.cost > 0) hint('KITTEN', '-1 COST');
+  if (card.family === 'TOOL' && turn('TOOL') === TOOLKIT_AT - 1) hint('TOOL', 'DRAW 1');
+  if (card.family === 'PANDA' && card.turns > 1 && fightLong('PANDA') >= 1) hint('PANDA', '+1 TURN');
+  if (card.family === 'CHOLLIMA' && fightLong('CHOLLIMA') >= 1) hint('CHOLLIMA', '+25 COOKIES');
+  return hints;
 }
 
 export function canPlay(fight: Fight, index: number): boolean {

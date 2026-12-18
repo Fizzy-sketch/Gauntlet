@@ -19,6 +19,8 @@ export {
   canRecycle,
   canTakeBack,
   cardById,
+  comboHints,
+  comboOf,
   comingDetection,
   costOf,
   createFight,

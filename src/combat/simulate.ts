@@ -89,10 +89,11 @@ export function clearRate(
   rng: Rng,
   next: readonly EnemyDef[] = [],
   player: Player = 'answers',
+  bandwidthStart?: number,
 ): ClearRate {
   const sum = { wins: 0, turns: 0, cover: 0, hand: 0 };
   for (let i = 0; i < fights; i += 1) {
-    const fight = createFight({ deck, enemy, next, rng });
+    const fight = createFight({ deck, enemy, next, rng, ...(bandwidthStart ? { bandwidthStart } : {}) });
     playOut(fight, player);
     sum.turns += fight.turn;
     if (fight.outcome !== 'won') continue;

@@ -1,7 +1,7 @@
 // Plays whole runs, the shop and the fights, with a deck of twenty cards and a chosen player, to measure the win rate of each stop (docs/COMBAT.md, How to measure). A tool for balance; it is not in index.ts, because the economy area imports that file. Owner: Cameron (lead).
 import rules from '../cards/card-rules.json';
 import { type Habit, newTally, visitShop } from '../economy';
-import type { DifficultyId } from '../economy/difficulty';
+import { type DifficultyId, difficultyOf } from '../economy/difficulty';
 import economy from '../economy/economy.json';
 import { deckOf, type FightKind, mulberry32, newState, payWin } from '../shop';
 import { deckAgainst, strongestDeck } from './deck-build';
@@ -68,7 +68,7 @@ export function runRates(plan: RunPlan, runs: number, firstSeed = 1): StopRate[]
       if (!enemy || !last || !sum) return;
       const owned = deckOf(state, STARTER).map(cardById);
       const deck = plan.deck === 'against' ? deckAgainst(owned, last) : strongestDeck(owned);
-      const fight = clearRate(deck, enemy, 1, rng, next, plan.player);
+      const fight = clearRate(deck, enemy, 1, rng, next, plan.player, difficultyOf(plan.difficulty)?.bandwidthStart);
       const won = fight.winRate === 1;
       sum.wins += won ? 1 : 0;
       sum.turns += fight.turns;

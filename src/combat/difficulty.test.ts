@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { difficultyOf } from '../economy/difficulty';
 import { tuneEnemy } from './difficulty';
-import { enemyById } from './fight';
+import { cardById, createFight, enemyById, PLAYER } from './fight';
 
 describe('tuneEnemy', () => {
   const enemy = enemyById('fortigate');
@@ -18,5 +19,18 @@ describe('tuneEnemy', () => {
       expect(move.amount).toBeLessThanOrEqual(was);
       if (was > 0) expect(move.amount).toBeGreaterThanOrEqual(1);
     });
+  });
+
+  it('starts a fight with the Bandwidth of the difficulty: the most on easy, half on medium, the normal start on hard', () => {
+    const start = (id: 'easy' | 'medium' | 'hard') =>
+      createFight({
+        deck: [cardById('sqlmap')],
+        enemy,
+        bandwidthStart: difficultyOf(id)?.bandwidthStart ?? 0,
+      }).bandwidth;
+    expect(start('easy')).toBe(PLAYER.bandwidthMax);
+    expect(start('medium')).toBe(PLAYER.bandwidthMax / 2);
+    expect(start('hard')).toBe(PLAYER.bandwidthStart);
+    expect(createFight({ deck: [cardById('sqlmap')], enemy }).bandwidth).toBe(PLAYER.bandwidthStart);
   });
 });
