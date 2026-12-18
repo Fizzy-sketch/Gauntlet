@@ -12,6 +12,7 @@
     "lint": "biome check --error-on-warnings . && node scripts/lint-repo.mjs",
     "format": "biome check --write .",
     "check:dist": "node scripts/check-dist.mjs",
+    "release": "node scripts/release.mjs",
     "check": "npm run lint && npm test && npm run build && npm run check:dist"
   },
   "type": "module",

@@ -199,7 +199,9 @@ developer menu (`scripts/check-dist.mjs`).
 
 ## Deploy
 
-Each push to `main` runs `.github/workflows/deploy.yml`. It runs
-`npm run check` and publishes `dist/` to GitHub Pages:
-<https://fizzy-sketch.github.io/Gauntlet/>. A push that fails a check is not
-published. See the [README](../README.md#deploying).
+A push to `main` publishes nothing. A release does: a tag `vX.Y.Z` on a
+commit of `main`, made with `npm run release -- patch` (or `minor`, `major`,
+or a version). The push of the tag runs `.github/workflows/deploy.yml`. It
+runs `npm run check` and publishes `dist/` to GitHub Pages:
+<https://fizzy-sketch.github.io/Gauntlet/>. A tag that is not on `main`, that
+is older than a release, or that fails a check is not published. See the [README](../README.md#deploying).

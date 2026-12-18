@@ -78,4 +78,6 @@ person. Do not end your session with an unfinished rebase.
 - Never remove a bitmap cache, the 30 frames a second limit, the 2 times
   limit of the frame canvas or a `needsFrame` to make a change easier. Tell
   your person.
+- Never make a release or push a tag, unless your person asks for that
+  release. A release changes the site that the players see.
 - Never say that a push is done before its CI run is green.

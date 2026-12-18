@@ -60,7 +60,7 @@ npm run check      # lint, tests, type check and build (what CI runs)
 - TypeScript (strict) + Vite
 - Vitest
 - Biome for format and lint
-- GitHub Actions: CI on every push and PR, deploy to Pages on every push to `main`
+- GitHub Actions: CI on every push and PR, deploy to Pages on every release, a tag `vX.Y.Z` on `main`
 
 ## Layout
 
@@ -80,21 +80,42 @@ design/        tokens, palette, fonts and reference sheet for DESIGN.md
 
 The game is at <https://fizzy-sketch.github.io/Gauntlet/>.
 
-`.github/workflows/deploy.yml` runs on every push to `main`. It runs
-`npm run check`, then publishes `dist/` to GitHub Pages. The site holds the
-game page and its assets only: no preview pages, no docs and no developer menu
+The site changes only when a release is made. A release is a tag `vX.Y.Z` on
+a commit of `main`. A push to `main` alone publishes nothing.
+
+```bash
+npm run release -- patch              # v0.1.0 becomes v0.1.1
+npm run release -- minor              # v0.1.1 becomes v0.2.0
+npm run release -- major              # v0.2.0 becomes v1.0.0
+npm run release -- 1.4.0              # this version exactly
+npm run release -- minor --dry-run    # shows the tag, makes nothing
+```
+
+The command works on `main`, at the same commit as `main` on GitHub. It makes
+the tag after the last release and pushes it (`scripts/release.mjs`). The
+first release starts from 0.0.0.
+
+The push of the tag runs `.github/workflows/deploy.yml`. It checks that the
+tag is on a commit of `main` and that no release has a higher version, runs
+`npm run check`, publishes `dist/` to GitHub Pages, then makes the GitHub
+Release with its notes. The site holds the game page and its assets only: no
+preview pages, no docs and no developer menu
 ([docs/RUNNING.md, The built game](docs/RUNNING.md#the-built-game)).
 
-Pages must take its source from GitHub Actions. An admin of the repo sets it
-once, in Settings > Pages > Source, or with:
+To put an old version back, make a new release from a commit that reverts the
+change. To publish the last release again:
+`gh workflow run deploy.yml --ref vX.Y.Z`.
+
+An admin of the repo sets two things once. Pages must take its source from
+GitHub Actions, and the `github-pages` environment must allow the tags `v*`
+to deploy:
 
 ```bash
 gh api -X PUT repos/Fizzy-sketch/Gauntlet/pages -f build_type=workflow
+gh api -X POST repos/Fizzy-sketch/Gauntlet/environments/github-pages/deployment-branch-policies -f name='v*' -f type=tag
 ```
 
-Until then the workflow warns and does not deploy, and Pages serves the files
-of the repo as they are, which does not run the game. To deploy by hand:
-`gh workflow run deploy.yml`.
+Until both are set, the workflow fails and says which one is missing.
 
 ## Contributing
 

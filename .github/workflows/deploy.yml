@@ -1,12 +1,15 @@
 name: Deploy to GitHub Pages
 
-# Every push to main that passes the checks is built and published. The site
+# A release is published, and nothing else: a tag vX.Y.Z on a commit of main,
+# made with npm run release. A push to main alone publishes nothing. The site
 # shows dist/ only: the game page and its assets, with no developer parts.
-# Pages must take its source from GitHub Actions (Settings > Pages > Source).
-# Until it does, the build job warns and the deploy job is skipped.
+# Pages must take its source from GitHub Actions (Settings > Pages > Source),
+# and the github-pages environment must allow the tags v* to deploy. Until
+# both are set, the build job fails and says what to set.
+# To publish a release again: gh workflow run deploy.yml --ref vX.Y.Z
 on:
   push:
-    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   workflow_dispatch:
 
 permissions:
@@ -25,10 +28,13 @@ jobs:
       source: ${{ steps.pages.outputs.source }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - run: node scripts/release.mjs --verify "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME"
       - run: npm ci
       - run: npm run check
       - id: pages
@@ -38,7 +44,14 @@ jobs:
           source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type || echo unknown)
           echo "source=$source" >> "$GITHUB_OUTPUT"
           if [ "$source" != workflow ]; then
-            echo "::warning::Not deployed. Pages takes its source from '$source'. Set Settings > Pages > Source to GitHub Actions."
+            echo "::error::Not deployed. Pages takes its source from '$source'. Set Settings > Pages > Source to GitHub Actions."
+            exit 1
+          fi
+          rules="repos/$GITHUB_REPOSITORY/environments/github-pages/deployment-branch-policies"
+          tags=$(gh api "$rules" --jq '[.branch_policies[] | select(.type == "tag")] | length' || echo unknown)
+          if [ "$tags" = 0 ]; then
+            echo "::error::Not deployed. The github-pages environment allows no tag to deploy. An admin runs: gh api -X POST $rules -f name='v*' -f type=tag"
+            exit 1
           fi
       - if: steps.pages.outputs.source == 'workflow'
         uses: actions/upload-pages-artifact@v5
@@ -55,3 +68,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  release:
+    needs: deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" ||
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
