@@ -14,6 +14,7 @@ export interface Difficulty {
   readonly rewards: number;
   readonly repeatShare: number;
   readonly bandwidthStart: number;
+  readonly wholeCollection: boolean;
   readonly bonusCards: readonly string[];
   readonly market: {
     readonly priceScale: number;

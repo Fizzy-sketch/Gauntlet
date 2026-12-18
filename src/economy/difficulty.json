@@ -1,6 +1,6 @@
 {
   "owner": "Cameron (aqua)",
-  "notes": "The three difficulties the player picks at the start of a run (DESIGN.md, D-102). A run with no difficulty, as in the simulations and in a save made before 2026-12-18, keeps the numbers of economy.json, shop.json and combat.json unchanged. enemyHealth and enemyMoves scale the health and the move amounts of every enemy (src/combat/difficulty.ts). rewards scales what a win pays. repeatShare is what a stop already paid pays again. market.priceScale scales the market prices; market.shelfOdds, when given, replaces the odds of the market shelf; market.extraPrices prices the rarities the normal market does not sell. bonusCards are cards the player owns from the start of the run. bandwidthStart is the Bandwidth of the first turn of a fight: the most a turn can hold on easy, half of it on medium, the fight's normal start on hard.",
+  "notes": "The three difficulties the player picks at the start of a run (DESIGN.md, D-102). A run with no difficulty, as in the simulations and in a save made before 2026-12-18, keeps the numbers of economy.json, shop.json and combat.json unchanged. enemyHealth and enemyMoves scale the health and the move amounts of every enemy (src/combat/difficulty.ts). rewards scales what a win pays. repeatShare is what a stop already paid pays again. market.priceScale scales the market prices; market.shelfOdds, when given, replaces the odds of the market shelf; market.extraPrices prices the rarities the normal market does not sell. bonusCards are cards the player owns from the start of the run. bandwidthStart is the Bandwidth of the first turn of a fight: the most a turn can hold on easy, half of it on medium, the fight's normal start on hard. wholeCollection puts every card the player owns in every fight, with no deck of twenty to choose.",
   "default": "medium",
   "modes": [
     {
@@ -8,9 +8,9 @@
       "name": "Easy",
       "tagline": "Just here for the art",
       "lines": [
-        "Weak enemies, lots of time",
-        "Cheap market with every rarity",
-        "No crates needed"
+        "Weak enemies, full Bandwidth",
+        "All your cards fight",
+        "Cheap market"
       ],
       "enemyHealth": 0.4,
       "enemyMoves": 0.5,
@@ -39,7 +39,8 @@
         "log4shell",
         "claude-code"
       ],
-      "bandwidthStart": 8
+      "bandwidthStart": 8,
+      "wholeCollection": true
     },
     {
       "id": "medium",
@@ -47,11 +48,11 @@
       "tagline": "A fair fight",
       "lines": [
         "Enemies a bit softer",
-        "Buy cards at the market to keep up",
-        "Crates are a bonus"
+        "All your cards fight",
+        "Buy cards at the market to keep up"
       ],
-      "enemyHealth": 0.75,
-      "enemyMoves": 0.8,
+      "enemyHealth": 0.65,
+      "enemyMoves": 0.75,
       "startingCookies": 150,
       "rewards": 1.25,
       "repeatShare": 0.25,
@@ -59,7 +60,8 @@
         "priceScale": 1
       },
       "bonusCards": [],
-      "bandwidthStart": 4
+      "bandwidthStart": 4,
+      "wholeCollection": true
     },
     {
       "id": "hard",
@@ -67,7 +69,7 @@
       "tagline": "Grind and gamble",
       "lines": [
         "Full-strength enemies",
-        "Market sells only weak cards",
+        "Pick 20 cards; weak market",
         "Replay fights, gamble on crates"
       ],
       "enemyHealth": 1,
@@ -87,7 +89,8 @@
         }
       },
       "bonusCards": [],
-      "bandwidthStart": 3
+      "bandwidthStart": 3,
+      "wholeCollection": false
     }
   ]
 }

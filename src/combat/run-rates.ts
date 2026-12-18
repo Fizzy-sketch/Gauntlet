@@ -67,7 +67,8 @@ export function runRates(plan: RunPlan, runs: number, firstSeed = 1): StopRate[]
       const sum = sums[at];
       if (!enemy || !last || !sum) return;
       const owned = deckOf(state, STARTER).map(cardById);
-      const deck = plan.deck === 'against' ? deckAgainst(owned, last) : strongestDeck(owned);
+      const whole = difficultyOf(plan.difficulty)?.wholeCollection === true;
+      const deck = whole ? owned : plan.deck === 'against' ? deckAgainst(owned, last) : strongestDeck(owned);
       const fight = clearRate(deck, enemy, 1, rng, next, plan.player, difficultyOf(plan.difficulty)?.bandwidthStart);
       const won = fight.winRate === 1;
       sum.wins += won ? 1 : 0;

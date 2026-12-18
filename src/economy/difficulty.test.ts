@@ -71,4 +71,12 @@ describe('difficulties', () => {
     expect(paid('hard')).toBeLessThan(paid());
     expect(paid('hard', true) / paid('hard')).toBeGreaterThan(paid(undefined, true) / paid());
   });
+
+  it('puts every owned card in the fight on easy and medium, and keeps the deck of twenty on hard', () => {
+    expect(DIFFICULTIES.map((mode) => [mode.id, mode.wholeCollection])).toEqual([
+      ['easy', true],
+      ['medium', true],
+      ['hard', false],
+    ]);
+  });
 });
