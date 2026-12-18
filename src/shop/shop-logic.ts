@@ -2,6 +2,7 @@
 
 import rules from '../cards/card-rules.json';
 import cardsFile from '../cards/cards.json';
+import { type DifficultyId, difficultyOf } from '../economy/difficulty';
 import economy from '../economy/economy.json';
 import shop from './shop.json';
 
@@ -54,6 +55,7 @@ export interface Owned {
 }
 
 export interface ShopState {
+  difficulty?: DifficultyId;
   cookies: number;
   owned: Record<string, Owned>;
   pity: number;
@@ -84,24 +86,27 @@ export function addCard(state: ShopState, card: Card, foil: boolean): Gain {
   return { card, foil, isNew: !had, stars, starUp: !!had && stars > before };
 }
 
-function rollMarketCard(rng: Rng): Card {
-  return pickCard(pickRarity(shop.market.shelfOdds, rng), rng);
+function rollMarketCard(rng: Rng, difficulty?: DifficultyId): Card {
+  return pickCard(pickRarity(difficultyOf(difficulty)?.market.shelfOdds ?? shop.market.shelfOdds, rng), rng);
 }
 
 export function restock(state: ShopState, rng: Rng): void {
   const shelf: Card[] = [];
   while (shelf.length < shop.market.shelfSize) {
-    let card = rollMarketCard(rng);
+    let card = rollMarketCard(rng, state.difficulty);
     for (let tries = 0; tries < 8 && shelf.some((c) => c.id === card.id); tries++) {
-      card = rollMarketCard(rng);
+      card = rollMarketCard(rng, state.difficulty);
     }
     shelf.push(card);
   }
   state.shelf = shelf;
 }
 
-export function newState(rng: Rng): ShopState {
-  const state: ShopState = { cookies: economy.startingAmount, owned: {}, pity: 0, shelf: [] };
+export function newState(rng: Rng, difficulty?: DifficultyId): ShopState {
+  const tuning = difficultyOf(difficulty);
+  const cookies = tuning?.startingCookies ?? economy.startingAmount;
+  const owned = Object.fromEntries((tuning?.bonusCards ?? []).map((id) => [id, { count: 1, foil: false }]));
+  const state: ShopState = { ...(difficulty ? { difficulty } : {}), cookies, owned, pity: 0, shelf: [] };
   restock(state, rng);
   return state;
 }
@@ -111,15 +116,17 @@ export function deckOf(state: ShopState, starter: readonly string[]): string[] {
   return [...starter, ...bought];
 }
 
-export function marketPrice(card: Card): number | undefined {
-  const prices: Readonly<Record<string, number>> = shop.market.prices;
-  return prices[card.rarity];
+export function marketPrice(card: Card, difficulty?: DifficultyId): number | undefined {
+  const market = difficultyOf(difficulty)?.market;
+  const prices: Readonly<Record<string, number>> = { ...shop.market.prices, ...market?.extraPrices };
+  const price = prices[card.rarity];
+  return price === undefined ? undefined : Math.round(price * (market?.priceScale ?? 1));
 }
 
 export function buyFromShelf(state: ShopState, slot: number): Gain | null {
   const card = state.shelf[slot];
   if (!card) return null;
-  const price = marketPrice(card);
+  const price = marketPrice(card, state.difficulty);
   if (price === undefined || state.cookies < price) return null;
   state.cookies -= price;
   state.shelf[slot] = null;
@@ -232,8 +239,12 @@ export function rollWaveDrop(level: number, rng: Rng): number {
   return low + Math.floor(rng() * (high - low + 1));
 }
 
-export function repeatPay(amount: number): number {
-  return Math.floor(amount * economy.rewards.repeatShare.share);
+export function repeatShare(difficulty?: DifficultyId): number {
+  return difficultyOf(difficulty)?.repeatShare ?? economy.rewards.repeatShare.share;
+}
+
+export function repeatPay(amount: number, difficulty?: DifficultyId): number {
+  return Math.floor(amount * repeatShare(difficulty));
 }
 
 export interface WinPay {
@@ -256,16 +267,18 @@ export function payWin(
   rng: Rng,
   repeat = false,
 ): WinPay {
-  const win = winReward(kind, level);
+  const scale = difficultyOf(state.difficulty)?.rewards ?? 1;
+  const win = Math.round(winReward(kind, level) * scale);
   // One drop for each wave of the battle, paid together when the battle is won (docs/COMBAT.md, Waves).
-  let drop = 0;
-  for (let wave = 0; wave < (fight.waves ?? 1); wave += 1) drop += rollWaveDrop(level, rng);
-  const speed = turnBonus(level, fight.turns, fight.waves);
+  let rolled = 0;
+  for (let wave = 0; wave < (fight.waves ?? 1); wave += 1) rolled += rollWaveDrop(level, rng);
+  const drop = Math.round(rolled * scale);
+  const speed = Math.round(turnBonus(level, fight.turns, fight.waves) * scale);
   const cards = fight.cookiesFromCards;
   const full = win + drop + speed + cards;
-  const total = repeat ? repeatPay(full) : full;
+  const total = repeat ? repeatPay(full, state.difficulty) : full;
   state.cookies += total;
-  return { win, drop, speed, cards, share: repeat ? economy.rewards.repeatShare.share : 1, total, bank: state.cookies };
+  return { win, drop, speed, cards, share: repeat ? repeatShare(state.difficulty) : 1, total, bank: state.cookies };
 }
 
 export function isJackpot(card: Card, foil: boolean): boolean {

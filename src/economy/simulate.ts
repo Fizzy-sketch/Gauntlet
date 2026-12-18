@@ -64,7 +64,7 @@ function buyBest(state: ShopState, tally: RunTally): boolean {
   let best = -1;
   let bestPrice = 0;
   state.shelf.forEach((card, slot) => {
-    const price = card ? (marketPrice(card) ?? 0) : 0;
+    const price = card ? (marketPrice(card, state.difficulty) ?? 0) : 0;
     if (price > bestPrice && price <= state.cookies) {
       best = slot;
       bestPrice = price;

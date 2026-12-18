@@ -1,9 +1,11 @@
 // Plays whole runs, the shop and the fights, with a deck of twenty cards and a chosen player, to measure the win rate of each stop (docs/COMBAT.md, How to measure). A tool for balance; it is not in index.ts, because the economy area imports that file. Owner: Cameron (lead).
 import rules from '../cards/card-rules.json';
 import { type Habit, newTally, visitShop } from '../economy';
+import type { DifficultyId } from '../economy/difficulty';
 import economy from '../economy/economy.json';
 import { deckOf, type FightKind, mulberry32, newState, payWin } from '../shop';
 import { deckAgainst, strongestDeck } from './deck-build';
+import { tuneEnemy } from './difficulty';
 import { cardById, enemyById, wavesAt } from './fight';
 import { clearRate, type Player } from './simulate';
 
@@ -13,6 +15,8 @@ export interface RunPlan {
   readonly player: Player;
   // 'strongest' is the deck of a player who does not know the enemy, 'against' is built for the last enemy of the stop.
   readonly deck: 'strongest' | 'against';
+  // The difficulty of the run (src/economy/difficulty.json). None keeps the numbers of the data files.
+  readonly difficulty?: DifficultyId;
 }
 
 export interface StopRate {
@@ -52,10 +56,12 @@ export function runRates(plan: RunPlan, runs: number, firstSeed = 1): StopRate[]
   const sums = stops.map(() => ({ wins: 0, turns: 0, owned: 0 }));
   for (let run = 0; run < runs; run += 1) {
     const rng = mulberry32(firstSeed + run);
-    const state = newState(rng);
+    const state = newState(rng, plan.difficulty);
     const tally = newTally();
     stops.forEach((stop, at) => {
-      const waves = stop.kind === 'boss' ? [enemyById(FINAL_BOSS)] : wavesAt(stop.id, rng);
+      const waves = (stop.kind === 'boss' ? [enemyById(FINAL_BOSS)] : wavesAt(stop.id, rng)).map((enemy) =>
+        tuneEnemy(enemy, plan.difficulty),
+      );
       const [enemy, ...next] = waves;
       const last = waves.at(-1);
       const sum = sums[at];

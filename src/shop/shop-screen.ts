@@ -376,7 +376,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       if (card) sell(card);
     } else {
       const card = state.shelf[slot];
-      if (card) pay(marketPrice(card) ?? 0, () => buy(slot));
+      if (card) pay(marketPrice(card, state.difficulty) ?? 0, () => buy(slot));
     }
   }
 
@@ -596,7 +596,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
         },
       });
       const key = { x: home.x, y: home.y + home.h + 6, w: home.w, h: BUTTON_H };
-      spend(key, marketPrice(card) ?? 0, () => buy(i));
+      spend(key, marketPrice(card, state.difficulty) ?? 0, () => buy(i));
     });
     spend(REROLL, shop.market.reroll.cost, () => reroll(state, rng), 'REROLL');
     if (keyboard && row === 'reroll') drawFocusRing(ctx, REROLL);
@@ -606,7 +606,7 @@ export function createShopScreen(options: ShopOptions = {}): Screen {
       return;
     }
     drawCardPane(card, { t: now });
-    spend(PANE_KEY, marketPrice(card) ?? 0, () => buy(slot), 'BUY');
+    spend(PANE_KEY, marketPrice(card, state.difficulty) ?? 0, () => buy(slot), 'BUY');
   }
 
   function drawOddsBar(crate: Crate, x: number, y: number, w: number): void {
