@@ -366,7 +366,7 @@ not put the most important art of a place under its stop.
 Subnet Sprawl is level 4 (DESIGN.md, Levels, D-80 to D-82). Its ground is one
 picture, `city-map-terrain`, and it is a draft. The words of the plan are
 still on the map (`words` in its `map.json`). The scripts are in
-`~/Gauntlet-sketches/sprawl/final/`.
+`~/Projects/Gauntlet-sketches/sprawl/final/`.
 
 The district of Unit 42, the docks, is drawn. It is a container terminal in
 charcoal and orange. All its parts are small: the ship is 31 pixels long and 5
@@ -577,7 +577,7 @@ the ground. It is not the map from above.
 Battle 3 of Null Route Wastes has the first picture: the crater, from its floor. It has 16 frames. The light of the
 pit flares on the scarp, dust and grit go to the pit, the magma of the volcano glows, and the grass leans in gusts.
 The scripts that draw it are not in the repo: `build_still.py` draws the picture and `animate.py` makes the frames,
-in `~/Gauntlet-sketches/wastes/battles/battle-3/`. `sync_backdrops.py`, one folder up, copies the sheet in.
+in `~/Projects/Gauntlet-sketches/wastes/battles/battle-3/`. `sync_backdrops.py`, one folder up, copies the sheet in.
 
 Battle 1 of Null Route Wastes is the basin under the broken overpass. It has 16 frames: the water, the grass, the
 cables under the deck, dust and grit that go to the pit, and one lamp. Its clouds go across the sky, and a loop of 2
@@ -595,7 +595,7 @@ folder as those of Battle 3.
 Battle 1 of Firewall Ridge is the lava dam, seen at an angle from below its near end, as the map puts it. It has 32
 frames. Turbines in the three chutes turn, the falls run down into a basin at the foot of the dam, the basin spills
 into a wide river of lava that flows away to the left, the hanging cable sways, the lights blink, and the grass bows
-toward the river. The scripts are in `~/Gauntlet-sketches/ridge/battles/battle-1/`: `build_still.py` draws one frame
+toward the river. The scripts are in `~/Projects/Gauntlet-sketches/ridge/battles/battle-1/`: `build_still.py` draws one frame
 for a given `PHASE`, and `animate.py` builds the 32 frames from it.
 
 Battle 2 of Firewall Ridge is the toll yard, seen from the stop on the lane inside its walls. The gatehouse towers on
@@ -642,7 +642,7 @@ with its one red slot of light runs off the top on the left, and the hologram's 
 the right. Each has 32 frames (4 seconds): the sea and the basin, the sluices and the spill pool, the puddle glints
 and the steam rise or drift one way; the beacons, the neon signs, the rail lights and the lamps blink on their own
 clocks; the status LEDs, the cyan glow and the red slot of the CrowdStrike tower breathe. The scripts are in
-`~/Gauntlet-sketches/sprawl/battles/<stop>/`: `build_still.py` draws the still and `animate.py` writes the frames.
+`~/Projects/Gauntlet-sketches/sprawl/battles/<stop>/`: `build_still.py` draws the still and `animate.py` writes the frames.
 
 The world boss has its picture too. It is the one picture that is not from the ground: the eye stands on the roof of
 the CCC Security Center and looks west over the whole road of the run. Behind the boss are the roofs and the docks of
