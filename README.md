@@ -6,7 +6,7 @@ A cybersecurity card battler in pixel art, played in the browser.
 
 ![The world map: four levels and the path between their fights](docs/screenshots/map.png)
 
-You are the attacker. Build a deck of hacking tools, threat actors and zero-days, then fight your way through four levels of security defenses to the world boss, Hsiawen Hull.
+You are the attacker. Build a deck of hacking tools, threat actors and zero-days, then fight your way through four levels of security defenses. Something is waiting at the end of the path. We won't say what.
 
 ## How a run goes
 
@@ -17,7 +17,7 @@ You are the attacker. Build a deck of hacking tools, threat actors and zero-days
 
 ![A fight against a network switch, with four cards in hand](docs/screenshots/fight.png)
 
-There are 72 cards to find, 20 fights and a boss to win, and three difficulties. The cards are based on real tools, real threat groups and famous vulnerabilities, so you may learn something on the way.
+There are 72 cards to find, 20 fights on the way to the last one, and three difficulties. The cards are based on real tools, real threat groups and famous vulnerabilities, so you may learn something on the way.
 
 ![The shop: three cards for sale and a reroll](docs/screenshots/shop.png)
 
