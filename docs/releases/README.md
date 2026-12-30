@@ -4,7 +4,26 @@ What changes for players in each release, newest first. A release is a tag `vX.Y
 
 ## Next release
 
-**At least a minor release** (`npm run release -- minor`): a run of Medium in progress changes its deck.
+Nothing yet.
+
+## v0.2.0
+
+### Feedback and bug reports
+
+By Tony, 2026-12-29. The decision is D-107 in [DESIGN.md](../../DESIGN.md). For Cameron (lead) to review: the two places, in the top bar of the map and in the pause menu.
+
+- **Feedback** is a key in the top bar of the map. It asks if the player would play again, and a note is optional. The same popup has Report a bug.
+- **Report a bug** is in the pause menu of a fight, in the place of Credits. Credits stays in the pause menu of the map. A report has a picture of the game, the deck, the settings, the browser and the screen size, and the popup says so.
+
+### Play data
+
+- The game sends more about a run: fights that start or are left, how long they take, and what the shop sells.
+- It no longer follows the Do Not Track setting of the browser. The difficulty screen says what is sent, and a player with a saved run is told once. **SEND PLAY DATA** in the pause menu of the map turns it off.
+- No save changes.
+
+## v0.1.3
+
+A run of Medium in progress changes its deck.
 
 ### The three difficulties are rebalanced
 
