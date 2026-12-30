@@ -3,10 +3,13 @@
 // that commit to GitHub Pages. See docs/RUNNING.md, "Deploy".
 //   npm run release -- patch|minor|major|X.Y.Z [--dry-run]   makes the release
 //   node scripts/release.mjs --verify <ref type> <ref name>  the check in CI
+//   node scripts/release.mjs --notes vX.Y.Z                  prints the notes for the page of the release
 
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const NOTES = 'docs/releases/README.md';
 const PARTS = ['major', 'minor', 'patch'];
 const IN_CI = process.env.GITHUB_ACTIONS === 'true';
 
@@ -40,6 +43,14 @@ function next(latest, want) {
   return version;
 }
 
+function notes(tag) {
+  const parts = readFileSync(new URL(`../${NOTES}`, import.meta.url), 'utf8').split(/^## /m);
+  const part = parts.find((text) => text.split('\n', 1)[0].trim() === tag);
+  const body = part?.slice(part.indexOf('\n')).trim();
+  if (!body) fail(`${NOTES} has no notes under "## ${tag}". See AGENTS.md, "To make a release".`);
+  return body;
+}
+
 function verify(refType, refName) {
   if (refType !== 'tag' || !parse(refName)) {
     fail(`Only a version tag is published, and "${refName}" is not one. Make a release with npm run release.`);
@@ -71,6 +82,7 @@ function cut(want, dryRun) {
 
   const latest = releases()[0];
   const tag = `v${next(latest, want).join('.')}`;
+  notes(tag);
   const subject = git('log', '-1', '--format=%h %s').out;
 
   if (git('status', '--porcelain', '--untracked-files=no').out) {
@@ -95,6 +107,8 @@ function cut(want, dryRun) {
 const args = process.argv.slice(2);
 if (args[0] === '--verify') {
   verify(args[1], args[2]);
+} else if (args[0] === '--notes') {
+  console.log(notes(args[1]));
 } else {
   cut(
     args.find((arg) => !arg.startsWith('--')),

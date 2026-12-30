@@ -78,6 +78,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v7
+      # The notes of the version, then the changelog link of GitHub.
       - run: |
+          node scripts/release.mjs --notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" ||
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

@@ -54,6 +54,33 @@ on `main` stops all three people, so obey these rules exactly.
    `main`. If CI is red, correct it or revert your commit immediately, before
    any other work.
 
+## Release notes
+
+[docs/releases/README.md](docs/releases/README.md) is for players. When you
+push a change that a player can notice, add a line under "Next release".
+
+- Say what is new or different for the player, in plain words.
+- Leave out decision numbers, file names, links to our docs, names of the
+  team, measurements and requests for a review. Those go in DESIGN.md or in
+  the doc of the area.
+- Say what happens to a saved run, if the change touches it.
+- A change that no player can notice gets no line.
+
+## To make a release
+
+Only when your person asks for it.
+
+1. Choose the version: `patch` for corrections, `minor` for something new or a
+   change to a run in progress.
+2. In docs/releases/README.md, put `## vX.Y.Z` over the notes that are under
+   "Next release", and leave "Next release" empty above it. Read the notes
+   once more as a player.
+3. Commit and push ([To push](#to-push)). Wait for a green CI run.
+4. Run `npm run release -- minor` (or `patch`). It stops if the version has no
+   notes.
+5. Run `gh run watch`. The deploy publishes the site, and puts the notes on the
+   page of the release. Open that page and the site, and look at both.
+
 ## Conflicts
 
 1. Read the two sides of each conflict. Keep what the two sides intended.
