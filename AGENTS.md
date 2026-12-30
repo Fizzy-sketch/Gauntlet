@@ -65,6 +65,7 @@ push a change that a player can notice, add a line under "Next release".
   the doc of the area.
 - Say what happens to a saved run, if the change touches it.
 - A change that no player can notice gets no line.
+- Use the headings at the top of that file: New, Changed, Fixed, Your saved run.
 
 ## To make a release
 
@@ -74,7 +75,7 @@ Only when your person asks for it.
    change to a run in progress.
 2. In docs/releases/README.md, put `## vX.Y.Z` over the notes that are under
    "Next release", and leave "Next release" empty above it. Read the notes
-   once more as a player.
+   once more as a player. Add a row for the version to Releases in README.md.
 3. Commit and push ([To push](#to-push)). Wait for a green CI run.
 4. Run `npm run release -- minor` (or `patch`). It stops if the version has no
    notes.
