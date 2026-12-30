@@ -89,8 +89,9 @@ it('reports a fight that starts and one that is won', async () => {
   await startRun();
   screens.map?.onEnter?.(first, 0);
   expect(last()).toMatchObject({ ev: 'battle_start', battle: first?.id, difficulty: 'easy' });
-  screens.battle?.onWin?.({ turns: 6, coverLeft: 12 });
+  screens.battle?.pay?.({ won: true, turns: 6, waves: 1, coverLeft: 12, cookiesFromCards: 0 });
   expect(last()).toMatchObject({ ev: 'battle_end', result: 'win', turns: 6, cover: 12, position: 0 });
+  screens.battle?.onWin?.();
   expect(names()).toEqual(['game_open', 'run_start', 'battle_start', 'battle_end']);
 });
 

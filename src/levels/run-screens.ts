@@ -296,15 +296,17 @@ export function createRunScreens(options: RunOptions): Screen {
               const receipt = payWin(wallet, stop.kind, level, result, rng, paid.has(stop.id));
               paid.add(stop.id);
               save();
+              // Here and not in onWin: the panel can fight the same stop again, or the player can close the game on it.
+              trackFight('battle_end', index, { result: 'win', turns: result.turns, cover: result.coverLeft });
+              fightStartedAt = Date.now();
               return receipt;
             },
             paused: () => paused,
             onMenu: pause,
-            onWin(result) {
+            onWin() {
               if (index === position) position = index + 1;
               tried.clear();
               save();
-              trackFight('battle_end', index, { result: 'win', turns: result.turns, cover: result.coverLeft });
               if (stop.kind === 'boss') {
                 track({
                   ev: 'run_end',
