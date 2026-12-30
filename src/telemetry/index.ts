@@ -1,5 +1,7 @@
 export {
   device,
+  errorLine,
+  firstTelling,
   flush,
   type GameEvent,
   keepRunId,
@@ -8,6 +10,7 @@ export {
   pageState,
   setTelemetryOff,
   submit,
+  submitPicture,
   telemetryOff,
   track,
 } from './telemetry';

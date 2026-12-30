@@ -16,6 +16,8 @@ export interface DifficultyOptions {
   readonly onPick: (difficulty: DifficultyId) => void;
   readonly onHowToPlay: () => void;
   readonly onCredits?: () => void;
+  // One line under the keys.
+  readonly note?: string;
 }
 
 const COLOR: Record<DifficultyId, string> = { easy: F.cover.base, medium: F.cookies.base, hard: F.damage.base };
@@ -54,7 +56,7 @@ export function createDifficultyScreen(options: DifficultyOptions): Screen {
   ]);
   buttons.focus(start);
   options.announcer.say(
-    `Choose your difficulty: ${DIFFICULTIES.map((mode) => `${mode.name}, ${mode.tagline}`).join('; ')}.`,
+    `Choose your difficulty: ${DIFFICULTIES.map((mode) => `${mode.name}, ${mode.tagline}`).join('; ')}.${options.note ? ` ${options.note}` : ''}`,
   );
 
   return {
@@ -76,6 +78,7 @@ export function createDifficultyScreen(options: DifficultyOptions): Screen {
         if (buttons.focused === i) drawFocusRing(ctx, panel);
       });
       buttons.draw(ctx);
+      if (options.note) drawText(ctx, options.note, 320, 345, 'body', F.muted, 'center');
       drawnReady = pictures();
     },
     needsFrame() {

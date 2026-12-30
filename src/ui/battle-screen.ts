@@ -217,7 +217,7 @@ export interface Payout {
   readonly bank: number;
 }
 
-const REPORT_LINES = 8;
+const REPORT_LINES = 30;
 
 type Side = 'you' | 'enemy';
 

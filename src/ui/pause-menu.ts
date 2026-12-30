@@ -21,6 +21,8 @@ export interface PauseMenuOptions {
   readonly onCredits?: () => void;
   // With this the menu of a fight has a Report a bug row. It takes the place of Credits, which the map keeps.
   readonly onReport?: () => void;
+  // The switch for the play data the game sends. The menu of the map has it.
+  readonly playData?: { readonly on: () => boolean; readonly set: (on: boolean) => void };
   // The screen glow, 0 is off and anything above is on. With no setGlow the menu has no row for it.
   readonly glow?: number;
   readonly setGlow?: (strength: 0 | 1) => void;
@@ -42,7 +44,7 @@ export interface PauseMenu {
   key(key: string): boolean;
 }
 
-type RowId = 'resume' | 'music' | 'effects' | 'glow' | 'motion' | 'map' | 'report' | 'credits' | 'over';
+type RowId = 'resume' | 'music' | 'effects' | 'glow' | 'motion' | 'data' | 'map' | 'report' | 'credits' | 'over';
 type Target = RowId | 'close' | 'yes' | 'no';
 
 const W = 208;
@@ -73,6 +75,7 @@ const ASK_LONGEST = Math.max(ASK_LINES.over.length, ASK_LINES.map.length);
 const VOLUME_STEP = 0.1;
 const SLIDER_LABEL_W = 62;
 const SLIDER_LABEL = { music: 'MUSIC', effects: 'SFX' } as const;
+const SWITCH_LABEL = { glow: 'CRT SHADER', motion: 'REDUCED MOTION', data: 'SEND PLAY DATA' } as const;
 const ROW_LABEL = {
   resume: 'Resume',
   music: 'Music',
@@ -97,6 +100,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     if (options.sound) list.push('music', 'effects');
     if (options.setGlow) list.push('glow');
     list.push('motion');
+    if (options.playData && !options.inFight()) list.push('data');
     if (options.inFight()) list.push('map');
     if (options.onReport && options.inFight()) list.push('report');
     else if (options.onCredits) list.push('credits');
@@ -165,10 +169,16 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     options.announcer.say(`Reduced motion ${next ? 'on' : 'off'}.`);
   }
 
+  function setData(next: boolean): void {
+    options.playData?.set(next);
+    options.announcer.say(`Send play data ${next ? 'on' : 'off'}.`);
+  }
+
   function use(id: RowId): void {
     if (id === 'resume') options.onResume();
     else if (id === 'glow') setGlow(!glowOn());
     else if (id === 'motion') setCalm(!reducedMotion());
+    else if (id === 'data') setData(!options.playData?.on());
     else if (id === 'music' || id === 'effects') return;
     else if (id === 'report') options.onReport?.();
     else if (id === 'credits') options.onCredits?.();
@@ -215,6 +225,8 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
     else if (id === 'glow') options.announcer.say(`CRT shader ${glowOn() ? 'on' : 'off'}. Enter switches it.`);
     else if (id === 'motion')
       options.announcer.say(`Reduced motion ${reducedMotion() ? 'on' : 'off'}. Enter switches it.`);
+    else if (id === 'data')
+      options.announcer.say(`Send play data ${options.playData?.on() ? 'on' : 'off'}. Enter switches it.`);
     else if (id) options.announcer.say(ROW_LABEL[id]);
   }
 
@@ -243,11 +255,11 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
           if (level > 0) fillRect(ctx, { ...t, w: Math.max(2, Math.round(t.w * level)) }, F.bandwidth.base);
           const knob = t.x + Math.round(t.w * level);
           fillRect(ctx, { x: Math.min(knob, t.x + t.w - 2) - 1, y: t.y - 3, w: 4, h: t.h + 6 }, F.text);
-        } else if (id === 'glow' || id === 'motion') {
-          const on = id === 'glow' ? glowOn() : reducedMotion();
+        } else if (id === 'glow' || id === 'motion' || id === 'data') {
+          const on = id === 'glow' ? glowOn() : id === 'motion' ? reducedMotion() : options.playData?.on() === true;
           const top = r.y + Math.round((r.h - BODY) / 2);
           fillRect(ctx, r, F.ink);
-          drawText(ctx, id === 'glow' ? 'CRT SHADER' : 'REDUCED MOTION', r.x + 6, top, 'body', F.text);
+          drawText(ctx, SWITCH_LABEL[id], r.x + 6, top, 'body', F.text);
           drawText(ctx, on ? 'ON' : 'OFF', r.x + r.w - 6, top, 'body', on ? F.bandwidth.base : F.muted, 'right');
         } else {
           const face = drawKey(ctx, r, stateOf(id));
@@ -334,6 +346,7 @@ export function createPauseMenu(options: PauseMenuOptions): PauseMenu {
       else if ((id === 'music' || id === 'effects') && (key === 'ArrowLeft' || key === 'ArrowRight'))
         setLevel(id, levelOf(id) + (key === 'ArrowRight' ? VOLUME_STEP : -VOLUME_STEP));
       else if (id === 'glow' && (key === 'ArrowLeft' || key === 'ArrowRight')) setGlow(key === 'ArrowRight');
+      else if (id === 'data' && (key === 'ArrowLeft' || key === 'ArrowRight')) setData(key === 'ArrowRight');
       else if (id === 'motion' && (key === 'ArrowLeft' || key === 'ArrowRight')) setCalm(key === 'ArrowRight');
       else if ((key === 'Enter' || key === ' ') && id && id !== 'music' && id !== 'effects') use(id);
       else return false;

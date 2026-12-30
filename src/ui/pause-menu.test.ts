@@ -283,3 +283,34 @@ describe('the Report a bug row of the pause menu', () => {
     expect(texts(menu)).not.toContain('REPORT A BUG');
   });
 });
+
+describe('the play data switch of the pause menu', () => {
+  it('is in the menu of the map only, and turns the data off and on', () => {
+    let on = true;
+    let inFight = false;
+    const noop = () => undefined;
+    const menu = createPauseMenu({
+      announcer: silent,
+      inFight: () => inFight,
+      onResume: noop,
+      onMap: noop,
+      onStartOver: noop,
+      playData: {
+        on: () => on,
+        set: (next) => {
+          on = next;
+        },
+      },
+    });
+    menu.open();
+    expect(texts(menu)).toContain('SEND PLAY DATA');
+    menu.key('ArrowDown');
+    menu.key('ArrowDown');
+    menu.key('Enter');
+    expect(on).toBe(false);
+    menu.key('ArrowRight');
+    expect(on).toBe(true);
+    inFight = true;
+    expect(texts(menu)).not.toContain('SEND PLAY DATA');
+  });
+});

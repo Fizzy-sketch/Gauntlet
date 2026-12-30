@@ -1,16 +1,18 @@
 // Anonymous gameplay telemetry for the funnel: fire-and-forget events to the collector Worker
-// (gauntlet-collect). No PII, no IP, one random id per browser and one per run. A player can turn
-// it off, a failed send never touches play, and it stays quiet off the published site.
+// (gauntlet-collect). No PII, no IP, one random id per browser and one per run. The game says so, and a player can turn
+// it off in the menu of the map, a failed send never touches play, and it stays quiet off the published site.
 
 const ENDPOINT = 'https://gauntlet-collect.fizzy-sketch.workers.dev/collect';
+const PICTURES = 'https://gauntlet-collect.fizzy-sketch.workers.dev/picture';
 const PROD_HOST = 'fizzy-sketch.github.io';
 const ANON_KEY = 'gauntlet.anon';
+const TOLD_KEY = 'gauntlet.telemetry.told';
 const RUN_KEY = 'gauntlet.run';
 const OFF_KEY = 'gauntlet.telemetry.off';
 const MAX_BATCH = 20;
 const FLUSH_MS = 4000;
 const ERRORS_KEPT = 3;
-const ERROR_CHARS = 160;
+const ERROR_CHARS = 240;
 
 export interface GameEvent {
   readonly ev:
@@ -90,8 +92,18 @@ export function buildId(): string {
 
 let errors: readonly string[] = [];
 
-function keepError(message: unknown): void {
-  errors = [...errors, String(message).slice(0, ERROR_CHARS)].slice(-ERRORS_KEPT);
+// The message and the first places in the script it came through, with the address of the site cut off.
+export function errorLine(error: unknown, message?: string): string {
+  const stack = error instanceof Error ? (error.stack ?? '') : '';
+  const places = [...stack.matchAll(/([\w.-]+\.[jt]s)[^\s:]*:(\d+):(\d+)/g)]
+    .slice(0, 3)
+    .map((at) => at.slice(1).join(':'));
+  const said = message ?? (error instanceof Error ? error.message : String(error));
+  return [said.slice(0, 120), ...places].join(' at ').slice(0, ERROR_CHARS);
+}
+
+function keepError(line: string): void {
+  errors = [...errors, line].slice(-ERRORS_KEPT);
 }
 
 // What a bug report adds about the page: the release, the browser, the screen and the last script errors.
@@ -109,12 +121,14 @@ function anonId(): string {
 }
 
 export function telemetryOff(): boolean {
-  if (read(OFF_KEY) === '1') return true;
-  try {
-    return globalThis.navigator?.doNotTrack === '1';
-  } catch {
-    return false;
-  }
+  return read(OFF_KEY) === '1';
+}
+
+// True once for each browser: a player with a saved run did not see the note on the difficulty screen.
+export function firstTelling(): boolean {
+  if (read(TOLD_KEY) === '1') return false;
+  write(TOLD_KEY, '1');
+  return true;
 }
 
 export function setTelemetryOff(off: boolean): void {
@@ -132,20 +146,17 @@ function onProd(): boolean {
 let queue: GameEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 
+// A fetch and not a beacon: lists of ad blockers drop every beacon to another site, whatever is in it. Plain text
+// needs no question to the server first, so a batch still leaves while the page closes.
 function send(events: readonly GameEvent[]): void {
-  const body = JSON.stringify(events);
-  try {
-    const beacon = globalThis.navigator?.sendBeacon;
-    if (beacon) {
-      beacon.call(globalThis.navigator, ENDPOINT, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
-      return;
-    }
-  } catch {
-    // Fall through to fetch.
-  }
   try {
     void globalThis
-      .fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true })
+      .fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(events),
+        keepalive: true,
+      })
       .catch(() => undefined);
   } catch {
     // No fetch, no telemetry: the game does not care.
@@ -185,6 +196,20 @@ export async function submit(event: GameEvent): Promise<boolean> {
   }
 }
 
+// Sends the picture of the game that goes with a bug report. The report counts without it, so a failure is quiet.
+export async function submitPicture(reportId: string, picture: Blob): Promise<void> {
+  if (!onProd()) return;
+  try {
+    await globalThis.fetch(`${PICTURES}?report=${encodeURIComponent(reportId)}`, {
+      method: 'POST',
+      headers: { 'content-type': picture.type },
+      body: picture,
+    });
+  } catch {
+    // The words of the report arrived already.
+  }
+}
+
 export function track(event: GameEvent): void {
   if (!onProd() || telemetryOff()) return;
   queue.push({ ts: Date.now(), anon_id: anonId(), ...event });
@@ -196,8 +221,8 @@ export function track(event: GameEvent): void {
 }
 
 try {
-  globalThis.addEventListener?.('error', (event) => keepError(event.message));
-  globalThis.addEventListener?.('unhandledrejection', (event) => keepError(event.reason));
+  globalThis.addEventListener?.('error', (event) => keepError(errorLine(event.error, event.message)));
+  globalThis.addEventListener?.('unhandledrejection', (event) => keepError(errorLine(event.reason)));
   globalThis.addEventListener?.('pagehide', flush);
   globalThis.addEventListener?.('visibilitychange', () => {
     try {

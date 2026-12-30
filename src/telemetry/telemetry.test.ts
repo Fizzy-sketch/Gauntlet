@@ -1,6 +1,17 @@
 // Telemetry client checks. Owner: Tony.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flush, keepRunId, keptRunId, newRunId, setTelemetryOff, submit, telemetryOff, track } from './telemetry';
+import {
+  errorLine,
+  firstTelling,
+  flush,
+  keepRunId,
+  keptRunId,
+  newRunId,
+  setTelemetryOff,
+  submit,
+  telemetryOff,
+  track,
+} from './telemetry';
 
 function memory(): Storage {
   const entries = new Map<string, string>();
@@ -59,6 +70,20 @@ describe('telemetry', () => {
     flush();
     expect(fetchMock).not.toHaveBeenCalled();
     setTelemetryOff(false);
+  });
+
+  it('stays on until the player turns it off, and says so once', () => {
+    vi.stubGlobal('navigator', { doNotTrack: '1' } as Navigator);
+    expect(telemetryOff()).toBe(false);
+    expect([firstTelling(), firstTelling()]).toEqual([true, false]);
+  });
+
+  it('gives an error with its places in the script and without the address of the site', () => {
+    const error = new Error('no card');
+    error.stack =
+      'Error: no card\n at play (https://x.io/G/assets/index-Ab_1.js:12:345)\n at https://x.io/a/index-Ab_1.js:9:8';
+    expect(errorLine(error)).toBe('no card at index-Ab_1.js:12:345 at index-Ab_1.js:9:8');
+    expect(errorLine('plain')).toBe('plain');
   });
 
   it('sends nothing off the published site', () => {

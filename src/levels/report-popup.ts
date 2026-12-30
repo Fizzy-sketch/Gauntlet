@@ -35,6 +35,8 @@ const KEY_W = 130;
 const BODY = lineHeight('body');
 const SCRIM = 0.6;
 const HEIGHT: Readonly<Record<Step, number>> = { ask: 134, write: 200, sending: 200, done: 112, failed: 200 };
+// The line under the text field of a bug report is one row longer.
+const BUG_EXTRA_H = BODY;
 const TOUCH_FONT_PX = 16;
 const FIELD_PAD = { x: 5, y: 3 };
 const ANSWERS: readonly Answer[] = ['yes', 'maybe', 'no'];
@@ -56,7 +58,7 @@ const WORDS = {
     send: 'Send report',
     skip: 'Cancel',
     back: 'Back to menu',
-    extra: 'We also get this fight, your cards, your browser and your screen size.',
+    extra: 'We also get a picture of the game, this fight, your deck and settings, your browser and your screen size.',
   },
 } as const;
 
@@ -100,7 +102,7 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
   }
 
   function frame(): Rect {
-    const h = HEIGHT[step];
+    const h = HEIGHT[step] + (options.kind === 'bug' && step !== 'done' ? BUG_EXTRA_H : 0);
     return { x: (GRID_W - W) / 2, y: Math.round((GRID_H - h) / 2), w: W, h };
   }
 

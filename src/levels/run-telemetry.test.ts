@@ -19,6 +19,10 @@ vi.mock('../telemetry', () => {
       kept.id = id;
     },
     keptRunId: () => kept.id,
+    firstTelling: () => false,
+    setTelemetryOff() {},
+    submitPicture: async () => undefined,
+    telemetryOff: () => false,
     pageState: () => ({ build: 'abc', errors: [] }),
     submit: async (event: Record<string, unknown>) => {
       sent.push(event);
@@ -156,6 +160,9 @@ it('sends feedback from the map and a bug report with the fight', async () => {
     note: 'stuck',
     battle: first?.id,
     build: 'abc',
+    deck: expect.any(Array),
+    seconds: expect.any(Number),
+    settings: { glow: 1 },
     fight: { enemy: 'rat', turn: 3 },
   });
 });

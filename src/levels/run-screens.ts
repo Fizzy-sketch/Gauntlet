@@ -18,7 +18,19 @@ import {
   payWin,
   type ShopState,
 } from '../shop';
-import { device, keepRunId, keptRunId, newRunId, pageState, submit, track } from '../telemetry';
+import {
+  device,
+  firstTelling,
+  keepRunId,
+  keptRunId,
+  newRunId,
+  pageState,
+  setTelemetryOff,
+  submit,
+  submitPicture,
+  telemetryOff,
+  track,
+} from '../telemetry';
 import {
   type Announcer,
   type BattleReport,
@@ -33,8 +45,10 @@ import {
   createTutorialScreen,
   type DeckView,
   drawFocusRing,
+  GRID_H,
   GRID_W,
   type Progress,
+  reducedMotion,
   type Screen,
   type WipeTone,
   wipeLook,
@@ -60,6 +74,7 @@ export interface RunOptions {
 // cards of these that the player chose for the deck (docs/COMBAT.md, The deck and the inventory).
 const STARTER_DECK = rules.starterDeckProposal.cards.flatMap((entry) => Array<string>(entry.count).fill(entry.id));
 
+const PLAY_DATA = 'The game sends us how runs go, with no name or account. Turn it off in the menu.';
 const NOT_LOADED = 'Your save could not be loaded. A new run starts.';
 const NOT_SAVED = 'This browser cannot save your progress.';
 const NOTICE_AT = { x: GRID_W - 8, y: mapFile.area.y + 8 };
@@ -171,6 +186,8 @@ export function createRunScreens(options: RunOptions): Screen {
   let deckView: DeckView | null = null;
   let reportPopup: Screen | null = null;
   let fightState: (() => BattleReport) | null = null;
+  let frame: HTMLCanvasElement | null = null;
+  let picture: HTMLCanvasElement | null = null;
   // The wipe into a fight or the shop and out of it (src/ui/screen-wipe.ts). The screens change under its cover.
   const wipe = createScreenWipe();
 
@@ -210,7 +227,22 @@ export function createRunScreens(options: RunOptions): Screen {
     playMapMusic(stops[Math.min(position, stops.length - 1)]?.level ?? null);
   }
 
+  // The last drawn frame, before the menu covers it: the picture that goes with a bug report.
+  function takePicture(): void {
+    picture = null;
+    if (!frame || fighting === null) return;
+    const copy = document.createElement('canvas');
+    copy.width = GRID_W;
+    copy.height = GRID_H;
+    const ctx = copy.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(frame, 0, 0, GRID_W, GRID_H);
+    picture = copy;
+  }
+
   function pause(): void {
+    takePicture();
     paused = true;
     menu.open();
   }
@@ -232,6 +264,16 @@ export function createRunScreens(options: RunOptions): Screen {
     });
   }
 
+  function bugState(): Record<string, unknown> {
+    return {
+      cookies: wallet.cookies,
+      deck: deckNow(),
+      seconds: Math.round((Date.now() - fightStartedAt) / 1000),
+      settings: { glow: options.glow ?? 1, calm: reducedMotion(), music: musicVolume(), sfx: effectsVolume() },
+      fight: fightState?.(),
+    };
+  }
+
   // Feedback from the map, or a bug report from a fight with what the fight looked like.
   function openReport(kind: ReportKind): void {
     const about = fighting === null ? undefined : stops[fighting];
@@ -242,11 +284,21 @@ export function createRunScreens(options: RunOptions): Screen {
       ...(difficulty ? { difficulty } : {}),
       ...(about ? { battle: about.id } : {}),
     };
-    const state = kind === 'bug' ? { ...pageState(), cookies: wallet.cookies, fight: fightState?.() } : {};
+    const state = kind === 'bug' ? { ...pageState(), ...bugState() } : {};
+    const shot = kind === 'bug' ? picture : null;
     reportPopup = createReportPopup({
       kind,
       announcer: options.announcer,
-      send: (report) => submit({ ev: kind === 'bug' ? 'bug_report' : 'feedback', ...common, ...state, ...report }),
+      async send(report) {
+        const arrived = await submit({
+          ev: kind === 'bug' ? 'bug_report' : 'feedback',
+          ...common,
+          ...state,
+          ...report,
+        });
+        if (arrived) shot?.toBlob((blob) => blob && submitPicture(common.report_id, blob), 'image/webp', 0.9);
+        return arrived;
+      },
       onClose() {
         reportPopup = null;
       },
@@ -271,6 +323,7 @@ export function createRunScreens(options: RunOptions): Screen {
       leave(fighting, 'left');
     },
     onReport: () => openReport('bug'),
+    playData: { on: () => !telemetryOff(), set: (on) => setTelemetryOff(!on) },
     onCredits() {
       setup = createCreditsScreen({
         announcer: options.announcer,
@@ -387,6 +440,7 @@ export function createRunScreens(options: RunOptions): Screen {
   function chooseDifficulty(): void {
     setup = createDifficultyScreen({
       announcer: options.announcer,
+      note: PLAY_DATA,
       onPick: begin,
       onHowToPlay: howToPlay,
       onCredits() {
@@ -477,6 +531,7 @@ export function createRunScreens(options: RunOptions): Screen {
       howToPlay();
       return;
     }
+    if (firstTelling()) tell(PLAY_DATA);
     setup = null;
     restore(saved.progress);
     if (shown === map) {
@@ -487,6 +542,7 @@ export function createRunScreens(options: RunOptions): Screen {
 
   return {
     draw(ctx, timeMs) {
+      frame = ctx.canvas;
       if (setup) {
         setup.draw(ctx, timeMs);
         return;
