@@ -146,15 +146,18 @@ it('reports what a shop visit cost', async () => {
 it('sends feedback from the map and a bug report with the fight', async () => {
   await startRun();
   screens.map?.onFeedback?.();
-  screens.report?.send?.({ answer: 'yes' });
+  screens.report?.send?.('feedback', { answer: 'yes' });
   const id = last()?.report_id;
   expect(last()).toMatchObject({ ev: 'feedback', answer: 'yes', difficulty: 'easy' });
   expect(last()).not.toHaveProperty('fight');
-  screens.report?.send?.({ answer: 'yes', note: 'fun' });
+  screens.report?.send?.('feedback', { answer: 'yes', note: 'fun' });
   expect(last()?.report_id).toBe(id);
+  screens.report?.send?.('bug', { note: 'the map is broken' });
+  expect(last()).toMatchObject({ ev: 'bug_report', screen: 'map', deck: expect.any(Array) });
+  expect(last()).not.toHaveProperty('fight');
   screens.map?.onEnter?.(first, 0);
   screens.menu?.onReport?.();
-  screens.report?.send?.({ note: 'stuck' });
+  screens.report?.send?.('bug', { note: 'stuck' });
   expect(last()).toMatchObject({
     ev: 'bug_report',
     note: 'stuck',
@@ -163,6 +166,7 @@ it('sends feedback from the map and a bug report with the fight', async () => {
     deck: expect.any(Array),
     seconds: expect.any(Number),
     settings: { glow: 1 },
+    screen: 'fight',
     fight: { enemy: 'rat', turn: 3 },
   });
 });

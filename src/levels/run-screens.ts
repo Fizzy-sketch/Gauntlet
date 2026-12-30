@@ -227,10 +227,10 @@ export function createRunScreens(options: RunOptions): Screen {
     playMapMusic(stops[Math.min(position, stops.length - 1)]?.level ?? null);
   }
 
-  // The last drawn frame, before the menu covers it: the picture that goes with a bug report.
+  // The last drawn frame, before a menu or a popup covers it: the picture that goes with a bug report.
   function takePicture(): void {
     picture = null;
-    if (!frame || fighting === null) return;
+    if (!frame) return;
     const copy = document.createElement('canvas');
     copy.width = GRID_W;
     copy.height = GRID_H;
@@ -266,11 +266,13 @@ export function createRunScreens(options: RunOptions): Screen {
 
   function bugState(): Record<string, unknown> {
     return {
+      screen: fighting === null ? 'map' : 'fight',
       cookies: wallet.cookies,
       deck: deckNow(),
-      seconds: Math.round((Date.now() - fightStartedAt) / 1000),
       settings: { glow: options.glow ?? 1, calm: reducedMotion(), music: musicVolume(), sfx: effectsVolume() },
-      fight: fightState?.(),
+      ...(fighting === null
+        ? {}
+        : { seconds: Math.round((Date.now() - fightStartedAt) / 1000), fight: fightState?.() }),
     };
   }
 
@@ -284,19 +286,22 @@ export function createRunScreens(options: RunOptions): Screen {
       ...(difficulty ? { difficulty } : {}),
       ...(about ? { battle: about.id } : {}),
     };
-    const state = kind === 'bug' ? { ...pageState(), ...bugState() } : {};
-    const shot = kind === 'bug' ? picture : null;
+    if (fighting === null) takePicture();
+    const shot = picture;
+    const state = { ...pageState(), ...bugState() };
     reportPopup = createReportPopup({
       kind,
+      inFight: fighting !== null,
       announcer: options.announcer,
-      async send(report) {
+      async send(sent, report) {
+        const bug = sent === 'bug';
         const arrived = await submit({
-          ev: kind === 'bug' ? 'bug_report' : 'feedback',
+          ev: bug ? 'bug_report' : 'feedback',
           ...common,
-          ...state,
+          ...(bug ? state : {}),
           ...report,
         });
-        if (arrived) shot?.toBlob((blob) => blob && submitPicture(common.report_id, blob), 'image/webp', 0.9);
+        if (arrived && bug) shot?.toBlob((blob) => blob && submitPicture(common.report_id, blob), 'image/webp', 0.9);
         return arrived;
       },
       onClose() {

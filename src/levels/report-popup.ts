@@ -1,4 +1,4 @@
-// The popup of the Feedback key on the map and of Report a bug in a fight. The player writes in a real text field over
+// The popup of the Feedback key on the map, which can also report a bug, and of Report a bug in a fight. The player writes in a real text field over
 // the canvas, so a phone shows its keyboard. Owner: Tony.
 import type { Announcer, KeyState, PointerInput, Rect, Screen } from '../ui';
 import { contains, drawFocusRing, drawText, drawTextKey, fillRect, GRID_H, GRID_W, lineHeight, wrapText } from '../ui';
@@ -11,15 +11,17 @@ export type ReportKind = 'feedback' | 'bug';
 export type Answer = 'yes' | 'maybe' | 'no';
 
 export interface ReportPopupOptions {
+  // What the popup opens with. Feedback has a key that turns it into a bug report.
   readonly kind: ReportKind;
+  readonly inFight: boolean;
   readonly announcer: Announcer;
   // Gives true when the report arrived. Feedback is sent on the answer, and again with the note.
-  readonly send: (report: { readonly answer?: Answer; readonly note?: string }) => Promise<boolean>;
+  readonly send: (kind: ReportKind, report: { readonly answer?: Answer; readonly note?: string }) => Promise<boolean>;
   readonly onClose: () => void;
 }
 
 type Step = 'ask' | 'write' | 'sending' | 'done' | 'failed';
-type KeyId = Answer | 'send' | 'skip' | 'back' | 'close';
+type KeyId = Answer | 'bug' | 'send' | 'skip' | 'back' | 'close';
 
 interface Key {
   readonly id: KeyId;
@@ -34,7 +36,7 @@ const KEY_H = 24;
 const KEY_W = 130;
 const BODY = lineHeight('body');
 const SCRIM = 0.6;
-const HEIGHT: Readonly<Record<Step, number>> = { ask: 134, write: 200, sending: 200, done: 112, failed: 200 };
+const HEIGHT: Readonly<Record<Step, number>> = { ask: 174, write: 200, sending: 200, done: 112, failed: 200 };
 // The line under the text field of a bug report is one row longer.
 const BUG_EXTRA_H = BODY;
 const TOUCH_FONT_PX = 16;
@@ -48,7 +50,6 @@ const WORDS = {
     hint: 'What was fun, or where did you stop?',
     send: 'Send note',
     skip: 'No note',
-    back: 'Back to map',
     extra: 'Please leave out personal details.',
   },
   bug: {
@@ -57,14 +58,15 @@ const WORDS = {
     hint: 'What happened, and what did you expect?',
     send: 'Send report',
     skip: 'Cancel',
-    back: 'Back to menu',
-    extra: 'We also get a picture of the game, this fight, your deck and settings, your browser and your screen size.',
+    extra: 'We also get a picture of the game, your deck and settings, your browser and your screen size.',
   },
 } as const;
+const FIGHT_EXTRA =
+  'We also get a picture of the game, this fight, your deck and settings, your browser and your screen size.';
 
 export function createReportPopup(options: ReportPopupOptions): Screen {
-  const words = WORDS[options.kind];
-  let step: Step = options.kind === 'feedback' ? 'ask' : 'write';
+  let kind = options.kind;
+  let step: Step = kind === 'feedback' ? 'ask' : 'write';
   let answer: Answer | undefined;
   let answerSent: Promise<boolean> | null = null;
   let focus = 0;
@@ -77,8 +79,6 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
   function makeField(): HTMLTextAreaElement {
     const made = document.createElement('textarea');
     made.maxLength = NOTE_MAX;
-    made.placeholder = words.hint;
-    made.setAttribute('aria-label', words.ask);
     made.hidden = true;
     Object.assign(made.style, {
       position: 'absolute',
@@ -102,7 +102,7 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
   }
 
   function frame(): Rect {
-    const h = HEIGHT[step] + (options.kind === 'bug' && step !== 'done' ? BUG_EXTRA_H : 0);
+    const h = HEIGHT[step] + (kind === 'bug' && step !== 'done' ? BUG_EXTRA_H : 0);
     return { x: (GRID_W - W) / 2, y: Math.round((GRID_H - h) / 2), w: W, h };
   }
 
@@ -117,16 +117,28 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
     if (step === 'ask') {
       const w = 84;
       const at = (index: number): Rect => ({ x: pop.x + PAD + index * (w + 8), y: pop.y + 66, w, h: 32 });
-      return [...ANSWERS.map((id, index) => ({ id, rect: at(index), label: id })), close];
+      const bug = { x: pop.x + PAD, y: pop.y + pop.h - KEY_H - PAD, w: W - 2 * PAD, h: KEY_H };
+      return [
+        ...ANSWERS.map((id, index) => ({ id, rect: at(index), label: id })),
+        { id: 'bug', rect: bug, label: 'Report a bug' },
+        close,
+      ];
     }
     const y = pop.y + pop.h - KEY_H - PAD;
     if (step === 'done') {
-      return [{ id: 'back', rect: { x: pop.x + (W - 148) / 2, y, w: 148, h: KEY_H }, label: words.back }, close];
+      return [
+        {
+          id: 'back',
+          rect: { x: pop.x + (W - 148) / 2, y, w: 148, h: KEY_H },
+          label: options.inFight ? 'Back to menu' : 'Back to map',
+        },
+        close,
+      ];
     }
-    const send = step === 'sending' ? 'Sending' : step === 'failed' ? 'Try again' : words.send;
+    const send = step === 'sending' ? 'Sending' : step === 'failed' ? 'Try again' : WORDS[kind].send;
     return [
       { id: 'send', rect: { x: pop.x + PAD, y, w: KEY_W, h: KEY_H }, label: send },
-      { id: 'skip', rect: { x: pop.x + W - PAD - KEY_W, y, w: KEY_W, h: KEY_H }, label: words.skip },
+      { id: 'skip', rect: { x: pop.x + W - PAD - KEY_W, y, w: KEY_W, h: KEY_H }, label: WORDS[kind].skip },
       close,
     ];
   }
@@ -142,7 +154,10 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
     step = next;
     focus = 0;
     if (next === 'write') {
-      options.announcer.say(options.kind === 'bug' ? words.ask : `Thank you. ${words.ask}`);
+      const { ask, hint } = WORDS[kind];
+      field.placeholder = hint;
+      field.setAttribute('aria-label', ask);
+      options.announcer.say(kind === 'bug' ? ask : `Thank you. ${ask}`);
       placeField();
       field.focus();
     } else if (next === 'done') {
@@ -168,13 +183,16 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
     }
     go('sending');
     await answerSent;
-    go((await options.send({ ...(answer ? { answer } : {}), note })) ? 'done' : 'failed');
+    go((await options.send(kind, { ...(answer ? { answer } : {}), note })) ? 'done' : 'failed');
   }
 
   function fire(id: KeyId): void {
     if (id === 'yes' || id === 'maybe' || id === 'no') {
       answer = id;
-      answerSent = options.send({ answer });
+      answerSent = options.send(kind, { answer });
+      go('write');
+    } else if (id === 'bug') {
+      kind = 'bug';
       go('write');
     } else if (id === 'send') {
       if (step !== 'sending') void sendNote();
@@ -202,6 +220,7 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
   }
 
   function drawWriting(ctx: CanvasRenderingContext2D, pop: Rect): void {
+    const words = WORDS[kind];
     const x = pop.x + PAD;
     const y = pop.y + POPOUT_HEAD;
     if (answer) {
@@ -214,14 +233,21 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
     fillRect(ctx, { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }, writing ? F.strong : F.line);
     fillRect(ctx, r, F.ink);
     const failed = step === 'failed';
-    const under = failed ? 'Not sent. Your text is still here.' : words.extra;
+    const under = failed
+      ? 'Not sent. Your text is still here.'
+      : kind === 'bug' && options.inFight
+        ? FIGHT_EXTRA
+        : words.extra;
     wrapText(under, 'body', W - 2 * PAD).forEach((line, index) => {
       drawText(ctx, line, x, r.y + r.h + 3 + index * BODY, 'body', failed ? F.damage.light : F.muted);
     });
   }
 
   if (step === 'write') go('write');
-  else options.announcer.say('Would you play Gauntlet again? Yes, maybe or no. Escape closes.');
+  else
+    options.announcer.say(
+      'Would you play Gauntlet again? Yes, maybe or no. There is also a key to report a bug. Escape closes.',
+    );
 
   return {
     draw(ctx) {
@@ -231,7 +257,7 @@ export function createReportPopup(options: ReportPopupOptions): Screen {
       const list = keys();
       const x = pop.x + PAD;
       const y = pop.y + POPOUT_HEAD;
-      drawPopoutFrame(ctx, pop, words.title, 'terminal', stateOf('close', popoutClose(pop)));
+      drawPopoutFrame(ctx, pop, WORDS[kind].title, 'terminal', stateOf('close', popoutClose(pop)));
       if (step === 'ask') {
         drawText(ctx, 'Would you play Gauntlet again?', x, y + 12, 'body', F.strong);
         drawText(ctx, 'One press is all we need. No account.', x, y + 80, 'body', F.muted);
