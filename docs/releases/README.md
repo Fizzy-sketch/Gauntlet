@@ -17,7 +17,7 @@ By Tony, 2026-12-29. The decision is D-107 in [DESIGN.md](../../DESIGN.md). For 
 
 ### Play data
 
-- The game sends more about a run: fights that start or are left, how long they take, and what the shop sells.
+- The game sends more about a run: fights that start or are left, how long they take, and how much a player spends and how many cards they gain in the shop.
 - It no longer follows the Do Not Track setting of the browser. The difficulty screen says what is sent, and a player with a saved run is told once. **SEND PLAY DATA** in the pause menu of the map turns it off.
 - No save changes.
 
