@@ -98,8 +98,13 @@ it('reports a fight that starts and one that is won', async () => {
 it('reports a lost fight and a fight left by the menu', async () => {
   await startRun();
   screens.map?.onEnter?.(first, 0);
-  screens.battle?.onBack?.();
+  screens.battle?.onLost?.();
   expect(last()).toMatchObject({ ev: 'battle_end', result: 'loss' });
+  screens.battle?.onRetry?.();
+  expect(last()).toMatchObject({ ev: 'battle_start', battle: first?.id });
+  screens.battle?.onLost?.();
+  screens.battle?.onBack?.();
+  expect(names().slice(-3)).toEqual(['battle_end', 'battle_start', 'battle_end']);
   screens.map?.onEnter?.(first, 0);
   screens.menu?.onMap?.();
   expect(last()).toMatchObject({ ev: 'battle_leave', battle: first?.id });

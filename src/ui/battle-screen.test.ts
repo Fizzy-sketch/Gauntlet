@@ -69,17 +69,22 @@ describe('a fight lost with no card left', () => {
   it('says what ran out, and a new try starts with every matchup hidden', () => {
     const said: string[] = [];
     const intel = new Set(['exploit']);
+    const told: string[] = [];
     const screen = createBattleScreen({
       announcer: { say: (text: string) => said.push(text), remove: () => undefined },
       deck: [cardById('exploit-kit')],
       enemy: { ...enemy, hp: 999 },
       intel,
+      onLost: () => told.push('lost'),
+      onRetry: () => told.push('retry'),
     });
     expect(problems(playUntil(screen, 'OUT OF CARDS', true))).toEqual([]);
     expect(said.at(-1)).toContain('Out of cards');
     expect(intel.size).toBeGreaterThan(0);
+    expect(told).toEqual(['lost']);
     screen.key?.('Enter');
     expect(intel.size).toBe(0);
+    expect(told).toEqual(['lost', 'retry']);
   });
 });
 

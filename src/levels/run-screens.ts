@@ -279,8 +279,11 @@ export function createRunScreens(options: RunOptions): Screen {
         from: map.spot(index),
         change() {
           fighting = index;
-          fightStartedAt = Date.now();
-          trackFight('battle_start', index, { cards: deckNow().length, cookies: wallet.cookies });
+          const startFight = () => {
+            fightStartedAt = Date.now();
+            trackFight('battle_start', index, { cards: deckNow().length, cookies: wallet.cookies });
+          };
+          startFight();
           const level = stop.level ?? LEVELS.length;
           const [enemy, ...next] = wavesOf(stop, rng, difficulty);
           shown = createBattleScreen({
@@ -298,7 +301,6 @@ export function createRunScreens(options: RunOptions): Screen {
               save();
               // Here and not in onWin: the panel can fight the same stop again, or the player can close the game on it.
               trackFight('battle_end', index, { result: 'win', turns: result.turns, cover: result.coverLeft });
-              fightStartedAt = Date.now();
               return receipt;
             },
             paused: () => paused,
@@ -318,11 +320,12 @@ export function createRunScreens(options: RunOptions): Screen {
                 shown = createWinScreen({ onDone: () => toMap(index) });
               } else leave(index, 'won');
             },
+            onLost: () => trackFight('battle_end', index, { result: 'loss' }),
+            onRetry: startFight,
             // Only a lost fight comes back this way. Leaving by the pause menu is not a battle played.
             onBack() {
               tried.clear();
               save();
-              trackFight('battle_end', index, { result: 'loss' });
               leave(index, 'lost');
             },
           });

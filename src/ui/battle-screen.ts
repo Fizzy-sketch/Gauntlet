@@ -196,6 +196,9 @@ export interface BattleOptions {
   readonly pay?: (result: FightResult) => Payout;
   readonly onWin?: (result: FightResult) => void;
   readonly onBack?: () => void;
+  // Called when a fight is lost, and when the player starts it again from the panel. The run reports both.
+  readonly onLost?: () => void;
+  readonly onRetry?: () => void;
   // With this the fight has a menu key beside the intel key, and the key, Escape and P call it. Without it Escape calls onBack.
   readonly onMenu?: () => void;
   // While this gives true the fight stands still and its clock stops. The cards, the toasts and the popouts are not
@@ -595,6 +598,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
     panelAt = at;
     if (fight.outcome !== 'won') {
       announcer.say(fight.outOfCards ? 'Out of cards. The defense holds.' : 'Caught. No time is left in a turn.');
+      options.onLost?.();
       return;
     }
     fallen = calm ? null : fallenSheets();
@@ -694,6 +698,7 @@ export function createBattleScreen(options: BattleOptions): Screen {
   function retry(): void {
     intel.clear();
     restart();
+    options.onRetry?.();
   }
 
   function restart(): void {
