@@ -13,6 +13,9 @@ on `main` stops all three people, so obey these rules exactly.
 - [docs/CODING_STANDARDS.md, Drawing and frame cost](docs/CODING_STANDARDS.md#drawing-and-frame-cost):
   read it before you write or change any code that draws. The game was made
   fast on purpose, and one careless `draw` function makes it slow again.
+- Working on levels or bosses? Read [src/levels/GOALS.md](src/levels/GOALS.md)
+  and [src/levels/PRINCIPLES.md](src/levels/PRINCIPLES.md) before you recommend
+  or change anything.
 - [docs/RUNNING.md](docs/RUNNING.md): how to run the game, the rules for the dev
   server, and what to do when a part of a different owner is not ready.
 
