@@ -5,12 +5,21 @@
 const ENDPOINT = 'https://gauntlet-collect.fizzy-sketch.workers.dev/collect';
 const PROD_HOST = 'fizzy-sketch.github.io';
 const ANON_KEY = 'gauntlet.anon';
+const RUN_KEY = 'gauntlet.run';
 const OFF_KEY = 'gauntlet.telemetry.off';
 const MAX_BATCH = 20;
 const FLUSH_MS = 4000;
 
 export interface GameEvent {
-  readonly ev: 'run_start' | 'battle_end' | 'shop_visit' | 'run_end';
+  readonly ev:
+    | 'game_open'
+    | 'run_start'
+    | 'battle_start'
+    | 'battle_leave'
+    | 'battle_end'
+    | 'shop_visit'
+    | 'shop_leave'
+    | 'run_end';
   readonly run_id: string;
   readonly [key: string]: unknown;
 }
@@ -49,6 +58,25 @@ function randomId(): string {
 
 export function newRunId(): string {
   return randomId();
+}
+
+// The id of the saved run, so a run that goes on after a reload keeps its id.
+export function keepRunId(id: string): void {
+  write(RUN_KEY, id);
+}
+
+export function keptRunId(): string | null {
+  return read(RUN_KEY);
+}
+
+// What the page is played on. A small or a touch screen is a likely reason to stop early.
+export function device(): { readonly touch: boolean; readonly w: number; readonly h: number } {
+  const { matchMedia, innerWidth, innerHeight } = globalThis;
+  return {
+    touch: matchMedia?.('(pointer: coarse)').matches ?? false,
+    w: innerWidth ?? 0,
+    h: innerHeight ?? 0,
+  };
 }
 
 function anonId(): string {

@@ -1,6 +1,6 @@
 // Telemetry client checks. Owner: Tony.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flush, newRunId, setTelemetryOff, telemetryOff, track } from './telemetry';
+import { flush, keepRunId, keptRunId, newRunId, setTelemetryOff, telemetryOff, track } from './telemetry';
 
 function memory(): Storage {
   const entries = new Map<string, string>();
@@ -74,6 +74,12 @@ describe('telemetry', () => {
     flush();
     const sent = body(0);
     expect(sent[0]?.anon_id).toBe(sent[1]?.anon_id);
+  });
+
+  it('keeps the id of the saved run', () => {
+    expect(keptRunId()).toBeNull();
+    keepRunId('r1');
+    expect(keptRunId()).toBe('r1');
   });
 
   it('gives a fresh run id each call', () => {

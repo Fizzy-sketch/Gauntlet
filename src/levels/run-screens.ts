@@ -18,7 +18,7 @@ import {
   payWin,
   type ShopState,
 } from '../shop';
-import { newRunId, track } from '../telemetry';
+import { device, keepRunId, keptRunId, newRunId, track } from '../telemetry';
 import {
   type Announcer,
   createBattleScreen,
@@ -163,10 +163,31 @@ export function createRunScreens(options: RunOptions): Screen {
 
   // The stop of the fight on the screen, or null on the map and in the shop.
   let fighting: number | null = null;
+  let fightStartedAt = 0;
+  let shopEnteredWith = { cookies: 0, cards: 0 };
   let paused = false;
   let deckView: DeckView | null = null;
   // The wipe into a fight or the shop and out of it (src/ui/screen-wipe.ts). The screens change under its cover.
   const wipe = createScreenWipe();
+
+  function trackFight(ev: 'battle_start' | 'battle_leave' | 'battle_end', index: number, more = {}): void {
+    const stop = stops[index];
+    if (!stop) return;
+    track({
+      ev,
+      run_id: runId,
+      battle: stop.id,
+      position: index,
+      level: stop.level,
+      no: stop.battle,
+      kind: stop.kind,
+      ...(difficulty ? { difficulty } : {}),
+      ...(ev === 'battle_start' ? {} : { seconds: Math.round((Date.now() - fightStartedAt) / 1000) }),
+      ...more,
+    });
+  }
+
+  const cardsInWallet = () => Object.values(wallet.owned).reduce((sum, card) => sum + card.count, 0);
 
   function leave(from: number, tone: WipeTone): void {
     wipe.start({ look: wipeLook(tone), to: map.spot(from), change: () => toMap(from) });
@@ -220,7 +241,9 @@ export function createRunScreens(options: RunOptions): Screen {
       paused = false;
     },
     onMap() {
-      if (fighting !== null) leave(fighting, 'left');
+      if (fighting === null) return;
+      trackFight('battle_leave', fighting);
+      leave(fighting, 'left');
     },
     onCredits() {
       setup = createCreditsScreen({
@@ -231,6 +254,7 @@ export function createRunScreens(options: RunOptions): Screen {
       });
     },
     onStartOver() {
+      if (fighting !== null) trackFight('battle_leave', fighting);
       if (difficulty) track({ ev: 'run_end', run_id: runId, reason: 'quit', position, difficulty });
       paused = false;
       fighting = null;
@@ -255,6 +279,8 @@ export function createRunScreens(options: RunOptions): Screen {
         from: map.spot(index),
         change() {
           fighting = index;
+          fightStartedAt = Date.now();
+          trackFight('battle_start', index, { cards: deckNow().length, cookies: wallet.cookies });
           const level = stop.level ?? LEVELS.length;
           const [enemy, ...next] = wavesOf(stop, rng, difficulty);
           shown = createBattleScreen({
@@ -274,20 +300,11 @@ export function createRunScreens(options: RunOptions): Screen {
             },
             paused: () => paused,
             onMenu: pause,
-            onWin() {
+            onWin(result) {
               if (index === position) position = index + 1;
               tried.clear();
               save();
-              track({
-                ev: 'battle_end',
-                run_id: runId,
-                battle: stop.id,
-                result: 'win',
-                position: index,
-                level: stop.level,
-                no: stop.battle,
-                kind: stop.kind,
-              });
+              trackFight('battle_end', index, { result: 'win', turns: result.turns, cover: result.coverLeft });
               if (stop.kind === 'boss') {
                 track({
                   ev: 'run_end',
@@ -303,16 +320,7 @@ export function createRunScreens(options: RunOptions): Screen {
             onBack() {
               tried.clear();
               save();
-              track({
-                ev: 'battle_end',
-                run_id: runId,
-                battle: stop.id,
-                result: 'loss',
-                position: index,
-                level: stop.level,
-                no: stop.battle,
-                kind: stop.kind,
-              });
+              trackFight('battle_end', index, { result: 'loss' });
               leave(index, 'lost');
             },
           });
@@ -337,6 +345,7 @@ export function createRunScreens(options: RunOptions): Screen {
     setup = null;
     save();
     runId = newRunId();
+    if (store) keepRunId(runId);
     track({ ev: 'run_start', run_id: runId, difficulty: picked });
     toMap(0);
   }
@@ -389,6 +398,7 @@ export function createRunScreens(options: RunOptions): Screen {
   function openShop(): void {
     options.announcer.say('The merchant ship: the shop.');
     track({ ev: 'shop_visit', run_id: runId, cookies: wallet.cookies, position });
+    shopEnteredWith = { cookies: wallet.cookies, cards: cardsInWallet() };
     overShip = false;
     wipe.start({
       look: wipeLook('shop'),
@@ -400,6 +410,14 @@ export function createRunScreens(options: RunOptions): Screen {
   }
 
   function closeShop(): void {
+    track({
+      ev: 'shop_leave',
+      run_id: runId,
+      cookies: wallet.cookies,
+      spent: shopEnteredWith.cookies - wallet.cookies,
+      bought: cardsInWallet() - shopEnteredWith.cards,
+      position,
+    });
     save();
     wipe.start({
       look: wipeLook('left'),
@@ -413,6 +431,9 @@ export function createRunScreens(options: RunOptions): Screen {
   }
   store?.load().then((saved) => {
     loaded = true;
+    if (saved.state === 'saved') runId = keptRunId() ?? runId;
+    keepRunId(runId);
+    track({ ev: 'game_open', run_id: runId, saved: saved.state === 'saved', ...device() });
     if (saved.state === 'unreadable') tell(NOT_LOADED);
     if (saved.state === 'unavailable') {
       canSave = false;
