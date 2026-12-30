@@ -6,14 +6,17 @@ import type { KeyState } from './key-button';
 import { contains, type Rect } from './layout';
 import { drawMenuIcon } from './popout';
 import type { PointerInput } from './shell';
+import { drawText } from './text';
 import { GRID_W } from './viewport';
 
 export interface BarKeysOptions {
   readonly onDeck: () => void;
   readonly onMenu: () => void;
+  // With this the bar has a Feedback key left of the Cookies. The map has it, the shop does not.
+  readonly onFeedback?: () => void;
 }
 
-export type BarKeyId = 'deck' | 'menu';
+export type BarKeyId = 'feedback' | 'deck' | 'menu';
 
 export interface BarKeys {
   draw(ctx: CanvasRenderingContext2D, focused?: BarKeyId | null): void;
@@ -28,8 +31,11 @@ const EDGE = 2;
 const MENU: Rect = { x: GRID_W - 4 - 24, y: 1, w: 24, h: BAR_H - 4 };
 const DECK: Rect = { x: MENU.x - 4 - MENU.w, y: 1, w: MENU.w, h: BAR_H - 4 };
 export const BAR_WELL: Rect = { x: DECK.x - 4 - 60, y: 1, w: 60, h: BAR_H - 4 };
+const FEEDBACK: Rect = { x: BAR_WELL.x - 8 - 70, y: 1, w: 70, h: BAR_H - 4 };
+const RECT: Readonly<Record<KeyId, Rect>> = { feedback: FEEDBACK, deck: DECK, menu: MENU };
 // A key in the bar is 16 dp tall. Its touch target is the whole height of the bar.
 const HIT: Readonly<Record<KeyId, Rect>> = {
+  feedback: { ...FEEDBACK, y: 0, h: BAR_H + EDGE },
   deck: { ...DECK, y: 0, h: BAR_H + EDGE },
   menu: { ...MENU, y: 0, h: BAR_H + EDGE },
 };
@@ -39,7 +45,8 @@ export function createBarKeys(options: BarKeysOptions): BarKeys {
   let pressed: KeyId | null = null;
 
   function over(x: number, y: number): KeyId | null {
-    return (Object.keys(HIT) as KeyId[]).find((id) => contains(HIT[id], x, y)) ?? null;
+    const id = (Object.keys(HIT) as KeyId[]).find((key) => contains(HIT[key], x, y)) ?? null;
+    return id === 'feedback' && !options.onFeedback ? null : id;
   }
 
   function stateOf(id: KeyId): KeyState {
@@ -61,10 +68,14 @@ export function createBarKeys(options: BarKeysOptions): BarKeys {
 
   return {
     draw(ctx, focused = null) {
+      if (options.onFeedback) {
+        const face = drawBarKey(ctx, FEEDBACK, 'feedback');
+        drawText(ctx, 'FEEDBACK', face.x + face.w / 2, face.y + 1, 'body', F.key.text, 'center');
+      }
       const deck = drawBarKey(ctx, DECK, 'deck');
       drawIcon(ctx, 'card', deck.x + Math.round((deck.w - ICON_SIZE) / 2), deck.y + 2, F.strong);
       drawMenuIcon(ctx, drawBarKey(ctx, MENU, 'menu'));
-      if (focused) drawFocusRing(ctx, focused === 'deck' ? DECK : MENU);
+      if (focused) drawFocusRing(ctx, RECT[focused]);
     },
 
     pointer(input) {
@@ -79,6 +90,7 @@ export function createBarKeys(options: BarKeysOptions): BarKeys {
       if (input.kind === 'up') {
         const fired = pressed !== null && pressed === at ? pressed : null;
         pressed = null;
+        if (fired === 'feedback') options.onFeedback?.();
         if (fired === 'deck') options.onDeck();
         if (fired === 'menu') options.onMenu();
       }

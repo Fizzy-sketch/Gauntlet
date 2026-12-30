@@ -9,6 +9,8 @@ const RUN_KEY = 'gauntlet.run';
 const OFF_KEY = 'gauntlet.telemetry.off';
 const MAX_BATCH = 20;
 const FLUSH_MS = 4000;
+const ERRORS_KEPT = 3;
+const ERROR_CHARS = 160;
 
 export interface GameEvent {
   readonly ev:
@@ -19,7 +21,9 @@ export interface GameEvent {
     | 'battle_end'
     | 'shop_visit'
     | 'shop_leave'
-    | 'run_end';
+    | 'run_end'
+    | 'feedback'
+    | 'bug_report';
   readonly run_id: string;
   readonly [key: string]: unknown;
 }
@@ -77,6 +81,22 @@ export function device(): { readonly touch: boolean; readonly w: number; readonl
     w: innerWidth ?? 0,
     h: innerHeight ?? 0,
   };
+}
+
+// The hash in the name of the built script: it tells which release a report comes from.
+export function buildId(): string {
+  return /index-([\w-]+)\.js/.exec(import.meta.url)?.[1] ?? 'dev';
+}
+
+let errors: readonly string[] = [];
+
+function keepError(message: unknown): void {
+  errors = [...errors, String(message).slice(0, ERROR_CHARS)].slice(-ERRORS_KEPT);
+}
+
+// What a bug report adds about the page: the release, the browser, the screen and the last script errors.
+export function pageState(): Record<string, unknown> {
+  return { build: buildId(), ...device(), browser: globalThis.navigator?.userAgent?.slice(0, 200) ?? '', errors };
 }
 
 function anonId(): string {
@@ -143,6 +163,28 @@ export function flush(): void {
   send(batch);
 }
 
+// Sends what a player wrote, and tells if it arrived. The player asked for this send, so it goes out with the
+// telemetry off too, but then without the id of the browser.
+export async function submit(event: GameEvent): Promise<boolean> {
+  if (import.meta.env.DEV && !onProd()) {
+    console.info('Not sent from the dev server:', event);
+    return true;
+  }
+  if (!onProd()) return false;
+  flush();
+  const id = telemetryOff() ? {} : { anon_id: anonId() };
+  try {
+    const answer = await globalThis.fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ts: Date.now(), ...id, ...event }),
+    });
+    return answer.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function track(event: GameEvent): void {
   if (!onProd() || telemetryOff()) return;
   queue.push({ ts: Date.now(), anon_id: anonId(), ...event });
@@ -154,6 +196,8 @@ export function track(event: GameEvent): void {
 }
 
 try {
+  globalThis.addEventListener?.('error', (event) => keepError(event.message));
+  globalThis.addEventListener?.('unhandledrejection', (event) => keepError(event.reason));
   globalThis.addEventListener?.('pagehide', flush);
   globalThis.addEventListener?.('visibilitychange', () => {
     try {

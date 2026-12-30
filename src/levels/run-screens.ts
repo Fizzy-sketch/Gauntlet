@@ -18,9 +18,10 @@ import {
   payWin,
   type ShopState,
 } from '../shop';
-import { device, keepRunId, keptRunId, newRunId, track } from '../telemetry';
+import { device, keepRunId, keptRunId, newRunId, pageState, submit, track } from '../telemetry';
 import {
   type Announcer,
+  type BattleReport,
   createBattleScreen,
   createCreditsScreen,
   createDeckView,
@@ -39,6 +40,7 @@ import {
   wipeLook,
 } from '../ui';
 import { backdropOf } from './backdrops';
+import { createReportPopup, type ReportKind } from './report-popup';
 import { LEVELS, runPath, type Stop } from './run';
 import { createWorldMap } from './world-map';
 import mapFile from './world-map.json';
@@ -167,6 +169,8 @@ export function createRunScreens(options: RunOptions): Screen {
   let shopEnteredWith = { cookies: 0, cards: 0 };
   let paused = false;
   let deckView: DeckView | null = null;
+  let reportPopup: Screen | null = null;
+  let fightState: (() => BattleReport) | null = null;
   // The wipe into a fight or the shop and out of it (src/ui/screen-wipe.ts). The screens change under its cover.
   const wipe = createScreenWipe();
 
@@ -228,6 +232,27 @@ export function createRunScreens(options: RunOptions): Screen {
     });
   }
 
+  // Feedback from the map, or a bug report from a fight with what the fight looked like.
+  function openReport(kind: ReportKind): void {
+    const about = fighting === null ? undefined : stops[fighting];
+    const common = {
+      run_id: runId,
+      report_id: newRunId(),
+      position,
+      ...(difficulty ? { difficulty } : {}),
+      ...(about ? { battle: about.id } : {}),
+    };
+    const state = kind === 'bug' ? { ...pageState(), cookies: wallet.cookies, fight: fightState?.() } : {};
+    reportPopup = createReportPopup({
+      kind,
+      announcer: options.announcer,
+      send: (report) => submit({ ev: kind === 'bug' ? 'bug_report' : 'feedback', ...common, ...state, ...report }),
+      onClose() {
+        reportPopup = null;
+      },
+    });
+  }
+
   const menu = createPauseMenu({
     announcer: options.announcer,
     inFight: () => fighting !== null,
@@ -245,6 +270,7 @@ export function createRunScreens(options: RunOptions): Screen {
       trackFight('battle_leave', fighting);
       leave(fighting, 'left');
     },
+    onReport: () => openReport('bug'),
     onCredits() {
       setup = createCreditsScreen({
         announcer: options.announcer,
@@ -270,6 +296,7 @@ export function createRunScreens(options: RunOptions): Screen {
     cookies: () => wallet.cookies,
     onDeck: openDeck,
     onMenu: pause,
+    onFeedback: () => openReport('feedback'),
     onShop: openShop,
     onEnter(stop, index) {
       options.announcer.say(`Fight: ${stop.name}.`);
@@ -286,7 +313,7 @@ export function createRunScreens(options: RunOptions): Screen {
           startFight();
           const level = stop.level ?? LEVELS.length;
           const [enemy, ...next] = wavesOf(stop, rng, difficulty);
-          shown = createBattleScreen({
+          const battle = createBattleScreen({
             announcer: options.announcer,
             deck: deckNow().map(cardById),
             enemy,
@@ -329,6 +356,8 @@ export function createRunScreens(options: RunOptions): Screen {
               leave(index, 'lost');
             },
           });
+          fightState = battle.report;
+          shown = battle;
         },
       });
     },
@@ -468,12 +497,13 @@ export function createRunScreens(options: RunOptions): Screen {
       notice.draw(ctx, timeMs, NOTICE_AT);
       deckView?.draw(ctx, timeMs);
       if (paused && !wipe.active()) menu.draw(ctx);
+      reportPopup?.draw(ctx, timeMs);
       wipe.draw(ctx, timeMs);
     },
     // A paused fight is still, and the shop between the steps of its few moving things. The map always moves, and a notice has to go away at its time.
     needsFrame(timeMs) {
       if (setup) return setup.needsFrame?.(timeMs) ?? true;
-      if (wipe.active() || quiz || deckView || notice.current(timeMs) !== null) return true;
+      if (wipe.active() || quiz || deckView || reportPopup || notice.current(timeMs) !== null) return true;
       return shown.needsFrame?.(timeMs) ?? true;
     },
     pointer(input) {
@@ -482,6 +512,7 @@ export function createRunScreens(options: RunOptions): Screen {
         if (input.kind === 'down') wipe.skip();
         return;
       }
+      if (reportPopup) return reportPopup.pointer?.(input);
       if (paused) return menu.pointer(input);
       if (deckView) return deckView.pointer(input);
       if (quiz) return quiz.pointer?.(input);
@@ -499,6 +530,7 @@ export function createRunScreens(options: RunOptions): Screen {
         wipe.skip();
         return true;
       }
+      if (reportPopup) return reportPopup.key?.(key) ?? false;
       if (paused) return menu.key(key);
       if (deckView) return deckView.key(key);
       if (quiz && key.toLowerCase() === 'p') {
@@ -509,7 +541,7 @@ export function createRunScreens(options: RunOptions): Screen {
       return shown.key?.(key) ?? false;
     },
     scroll(input) {
-      if (setup || paused || wipe.active()) return false;
+      if (setup || paused || reportPopup || wipe.active()) return false;
       if (deckView) return deckView.scroll(input.delta);
       if (quiz) return false;
       return shown.scroll?.(input) ?? false;

@@ -5,7 +5,9 @@ export {
   keepRunId,
   keptRunId,
   newRunId,
+  pageState,
   setTelemetryOff,
+  submit,
   telemetryOff,
   track,
 } from './telemetry';

@@ -1,6 +1,6 @@
 // Telemetry client checks. Owner: Tony.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flush, keepRunId, keptRunId, newRunId, setTelemetryOff, telemetryOff, track } from './telemetry';
+import { flush, keepRunId, keptRunId, newRunId, setTelemetryOff, submit, telemetryOff, track } from './telemetry';
 
 function memory(): Storage {
   const entries = new Map<string, string>();
@@ -74,6 +74,21 @@ describe('telemetry', () => {
     flush();
     const sent = body(0);
     expect(sent[0]?.anon_id).toBe(sent[1]?.anon_id);
+  });
+
+  it('tells if a report arrived', async () => {
+    expect(await submit({ ev: 'bug_report', run_id: 'r1', note: 'stuck' })).toBe(true);
+    expect(JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)).toMatchObject({ ev: 'bug_report', note: 'stuck' });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 429 }));
+    expect(await submit({ ev: 'feedback', run_id: 'r1', answer: 'yes' })).toBe(false);
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    expect(await submit({ ev: 'feedback', run_id: 'r1', answer: 'yes' })).toBe(false);
+  });
+
+  it('sends a report with the telemetry off, without the id of the browser', async () => {
+    setTelemetryOff(true);
+    expect(await submit({ ev: 'feedback', run_id: 'r1', answer: 'no' })).toBe(true);
+    expect(JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)).not.toHaveProperty('anon_id');
   });
 
   it('keeps the id of the saved run', () => {

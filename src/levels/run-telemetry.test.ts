@@ -19,6 +19,11 @@ vi.mock('../telemetry', () => {
       kept.id = id;
     },
     keptRunId: () => kept.id,
+    pageState: () => ({ build: 'abc', errors: [] }),
+    submit: async (event: Record<string, unknown>) => {
+      sent.push(event);
+      return true;
+    },
     newRunId: () => `run-${++made}`,
     track: (event: Record<string, unknown>) => sent.push(event),
   };
@@ -27,7 +32,7 @@ vi.mock('../telemetry', () => {
 vi.mock('../ui', async (original) => {
   const catchOptions = (name: string) => (options: Options) => {
     screens[name] = options as never;
-    return { draw() {}, open() {} };
+    return { draw() {}, open() {}, report: () => ({ enemy: 'rat', turn: 3 }) };
   };
   return {
     ...(await original<typeof import('../ui')>()),
@@ -44,6 +49,13 @@ vi.mock('../shop', async (original) => ({
   ...(await original<typeof import('../shop')>()),
   createShopScreen: (options: Options) => {
     screens.shop = options as never;
+    return { draw() {} };
+  },
+}));
+
+vi.mock('./report-popup', () => ({
+  createReportPopup: (options: Options) => {
+    screens.report = options as never;
     return { draw() {} };
   },
 }));
@@ -125,6 +137,27 @@ it('reports what a shop visit cost', async () => {
   state.owned.test = { count: 2, foil: false };
   screens.shop?.onLeave?.();
   expect(last()).toMatchObject({ ev: 'shop_leave', spent: 5, bought: 2 });
+});
+
+it('sends feedback from the map and a bug report with the fight', async () => {
+  await startRun();
+  screens.map?.onFeedback?.();
+  screens.report?.send?.({ answer: 'yes' });
+  const id = last()?.report_id;
+  expect(last()).toMatchObject({ ev: 'feedback', answer: 'yes', difficulty: 'easy' });
+  expect(last()).not.toHaveProperty('fight');
+  screens.report?.send?.({ answer: 'yes', note: 'fun' });
+  expect(last()?.report_id).toBe(id);
+  screens.map?.onEnter?.(first, 0);
+  screens.menu?.onReport?.();
+  screens.report?.send?.({ note: 'stuck' });
+  expect(last()).toMatchObject({
+    ev: 'bug_report',
+    note: 'stuck',
+    battle: first?.id,
+    build: 'abc',
+    fight: { enemy: 'rat', turn: 3 },
+  });
 });
 
 it('keeps the run id when a saved run goes on after a reload', async () => {

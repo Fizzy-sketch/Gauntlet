@@ -34,6 +34,7 @@ export interface MapHudOptions {
   readonly cookies: () => number;
   readonly onDeck: () => void;
   readonly onMenu: () => void;
+  readonly onFeedback?: () => void;
   readonly onEnter: () => void;
 }
 

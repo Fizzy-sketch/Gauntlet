@@ -249,3 +249,37 @@ describe('the Credits row of the pause menu (D-105)', () => {
     expect(opened).toEqual(['credits']);
   });
 });
+
+describe('the Report a bug row of the pause menu', () => {
+  it('is in a fight in the place of Credits, and the menu stays on the screen', () => {
+    const opened: string[] = [];
+    let inFight = true;
+    const level = () => 0.5;
+    const noop = () => undefined;
+    const menu = createPauseMenu({
+      announcer: silent,
+      inFight: () => inFight,
+      onResume: noop,
+      onMap: noop,
+      onStartOver: noop,
+      onCredits: () => opened.push('credits'),
+      onReport: () => opened.push('report'),
+      setGlow: noop,
+      sound: { music: level, effects: level, setMusic: noop, setEffects: noop },
+      dev: true,
+    });
+    menu.open();
+    const report = checkFit((ctx) => menu.draw(ctx));
+    const shown = report.texts.map((drawn) => drawn.text);
+    expect(shown).toContain('REPORT A BUG');
+    expect(shown).not.toContain('CREDITS');
+    for (const drawn of report.texts) expect(drawn.y >= 0 && drawn.y + drawn.h <= 360, drawn.text).toBe(true);
+    menu.key('ArrowUp');
+    menu.key('ArrowUp');
+    menu.key('Enter');
+    expect(opened).toEqual(['report']);
+    inFight = false;
+    expect(texts(menu)).toContain('CREDITS');
+    expect(texts(menu)).not.toContain('REPORT A BUG');
+  });
+});

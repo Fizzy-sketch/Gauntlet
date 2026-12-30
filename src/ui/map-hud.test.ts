@@ -43,6 +43,26 @@ describe('the map HUD', () => {
     expect(report.overflows).toEqual([]);
   });
 
+  it('has the Feedback key only when the map gives it, and it takes no press without it', () => {
+    const fired: string[] = [];
+    const without = hudWith(fired);
+    expect(checkFit((ctx) => without.draw(ctx, VIEW)).texts.map((drawn) => drawn.text)).not.toContain('FEEDBACK');
+    expect(click(without, 470, 8)).toBe(false);
+    const noop = () => undefined;
+    const hud = createMapHud({
+      cookies: () => 12345,
+      onDeck: noop,
+      onMenu: noop,
+      onEnter: noop,
+      onFeedback: () => fired.push('feedback'),
+    });
+    const report = checkFit((ctx) => hud.draw(ctx, { ...VIEW, focus: 'feedback' }));
+    expect(report.texts.map((drawn) => drawn.text)).toContain('FEEDBACK');
+    expect(report.overflows).toEqual([]);
+    click(hud, 470, 8);
+    expect(fired).toEqual(['feedback']);
+  });
+
   it('keeps its text out of the picture of the map', () => {
     const report = checkFit((ctx) => hudWith([]).draw(ctx, VIEW));
     for (const drawn of report.texts) {

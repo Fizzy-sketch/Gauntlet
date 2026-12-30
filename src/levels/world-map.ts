@@ -70,6 +70,7 @@ export interface WorldMapOptions {
   readonly cookies: () => number;
   readonly onDeck: () => void;
   readonly onMenu: () => void;
+  readonly onFeedback?: () => void;
   // The shop on the map. With it the keyboard focus has a stop between the battles and the Enter key.
   readonly onShop?: () => void;
 }
@@ -83,7 +84,9 @@ export interface WorldMap extends Screen {
 
 type State = 'locked' | 'current' | 'cleared';
 // What the keyboard focus is on. Up and Down go through the rows; Left and Right stay in a row (D-99).
-type Focus = 'deck' | 'menu' | 'stops' | 'shop' | 'enter';
+type Focus = 'feedback' | 'deck' | 'menu' | 'stops' | 'shop' | 'enter';
+
+const BAR: readonly Focus[] = ['feedback', 'deck', 'menu'];
 
 const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const levelName = (stop: Stop): string =>
@@ -119,6 +122,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
     cookies: options.cookies,
     onDeck: options.onDeck,
     onMenu: options.onMenu,
+    ...(options.onFeedback ? { onFeedback: options.onFeedback } : {}),
     onEnter: act,
   });
   const stateOf = (index: number): State =>
@@ -216,18 +220,22 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   function focusOn(next: Focus): void {
     focus = next;
     if (next === 'stops') say(selected);
-    else options.announcer.say({ deck: 'Deck.', menu: 'Menu.', shop: 'Shop.', enter: `${buttonLabel()}.` }[next]);
+    else {
+      const names = { feedback: 'Feedback.', deck: 'Deck.', menu: 'Menu.', shop: 'Shop.', enter: `${buttonLabel()}.` };
+      options.announcer.say(names[next]);
+    }
   }
 
   function moveRow(by: number): void {
     const rows: Focus[] = options.onShop ? ['deck', 'stops', 'shop', 'enter'] : ['deck', 'stops', 'enter'];
-    const next = rows[(focus === 'menu' ? 0 : rows.indexOf(focus)) + by];
+    const next = rows[(BAR.includes(focus) ? 0 : rows.indexOf(focus)) + by];
     if (next) focusOn(next);
   }
 
   function moveInRow(by: number): void {
-    if (focus === 'deck' || focus === 'menu') {
-      focusOn(by > 0 ? 'menu' : 'deck');
+    if (BAR.includes(focus)) {
+      const keys = options.onFeedback ? BAR : BAR.slice(1);
+      focusOn(keys[Math.max(0, Math.min(keys.length - 1, keys.indexOf(focus) + by))] ?? 'deck');
       return;
     }
     if (focus === 'shop') focus = 'stops';
@@ -237,6 +245,7 @@ export function createWorldMap(options: WorldMapOptions): WorldMap {
   function use(): void {
     if (focus === 'deck') options.onDeck();
     else if (focus === 'menu') options.onMenu();
+    else if (focus === 'feedback') options.onFeedback?.();
     else if (focus === 'shop' && options.onShop) options.onShop();
     else act();
   }

@@ -217,6 +217,8 @@ export interface Payout {
   readonly bank: number;
 }
 
+const REPORT_LINES = 8;
+
 type Side = 'you' | 'enemy';
 
 type LogRow =
@@ -414,7 +416,26 @@ const FIGHT_PICTURES: readonly CardPicture[] = ['scene', 'small'];
 // The longest the fight waits for the pictures of its first hand. After that it starts with what has loaded.
 const ART_WAIT_MS = 3000;
 
-export function createBattleScreen(options: BattleOptions): Screen {
+// What the player saw, for a bug report.
+export interface BattleReport {
+  readonly enemy: string;
+  readonly hp: number;
+  readonly shield: number;
+  readonly wave: number;
+  readonly turn: number;
+  readonly cover: number;
+  readonly bandwidth: number;
+  readonly outcome: string;
+  readonly hand: readonly string[];
+  readonly stage: readonly string[];
+  readonly log: readonly string[];
+}
+
+export interface BattleScreen extends Screen {
+  report(): BattleReport;
+}
+
+export function createBattleScreen(options: BattleOptions): BattleScreen {
   const intel = options.intel ?? new Set<string>();
   const { announcer } = options;
   const waves = 1 + (options.next?.length ?? 0);
@@ -1954,6 +1975,19 @@ export function createBattleScreen(options: BattleOptions): Screen {
   restart();
 
   return {
+    report: () => ({
+      enemy: fight.enemy.id,
+      hp: fight.hp,
+      shield: fight.shield,
+      wave: fight.beaten + 1,
+      turn: fight.turn,
+      cover: Math.round(left),
+      bandwidth: fight.bandwidth,
+      outcome: fight.outcome,
+      hand: fight.hand.map((card) => card.id),
+      stage: fight.stage.map((entry) => entry.card.id),
+      log: log.flatMap((row) => (row.kind === 'line' ? [row.text] : [`Turn ${row.turn}`])).slice(-REPORT_LINES),
+    }),
     draw(ctx, timeMs) {
       calm = reducedMotion();
       const loading = waitsForArt(timeMs);
